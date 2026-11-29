@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from "react-router-dom";
 import { ToastProvider } from "@/context/ToastContext";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -63,6 +63,7 @@ import {
   VedaFormPage,
   VedaTreePage,
   MantraListPage,
+  BulkSuktaUploadPage,
   MantraFormPage,
   MantraDetailPage,
   PuranaItihasaListPage,
@@ -74,6 +75,12 @@ import {
   MantraStotraListPage,
   MantraStotraUploadWizardPage,
 } from "@/modules/library";
+
+function LegacyMantraCreateRedirect() {
+  const [searchParams] = useSearchParams();
+  const params = new URLSearchParams(searchParams);
+  return <Navigate to={`/admin/library/mantras/upload-sukta${params.toString() ? `?${params.toString()}` : ""}`} replace />;
+}
 
 export default function App() {
   return (
@@ -288,7 +295,8 @@ export default function App() {
 
               {/* Veda Library Module - Mantras & Suktas */}
               <Route path="library/mantras" element={<MantraListPage />} />
-              <Route path="library/mantras/new" element={<MantraFormPage />} />
+              <Route path="library/mantras/upload-sukta" element={<BulkSuktaUploadPage />} />
+              <Route path="library/mantras/new" element={<LegacyMantraCreateRedirect />} />
               <Route path="library/mantras/:id" element={<MantraDetailPage />} />
               <Route path="library/mantras/:id/edit" element={<MantraFormPage />} />
 
@@ -360,7 +368,8 @@ export default function App() {
               <Route path="darshanas/:id/structure" element={<VedaTreePage />} />
 
               <Route path="mantras" element={<MantraListPage />} />
-              <Route path="mantras/new" element={<MantraFormPage />} />
+              <Route path="mantras/upload-sukta" element={<BulkSuktaUploadPage />} />
+              <Route path="mantras/new" element={<LegacyMantraCreateRedirect />} />
               <Route path="mantras/:id" element={<MantraDetailPage />} />
               <Route path="mantras/:id/edit" element={<MantraFormPage />} />
 

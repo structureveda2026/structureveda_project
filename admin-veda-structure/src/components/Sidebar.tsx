@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import LibrarySectionService from "../modules/library/services/librarySection.service";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface RitualSubItem {
   label: string;
@@ -31,10 +32,19 @@ interface RitualSection {
 
 interface LibrarySubItem {
   id?: string;
+  slug?: string;
   label: string;
   path: string;
   aliases?: string[];
   isCustom?: boolean;
+  contentType?: string;
+}
+
+interface LibraryNavigationGroup {
+  id: string;
+  label: string;
+  items?: LibrarySubItem[];
+  groups?: LibraryNavigationGroup[];
 }
 
 /**
@@ -131,11 +141,35 @@ const DEFAULT_SCRIPTURE_ITEMS: LibrarySubItem[] = [
     label: "Mantra",
     path: "/admin/library/mantra-branches",
     aliases: ["/admin/mantra-branches"],
+    contentType: "mantra",
+  },
+  {
+    label: "Sukti",
+    path: "/admin/library/sukti-branches",
+    aliases: ["/admin/sukti-branches"],
+    contentType: "sukti",
   },
   {
     label: "Stotra",
     path: "/admin/library/stotra-branches",
     aliases: ["/admin/stotra-branches"],
+    contentType: "stotra",
+  },
+];
+
+const LIBRARY_NAVIGATION_GROUPS: LibraryNavigationGroup[] = [
+  {
+    id: "vedas",
+    label: "Vedas",
+    items: [
+      { label: "All Vedas", path: "/admin/library/vedas" },
+      { label: "Vedic Mantras", path: "/admin/library/mantras" },
+    ],
+  },
+  {
+    id: "mantra-stotra",
+    label: "Mantra & Stotra",
+    items: DEFAULT_SCRIPTURE_ITEMS.filter((item) => item.label !== "Vedas"),
   },
 ];
 
@@ -229,6 +263,7 @@ export default function Sidebar({
           return parsed
             .map((item: any) => ({
               id: item.id || `custom-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+              slug: String(item.slug || "").trim() || undefined,
               label: String(item.label || "").trim(),
               path: String(item.path || "").trim(),
               isCustom: true,
@@ -333,9 +368,12 @@ export default function Sidebar({
       setPresetSections(presetSlugs);
 
       const apiCustom = sections
-        .filter((sec) => sec.slug !== "mantra" && sec.slug !== "stotra")
+        .filter(
+          (sec) => !["mantra", "stotra", "sukti"].includes(sec.slug)
+        )
         .map((sec) => ({
           id: sec.id || `section-${sec.slug}`,
+          slug: sec.slug,
           label: sec.label || sec.name || sec.slug,
           path: sec.adminPath || `/admin/library/${sec.slug}-branches`,
           isCustom: true,
@@ -375,6 +413,7 @@ export default function Sidebar({
   const [newSectionPath, setNewSectionPath] = useState("");
   const [pathManuallyEdited, setPathManuallyEdited] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [deleteSectionId, setDeleteSectionId] = useState<string | null>(null);
 
   const handleOpenAddModal = () => {
     setIsAddModalOpen(true);
@@ -471,6 +510,7 @@ export default function Sidebar({
 
     const newItem: LibrarySubItem = {
       id: sectionId,
+      slug,
       label: name,
       path: path,
       isCustom: true,
@@ -478,6 +518,10 @@ export default function Sidebar({
 
     setCustomLibraryItems((prev) => [...prev, newItem]);
     setIsLibraryOpen(true);
+    setOpenLibraryGroups((prev) => ({
+      ...prev,
+      "mantra-stotra": true,
+    }));
     handleCloseAddModal();
 
     // Persist to backend database API
@@ -502,9 +546,7 @@ export default function Sidebar({
     }
   };
 
-  const handleRemoveCustomItem = async (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleRemoveCustomItem = async (id: string) => {
     
     const slugFromId = id.replace(/^section-/, "").toLowerCase();
     const itemToDelete = customLibraryItems.find(
@@ -513,6 +555,17 @@ export default function Sidebar({
         item.id === `section-${slugFromId}` ||
         item.label.toLowerCase() === slugFromId
     );
+    const itemSlug =
+      itemToDelete?.slug ||
+      (itemToDelete?.id?.startsWith("section-")
+        ? itemToDelete.id.slice("section-".length)
+        : "") ||
+      itemToDelete?.label
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") ||
+      slugFromId;
 
     // Check if it's a default/preset section
     const isDefaultSection = DEFAULT_SCRIPTURE_ITEMS.some(
@@ -522,8 +575,8 @@ export default function Sidebar({
         item.path.split("/").pop()?.replace("-branches", "") === slugFromId
     );
     const isPresetSection =
-      slugFromId !== "sukti" &&
-      (presetSections.has(slugFromId) ||
+      itemSlug !== "sukti" &&
+      (presetSections.has(itemSlug) ||
         DEFAULT_SCRIPTURE_ITEMS.some((item) => item.label.toLowerCase() === id.toLowerCase()));
     
     if (isDefaultSection || isPresetSection) {
@@ -550,7 +603,7 @@ export default function Sidebar({
     }
     
     // For custom sections, proceed with deletion
-    const slug = itemToDelete ? itemToDelete.path.split("/").pop()?.replace("-branches", "") : id.replace(/^section-/, "");
+    const slug = itemSlug;
     
     // Optimistically remove from UI
     setCustomLibraryItems((prev) =>
@@ -636,6 +689,9 @@ export default function Sidebar({
 
   // Accordion state for Library
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [openLibraryGroups, setOpenLibraryGroups] = useState<
+    Record<string, boolean>
+  >({ vedas: true });
 
   // Auto-expand Yagya & Puja and active sub-section whenever route changes or page refreshes
   useEffect(() => {
@@ -806,6 +862,10 @@ export default function Sidebar({
       location.pathname.startsWith("/admin/mantra-stotra-items") ||
       location.pathname.startsWith("/admin/library/mantra-stotra-upload") ||
       location.pathname.startsWith("/admin/mantra-stotra-upload");
+    if (isContentRoute && item.contentType) {
+      return contentType === item.contentType;
+    }
+
     if (isContentRoute && (item.label === "Mantra" || item.label === "Stotra")) {
       return contentType === item.label.toLowerCase();
     }
@@ -837,6 +897,28 @@ export default function Sidebar({
     }
     return false;
   };
+
+  const isLibraryGroupActive = (group: LibraryNavigationGroup): boolean =>
+    Boolean(
+      group.items?.some(isLibraryItemActive) ||
+        group.groups?.some(isLibraryGroupActive) ||
+        (group.id === "mantra-stotra" &&
+          customLibraryItems.some(isLibraryItemActive))
+    );
+
+  useEffect(() => {
+    const activeGroup = LIBRARY_NAVIGATION_GROUPS.find((group) =>
+      isLibraryGroupActive(group)
+    );
+    if (activeGroup) {
+      const activeSubGroup = activeGroup.groups?.find(isLibraryGroupActive);
+      setOpenLibraryGroups((prev) => ({
+        ...prev,
+        [activeGroup.id]: true,
+        ...(activeSubGroup ? { [activeSubGroup.id]: true } : {}),
+      }));
+    }
+  }, [location.pathname, location.search]);
 
   const handleLinkClick = () => {
     if (mobileOpen) {
@@ -1147,7 +1229,7 @@ export default function Sidebar({
             <div
               onClick={() => setIsLibraryOpen((prev) => !prev)}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer select-none ${
-                isLibraryActive
+                isLibraryActive && !isLibraryOpen
                   ? "bg-saffron-50 text-saffron-700 font-semibold"
                   : "text-charcoal-600 hover:bg-cream-100"
               }`}
@@ -1164,24 +1246,14 @@ export default function Sidebar({
               <div className="flex items-center gap-3">
                 <BookOpen
                   className={`w-[18px] h-[18px] ${
-                    isLibraryActive ? "text-saffron-600" : "text-charcoal-400"
+                    isLibraryActive && !isLibraryOpen
+                      ? "text-saffron-600"
+                      : "text-charcoal-400"
                   }`}
                 />
                 <span className="font-semibold">Library</span>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenAddModal();
-                  }}
-                  className="p-1 rounded-md text-charcoal-400 hover:text-saffron-700 hover:bg-saffron-200/60 transition cursor-pointer"
-                  title="Add New Library Section"
-                  aria-label="Add New Library Section"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
                 <ChevronDown
                   className={`w-4 h-4 text-charcoal-400 transition-transform ${
                     isLibraryOpen ? "rotate-180" : ""
@@ -1192,97 +1264,202 @@ export default function Sidebar({
 
             {isLibraryOpen && (
               <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
-                {/* Default Scripture/Texts items (Vedas) */}
-                {DEFAULT_SCRIPTURE_ITEMS.slice(0, 1)
-                  .filter((item) => !hiddenDefaultSections.has(item.label))
-                  .map((item) => {
-                    const active = isLibraryItemActive(item);
-                    return (
-                      <NavLink
-                        key={item.label}
-                        to={item.path}
-                        onClick={handleLinkClick}
-                        className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                          active
-                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                            : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                        }`}
-                      >
-                        {item.label}
-                      </NavLink>
-                    );
-                  })}
-
-                {/* Default Scripture/Texts items (Mantra, Stotra, Sukti) */}
-                {DEFAULT_SCRIPTURE_ITEMS.slice(1)
-                  .filter((item) => !hiddenDefaultSections.has(item.label))
-                  .map((item) => {
-                    const active = isLibraryItemActive(item);
-                    return (
-                      <NavLink
-                        key={item.label}
-                        to={item.path}
-                        onClick={handleLinkClick}
-                        className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                          active
-                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                            : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                        }`}
-                      >
-                        {item.label}
-                      </NavLink>
-                    );
-                  })}
-
-                {/* Dynamically Added Custom Library Sections */}
-                {customLibraryItems
-                  .filter((item) => !hiddenDefaultSections.has(item.label))
-                  .map((item) => {
-                  const active = isLibraryItemActive(item);
+                {LIBRARY_NAVIGATION_GROUPS.map((group) => {
+                  const isOpen = Boolean(openLibraryGroups[group.id]);
+                  const groupActive = isLibraryGroupActive(group);
                   return (
-                    <div
-                      key={item.id || item.label}
-                      className="group flex items-center justify-between rounded-lg pr-1 hover:bg-cream-50/80 transition relative"
-                    >
-                      <NavLink
-                        to={item.path}
-                        onClick={handleLinkClick}
-                        className={`flex-1 px-3 py-1.5 rounded-lg text-[13px] transition truncate ${
-                          active
-                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                            : "text-charcoal-500 hover:text-charcoal-700 font-normal"
-                        }`}
-                        title={item.label}
-                      >
-                        {item.label}
-                      </NavLink>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleRemoveCustomItem(item.id || item.label.toLowerCase(), e);
-                        }}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-charcoal-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer z-10"
-                        title={`Remove ${item.label}`}
-                        aria-label={`Remove ${item.label}`}
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
+                    <div key={group.id}>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenLibraryGroups((prev) => ({
+                              ...prev,
+                              [group.id]: !prev[group.id],
+                            }))
+                          }
+                          className={`flex-1 flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition ${
+                            groupActive && !isOpen
+                              ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                              : isOpen
+                                ? "bg-cream-100/80 text-charcoal-700 font-semibold"
+                                : "bg-cream-50/70 text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-100/80 font-medium"
+                          }`}
+                          aria-expanded={isOpen}
+                        >
+                          <span>{group.label}</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-charcoal-400 transition-transform ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        {group.id === "mantra-stotra" && (
+                          <button
+                            type="button"
+                            onClick={handleOpenAddModal}
+                            className="p-1 rounded-md text-charcoal-400 hover:text-saffron-700 hover:bg-saffron-200/60 transition cursor-pointer"
+                            title="Add New Section"
+                            aria-label="Add New Section"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      {isOpen && group.items && (
+                        <div className="ml-3 pl-2 border-l border-cream-200/80">
+                          {group.items.map((item) => {
+                            const active = isLibraryItemActive(item);
+                            return (
+                              <NavLink
+                                key={item.label}
+                                to={item.path}
+                                onClick={handleLinkClick}
+                                className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                                  active
+                                    ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                                    : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
+                                }`}
+                              >
+                                {item.label}
+                              </NavLink>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {isOpen && group.groups && (
+                        <div className="mt-1 ml-3 pl-2 border-l border-cream-200/80 space-y-0.5">
+                          {group.groups
+                            .filter(
+                              (subGroup) =>
+                                !hiddenDefaultSections.has(subGroup.label)
+                            )
+                            .map((subGroup) => {
+                              const subGroupOpen = Boolean(
+                                openLibraryGroups[subGroup.id]
+                              );
+                              const subGroupActive =
+                                isLibraryGroupActive(subGroup);
+                              return (
+                                <div key={subGroup.id}>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setOpenLibraryGroups((prev) => ({
+                                        ...prev,
+                                        [subGroup.id]: !prev[subGroup.id],
+                                      }))
+                                    }
+                                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition ${
+                                      subGroupActive && !subGroupOpen
+                                        ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                                        : subGroupOpen
+                                          ? "bg-cream-100/80 text-charcoal-700 font-semibold"
+                                          : "bg-cream-50/70 text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-100/80 font-medium"
+                                    }`}
+                                    aria-expanded={subGroupOpen}
+                                  >
+                                    <span>{subGroup.label}</span>
+                                    <ChevronDown
+                                      className={`w-3.5 h-3.5 text-charcoal-400 transition-transform ${
+                                        subGroupOpen ? "rotate-180" : ""
+                                      }`}
+                                    />
+                                  </button>
+                                  {subGroupOpen && (
+                                    <div className="ml-3 pl-2 border-l border-cream-200/80">
+                                      {(subGroup.items || []).map((item) => {
+                                        const active =
+                                          isLibraryItemActive(item);
+                                        return (
+                                          <NavLink
+                                            key={item.label}
+                                            to={item.path}
+                                            onClick={handleLinkClick}
+                                            className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                                              active
+                                                ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                                                : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
+                                            }`}
+                                          >
+                                            {item.label}
+                                          </NavLink>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                        </div>
+                      )}
+
+                      {isOpen && group.id === "mantra-stotra" && (
+                        <>
+                          {customLibraryItems
+                            .filter(
+                              (item) =>
+                                !hiddenDefaultSections.has(item.label) &&
+                                !DEFAULT_SCRIPTURE_ITEMS.some(
+                                  (defaultItem) =>
+                                    defaultItem.label.toLowerCase() ===
+                                      item.label.toLowerCase() ||
+                                    defaultItem.path === item.path
+                                )
+                            )
+                            .map((item) => {
+                              const active = isLibraryItemActive(item);
+                              return (
+                                <div
+                                  key={item.id || item.label}
+                                  className="group relative ml-3 flex items-center justify-between rounded-lg border-l border-cream-200/80 pl-2 pr-1 transition hover:bg-cream-50/80"
+                                >
+                                  <NavLink
+                                    to={item.path}
+                                    onClick={handleLinkClick}
+                                    className={`flex-1 truncate rounded-lg px-3 py-1.5 text-[13px] transition ${
+                                      active
+                                        ? "bg-saffron-50/70 font-semibold text-saffron-700"
+                                        : "font-normal text-charcoal-500 hover:text-charcoal-700"
+                                    }`}
+                                    title={item.label}
+                                  >
+                                    {item.label}
+                                  </NavLink>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setDeleteSectionId(
+                                        item.id || item.label.toLowerCase()
+                                      );
+                                    }}
+                                    className="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1.5 text-charcoal-400 transition hover:bg-red-50 hover:text-red-600"
+                                    title={`Remove ${item.label}`}
+                                    aria-label={`Remove ${item.label}`}
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          <button
+                            type="button"
+                            onClick={handleOpenAddModal}
+                            className="ml-3 mt-1 flex w-[calc(100%-0.75rem)] items-center gap-1.5 rounded-md px-3 py-1.5 text-left text-[12px] font-medium text-saffron-600 transition hover:bg-saffron-50/60 hover:text-saffron-800"
+                            title="Add New Section"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>Add Section</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   );
-                  })}
-
-                {/* Inline Add Library Section Button */}
-                <button
-                  type="button"
-                  onClick={handleOpenAddModal}
-                  className="w-full flex items-center gap-1.5 px-3 py-1.5 text-[12px] text-saffron-600 hover:text-saffron-800 hover:bg-saffron-50/60 rounded-md font-medium transition cursor-pointer text-left mt-1"
-                  title="Add New Library Section"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Section</span>
-                </button>
+                })}
 
                 {/* Restore Hidden Default Sections */}
                 {hiddenDefaultSections.size > 0 && (
@@ -1505,6 +1682,22 @@ export default function Sidebar({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteSectionId)}
+        onClose={() => setDeleteSectionId(null)}
+        onConfirm={async () => {
+          if (deleteSectionId) {
+            await handleRemoveCustomItem(deleteSectionId);
+          }
+          setDeleteSectionId(null);
+        }}
+        title="Delete Sidebar Section?"
+        message="Are you sure you want to delete this item?"
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+      />
     </>
   );
 }

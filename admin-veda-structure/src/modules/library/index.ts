@@ -13,6 +13,7 @@ export { default as VedaListPage } from "./pages/VedaListPage";
 export { default as VedaFormPage } from "./pages/VedaFormPage";
 export { default as VedaTreePage } from "./pages/VedaTreePage";
 export { default as MantraListPage } from "./pages/MantraListPage";
+export { default as BulkSuktaUploadPage } from "./pages/BulkSuktaUploadPage";
 export { default as MantraFormPage } from "./pages/MantraFormPage";
 export { default as MantraDetailPage } from "./pages/MantraDetailPage";
 export { default as MantraStotraBranchesPage } from "./pages/MantraStotraBranchesPage";
