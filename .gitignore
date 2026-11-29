@@ -2,6 +2,9 @@
 .veda_project_guidelines.md
 VEDA_PROJECT_RULES.md
 
+# Kilo AI internal files
+.kilo/
+
 # Dependencies & Tests
 node_modules/
 e2e-tests/

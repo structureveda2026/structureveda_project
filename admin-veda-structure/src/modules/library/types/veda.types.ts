@@ -85,6 +85,12 @@ export interface VedaNode {
     | "MANDALA"
     | "KANDA"
     | "ADHYAYA"
+    | "ANUVAKA"
+    | "PRAPATHAKA"
+    | "ASHTAKA"
+    | "ARCHIKA"
+    | "POORVARCHIK"
+    | "UTTARARCHIK"
     | "SUKTA"
     | "VARGA"
     | "PARVA";
@@ -121,6 +127,16 @@ export interface VedaMantra {
   chhanda?: string;
   svara?: string;
   sanskrit: string;
+  verses?: Array<{
+    verseNumber: number;
+    mantraNumber: string;
+    sanskrit: string;
+    transliteration?: string;
+    hindiTranslation?: string;
+    englishTranslation?: string;
+    hinglishTranslation?: string;
+    padapatha?: PadapathaItem[];
+  }>;
   hindiTranslation: string;
   englishTranslation?: string;
   hinglishTranslation?: string;

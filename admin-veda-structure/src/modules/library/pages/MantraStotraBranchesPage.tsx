@@ -24,6 +24,19 @@ import libraryBranchService, {
   LibraryBranch,
   getDefaultBranches,
 } from "../services/libraryBranch.service";
+import { resolveMediaUrl } from "@/services/mediaUploadService";
+
+const BRANCH_IMAGE_ASSETS: Record<string, string> = {
+  "deity-shiva.jpg": "/images/library/deities/deity-shiva.jpg",
+  "deity-vishnu.jpg": "/images/library/deities/deity-vishnu.jpg",
+  "deity-durga.jpg": "/images/library/deities/deity-durga.jpg",
+  "deity-ganesh.jpg": "/images/library/deities/deity-ganesh.jpg",
+  "deity-navagraha.jpg": "/images/library/deities/deity-navagraha.jpg",
+  "card-puja.jpg": "/images/library/cards/card-puja.jpg",
+};
+
+const getBranchImageUrl = (branch: LibraryBranch) =>
+  resolveMediaUrl(branch.imageKey) || BRANCH_IMAGE_ASSETS[branch.imageKey || ""] || "";
 
 type MantraStotraBranchesPageProps = { defaultCategory?: string };
 
@@ -259,7 +272,30 @@ export default function MantraStotraBranchesPage({ defaultCategory }: MantraStot
       />
 
       {/* Stats Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {categorySlug === "stotra" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="p-3.5 rounded-2xl bg-white border border-cream-200/90 shadow-2xs flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-saffron-50 text-saffron-600 border border-saffron-200 flex items-center justify-center font-bold">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-base sm:text-lg font-bold text-charcoal-900 leading-tight">{branches.length}</div>
+              <div className="text-[11px] text-charcoal-500 font-medium">Total Branches</div>
+            </div>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-white border border-cream-200/90 shadow-2xs flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-bold">
+              <Scroll className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-base sm:text-lg font-bold text-emerald-700 leading-tight">
+                {branches.reduce((total, branch) => total + (Number(branch.itemCount) || 0), 0)}
+              </div>
+              <div className="text-[11px] text-charcoal-500 font-medium">Total Stotra Collections</div>
+            </div>
+          </div>
+        </div>
+      ) : <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-2xl bg-white border border-cream-200/90 shadow-2xs flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-saffron-50 text-saffron-600 border border-saffron-200 flex items-center justify-center font-bold">
             <Layers className="w-4 h-4" />
@@ -307,7 +343,7 @@ export default function MantraStotraBranchesPage({ defaultCategory }: MantraStot
             <div className="text-[11px] text-charcoal-500 font-medium">Shiva, Vishnu, Devi, Gayatri, etc.</div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Search */}
       <div className="bg-white rounded-xl border border-cream-200/90 shadow-2xs p-3 flex flex-col sm:flex-row sm:items-center gap-3">
@@ -339,7 +375,47 @@ export default function MantraStotraBranchesPage({ defaultCategory }: MantraStot
         </div>
       ) : (
         <div className={viewMode === "cards" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-3"}>
-          {filteredBranches.map((branch, idx) => (
+          {filteredBranches.map((branch, idx) => categorySlug === "stotra" ? (
+            <article
+              key={branch.id}
+              className={`relative bg-white rounded-2xl border border-cream-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex group ${viewMode === "cards" ? "flex-col" : "flex-col md:flex-row md:items-center"}`}
+            >
+              <div className={`${viewMode === "cards" ? "h-40" : "h-36 md:h-24 md:w-36"} bg-gradient-to-br from-amber-50 to-orange-100 flex items-center justify-center overflow-hidden shrink-0`}>
+                {getBranchImageUrl(branch) ? (
+                  <img src={getBranchImageUrl(branch)} alt={branch.name} className="w-full h-full object-cover" loading="lazy" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-saffron-700" aria-label={`${branch.name} image unavailable`}>
+                    <Scroll className="w-10 h-10 opacity-60" />
+                  </div>
+                )}
+              </div>
+              <div className={`p-4 flex-1 flex items-center justify-between gap-3 ${viewMode === "cards" ? "flex-col items-stretch" : ""}`}>
+                <h3 className="font-bold text-base text-charcoal-900 group-hover:text-saffron-700 transition">
+                  {branch.name}
+                </h3>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/70">
+                    {branch.stats || `${branch.itemCount ?? 0} Stotras`}
+                  </span>
+                  <Link
+                    to={`/admin/library/mantra-stotra-upload?type=${categorySlug}&branchId=${encodeURIComponent(branch.id)}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add content</span>
+                  </Link>
+                </div>
+                <div className="flex items-center gap-1 self-end">
+                  <button onClick={() => openEditModal(branch)} className="p-1.5 text-charcoal-500 hover:text-saffron-600 hover:bg-saffron-50 rounded-lg transition" title="Edit Branch" aria-label={`Edit ${branch.name}`}>
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => setDeleteTarget(branch)} className="p-1.5 text-charcoal-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Delete Branch" aria-label={`Delete ${branch.name}`}>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ) : (
             <div
               key={branch.id}
               className={`bg-white rounded-2xl border border-cream-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex group ${viewMode === "cards" ? "flex-col" : "flex-col md:flex-row md:items-stretch"}`}

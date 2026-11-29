@@ -68,6 +68,13 @@ export const MantraFormPage: React.FC = () => {
         try {
           setLoading(true);
           const data = await VedaMantraAdminService.getMantraById(id);
+          if (data && Array.isArray(data.verses) && data.verses.length > 1 && data.nodeId) {
+            const params = new URLSearchParams({ vedaId: data.vedaId || initialVedaId, nodeId: data.nodeId });
+            if (data.sectionRef) params.set("sectionRef", data.sectionRef);
+            params.set("mode", "edit");
+            navigate("/admin/library/mantras/upload-sukta?" + params.toString(), { replace: true });
+            return;
+          }
           if (data) {
             setFormData({
               ...data,
@@ -262,10 +269,10 @@ export const MantraFormPage: React.FC = () => {
             <div className="bg-white p-6 rounded-2xl border border-cream-200 shadow-2xs space-y-4">
               <h3 className="font-serif text-sm font-bold text-charcoal-900 border-b border-cream-100 pb-2.5 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-saffron-600" />
-                <span>Vedic Classification &amp; Reference</span>
+                <span>Vedic Mantra Details</span>
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-charcoal-700 mb-1">
                     Veda *
@@ -281,55 +288,9 @@ export const MantraFormPage: React.FC = () => {
                     <option value="atharvaveda">Atharvaveda</option>
                   </select>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-charcoal-700 mb-1">
-                    Shakha
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.shakha || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, shakha: e.target.value })
-                    }
-                    placeholder="e.g. Shakala Shakha or Madhyandina Vajasaneyi Shakha"
-                    className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-charcoal-700 mb-1">
-                    Text Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.textName || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, textName: e.target.value })
-                    }
-                    placeholder="e.g. Rigveda Samhita (Agni Sukta)"
-                    className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none"
-                  />
-                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-charcoal-700 mb-1">
-                    Section Reference (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.sectionRef || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, sectionRef: e.target.value })
-                    }
-                    placeholder="Use the selected tree section, or enter a reference"
-                    className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none"
-                  />
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-charcoal-700 mb-1">
                     Mantra Number *
@@ -341,7 +302,7 @@ export const MantraFormPage: React.FC = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, mantraNumber: e.target.value })
                     }
-                    placeholder="Enter the numbering used by this Veda / Shakha"
+                    placeholder="e.g. 1.1.1"
                     className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none font-mono"
                   />
                 </div>

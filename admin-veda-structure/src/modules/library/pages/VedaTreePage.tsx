@@ -53,9 +53,33 @@ const NODE_TYPE_MAP: Record<string, NodeTypeBadgeConfig> = {
     label: "Adhyaya",
     badgeClass: "bg-indigo-100 text-indigo-900 border-indigo-300",
   },
+  ANUVAKA: {
+    label: "Anuvaka",
+    badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
+  },
+  PRAPATHAKA: {
+    label: "Prapathaka",
+    badgeClass: "bg-violet-50 text-violet-800 border-violet-200",
+  },
+  ASHTAKA: {
+    label: "Ashtaka",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+  },
+  ARCHIKA: {
+    label: "Archika",
+    badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+  },
   MANDALA: {
     label: "Mandala",
     badgeClass: "bg-amber-50 text-amber-900 border-amber-300",
+  },
+  POORVARCHIK: {
+    label: "Poorvarchik",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  UTTARARCHIK: {
+    label: "Uttararchik",
+    badgeClass: "bg-lime-50 text-lime-800 border-lime-200",
   },
   KANDA: {
     label: "Kanda",
@@ -96,6 +120,7 @@ export const VedaTreePage: React.FC = () => {
   const { showToast } = useToast();
 
   const [veda, setVeda] = useState<Veda | null>(null);
+  const isCoreVeda = !veda?.category || veda.category.toLowerCase() === "veda";
   const [loading, setLoading] = useState(true);
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState("");
@@ -481,11 +506,11 @@ export const VedaTreePage: React.FC = () => {
           </Link>
 
           <Link
-            to={`/admin/library/mantras/new?vedaId=${encodeURIComponent(veda?.id || id)}`}
+            to={`/admin/library/mantras/upload-sukta?vedaId=${encodeURIComponent(veda?.id || id)}`}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition-colors"
           >
-            <Plus className="w-3 h-3" />
-            <span>Add Mantra</span>
+            <Scroll className="w-3 h-3" />
+            <span>Upload Sukta</span>
           </Link>
 
           <button
@@ -529,7 +554,7 @@ export const VedaTreePage: React.FC = () => {
       <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-cream-200/90 shadow-2xs space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            {!isCoreVeda && <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-800 border border-saffron-200">
                 {veda?.badge || "Shruti Scripture"}
               </span>
@@ -538,18 +563,18 @@ export const VedaTreePage: React.FC = () => {
                   Chief Priest: <strong>{veda.priest}</strong>
                 </span>
               )}
-            </div>
+            </div>}
 
             <h1 className="text-xl sm:text-2xl font-serif font-bold text-charcoal-900 flex items-center gap-2">
               <FolderTree className="w-5 h-5 text-saffron-600 shrink-0" />
-              <span>{veda?.enName || veda?.name} — Branches &amp; Hierarchy Tree</span>
+              <span>{veda?.enName || veda?.name} Structure</span>
             </h1>
 
-            <p className="text-xs text-charcoal-500 max-w-2xl leading-relaxed">
+            {!isCoreVeda && <p className="text-xs text-charcoal-500 max-w-2xl leading-relaxed">
               {veda?.intro ||
                 veda?.desc ||
                 "Authentic organization and relationships across Shakhas, Samhitas, Mandalas, Kandas, Adhyayas, and Suktas."}
-            </p>
+            </p>}
           </div>
 
           {/* Quick Metrics Badges */}
@@ -603,6 +628,17 @@ export const VedaTreePage: React.FC = () => {
               <option value="UPANISHAD">Upanishad</option>
               <option value="SUKTA">Sukta</option>
               <option value="ADHYAYA">Adhyaya</option>
+              <option value="MANDALA">Mandala</option>
+              <option value="ANUVAKA">Anuvaka</option>
+              <option value="PRAPATHAKA">Prapathaka</option>
+              <option value="ASHTAKA">Ashtaka</option>
+              <option value="KANDA">Kanda</option>
+              <option value="ARCHIKA">Archika</option>
+              <option value="POORVARCHIK">Poorvarchik</option>
+              <option value="UTTARARCHIK">Uttararchik</option>
+              <option value="PARVA">Parva</option>
+              <option value="VARGA">Varga</option>
+              <option value="SUTRA">Sutra</option>
             </select>
           </div>
 
