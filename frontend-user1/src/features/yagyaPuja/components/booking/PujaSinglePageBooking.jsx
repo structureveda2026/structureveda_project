@@ -142,7 +142,11 @@ const PujaSinglePageBooking = () => {
   const ceremonyDisplayName = specialContext?.name || service?.name || "Sacred Ceremony";
   const ceremonyHindiName = specialContext?.hindiName || service?.hindiName || "";
   const ceremonyTirthaLocation = specialContext?.targetLocation || null;
-  const ceremonyCategory = specialContext?.category || service?.category || "Puja";
+  const rawCategory = specialContext?.category || service?.category;
+  const ceremonyCategory =
+    typeof rawCategory === "string"
+      ? rawCategory
+      : rawCategory?.name || "Puja";
 
   const [isAstrologyOpen, setIsAstrologyOpen] = useState(false);
   const [isSpecialInstructionsOpen, setIsSpecialInstructionsOpen] = useState(false);

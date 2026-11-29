@@ -2208,10 +2208,14 @@ export const RitualBookingProvider = ({
         lastRequestedPayloadKeyRef.current = "";
 
         // Graceful handling for Shodasha Samskars not yet seeded in backend database
+        const categoryName =
+          typeof service?.category === "string"
+            ? service.category
+            : service?.category?.name || "";
         const isSpecialSamskar =
-          service?.category?.includes("Samskar") ||
+          categoryName.includes("Samskar") ||
           service?.isSpecialSamskar ||
-          service?.category === "Special Puja - Shodasha Samskar";
+          categoryName === "Special Puja - Shodasha Samskar";
 
         if (isSpecialSamskar && (err.response?.status === 404 || err.message?.includes("not found"))) {
           const basePrice = Number(service?.startingPrice) || 5100;

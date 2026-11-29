@@ -152,7 +152,7 @@ const PujaListing = () => {
             {filteredPujas.length > 3 && (
               <div className="mt-10 text-center">
                 <Link
-                  to="/puja/upcoming/all"
+                  to="/yagya-puja/puja/upcoming/all"
                   aria-label={`View all ${filteredPujas.length} upcoming ceremonies`}
                   className="group inline-flex items-center gap-2 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-8 py-3.5 text-[13.5px] font-bold text-[#2b241d] shadow-2xs transition-all duration-200 hover:border-[#c77722] hover:bg-[#fffaf0] hover:text-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
                 >
