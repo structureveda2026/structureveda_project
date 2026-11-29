@@ -11,8 +11,6 @@ import {
   Check,
   Flame,
   Volume2,
-  BookMarked,
-  Layers,
   Feather,
   Music,
   ChevronLeft,
@@ -93,10 +91,10 @@ export const MantraDetailPage: React.FC = () => {
 
   const handleCopyMantra = () => {
     if (!mantra) return;
-    const fullText = `|| ${mantra.sanskrit} ||\n\n— ${mantra.textName} (${mantra.mantraNumber})\nSage: ${mantra.rishi || "Vedic Seer"} | Deity: ${mantra.devata || "Vedic Deity"} | Meter: ${mantra.chhanda || "Gayatri"}\n\nHindi Meaning: ${mantra.hindiTranslation}`;
+    const fullText = `|| ${mantra.sanskrit} ||\n\nSage: ${mantra.rishi || "Vedic Seer"} | Deity: ${mantra.devata || "Vedic Deity"} | Meter: ${mantra.chhanda || "Gayatri"}\n\nHindi Meaning: ${mantra.hindiTranslation}`;
     navigator.clipboard.writeText(fullText);
     setCopiedMantra(true);
-    showToast("Full mantra and reference copied!", "success");
+    showToast("Full mantra copied!", "success");
     setTimeout(() => setCopiedMantra(false), 2000);
   };
 
@@ -155,8 +153,7 @@ export const MantraDetailPage: React.FC = () => {
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Top Navigation & Action Header */}
       <PageHeader
-        title={`${mantra.textName} • Mantra ${mantra.mantraNumber}`}
-        subtitle={`${mantra.sectionRef} • ${mantra.vedaName} ${mantra.shakha ? `(${mantra.shakha})` : ""}`}
+        title={`${mantra.vedaName} Mantra`}
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -187,9 +184,9 @@ export const MantraDetailPage: React.FC = () => {
         }
       />
 
-      {/* Shastric Metadata Strip (7 Vedic Facets) */}
+      {/* Shastric Metadata Strip */}
       <div className="bg-white p-5 rounded-3xl border border-cream-200 shadow-2xs">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center divide-y sm:divide-y-0 sm:divide-x divide-cream-100">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-center divide-y sm:divide-y-0 sm:divide-x divide-cream-100">
           {/* 1. Veda */}
           <div className="space-y-1">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
@@ -201,29 +198,7 @@ export const MantraDetailPage: React.FC = () => {
             </strong>
           </div>
 
-          {/* 2. Shakha */}
-          <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
-            <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
-              <Layers className="w-3 h-3" />
-              Shakha
-            </span>
-            <strong className="text-xs text-charcoal-900 block truncate">
-              {mantra.shakha || "Authentic Shakha"}
-            </strong>
-          </div>
-
-          {/* 3. Grantha / Section */}
-          <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
-            <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
-              <BookMarked className="w-3 h-3" />
-              Text &amp; Reference
-            </span>
-            <strong className="text-xs text-charcoal-900 block truncate" title={mantra.sectionRef}>
-              {mantra.sectionRef}
-            </strong>
-          </div>
-
-          {/* 4. Rishi */}
+          {/* 2. Rishi */}
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Feather className="w-3 h-3" />
@@ -234,7 +209,7 @@ export const MantraDetailPage: React.FC = () => {
             </strong>
           </div>
 
-          {/* 5. Devata */}
+          {/* 3. Devata */}
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Flame className="w-3 h-3 text-amber-600" />
@@ -245,7 +220,7 @@ export const MantraDetailPage: React.FC = () => {
             </strong>
           </div>
 
-          {/* 6. Chhanda */}
+          {/* 4. Chhanda */}
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Sparkles className="w-3 h-3" />
@@ -256,7 +231,7 @@ export const MantraDetailPage: React.FC = () => {
             </strong>
           </div>
 
-          {/* 7. Svara */}
+          {/* 5. Svara */}
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Music className="w-3 h-3" />
@@ -326,10 +301,6 @@ export const MantraDetailPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Bottom Filigree Mark */}
-        <div className="pt-2 text-xs text-amber-700/70 font-serif font-bold">
-          {mantra.textName} • {mantra.mantraNumber}
-        </div>
       </div>
 
       {/* Interactive 3-Language Translation Tabs */}

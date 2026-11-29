@@ -56,6 +56,13 @@ const KNOWN_GRANTHA_COUNTS: Record<string, { nodeCount: number; mantraCount: num
   "vedanta-darshana": { nodeCount: 4, mantraCount: 555 },
 };
 
+const VEDA_STRUCTURE_GUIDES: Record<string, string> = {
+  rigveda: "Mandala → Anuvaka → Sukta → Rik",
+  yajurveda: "Shakha → Samhita → Kanda / Adhyaya → Mantra",
+  samaveda: "Shakha → Archika → Prapathaka → Mantra",
+  atharvaveda: "Shakha → Kanda → Sukta → Mantra",
+};
+
 const getVedaNodeCount = (veda: Veda): number => {
   if (veda.statsMeta && typeof veda.statsMeta.nodeCount === "number" && veda.statsMeta.nodeCount > 0) {
     return veda.statsMeta.nodeCount;
@@ -192,7 +199,7 @@ const CATEGORY_CONFIGS: Record<string, CategoryConfig> = {
       "The four foundational Shruti Samhitas — Rigveda, Yajurveda, Samaveda, and Atharvaveda — with all Shakhas, Brahmanas, Aranyakas, Upanishads, Suktas, and authentic Mantras.",
     searchPlaceholder: "Search Vedas (e.g. Rigveda, Yajurveda, Samaveda, Atharvaveda, Hotri)...",
     emptyTitle: "No Vedas found",
-    emptyDesc: "If the database is empty, click the button below to load the authentic dataset for all four Vedas.",
+    emptyDesc: "No Veda records found. Add a Veda to start building its structure.",
     newItemLabel: "New Veda",
     heroWatermark: "ॐ",
     heroGradient: "from-[#2c1810] via-[#3d1e11] to-[#1c0d07]",
@@ -779,36 +786,36 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
     <div className="space-y-4 pb-8">
       {/* Category Hero Banner with Dynamic Visual Themes */}
       <div
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${categoryConfig.heroGradient} text-white p-4 sm:p-5 border ${categoryConfig.heroBorder} shadow-soft`}
+        className={`relative overflow-hidden rounded-2xl ${resolvedCategory === "veda" ? "bg-gradient-to-r from-[#FFF8E8] via-[#FFFCF5] to-[#F5EBD7] text-charcoal-900 p-3 sm:p-4 border-cream-300 shadow-2xs" : `bg-gradient-to-br ${categoryConfig.heroGradient} text-white p-4 sm:p-5 border ${categoryConfig.heroBorder} shadow-soft`}`}
       >
         {/* Sacred Ambient Glow & Watermark */}
         <div
-          className={`absolute -right-12 -top-12 w-64 h-64 ${categoryConfig.heroGlow} rounded-full blur-3xl pointer-events-none`}
+          className={`absolute -right-12 -top-12 w-64 h-64 ${resolvedCategory === "veda" ? "bg-amber-200/40" : categoryConfig.heroGlow} rounded-full blur-3xl pointer-events-none`}
         />
-        <div className="absolute right-6 bottom-2 opacity-5 pointer-events-none select-none text-7xl font-serif font-black text-amber-200">
+        <div className={`absolute right-6 bottom-2 opacity-5 pointer-events-none select-none text-7xl font-serif font-black text-amber-200 ${resolvedCategory === "veda" ? "hidden" : ""}`}>
           {categoryConfig.heroWatermark}
         </div>
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             {/* Sacred Shloka Badge */}
-            <div
+            {resolvedCategory !== "veda" && <div
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold backdrop-blur-sm ${categoryConfig.heroBadgeColor}`}
             >
               <Sparkles className="w-3 h-3 animate-pulse" />
               <span className="tracking-wide">{categoryConfig.shloka}</span>
-            </div>
+            </div>}
 
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold tracking-tight text-cream-50 leading-tight">
-              {categoryConfig.hindiTitle}
+            <h1 className={`font-serif font-bold tracking-tight leading-tight ${resolvedCategory === "veda" ? "text-charcoal-900 text-lg sm:text-xl" : "text-cream-50 text-xl sm:text-2xl lg:text-3xl"}`}>
+              {resolvedCategory === "veda" ? "Vedas" : categoryConfig.hindiTitle}
             </h1>
 
-            <p className="text-xs text-cream-200/90 leading-relaxed font-devanagari max-w-xl">
+            {resolvedCategory !== "veda" && <p className="text-xs text-cream-200/90 leading-relaxed font-devanagari max-w-xl">
               {categoryConfig.description}
-            </p>
+            </p>}
 
             {/* Quick Hero Highlights */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-amber-200/80">
+            {resolvedCategory !== "veda" && <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-amber-200/80">
               <span className="inline-flex items-center gap-1 bg-black/30 px-2 py-0.5 rounded-md border border-white/10">
                 <ShieldCheck className="w-3 h-3 text-amber-400" />
                 <span>Authentic Padapatha &amp; Scriptural References</span>
@@ -817,24 +824,24 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                 <Layers className="w-3 h-3 text-amber-400" />
                 <span>Hierarchical Structure Tree</span>
               </span>
-            </div>
+            </div>}
           </div>
 
           {/* Banner Action Buttons */}
-          <div className="flex flex-wrap sm:flex-nowrap lg:flex-col gap-2 shrink-0">
-            <button
+          <div className={`flex flex-wrap gap-2 shrink-0 ${resolvedCategory === "veda" ? "items-center" : "sm:flex-nowrap lg:flex-col"}`}>
+            {resolvedCategory !== "veda" && <button
               type="button"
               onClick={() => setSeedConfirm(true)}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-saffron-500 hover:from-amber-400 hover:to-saffron-400 text-charcoal-900 font-bold text-xs shadow-2xs transition-all hover:scale-[1.01] cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-charcoal-900" />
               <span>Seed Default Data</span>
-            </button>
+            </button>}
 
             <div className="flex items-center gap-2 w-full">
               <Link
                 to="/admin/library/mantras"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 backdrop-blur-sm transition-all"
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${resolvedCategory === "veda" ? "bg-white text-charcoal-800 hover:bg-amber-50 border-cream-300" : "bg-white/10 hover:bg-white/20 text-white border-white/15 backdrop-blur-sm"}`}
               >
                 <Scroll className="w-3 h-3 text-amber-300" />
                 <span>Mantras &amp; Shlokas</span>
@@ -842,7 +849,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
 
               <Link
                 to={newPageRoute}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600/80 hover:bg-amber-600 text-white text-xs font-bold border border-amber-400/30 transition-all"
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${resolvedCategory === "veda" ? "bg-saffron-600 hover:bg-saffron-700 text-white border-saffron-700" : "bg-amber-600/80 hover:bg-amber-600 text-white border-amber-400/30"}`}
               >
                 <Plus className="w-3 h-3" />
                 <span>{categoryConfig.newItemLabel}</span>
@@ -853,7 +860,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
       </div>
 
       {/* Compact Stats Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-2xs hover:shadow-xs hover:border-saffron-300 transition-all duration-200 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5">
@@ -917,26 +924,6 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
           </div>
         </div>
 
-        <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-2xs hover:shadow-xs hover:border-purple-300 transition-all duration-200 flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-charcoal-500 truncate">
-                Language &amp; Meaning Support
-              </span>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg sm:text-xl font-extrabold text-charcoal-900 tracking-tight leading-none">
-                3 Languages
-              </span>
-              <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded text-[9.5px] font-semibold border bg-purple-50 text-purple-700 border-purple-200/80">
-                Sanskrit • Hindi • EN
-              </span>
-            </div>
-          </div>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 bg-purple-50 text-purple-600 border border-purple-200/60">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </div>
-        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -956,7 +943,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
           <span className="text-[11px] text-charcoal-500 font-medium hidden md:inline">
             Showing: <strong>{filteredVedas.length}</strong> scriptures
           </span>
-          <button
+          {resolvedCategory !== "veda" && <button
             type="button"
             onClick={fetchVedas}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cream-50 hover:bg-cream-100 text-charcoal-700 text-xs font-semibold border border-cream-200 transition-colors"
@@ -964,7 +951,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
           >
             <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -996,14 +983,14 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
               {categoryConfig.emptyDesc}
             </p>
           </div>
-          <button
+          {resolvedCategory !== "veda" && <button
             type="button"
             onClick={() => setSeedConfirm(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-saffron-600 to-amber-600 hover:from-saffron-500 hover:to-amber-500 text-white text-xs font-bold shadow-2xs transition-all"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Seed Default Data</span>
-          </button>
+          </button>}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3">
@@ -1013,7 +1000,6 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
             const nodeCount = getVedaNodeCount(veda);
             const mantraCount = getVedaMantraCount(veda);
             const priestDisplay = veda.priest || theme.priestName;
-
             return (
               <div
                 key={veda.id}
@@ -1072,16 +1058,12 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                       )}
                     </div>
 
-                    {/* Subtitle Quote */}
-                    <div className="px-2 py-0.5 rounded-lg bg-cream-50/80 border border-cream-200/60 text-[9.5px] text-charcoal-600 italic flex items-center gap-1.5">
-                      <span className="w-1 h-1 rounded-full bg-amber-500 shrink-0" />
-                      <span className="truncate">{theme.quote}</span>
-                    </div>
-
                     {/* Intro / Description */}
-                    <p className="text-[10.5px] text-charcoal-500 line-clamp-2 leading-relaxed">
-                      {veda.intro || veda.desc || veda.overviewText || "Authentic Sanatana Vedic scripture collection."}
-                    </p>
+                    {(veda.intro || veda.desc || veda.overviewText) && (
+                      <p className="text-[10.5px] text-charcoal-500 line-clamp-2 leading-relaxed">
+                        {veda.intro || veda.desc || veda.overviewText}
+                      </p>
+                    )}
 
                     {/* Visual Metric Chips */}
                     <div className="grid grid-cols-2 gap-1.5 pt-0.5">
@@ -1108,10 +1090,6 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                       </div>
                     </div>
 
-                    {/* Structure Stat summary */}
-                    <div className="text-[9.5px] text-charcoal-500 truncate bg-cream-50/50 px-1.5 py-0.5 rounded border border-cream-100/80">
-                      {veda.stats || "Authentic Samhita & Scripture"}
-                    </div>
                   </div>
                 </div>
 
@@ -1137,6 +1115,15 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                       <Scroll className="w-3 h-3 text-saffron-600" />
                       <span>Mantras ({mantraCount})</span>
                     </Link>
+                    {resolvedCategory === "veda" && (
+                      <Link
+                        to={`/admin/library/mantras/upload-sukta?vedaId=${encodeURIComponent(veda.id)}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-amber-50 text-charcoal-700 text-[10.5px] font-semibold border border-amber-200 transition-colors shadow-2xs"
+                        title="Bulk upload all mantras from one Sukta or chapter"
+                      >
+                        <span>Upload Sukta</span>
+                      </Link>
+                    )}
                   </div>
 
                   {/* Edit and Delete Actions */}
@@ -1185,6 +1172,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
         onConfirm={handleSeedDefaultData}
         onCancel={() => setSeedConfirm(false)}
       />
+
     </div>
   );
 };

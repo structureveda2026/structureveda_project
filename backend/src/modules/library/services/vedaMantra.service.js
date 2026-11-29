@@ -21,11 +21,32 @@ export class VedaMantraService {
     if (!id) return null;
 
     try {
-      const mantra = await VedaMantra.findOne({
+      let mantra = await VedaMantra.findOne({
         where: {
           [Op.or]: [{ id }, { slug: id }],
         },
       });
+
+      // Older reader links identify an individual verse (for example,
+      // rv-1-1-1), while a complete Sukta is stored as one grouped record.
+      // Resolve those links through the verse reference inside that record.
+      if (!mantra) {
+        const legacyId = String(id).match(/^(rv|yv|sv|av)-(\d+(?:-\d+){1,3})$/i);
+        if (legacyId) {
+          const vedaId = ({ rv: "rigveda", yv: "yajurveda", sv: "samaveda", av: "atharvaveda" })[legacyId[1].toLowerCase()];
+          const reference = legacyId[2].replace(/-/g, ".");
+          mantra = await VedaMantra.findOne({
+            where: {
+              vedaId,
+              status: "ACTIVE",
+              [Op.or]: [
+                { mantraNumber: reference },
+                { verses: { [Op.contains]: [{ mantraNumber: reference }] } },
+              ],
+            },
+          });
+        }
+      }
 
       if (!mantra) return null;
 

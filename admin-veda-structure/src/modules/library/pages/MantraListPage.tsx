@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Scroll,
-  Plus,
   Search,
   Upload,
   RefreshCw,
@@ -24,7 +23,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { useToast } from "@/context/ToastContext";
 import type { VedaMantra } from "../types/veda.types";
 import VedaMantraAdminService from "../services/vedaMantra.service";
-import BulkMantraModal from "../components/BulkMantraModal";
+import VedaHierarchySelect from "../components/VedaHierarchySelect";
 
 const VEDA_PILLS = [
   { id: "all", label: "All Vedas", enLabel: "All Vedas" },
@@ -36,6 +35,7 @@ const VEDA_PILLS = [
 
 export const MantraListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { showToast } = useToast();
 
   const [mantras, setMantras] = useState<VedaMantra[]>([]);
@@ -54,10 +54,18 @@ export const MantraListPage: React.FC = () => {
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [vedaFilter, setVedaFilter] = useState(searchParams.get("vedaId") || "all");
   const [nodeFilter, setNodeFilter] = useState(searchParams.get("nodeId") || "");
+  const [hierarchyReset, setHierarchyReset] = useState(0);
   const [sectionRef] = useState(searchParams.get("sectionRef") || "");
   const [deleteTarget, setDeleteTarget] = useState<VedaMantra | null>(null);
-  const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get("upload") !== "sukta") return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("upload");
+    const query = nextParams.toString();
+    navigate(`/admin/library/mantras/upload-sukta${query ? `?${query}` : ""}`, { replace: true });
+  }, [navigate, searchParams]);
 
   // Update query params when key filters change
   const updateQueryParams = useCallback(
@@ -176,22 +184,19 @@ export const MantraListPage: React.FC = () => {
         subtitle="Manage original Sanskrit mantras, Svara chanting, Padapatha, and 3-language meanings across all four Vedas"
         actions={
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setBulkModalOpen(true)}
+            <Link
+              to={`/admin/library/mantras/upload-sukta?${new URLSearchParams({
+                ...(vedaFilter !== "all" ? { vedaId: vedaFilter } : {}),
+                ...(nodeFilter ? { nodeId: nodeFilter } : {}),
+                ...(sectionRef ? { sectionRef } : {}),
+              }).toString()}`}
+              title="Bulk upload a complete Sukta or chapter"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300 transition-all shadow-2xs cursor-pointer hover:border-amber-400"
             >
               <Upload className="w-3 h-3 text-amber-700" />
-              <span>Bulk JSON</span>
-            </button>
-
-            <Link
-              to={`/admin/library/mantras/new?vedaId=${encodeURIComponent(vedaFilter !== "all" ? vedaFilter : "rigveda")}${nodeFilter ? `&nodeId=${encodeURIComponent(nodeFilter)}` : ""}${sectionRef ? `&sectionRef=${encodeURIComponent(sectionRef)}` : ""}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-saffron-600 to-saffron-500 hover:from-saffron-700 hover:to-saffron-600 text-white text-xs font-bold shadow-2xs transition-all"
-            >
-              <Plus className="w-3 h-3" />
-              <span>New Mantra</span>
+              <span>Upload Sukta</span>
             </Link>
+
           </div>
         }
       />
@@ -295,6 +300,8 @@ export const MantraListPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setVedaFilter(tab.id);
+                    setNodeFilter("");
+                    setHierarchyReset((key) => key + 1);
                     setPage(1);
                   }}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
@@ -385,6 +392,7 @@ export const MantraListPage: React.FC = () => {
                 setSearch("");
                 setVedaFilter("all");
                 setNodeFilter("");
+                setHierarchyReset((key) => key + 1);
                 setPage(1);
                 fetchMantras("");
               }}
@@ -395,6 +403,21 @@ export const MantraListPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {vedaFilter !== "all" && (
+          <div className="border-t border-cream-200 pt-2.5">
+            <VedaHierarchySelect
+              key={`${vedaFilter}-${hierarchyReset}`}
+              vedaId={vedaFilter}
+              value={nodeFilter}
+              label="Browse by Veda division"
+              onChange={(nextNodeId) => {
+                setNodeFilter(nextNodeId);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
 
         {/* Node Filter alert if active */}
         {nodeFilter && (
@@ -409,6 +432,7 @@ export const MantraListPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setNodeFilter("");
+                setHierarchyReset((key) => key + 1);
                 setPage(1);
               }}
               className="text-[10px] underline font-bold text-amber-800 hover:text-amber-950 cursor-pointer"
@@ -428,7 +452,7 @@ export const MantraListPage: React.FC = () => {
               <thead className="bg-[#FAF6F0] border-b border-cream-200 text-charcoal-700 font-bold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-2.5 px-3">Mantra No. &amp; ID</th>
-                  <th className="py-2.5 px-3">Veda &amp; Shakha</th>
+                  <th className="py-2.5 px-3">Veda</th>
                   <th className="py-2.5 px-3 min-w-[240px]">Sanskrit Mantra (Svara)</th>
                   <th className="py-2.5 px-3">Rishi • Deity • Meter</th>
                   <th className="py-2.5 px-3">Languages</th>
@@ -454,7 +478,7 @@ export const MantraListPage: React.FC = () => {
                         </div>
                         <p className="font-bold text-charcoal-700 text-xs">No mantras found</p>
                         <p className="text-[11px] text-charcoal-400 text-center">
-                          No results matched your search or filter. Click &quot;New Mantra&quot; or &quot;Bulk JSON&quot; to add content.
+                          No results matched your search or filter. Use Upload Sukta to import a complete Sukta.
                         </p>
                       </div>
                     </td>
@@ -476,24 +500,13 @@ export const MantraListPage: React.FC = () => {
                           </div>
                         </td>
 
-                        {/* 2. Veda & Shakha tags */}
+                        {/* 2. Veda tag */}
                         <td className="py-2.5 px-3 align-top max-w-[180px]">
                           <div className="space-y-0.5">
                             <span
                               className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold border ${vedaBadge.bg}`}
                             >
                               {vedaBadge.name}
-                            </span>
-                            <span className="text-xs font-semibold text-charcoal-900 block truncate">
-                              {m.textName}
-                            </span>
-                            {m.shakha && (
-                              <span className="text-[10px] text-charcoal-500 block truncate">
-                                {m.shakha}
-                              </span>
-                            )}
-                            <span className="text-[9px] text-charcoal-400 block truncate font-mono">
-                              {m.sectionRef}
                             </span>
                           </div>
                         </td>
@@ -616,7 +629,7 @@ export const MantraListPage: React.FC = () => {
                             <Link
                               to={`/admin/library/mantras/${m.id}/edit`}
                               className="p-1 text-charcoal-500 hover:text-saffron-700 rounded-md hover:bg-cream-100 transition-colors"
-                              title="Edit"
+                              title={Array.isArray(m.verses) && m.verses.length > 1 ? "Edit complete Sukta" : "Edit mantra"}
                             >
                               <Edit className="w-3.5 h-3.5" />
                             </Link>
@@ -691,14 +704,6 @@ export const MantraListPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-charcoal-900 truncate">
-                          {m.textName}
-                        </span>
-                        <span className="text-[10px] text-charcoal-500 truncate ml-1.5 font-mono">
-                          {m.sectionRef}
-                        </span>
-                      </div>
                     </div>
 
                     {/* Central Sacred Sanskrit Card */}
@@ -801,7 +806,7 @@ export const MantraListPage: React.FC = () => {
                         <Link
                           to={`/admin/library/mantras/${m.id}/edit`}
                           className="p-1 text-charcoal-500 hover:text-saffron-700 rounded-md hover:bg-cream-100 transition-colors"
-                          title="Edit"
+                          title={Array.isArray(m.verses) && m.verses.length > 1 ? "Edit complete Sukta" : "Edit mantra"}
                         >
                           <Edit className="w-3 h-3" />
                         </Link>
@@ -833,17 +838,6 @@ export const MantraListPage: React.FC = () => {
           )}
         </div>
       )}
-
-      {/* Bulk Upload Modal */}
-      <BulkMantraModal
-        isOpen={bulkModalOpen}
-        onClose={() => setBulkModalOpen(false)}
-        onSuccess={() => {
-          fetchMantras();
-          showToast("Bulk mantras uploaded successfully!", "success");
-        }}
-        defaultVedaId={vedaFilter !== "all" ? vedaFilter : "rigveda"}
-      />
 
       {/* Delete Confirmation */}
       <ConfirmDialog

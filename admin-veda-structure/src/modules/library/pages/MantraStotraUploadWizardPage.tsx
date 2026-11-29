@@ -38,7 +38,6 @@ import {
   MantraStotraStatus,
   MantraStotraType,
   MantraStotraVerse,
-  MantraStotraVidhi,
 } from "../types/mantraStotra.types";
 
 function slugifyText(input: string): string {
@@ -67,16 +66,6 @@ const EMPTY_CANON_ANGA: MantraStotraCanonAnga = {
   beejam: "",
   shakti: "",
   keelakam: "",
-};
-
-const EMPTY_VIDHI: MantraStotraVidhi = {
-  bestDay: "",
-  muhurat: "",
-  direction: "",
-  asana: "",
-  mala: "",
-  sankhya: "108",
-  samagri: "",
 };
 
 export default function MantraStotraUploadWizardPage() {
@@ -124,13 +113,11 @@ export default function MantraStotraUploadWizardPage() {
   const [subtitleHi, setSubtitleHi] = useState("");
   const [deity, setDeity] = useState("");
   const [deityHi, setDeityHi] = useState("");
-  const [sourceRef, setSourceRef] = useState("");
   const [sanskrit, setSanskrit] = useState("");
   const [transliteration, setTransliteration] = useState("");
   const [hindiTranslation, setHindiTranslation] = useState("");
   const [englishTranslation, setEnglishTranslation] = useState("");
   const [hinglishTranslation, setHinglishTranslation] = useState("");
-  const [count, setCount] = useState("108 Chants (1 Mala)");
   const [astrologicalRemedy, setAstrologicalRemedy] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const [featuredImage, setFeaturedImage] = useState("");
@@ -138,7 +125,6 @@ export default function MantraStotraUploadWizardPage() {
   const [isFeatured, setIsFeatured] = useState(false);
   const [status, setStatus] = useState<MantraStotraStatus>("ACTIVE");
 
-  const [vidhi, setVidhi] = useState<MantraStotraVidhi>({ ...EMPTY_VIDHI });
   const [canonAnga, setCanonAnga] = useState<MantraStotraCanonAnga>({
     ...EMPTY_CANON_ANGA,
   });
@@ -146,7 +132,7 @@ export default function MantraStotraUploadWizardPage() {
     { category: "Spiritual", textHi: "", textEn: "" },
   ]);
   const [verses, setVerses] = useState<MantraStotraVerse[]>([]);
-  const sanskritEditorRef = useRef<HTMLDivElement>(null);
+  const sanskritEditorRef = useRef<HTMLDivElement | null>(null);
   const isEditorFocusedRef = useRef(false);
 
   const setEditorRef = useCallback(
@@ -380,30 +366,18 @@ export default function MantraStotraUploadWizardPage() {
         setSubtitleHi(item.subtitleHi || "");
         setDeity(item.deity || "");
         setDeityHi(item.deityHi || "");
-        setSourceRef(item.sourceRef || "");
-        const loadedSanskrit = item.sanskrit || item.keyVerse?.sanskrit || "";
+        const loadedSanskrit = item.sanskrit || "";
         setSanskrit(loadedSanskrit);
         setTransliteration(item.transliteration || "");
         setHindiTranslation(item.hindiTranslation || "");
         setEnglishTranslation(item.englishTranslation || "");
         setHinglishTranslation(item.hinglishTranslation || "");
-        setCount(item.count || item.vidhi?.sankhya || "108 Chants (1 Mala)");
         setAstrologicalRemedy(item.astrologicalRemedy || "");
         setAudioUrl(item.audioUrl || "");
         setFeaturedImage(item.featuredImage || "");
         setTagsInput(Array.isArray(item.tags) ? item.tags.join(", ") : "");
         setIsFeatured(Boolean(item.isFeatured));
         setStatus(item.status || "ACTIVE");
-
-        setVidhi({
-          bestDay: item.vidhi?.bestDay || "",
-          muhurat: item.vidhi?.muhurat || "",
-          direction: item.vidhi?.direction || "",
-          asana: item.vidhi?.asana || "",
-          mala: item.vidhi?.mala || "",
-          sankhya: item.vidhi?.sankhya || "108",
-          samagri: item.vidhi?.samagri || "",
-        });
 
         const loadedCanon: MantraStotraCanonAnga = {
           rishi: item.canonAnga?.rishi || item.rishi || "",
@@ -554,20 +528,17 @@ export default function MantraStotraUploadWizardPage() {
     setSlugEdited(false);
     setSubtitle("");
     setSubtitleHi("");
-    setSourceRef("");
     setSanskrit("");
     setTransliteration("");
     setHindiTranslation("");
     setEnglishTranslation("");
     setHinglishTranslation("");
-    setCount("108 Chants (1 Mala)");
     setAstrologicalRemedy("");
     setAudioUrl("");
     setFeaturedImage("");
     setTagsInput("");
     setIsFeatured(false);
     setStatus("ACTIVE");
-    setVidhi({ ...EMPTY_VIDHI });
     setCanonAnga({ ...EMPTY_CANON_ANGA });
     setBenefits([{ category: "Spiritual", textHi: "", textEn: "" }]);
     setVerses([]);
@@ -608,8 +579,6 @@ export default function MantraStotraUploadWizardPage() {
       .filter(Boolean);
 
     const hasCanon = Object.values(canonAnga).some((v) => Boolean(v?.trim()));
-    const hasVidhi = Object.values(vidhi).some((v) => Boolean(v?.trim()));
-
     const payload: Partial<LibraryMantraStotra> = {
       type: contentType as MantraStotraType,
       categorySlug: contentType as MantraStotraType,
@@ -626,7 +595,6 @@ export default function MantraStotraUploadWizardPage() {
       slug: finalSlug,
       subtitle: subtitle.trim() || undefined,
       subtitleHi: subtitleHi.trim() || undefined,
-      sourceRef: sourceRef.trim() || undefined,
       featuredImage: featuredImage.trim() || undefined,
       sanskrit: sanskrit.trim(),
       transliteration: isEditMode
@@ -635,7 +603,6 @@ export default function MantraStotraUploadWizardPage() {
       hindiTranslation: hindiTranslation.trim() || undefined,
       englishTranslation: englishTranslation.trim() || undefined,
       hinglishTranslation: hinglishTranslation.trim() || undefined,
-      count: count.trim() || undefined,
       rishi: canonAnga.rishi?.trim() || undefined,
       chhandas: canonAnga.chhandas?.trim() || undefined,
       astrologicalRemedy: astrologicalRemedy.trim() || undefined,
@@ -646,7 +613,6 @@ export default function MantraStotraUploadWizardPage() {
       benefits: cleanedBenefits,
       verses: cleanedVerses,
       canonAnga: hasCanon ? canonAnga : undefined,
-      vidhi: hasVidhi ? vidhi : undefined,
     };
 
     setIsSaving(true);
@@ -857,34 +823,6 @@ export default function MantraStotraUploadWizardPage() {
               </div>
 
               <div>
-                <label className="label-field">
-                  Web Address (Slug) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={slug}
-                  onChange={(e) => {
-                    setSlugEdited(true);
-                    setSlug(slugifyText(e.target.value));
-                  }}
-                  placeholder="e.g. shri-shiva-mantra"
-                  className="input-field font-mono text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="label-field">Where is this from? (Optional)</label>
-                <input
-                  type="text"
-                  value={sourceRef}
-                  onChange={(e) => setSourceRef(e.target.value)}
-                  placeholder="e.g. Rigveda 1.1.1 / Traditional"
-                  className="input-field"
-                />
-              </div>
-
-              <div>
                 <label className="label-field">Short Description (English)</label>
                 <input
                   type="text"
@@ -1076,117 +1014,48 @@ export default function MantraStotraUploadWizardPage() {
             </div>
           </div>
 
-          {/* Vidhi & Recommended Count */}
-          <div className="bg-white rounded-2xl border border-cream-200 p-6 space-y-4 shadow-2xs">
-            <h2 className="text-base font-bold text-charcoal-900 border-b border-cream-100 pb-3">
-              Vidhi &amp; Recommended Chanting Count
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <div>
-                <label className="label-field">Recommended Count Summary</label>
-                <input
-                  type="text"
-                  value={count}
-                  onChange={(e) => setCount(e.target.value)}
-                  placeholder="e.g. 108 Chants (1 Mala)"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Count (Sankhya)</label>
-                <input
-                  type="text"
-                  value={vidhi.sankhya || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, sankhya: e.target.value }))
-                  }
-                  placeholder="e.g. 108"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Best Day</label>
-                <input
-                  type="text"
-                  value={vidhi.bestDay || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, bestDay: e.target.value }))
-                  }
-                  placeholder="e.g. Monday / Pradosh"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Muhurat</label>
-                <input
-                  type="text"
-                  value={vidhi.muhurat || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, muhurat: e.target.value }))
-                  }
-                  placeholder="e.g. Brahma Muhurat"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Facing Direction</label>
-                <input
-                  type="text"
-                  value={vidhi.direction || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, direction: e.target.value }))
-                  }
-                  placeholder="e.g. East / North"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Asana</label>
-                <input
-                  type="text"
-                  value={vidhi.asana || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, asana: e.target.value }))
-                  }
-                  placeholder="e.g. Kusha Asana"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Mala</label>
-                <input
-                  type="text"
-                  value={vidhi.mala || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, mala: e.target.value }))
-                  }
-                  placeholder="e.g. Rudraksha / Tulsi"
-                  className="input-field text-xs"
-                />
-              </div>
-              <div>
-                <label className="label-field">Samagri</label>
-                <input
-                  type="text"
-                  value={vidhi.samagri || ""}
-                  onChange={(e) =>
-                    setVidhi((prev) => ({ ...prev, samagri: e.target.value }))
-                  }
-                  placeholder="e.g. Bilva leaves, Deepam"
-                  className="input-field text-xs"
-                />
-              </div>
-            </div>
-          </div>
-
           {/* Media, Metadata & Publishing */}
           <div className="bg-white rounded-2xl border border-cream-200 p-6 space-y-5 shadow-2xs">
             <h2 className="text-base font-bold text-charcoal-900 border-b border-cream-100 pb-3">
               Media, Tags &amp; Publishing Settings
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="label-field">
+                  Web Address (Slug) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={slug}
+                  onChange={(e) => {
+                    setSlugEdited(true);
+                    setSlug(slugifyText(e.target.value));
+                  }}
+                  placeholder="e.g. shri-shiva-mantra"
+                  className="input-field font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label className="label-field">
+                  Astrological Remedy / Context
+                </label>
+                <input
+                  type="text"
+                  value={astrologicalRemedy}
+                  onChange={(e) => setAstrologicalRemedy(e.target.value)}
+                  placeholder="e.g. Pacifies Mars and Saturn afflictions"
+                  className="input-field text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="pt-1 border-t border-cream-100">
+              <p className="text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-3 mt-4">
+                Media
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               <div>
                 <label className="label-field">
                   Optional Content Image Upload
@@ -1203,7 +1072,7 @@ export default function MantraStotraUploadWizardPage() {
                     <img
                       src={resolveMediaUrl(featuredImage)}
                       alt="Content preview"
-                      className="w-full h-36 object-cover"
+                      className="w-full h-28 object-cover"
                     />
                     <div className="p-2 bg-white border-t border-cream-100 flex items-center justify-between text-xs">
                       <span className="truncate pr-2 font-mono text-charcoal-500">
@@ -1251,22 +1120,15 @@ export default function MantraStotraUploadWizardPage() {
                     className="input-field text-xs"
                   />
                 </div>
-                <div>
-                  <label className="label-field">
-                    Astrological Remedy / Context
-                  </label>
-                  <input
-                    type="text"
-                    value={astrologicalRemedy}
-                    onChange={(e) => setAstrologicalRemedy(e.target.value)}
-                    placeholder="e.g. Pacifies Mars and Saturn afflictions"
-                    className="input-field text-xs"
-                  />
-                </div>
+              </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div className="pt-1 border-t border-cream-100">
+              <p className="text-xs font-bold uppercase tracking-wider text-charcoal-500 mb-3 mt-4">
+                Tags &amp; Publishing
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
                 <label className="label-field">Tags (comma-separated)</label>
                 <input
@@ -1293,7 +1155,7 @@ export default function MantraStotraUploadWizardPage() {
                 </select>
               </div>
 
-              <div className="pt-5">
+              <div className="min-h-[42px] flex items-center px-3 rounded-lg border border-cream-200 bg-cream-50/50">
                 <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-charcoal-800">
                   <input
                     type="checkbox"
@@ -1303,6 +1165,7 @@ export default function MantraStotraUploadWizardPage() {
                   />
                   <span>Feature on Library Highlights</span>
                 </label>
+              </div>
               </div>
             </div>
           </div>
