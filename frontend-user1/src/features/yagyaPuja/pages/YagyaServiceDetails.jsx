@@ -15,6 +15,7 @@ import yagyaCatalogueService, {
   getYagyaFallbackImage,
 } from "../../../services/yagyaCatalogueService";
 import YagyaServiceCard from "../components/YagyaServiceCard";
+import RitualRichTextDescription from "../components/RitualRichTextDescription";
 import PublicSEO from "../../../components/common/PublicSEO";
 
 export default function YagyaServiceDetails() {
@@ -398,9 +399,9 @@ export default function YagyaServiceDetails() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
               </div>
 
-              <p className="text-[15px] leading-relaxed text-[#5c4d3c] whitespace-pre-line">
-                {service.fullDescription || service.description || service.shortDescription}
-              </p>
+              <RitualRichTextDescription
+                content={service.fullDescription || service.description || service.shortDescription}
+              />
 
               {/* Significance Points */}
               {Array.isArray(service.significance) && service.significance.length > 0 && (

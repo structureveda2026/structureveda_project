@@ -32,11 +32,12 @@ const PujaCatalogueListing = () => {
       {/* 1. HERO SECTION */}
       <PujaServiceListingHero />
 
+      {/* 3. PUJA CATEGORIES SHOWCASE (PRIMARY DISCOVERY LAYER - MAX 6 CARDS, NO PAGINATION) */}
+      <PujaCategoryDiscovery limit={6} showViewAll={true} />
+
       {/* 2. EVERY PUJA BEGINS WITH A SANKALPA */}
       <PujaSankalpaProcess />
 
-      {/* 3. PUJA CATEGORIES SHOWCASE (PRIMARY DISCOVERY LAYER - MAX 6 CARDS, NO PAGINATION) */}
-      <PujaCategoryDiscovery limit={6} showViewAll={true} />
 
       {/* 4. PUJA DURATION */}
       <PujaDurationSection />

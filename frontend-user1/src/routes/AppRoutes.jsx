@@ -84,6 +84,8 @@ const AppRoutes = () => {
       <Route element={<YagyaPujaLayout />}>
         <Route path="/yagya-puja" element={<YagyaPujaLanding />} />
         <Route path="/yagya-puja/puja" element={<PujaCatalogueListing />} />
+        <Route path="/yagya-puja/puja/upcoming" element={<PujaListing />} />
+        <Route path="/yagya-puja/puja/upcoming/all" element={<UpcomingPujaAll />} />
         <Route path="/yagya-puja/puja/all" element={<PujaAllCatalogueListing />} />
         <Route path="/yagya-puja/puja/category/:categorySlug" element={<PujaCategoryListing />} />
         <Route path="/yagya-puja/puja/:slug" element={<PujaServiceDetails />} />
@@ -147,10 +149,10 @@ const AppRoutes = () => {
 
         <Route path="/book-consultation" element={<Consultation />} />
 
-        {/* Upcoming Puja Events */}
-        <Route path="/puja" element={<PujaListing />} />
-        <Route path="/puja/upcoming" element={<PujaListing />} />
-        <Route path="/puja/upcoming/all" element={<UpcomingPujaAll />} />
+        {/* Upcoming Puja Events (Backward-compatible redirects into YagyaPujaLayout) */}
+        <Route path="/puja" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />
+        <Route path="/puja/upcoming" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />
+        <Route path="/puja/upcoming/all" element={<Navigate to="/yagya-puja/puja/upcoming/all" replace />} />
         <Route path="/puja/:slug" element={<PujaDetails />} />
 
         {/* Vedic Yagyas */}

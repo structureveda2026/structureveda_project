@@ -44,16 +44,14 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
   }
 
   return (
-    <section id="puja-categories-showcase" className="relative border-b border-[#ebdcc4] bg-[#fffcf7] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <section
+      id="puja-categories-showcase"
+      className="relative border-b border-[#ebdcc4] bg-[#fffcf7] px-5 pt-10 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-12 lg:pt-14 lg:pb-20"
+    >
       <div className="mx-auto max-w-[1240px]">
         {/* ── Section Header ── */}
-        <div className="mb-12 text-center lg:mb-14">
-          <div className="inline-flex items-center gap-2 border-b border-[#c77722]/40 pb-1.5">
-            <Sparkles size={11} className="text-[#c77722]" />
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
-              Sacred Traditions
-            </span>
-          </div>
+        <div className="mb-3 text-center lg:mb-6">
+
 
           <h2 className="mt-4 font-serif text-[30px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
             Explore by <span className="text-[#c77722]">Puja Category</span>
@@ -71,26 +69,6 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
             <span className="text-[13px]">✦</span>
             <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
           </div>
-        </div>
-
-        {/* ── Counter Bar ── */}
-        <div className="mb-7 flex items-center justify-between text-[13px] text-[#75695c]">
-          <span>
-            Showing{" "}
-            <strong className="font-bold text-[15px] text-[#2b241d]">
-              {loading ? "..." : displayedCategories.length}
-            </strong>{" "}
-            of{" "}
-            <strong className="font-bold text-[15px] text-[#2b241d]">
-              {loading ? "..." : categories.length}
-            </strong>{" "}
-            Sacred Vedic Puja Categories
-            {hasMore && (
-              <span className="ml-2 font-medium text-[#8c7e6e]">
-                (Previewing first 6)
-              </span>
-            )}
-          </span>
         </div>
 
         {/* ── Categories Grid (3 Columns on Desktop, 2 on Tablet, 1 on Mobile) ── */}

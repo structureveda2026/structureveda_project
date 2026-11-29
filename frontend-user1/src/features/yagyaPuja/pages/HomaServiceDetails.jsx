@@ -26,6 +26,7 @@ import homaCatalogueService, {
 } from "../../../services/homaCatalogueService";
 import HomaServiceCard from "../components/HomaServiceCard";
 import HomaSamagriSection from "../components/HomaSamagriSection";
+import RitualRichTextDescription from "../components/RitualRichTextDescription";
 import PublicSEO from "../../../components/common/PublicSEO";
 import cardYagyaFireImg from "../../../assets/images/library/cards/card-yagya-fire.jpg";
 
@@ -429,9 +430,10 @@ export default function HomaServiceDetails() {
                 )}
 
                 {/* 4. Short Service Description (2-3 lines) */}
-                <p className="text-[13.5px] sm:text-[14px] text-[#5C4E3F] leading-relaxed line-clamp-3 mb-4">
-                  {service.description || service.shortDescription}
-                </p>
+                <RitualRichTextDescription
+                  content={service.description || service.shortDescription}
+                  className="text-[13.5px]! sm:text-[14px]! leading-relaxed! line-clamp-3 mb-4"
+                />
 
                 {/* 5. Kashi and Remote Availability Indicators */}
                 <div className="flex flex-wrap items-center gap-2 mb-4">

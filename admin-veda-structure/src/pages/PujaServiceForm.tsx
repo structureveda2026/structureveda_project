@@ -516,8 +516,10 @@ export default function PujaServiceForm() {
   };
 
   // Form submission
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault?.();
+    if (submitting) return;
+
     const newErrors: Record<string, string> = {};
 
     if (!form.name.trim()) newErrors.name = "Puja service name is required.";
@@ -550,43 +552,52 @@ export default function PujaServiceForm() {
     setSubmitting(true);
     setErrors({});
 
-    const payload: PujaServicePayload = {
-      name: form.name.trim(),
-      slug: form.slug.trim(),
-      deity: form.deity.trim(),
-      startingPrice: priceNum,
-      availableMode: form.availableMode,
-      purposeId: form.purposeId,
-      categoryId: form.categoryId ? form.categoryId : null,
-      eyebrow: form.eyebrow.trim() || null,
-      tagline: form.tagline.trim() || null,
-      shortDescription: form.shortDescription.trim() || null,
-      fullDescription: form.fullDescription.trim() || null,
-      purposeSummary: form.purposeSummary.trim() || null,
-      availableDurations: form.availableDurations.map((d) => d.trim()).filter(Boolean),
-      duration: form.duration.trim() || null,
-      durationHours: hoursParsed,
-      locationType: form.locationType,
-      location: form.location.trim() || null,
-      isKashiAvailable: form.isKashiAvailable,
-      isFeatured: form.isFeatured,
-      isActive: form.isActive,
-      bannerImage: form.bannerImage || null,
-      galleryImages: form.galleryImages,
-      whatsIncluded: form.whatsIncluded.map((s) => s.trim()).filter(Boolean),
-      whyPerform: form.whyPerform.map((s) => s.trim()).filter(Boolean),
-      significance: form.significance.map((s) => s.trim()).filter(Boolean),
-      procedureSteps: form.procedureSteps.map((s) => s.trim()).filter(Boolean),
-      faqs: form.faqs
-        .map((f) => ({
-          question: (f.question || f.q || "").trim(),
-          answer: (f.answer || f.a || "").trim(),
-        }))
-        .filter((f) => f.question && f.answer),
-      seo: form.seo,
-    };
+    const sanitizeListField = (items: any[]) =>
+      (Array.isArray(items) ? items : [])
+        .map((item) => {
+          if (typeof item === "string") return item.trim();
+          if (item && typeof item === "object") return item;
+          return "";
+        })
+        .filter((item) => (typeof item === "string" ? item.length > 0 : Boolean(item)));
 
     try {
+      const payload: PujaServicePayload = {
+        name: form.name.trim(),
+        slug: form.slug.trim(),
+        deity: form.deity.trim(),
+        startingPrice: priceNum,
+        availableMode: form.availableMode,
+        purposeId: form.purposeId,
+        categoryId: form.categoryId ? form.categoryId : null,
+        eyebrow: form.eyebrow.trim() || null,
+        tagline: form.tagline.trim() || null,
+        shortDescription: form.shortDescription.trim() || null,
+        fullDescription: form.fullDescription.trim() || null,
+        purposeSummary: form.purposeSummary.trim() || null,
+        availableDurations: sanitizeListField(form.availableDurations),
+        duration: form.duration.trim() || null,
+        durationHours: hoursParsed,
+        locationType: form.locationType,
+        location: form.location.trim() || null,
+        isKashiAvailable: form.isKashiAvailable,
+        isFeatured: form.isFeatured,
+        isActive: form.isActive,
+        bannerImage: form.bannerImage || null,
+        galleryImages: form.galleryImages,
+        whatsIncluded: sanitizeListField(form.whatsIncluded),
+        whyPerform: sanitizeListField(form.whyPerform),
+        significance: sanitizeListField(form.significance),
+        procedureSteps: sanitizeListField(form.procedureSteps),
+        faqs: form.faqs
+          .map((f) => ({
+            question: (f.question || f.q || "").trim(),
+            answer: (f.answer || f.a || "").trim(),
+          }))
+          .filter((f) => f.question && f.answer),
+        seo: form.seo,
+      };
+
       if (isEdit && id) {
         await pujaServiceCatalogueService.updatePujaService(id, payload);
         toast.success("Puja service updated successfully.");

@@ -1,5 +1,7 @@
+
 import { Link } from "react-router-dom";
 import vedaLogo from "../../assets/images/brand/veda-logo.png";
+
 import {
   Mail,
   MapPin,
@@ -23,7 +25,9 @@ import {
   Truck,
 } from "lucide-react";
 
-
+/* =========================================================
+   FOOTER NAVIGATION DATA
+========================================================= */
 
 const SACRED_RITUAL_LINKS = [
   { label: "Puja Ceremonies", path: "/yagya-puja/puja", icon: Flower2 },
@@ -51,13 +55,17 @@ const TRUST_POLICY_LINKS = [
   { label: "Shipping & Delivery Policy", path: "/shipping-policy", icon: Truck },
 ];
 
+/* =========================================================
+   VERIFIED SOCIAL MEDIA LINKS
+========================================================= */
+
 const VERIFIED_SOCIAL_LINKS = [
   {
     name: "Instagram",
     url: "https://www.instagram.com/vedastructure.official/",
     ariaLabel: "Follow Veda Structure on Instagram",
     svg: (
-      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="h-[17px] w-[17px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
       </svg>
     ),
@@ -67,7 +75,7 @@ const VERIFIED_SOCIAL_LINKS = [
     url: "https://www.linkedin.com/in/veda-structure-ba7517355/",
     ariaLabel: "Connect with Veda Structure on LinkedIn",
     svg: (
-      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="h-[17px] w-[17px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.65 1.65 0 1 0-.02-3.3 1.65 1.65 0 0 0 .02 3.3m1.39 9.74V9.93H5.07v8.57h2.78z" />
       </svg>
     ),
@@ -77,216 +85,269 @@ const VERIFIED_SOCIAL_LINKS = [
     url: "https://www.facebook.com/vedastructure/",
     ariaLabel: "Follow Veda Structure on Facebook",
     svg: (
-      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="h-[17px] w-[17px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
       </svg>
     ),
   },
 ];
 
+/* =========================================================
+   REUSABLE FOOTER NAVIGATION COLUMN
+========================================================= */
+
+const FooterLinkColumn = ({ title, links, ariaLabel }) => {
+  return (
+    <div className="min-w-0">
+
+      <h3 className="mb-4 flex h-6 items-center gap-2 font-serif text-[15px] font-extrabold uppercase tracking-[0.13em] text-white sm:text-[16px]">
+        <span className="text-white">✦</span>
+        {title}
+      </h3>
+
+      <nav aria-label={ariaLabel} className="flex flex-col gap-1">
+
+        {links.map((link) => {
+          const IconComponent = link.icon;
+
+          return (
+            <Link
+              key={link.label}
+              to={link.path}
+              className="group flex min-h-[46px] items-center gap-3 rounded-lg px-1.5 py-1 transition-all duration-200 hover:translate-x-1"
+            >
+
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#EAD8BC] bg-[#F8F1E6]/60 text-[#B77920] transition-all duration-200 group-hover:border-[#B77920] group-hover:bg-[#FDC05D] group-hover:text-[#94580E]">
+                <IconComponent size={16} strokeWidth={1.9} />
+              </span>
+
+              <span className="min-w-0 text-[13px] font-medium leading-snug text-[#30251C] transition-colors duration-200 group-hover:text-[#874204]">
+                {link.label}
+              </span>
+
+              <ChevronRight
+                size={13}
+                className="ml-auto shrink-0 text-[#874204] opacity-0 -translate-x-1 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+              />
+
+            </Link>
+          );
+        })}
+
+      </nav>
+    </div>
+  );
+};
+
+/* =========================================================
+   MAIN FOOTER
+========================================================= */
+
 export default function Footer() {
   return (
-    <footer className="border-t border-[#EAD8BC] bg-[#FFFCF6] text-[#30251C] font-sans">
-      {/* =========================================================
-          MAIN FOUR-COLUMN FOOTER CONTAINER (NO TOP TRUST RIBBON)
-      ========================================================== */}
-      <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* ─────────────────────────────────────────────────────────
-              COLUMN 1: BRAND & SPIRITUAL SANCTUM (4 COLS)
-          ────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-4 flex flex-col justify-between space-y-4">
-            <div>
-              {/* Brand Header */}
-              <Link to="/" className="flex w-fit items-center gap-3 group">
+    <footer className="border-t border-[#EAD8BC] bg-[#FDC05D] font-sans text-[#30251C]">
+
+      {/* MAIN FOOTER CONTENT */}
+      <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-12">
+
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+
+          {/* =====================================================
+              COLUMN 1: BRAND & CONTACT
+          ====================================================== */}
+
+          <div className="lg:col-span-4">
+
+            {/* Brand Identity */}
+            <Link
+              to="/"
+              className="group flex w-fit items-center gap-3.5"
+            >
+
+              <div className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full border border-white/70 bg-white/25 shadow-sm transition-transform duration-300 group-hover:scale-105">
                 <img
                   src={vedaLogo}
                   alt="Veda Structure Emblem"
-                  className="h-11 w-11 shrink-0 rounded-full object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105"
+                  className="h-[46px] w-[46px] rounded-full object-contain"
                 />
+              </div>
 
-                <div>
-                  <span className="font-serif text-[20px] font-bold tracking-tight text-[#24170a] group-hover:text-[#B77920] transition-colors block leading-tight">
-                    VEDA STRUCTURE
-                  </span>
-                  <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#B77920] block">
-                    WISDOM, WORLDWIDE
-                  </span>
-                </div>
-              </Link>
+              <div className="min-w-0">
 
-              {/* Concise Mission Description */}
-              <p className="mt-3.5 max-w-[360px] text-[13px] leading-relaxed text-[#5c4e3f]">
-                Preserving authentic Vedic rituals, sacred shastric learning, and temple ceremonies with reverent transparency and spiritual purity.
+                <span className="block font-serif text-[22px] font-bold leading-tight tracking-tight text-[#24170A] transition-colors group-hover:text-[#874204] sm:text-[24px]">
+                  VEDA STRUCTURE
+                </span>
+
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-[#874204]">
+                  WISDOM, WORLDWIDE
+                </span>
+
+              </div>
+            </Link>
+
+            {/* Brand Description */}
+            <div className="mt-5 max-w-[380px]">
+
+              <p className="font-serif text-[15px] font-medium leading-relaxed text-[#4C3A29]">
+                Preserving the timeless wisdom of Sanatan Dharma through
+                authentic Vedic rituals, sacred ceremonies and traditional
+                Shastric learning.
               </p>
 
-              {/* Verified Sanctum & Contact Card */}
-              <div className="mt-4 space-y-2 rounded-xl border border-[#EAD8BC] bg-[#F8F1E6]/50 p-3 max-w-[360px]">
-                <div className="flex items-start gap-2.5 text-[12px] text-[#4C3A29]">
-                  <MapPin size={14} className="text-[#B77920] shrink-0 mt-0.5" />
-                  <span>Spiritual Sanctum: Kashi (Varanasi), Uttar Pradesh, India</span>
+              <div className="mt-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#874204]">
+                <span className="h-px w-7 bg-[#B77920]/60" />
+                Rooted in Tradition
+              </div>
+
+            </div>
+
+            {/* Contact Information Card */}
+            <div className="mt-5 max-w-[390px] rounded-2xl border border-white/45 bg-[#F8F1E6]/55 p-4 shadow-sm">
+
+              <p className="mb-3 font-serif text-[14px] font-bold text-[#4C3A29]">
+                Connect With Veda Structure
+              </p>
+
+              {/* Address */}
+              <div className="flex items-start gap-3">
+
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDC05D] text-[#B77920]">
+                  <MapPin size={16} />
+                </span>
+
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#874204]">
+                    Spiritual Sanctum
+                  </p>
+
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#4C3A29]">
+                    Kashi (Varanasi), Uttar Pradesh, India
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 text-[12px] text-[#4C3A29]">
-                  <Mail size={14} className="text-[#B77920] shrink-0" />
+              </div>
+
+              <div className="my-3 border-t border-[#B77920]/20" />
+
+              {/* Email */}
+              <div className="flex items-center gap-3">
+
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDC05D] text-[#B77920]">
+                  <Mail size={16} />
+                </span>
+
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#874204]">
+                    Email Support
+                  </p>
+
                   <a
                     href="mailto:support@vedastructure.com"
-                    className="hover:text-[#B77920] transition-colors font-medium underline underline-offset-2"
+                    className="mt-1 block break-all text-[12px] font-semibold text-[#4C3A29] underline decoration-[#B77920]/50 underline-offset-2 transition-colors hover:text-[#874204]"
                   >
                     support@vedastructure.com
                   </a>
                 </div>
+
               </div>
 
-              {/* Official Verified Social Media Channels */}
-              <div className="mt-4 max-w-[360px]">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#874204] mb-2 flex items-center gap-1">
-                  <span className="text-[#B77920]">✦</span>
-                  Connect With Us
-                </p>
-                <div className="flex items-center gap-2">
-                  {VERIFIED_SOCIAL_LINKS.map((soc) => (
-                    <a
-                      key={soc.name}
-                      href={soc.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={soc.ariaLabel}
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-[#EAD8BC] bg-[#F8F1E6]/70 text-[#4C3A29] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B77920] hover:bg-[#FFFDF9] hover:text-[#B77920] hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B77920]/40"
-                    >
-                      {soc.svg}
-                    </a>
-                  ))}
-                </div>
-              </div>
             </div>
-          </div>
 
-          {/* ─────────────────────────────────────────────────────────
-              COLUMN 2: SACRED RITUALS (3 COLS)
-          ────────────────────────────────────────────────────────── */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-3.5 font-serif text-[13px] font-bold uppercase tracking-[0.16em] text-[#874204] flex items-center gap-1.5 h-6">
-              <span className="text-[#B77920]">✦</span>
-              SACRED RITUALS
-            </h3>
+            {/* Social Media */}
+            <div className="mt-5">
 
-            <nav aria-label="Sacred Rituals Navigation" className="flex flex-col gap-1">
-              {SACRED_RITUAL_LINKS.map((link) => {
-                const IconComponent = link.icon;
-                return (
-                  <Link
-                    key={link.label}
-                    to={link.path}
-                    className="group flex items-center justify-between rounded-lg px-2 py-1.5 transition-all duration-150 hover:bg-[#F8F1E6]/80 hover:text-[#B77920]"
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#874204]">
+                <span className="text-[#B77920]">✦</span>
+                Follow Our Journey
+              </p>
+
+              <div className="flex items-center gap-2.5">
+
+                {VERIFIED_SOCIAL_LINKS.map((soc) => (
+                  <a
+                    key={soc.name}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={soc.ariaLabel}
+                    className="grid h-10 w-10 place-items-center rounded-xl border border-[#EAD8BC] bg-[#F8F1E6]/70 text-[#4C3A29] shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#B77920] hover:bg-[#FDC05D] hover:text-[#874204] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B77920]/50"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#EAD8BC] bg-[#F8F1E6]/60 text-[#B77920] transition-colors group-hover:border-[#B77920] group-hover:bg-white group-hover:text-[#94580E]">
-                        <IconComponent size={14} strokeWidth={2} />
-                      </div>
-                      <span className="text-[13px] font-medium text-[#30251C] transition-colors group-hover:text-[#B77920] truncate">
-                        {link.label}
-                      </span>
-                    </div>
+                    {soc.svg}
+                  </a>
+                ))}
 
-                    <ChevronRight
-                      size={12}
-                      className="shrink-0 text-[#B77920] opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0"
-                    />
-                  </Link>
-                );
-              })}
-            </nav>
+              </div>
+
+            </div>
+
           </div>
 
-          {/* ─────────────────────────────────────────────────────────
-              COLUMN 3: WISDOM & CONSULTATIONS (2 COLS)
-          ────────────────────────────────────────────────────────── */}
+          {/* =====================================================
+              COLUMN 2: SACRED RITUALS
+          ====================================================== */}
+
+          <div className="lg:col-span-3">
+
+            <FooterLinkColumn
+              title="Sacred Rituals"
+              links={SACRED_RITUAL_LINKS}
+              ariaLabel="Sacred Rituals Navigation"
+            />
+
+          </div>
+
+          {/* =====================================================
+              COLUMN 3: WISDOM
+          ====================================================== */}
+
           <div className="lg:col-span-2">
-            <h3 className="mb-3.5 font-serif text-[13px] font-bold uppercase tracking-[0.16em] text-[#874204] flex items-center gap-1.5 h-6">
-              <span className="text-[#B77920]">✦</span>
-              WISDOM
-            </h3>
 
-            <nav aria-label="Wisdom and Consultations Navigation" className="flex flex-col gap-1">
-              {WISDOM_LINKS.map((link) => {
-                const IconComponent = link.icon;
-                return (
-                  <Link
-                    key={link.label}
-                    to={link.path}
-                    className="group flex items-center justify-between rounded-lg px-2 py-1.5 transition-all duration-150 hover:bg-[#F8F1E6]/80 hover:text-[#B77920]"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#EAD8BC] bg-[#F8F1E6]/60 text-[#B77920] transition-colors group-hover:border-[#B77920] group-hover:bg-white group-hover:text-[#94580E]">
-                        <IconComponent size={14} strokeWidth={2} />
-                      </div>
-                      <span className="text-[13px] font-medium text-[#30251C] transition-colors group-hover:text-[#B77920] truncate">
-                        {link.label}
-                      </span>
-                    </div>
+            <FooterLinkColumn
+              title="Wisdom"
+              links={WISDOM_LINKS}
+              ariaLabel="Wisdom and Consultations Navigation"
+            />
 
-                    <ChevronRight
-                      size={12}
-                      className="shrink-0 text-[#B77920] opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0"
-                    />
-                  </Link>
-                );
-              })}
-            </nav>
           </div>
 
-          {/* ─────────────────────────────────────────────────────────
-              COLUMN 4: TRUST, SUPPORT & POLICIES (3 COLS)
-          ────────────────────────────────────────────────────────── */}
+          {/* =====================================================
+              COLUMN 4: TRUST & POLICIES
+          ====================================================== */}
+
           <div className="lg:col-span-3">
-            <h3 className="mb-3.5 font-serif text-[13px] font-bold uppercase tracking-[0.16em] text-[#874204] flex items-center gap-1.5 h-6">
-              <span className="text-[#B77920]">✦</span>
-              TRUST &amp; POLICIES
-            </h3>
 
-            <nav aria-label="Trust and Legal Policies Navigation" className="flex flex-col gap-1">
-              {TRUST_POLICY_LINKS.map((link) => {
-                const IconComponent = link.icon;
-                return (
-                  <Link
-                    key={link.label}
-                    to={link.path}
-                    className="group flex items-center justify-between rounded-lg px-2 py-1.5 transition-all duration-150 hover:bg-[#F8F1E6]/80 hover:text-[#B77920]"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#EAD8BC] bg-[#F8F1E6]/60 text-[#B77920] transition-colors group-hover:border-[#B77920] group-hover:bg-white group-hover:text-[#94580E]">
-                        <IconComponent size={14} strokeWidth={2} />
-                      </div>
-                      <span className="text-[13px] font-medium text-[#30251C] transition-colors group-hover:text-[#B77920] truncate">
-                        {link.label}
-                      </span>
-                    </div>
+            <FooterLinkColumn
+              title="Trust & Policies"
+              links={TRUST_POLICY_LINKS}
+              ariaLabel="Trust and Legal Policies Navigation"
+            />
 
-                    <ChevronRight
-                      size={12}
-                      className="shrink-0 text-[#B77920] opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0"
-                    />
-                  </Link>
-                );
-              })}
-            </nav>
           </div>
+
         </div>
+
       </div>
 
       {/* =========================================================
-          BOTTOM COPYRIGHT BAR
+          COPYRIGHT BAR
       ========================================================== */}
-      <div className="border-t border-[#EAD8BC] bg-[#F8F1E6]/70 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-[12px] text-[#78634E] text-center sm:text-left">
-          <p>© 2026 Veda Structure. All rights reserved.</p>
+
+      <div className="border-t border-[#EAD8BC] bg-[#F8F1E6]/70 px-5 py-4 sm:px-8 lg:px-10">
+
+        <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
+
+          <p className="text-[12px] text-[#78634E]">
+            © 2026 Veda Structure. All rights reserved.
+          </p>
 
           <p className="font-serif text-[12px] font-semibold text-[#874204]">
             Sanatan Dharma Sanctuary · Varanasi (Kashi), India
           </p>
+
         </div>
+
       </div>
+
     </footer>
   );
 }

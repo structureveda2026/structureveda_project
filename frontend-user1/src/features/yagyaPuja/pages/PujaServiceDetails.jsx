@@ -24,6 +24,9 @@ import {
 } from "../../../services/pujaCatalogueService";
 import pujaCatalogueService from "../../../services/pujaCatalogueService";
 import PujaServiceCard from "../components/PujaServiceCard";
+import RitualRichTextDescription, {
+  stripHtmlToPlainText,
+} from "../components/RitualRichTextDescription";
 import defaultAboutImage from "../../../assets/images/puja_about.png";
 import PublicSEO from "../../../components/common/PublicSEO";
 
@@ -301,7 +304,7 @@ const PujaServiceDetails = () => {
               )}
 
               <p className="text-[13.5px] sm:text-[14.5px] leading-relaxed text-[#5e5143]">
-                {service.shortDescription || service.fullDescription}
+                {service.shortDescription || stripHtmlToPlainText(service.fullDescription)}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -373,9 +376,9 @@ const PujaServiceDetails = () => {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
               </div>
 
-              <div className="mt-6 space-y-4 text-[15px] leading-[1.8] text-[#5e5143] sm:text-[16px]">
-                <p>{service.fullDescription || service.shortDescription}</p>
-                <p>
+              <div className="mt-6 space-y-4">
+                <RitualRichTextDescription content={service.fullDescription || service.shortDescription} />
+                <p className="text-[15px] leading-[1.8] text-[#5e5143] sm:text-[16px]">
                   Conducted in accordance with authentic Vedic injunctions, this sacred ritual is officiated with strict adherence to mantra pronunciation, pure samagri, and dedicated gotra sankalpa invocation.
                 </p>
               </div>

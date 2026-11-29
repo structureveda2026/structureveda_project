@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -48,61 +49,77 @@ const PujaFaqSection = () => {
   ];
 
   const toggleAccordion = (idx) => {
-    setOpenIndex(openIndex === idx ? -1 : idx);
+    setOpenIndex((current) => (current === idx ? -1 : idx));
   };
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-      <div className="mx-auto max-w-[960px]">
+    <section className="border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+
+      <div className="mx-auto max-w-[1200px]">
+
         {/* Section Header */}
         <div className="text-center">
+
           <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
             COMMON QUESTIONS
           </p>
+
           <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
             Frequently Asked Questions
           </h2>
+
           <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
-            Clear, honest answers regarding our Vedic Puja services, scheduling, samagri, and Sankalpa arrangements.
+            Clear, honest answers regarding our Vedic Puja services,
+            scheduling, samagri, and Sankalpa arrangements.
           </p>
+
         </div>
 
-        {/* Accordion Container */}
-        <div className="mt-10 space-y-3.5">
+        {/* Two-Column FAQ Grid */}
+        <div className="mt-8 grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-4 lg:mt-10">
+
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
+
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-[18px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-all duration-300"
+                className="overflow-hidden rounded-[16px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-all duration-300"
               >
+
+                {/* FAQ Question */}
                 <button
                   type="button"
                   onClick={() => toggleAccordion(idx)}
-                  className="flex w-full items-center justify-between p-5 text-left transition hover:bg-[#fcf8f0] sm:px-6 sm:py-5 cursor-pointer"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-[#fcf8f0] sm:px-5"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-serif text-[17.5px] font-bold text-[#2b241d]">
+
+                  <span className="font-serif text-[15.5px] font-bold leading-snug text-[#2b241d] sm:text-[16px]">
                     {faq.question}
                   </span>
+
                   <ChevronDown
-                    size={19}
-                    className={`ml-4 shrink-0 text-[#b36c1e] transition-transform duration-300 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
+                    size={18}
+                    className={`shrink-0 text-[#b36c1e] transition-transform duration-300 ${isOpen ? "rotate-180" : ""
+                      }`}
                   />
+
                 </button>
 
+                {/* FAQ Answer */}
                 {isOpen && (
-                  <div className="border-t border-[#f2e6d5] px-5 pb-5 pt-3.5 sm:px-6">
-                    <p className="text-[14px] leading-relaxed text-[#685c4f]">
+                  <div className="border-t border-[#f2e6d5] px-4 pb-4 pt-3 sm:px-5">
+                    <p className="text-[13.5px] leading-[1.75] text-[#685c4f] sm:text-[14px]">
                       {faq.answer}
                     </p>
                   </div>
                 )}
+
               </div>
             );
           })}
+
         </div>
       </div>
     </section>

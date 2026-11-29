@@ -126,7 +126,7 @@ const PujaDetails = () => {
             {error || "The sacred ritual you are looking for is either unavailable or has been rescheduled."}
           </p>
           <Link
-            to="/puja/upcoming"
+            to="/yagya-puja/puja/upcoming"
             className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018]"
           >
             Browse Upcoming Pujas
@@ -245,7 +245,7 @@ const PujaDetails = () => {
                 </h2>
               </div>
               <Link
-                to="/puja/upcoming"
+                to="/yagya-puja/puja/upcoming"
                 className="inline-flex items-center gap-2 rounded-full border border-[#d6b8a0] bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#2b241d] transition hover:border-[#d4872b]"
               >
                 <span>View All Pujas</span>
@@ -291,7 +291,7 @@ const PujaDetails = () => {
             </button>
 
             <Link
-              to="/puja/upcoming"
+              to="/yagya-puja/puja/upcoming"
               className="inline-flex items-center gap-2 rounded-full border-2 border-[#d6b8a0] bg-white px-7 py-3.5 text-[14px] font-bold text-[#2b241d] transition hover:border-[#d4872b]"
             >
               Explore All Pujas

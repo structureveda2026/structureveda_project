@@ -122,7 +122,7 @@ export default function CompactListManager({
               <span className="text-[11px] font-bold text-charcoal-400 w-5 shrink-0 text-center">
                 {isNumbered ? `${idx + 1}.` : `•`}
               </span>
-              <span className="truncate">{item || <em className="text-charcoal-400">Empty item</em>}</span>
+              <span className="truncate">{(typeof item === "string" ? item : (item as any)?.title) || <em className="text-charcoal-400">Empty item</em>}</span>
             </div>
           ))}
 

@@ -23,6 +23,7 @@ import japaCatalogueService, {
   getJapaServiceGallery,
 } from "../../../services/japaCatalogueService";
 import JapaServiceCard from "../components/JapaServiceCard";
+import RitualRichTextDescription from "../components/RitualRichTextDescription";
 import PublicSEO from "../../../components/common/PublicSEO";
 
 const formatCount = (count) => {
@@ -317,9 +318,10 @@ const JapaServiceDetails = () => {
                   </div>
                 )}
 
-                <p className="mt-4 text-[14.5px] leading-relaxed text-[#5c4d3c]">
-                  {service.description}
-                </p>
+                <RitualRichTextDescription
+                  content={service.fullDescription || service.description || service.shortDescription}
+                  className="mt-4 text-[14.5px]!"
+                />
 
                 {/* Purpose Note */}
                 <div className="mt-4 flex items-center gap-2 text-[13px] text-[#7d674b]">

@@ -20,6 +20,7 @@ import pathCatalogueService, {
   mapApiPathServiceDetailToUi,
 } from "../services/pathCatalogueService";
 import PathServiceCard from "../components/PathServiceCard";
+import RitualRichTextDescription from "../components/RitualRichTextDescription";
 import PublicSEO from "../../../components/common/PublicSEO";
 
 const formatBadge = (fmt) => {
@@ -274,9 +275,10 @@ const PathServiceDetails = () => {
                   </p>
                 </div>
 
-                <p className="mt-4 text-[14.5px] leading-relaxed text-[#5c4e3f]">
-                  {service.description}
-                </p>
+                <RitualRichTextDescription
+                  content={service.fullDescription || service.description || service.shortDescription}
+                  className="mt-4 text-[14.5px]!"
+                />
 
                 {/* Chapter Structure & Duration */}
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 text-[12.5px] text-[#6d5c4a]">

@@ -58,7 +58,7 @@ const UpcomingPujaAll = () => {
             Home
           </Link>
           <ChevronRight size={12} className="text-[#bba891]" />
-          <Link to="/puja/upcoming" className="transition-colors hover:text-[#2b241d]">
+          <Link to="/yagya-puja/puja/upcoming" className="transition-colors hover:text-[#2b241d]">
             Upcoming Puja
           </Link>
           <ChevronRight size={12} className="text-[#bba891]" />
@@ -100,7 +100,7 @@ const UpcomingPujaAll = () => {
               </div>
 
               <Link
-                to="/puja/upcoming"
+                to="/yagya-puja/puja/upcoming"
                 aria-label="Back to Upcoming Puja page"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-[12px] font-medium text-[#eedcc5] backdrop-blur-[4px] transition-all duration-200 hover:border-[#eab12c] hover:bg-black/40 hover:text-white"
               >
@@ -178,7 +178,7 @@ const UpcomingPujaAll = () => {
               Please check back soon for newly consecrated Vedic rituals.
             </p>
             <Link
-              to="/puja/upcoming"
+              to="/yagya-puja/puja/upcoming"
               className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018]"
             >
               Return to Upcoming Puja

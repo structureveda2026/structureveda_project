@@ -7,7 +7,7 @@ import { Sparkles, X } from "lucide-react";
  * "All" remains on /puja/upcoming and resets filters.
  */
 const CATEGORY_NAV_ITEMS = [
-  { label: "All", path: "/puja/upcoming", isAll: true },
+  { label: "All", path: "/yagya-puja/puja/upcoming", isAll: true },
   { label: "Puja", path: "/yagya-puja/puja", isAll: false },
   { label: "Yagya", path: "/yagya-puja/yagya", isAll: false },
   { label: "Homa / Havan", path: "/yagya-puja/homa", isAll: false },

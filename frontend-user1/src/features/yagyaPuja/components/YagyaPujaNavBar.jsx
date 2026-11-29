@@ -278,6 +278,7 @@ const YagyaPujaNavBar = () => {
   // Determine active tab from URL path
   const getActiveTabId = () => {
     const p = location.pathname;
+    if (p.startsWith("/yagya-puja/puja/upcoming")) return null;
     if (p.startsWith("/yagya-puja/special-puja")) return "special-puja";
     if (p.startsWith("/yagya-puja/yagya")) return "yagya";
     if (p.startsWith("/yagya-puja/japa")) return "japa";
@@ -300,37 +301,6 @@ const YagyaPujaNavBar = () => {
       {/* ========================================================
           ROW 1: COMPACT INFORMATION STRIP
       ========================================================= */}
-      <div className="border-b border-[#ebdcc2]/60 bg-[#fbf5e8] px-3 sm:px-4 lg:px-6 py-1.5 text-[11px] sm:text-[11.5px] text-[#5c4e3f]">
-        <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between gap-3">
-          {/* Left Trust Statement */}
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck size={13} className="text-[#b36c1e] shrink-0" />
-            <p className="font-medium tracking-wide truncate">
-              Authentic Vedic Rituals <span className="text-[#c77722]/40 mx-1">•</span> Performed in Sacred Kashi <span className="text-[#c77722]/40 mx-1">•</span> Personalized Sankalp
-            </p>
-          </div>
-
-          {/* Right Helpline & Main Website link */}
-          <div className="flex items-center gap-4 text-[11px] sm:text-[11.5px] shrink-0">
-            <a
-              href="tel:+918887776655"
-              className="hidden md:inline-flex items-center gap-1.5 text-[#6e5d4b] hover:text-[#b36a18] transition-colors"
-            >
-              <Phone size={11} className="text-[#b36a18]" />
-              <span>Helpline: +91 888 777 6655</span>
-            </a>
-            <span className="hidden md:inline text-[#c77722]/30">•</span>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1 font-semibold text-[#8a7258] hover:text-[#b36a18] transition-colors"
-              aria-label="Return to Main Website"
-            >
-              <ArrowLeft size={11} />
-              <span>Main Website</span>
-            </Link>
-          </div>
-        </div>
-      </div>
 
       {/* ========================================================
           ROW 2: SINGLE COMBINED BRAND & CATEGORY NAVBAR
@@ -370,12 +340,11 @@ const YagyaPujaNavBar = () => {
           <div className="flex items-center gap-0.5 xl:gap-1.5 2xl:gap-2 shrink-0">
             {/* Upcoming Puja Link */}
             <Link
-              to="/puja/upcoming"
-              className={`group relative flex items-center rounded-full px-2.5 xl:px-3.5 2xl:px-4 py-1.5 xl:py-2 text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
-                location.pathname.startsWith("/puja/upcoming")
-                  ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
-                  : "text-[#3c3125] hover:bg-[#faf4e6] hover:text-[#b36a18]"
-              }`}
+              to="/yagya-puja/puja/upcoming"
+              className={`group relative flex items-center rounded-full px-2.5 xl:px-3.5 2xl:px-4 py-1.5 xl:py-2 text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${location.pathname.startsWith("/yagya-puja/puja/upcoming")
+                ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
+                : "text-[#3c3125] hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                }`}
             >
               <span>Upcoming Puja</span>
             </Link>
@@ -385,23 +354,22 @@ const YagyaPujaNavBar = () => {
               const isOpen = openDropdown === tab.id;
 
               return (
-                <button
+                <div
                   key={tab.id}
-                  type="button"
                   onMouseEnter={() => handleMouseEnterTab(tab.id)}
                   onMouseLeave={handleMouseLeaveTab}
-                  onClick={() => setOpenDropdown(isOpen ? null : tab.id)}
-                  className={`group relative flex items-center gap-1 xl:gap-1.5 rounded-full px-2.5 xl:px-3.5 2xl:px-4 py-1.5 xl:py-2 text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
-                      : isOpen
+                  className={`group relative flex items-center rounded-full text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 whitespace-nowrap ${isActive
+                    ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
+                    : isOpen
                       ? "bg-[#faf2df] text-[#b36a18]"
                       : "text-[#3c3125] hover:bg-[#faf4e6] hover:text-[#b36a18]"
-                  }`}
-                  aria-expanded={isOpen}
-                  aria-haspopup="true"
+                    }`}
                 >
-                  <span>
+                  <Link
+                    to={tab.path}
+                    onClick={() => setOpenDropdown(null)}
+                    className="pl-2.5 xl:pl-3.5 2xl:pl-4 pr-1 py-1.5 xl:py-2 rounded-l-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/50"
+                  >
                     {tab.id === "japa" ? (
                       <>
                         Japa<span className="hidden xl:inline"> / Chanting</span>
@@ -417,15 +385,32 @@ const YagyaPujaNavBar = () => {
                     ) : (
                       tab.label
                     )}
-                  </span>
+                  </Link>
 
-                  <ChevronDown
-                    size={11}
-                    className={`transition-transform duration-200 shrink-0 ${
-                      isOpen ? "rotate-180 text-[#b36a18]" : "text-[#8c7b69]"
-                    }`}
-                  />
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const next = isOpen ? null : tab.id;
+                      setOpenDropdown(next);
+                      if (next && !loadedRef.current.has(next)) {
+                        loadedRef.current.add(next);
+                        loadCategoryData(next);
+                      }
+                    }}
+                    className="pr-2 xl:pr-3 2xl:pr-3.5 pl-0.5 py-1.5 xl:py-2 rounded-r-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/50"
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                    aria-label={`Toggle ${tab.label} categories`}
+                  >
+                    <ChevronDown
+                      size={11}
+                      className={`transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#b36a18]" : "text-[#8c7b69]"
+                        }`}
+                    />
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -458,7 +443,7 @@ const YagyaPujaNavBar = () => {
         </div>
 
         {/* ========================================================
-            WIDE CREAM DROPDOWN PANEL (Directly below Row 2)
+            COMPACT CREAM DROPDOWN PANEL (Directly below Row 2)
         ========================================================= */}
         {currentOpenTab && (
           <div
@@ -466,63 +451,35 @@ const YagyaPujaNavBar = () => {
             onMouseEnter={handleDropdownMouseEnter}
             onMouseLeave={handleDropdownMouseLeave}
           >
-            <div className="mx-auto max-w-[1440px] 2xl:max-w-[1536px]">
-              <div className="overflow-hidden rounded-2xl border border-[#ead2a4] bg-[#fffdfa] shadow-[0_16px_44px_rgba(70,50,25,0.13)] animate-in fade-in slide-in-from-top-1 duration-150">
-                {/* Header Row: Uppercase label on left, "View All" on right */}
-                <div className="flex items-center justify-between border-b border-[#ebdcc2] bg-gradient-to-r from-[#fcf5e9] to-[#faf0dc] px-8 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#b36a18]">
-                      {currentOpenTab.heading}
-                    </span>
-                    {categoriesData[currentOpenTab.id]?.loaded &&
-                      !categoriesData[currentOpenTab.id]?.error &&
-                      categoriesData[currentOpenTab.id]?.items?.length > 0 && (
-                        <span className="rounded-full bg-[#fbf0db] px-2 py-0.5 text-[10px] font-bold text-[#b36a18] border border-[#ebdcc2]">
-                          {categoriesData[currentOpenTab.id].items.length} {currentOpenTab.countLabel}
-                        </span>
-                      )}
-                  </div>
-
-                  <Link
-                    to={currentOpenTab.path}
-                    onClick={() => setOpenDropdown(null)}
-                    className="group inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#b36a18] transition-colors hover:text-[#8a4b08]"
-                  >
-                    <span>{currentOpenTab.viewAllLabel}</span>
-                    <ArrowRight
-                      size={13}
-                      className="transition-transform group-hover:translate-x-1"
-                    />
-                  </Link>
-                </div>
-
-                {/* Body: Multi-column clean grid of category names */}
-                <div className="px-8 py-6">
+            <div className="mx-auto max-w-[860px]">
+              <div className="overflow-hidden rounded-xl border border-[#EAD8BC] bg-[#FFFCF6] shadow-[0_12px_32px_rgba(48,37,28,0.10)] animate-in fade-in slide-in-from-top-1 duration-150">
+                {/* Body: Compact 3-column grid of category links */}
+                <div className="px-5 py-4">
                   {categoriesData[currentOpenTab.id]?.loading ? (
-                    <div className="flex items-center justify-center gap-2.5 py-8 text-[13px] text-[#8a7c6b]">
-                      <Loader2 size={16} className="animate-spin text-[#c77722]" />
+                    <div className="flex items-center justify-center gap-2 py-4 text-[13px] text-[#75695c]">
+                      <Loader2 size={15} className="animate-spin text-[#B77920]" />
                       <span>Loading {currentOpenTab.label} categories…</span>
                     </div>
                   ) : categoriesData[currentOpenTab.id]?.error ? (
-                    <div className="flex flex-col items-center gap-2 py-6 text-center">
-                      <AlertCircle size={20} className="text-[#c77722]" />
+                    <div className="flex flex-col items-center gap-1.5 py-3 text-center">
+                      <AlertCircle size={18} className="text-[#B77920]" />
                       <p className="text-[13px] text-[#75695c]">
                         Unable to load {currentOpenTab.label} categories.
                       </p>
                       <button
                         type="button"
                         onClick={() => loadCategoryData(currentOpenTab.id, true)}
-                        className="text-[12px] font-bold text-[#b36a18] underline hover:text-[#8a4b08] cursor-pointer"
+                        className="text-[12px] font-semibold text-[#B77920] underline hover:text-[#8a4b08] cursor-pointer"
                       >
                         Retry
                       </button>
                     </div>
                   ) : categoriesData[currentOpenTab.id]?.items?.length === 0 ? (
-                    <div className="py-6 text-center text-[13px] text-[#75695c]">
+                    <div className="py-3 text-center text-[13px] text-[#75695c]">
                       No {currentOpenTab.countLabel.toLowerCase()} available at this time.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
                       {categoriesData[currentOpenTab.id].items.map((item) => {
                         const itemUrl =
                           item.path ||
@@ -536,23 +493,13 @@ const YagyaPujaNavBar = () => {
                             key={item.id || item.slug}
                             to={itemUrl}
                             onClick={() => setOpenDropdown(null)}
-                            className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-all duration-150 ${
+                            className={`flex items-center rounded-lg px-2.5 py-1.5 text-[13.5px] leading-snug transition-colors duration-150 ${
                               isCurrent
-                                ? "bg-[#fbf0db] font-bold text-[#b36a18]"
-                                : "font-medium text-[#2b2218] hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                                ? "bg-[#F8F1E6] font-semibold text-[#B77920]"
+                                : "font-medium text-[#30251C] hover:bg-[#F8F1E6]/85 hover:text-[#B77920]"
                             }`}
                           >
-                            <span className="text-[13.5px] truncate">
-                              {item.name}
-                            </span>
-                            <ArrowRight
-                              size={12}
-                              className={`shrink-0 transition-all ${
-                                isCurrent
-                                  ? "text-[#b36a18]"
-                                  : "text-[#c2b4a3] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:text-[#b36a18]"
-                              }`}
-                            />
+                            <span>{item.name}</span>
                           </Link>
                         );
                       })}
@@ -577,13 +524,12 @@ const YagyaPujaNavBar = () => {
             {/* Upcoming Puja Link */}
             <div className="bg-[#fffdf9]">
               <Link
-                to="/puja/upcoming"
+                to="/yagya-puja/puja/upcoming"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left text-[13.5px] font-bold ${
-                  location.pathname.startsWith("/puja/upcoming")
-                    ? "text-[#b36a18] bg-[#fbf0db]"
-                    : "text-[#241c15] hover:text-[#b36a18]"
-                }`}
+                className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left text-[13.5px] font-bold ${location.pathname.startsWith("/yagya-puja/puja/upcoming")
+                  ? "text-[#b36a18] bg-[#fbf0db]"
+                  : "text-[#241c15] hover:text-[#b36a18]"
+                  }`}
               >
                 <span>Upcoming Puja</span>
                 <ArrowRight size={14} className="text-[#8a7c6b]" />
@@ -597,24 +543,15 @@ const YagyaPujaNavBar = () => {
 
               return (
                 <div key={tab.id} className="bg-[#fffdf9]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = isExpanded ? null : tab.id;
-                      setMobileExpanded(next);
-                      if (next && !loadedRef.current.has(next)) {
-                        loadedRef.current.add(next);
-                        loadCategoryData(next);
-                      }
-                    }}
-                    className="flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left"
-                    aria-expanded={isExpanded}
-                  >
-                    <div className="flex items-center gap-2">
+                  <div className="flex min-h-[48px] w-full items-center justify-between">
+                    <Link
+                      to={tab.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex flex-1 items-center gap-2 px-4 py-2.5 text-left"
+                    >
                       <span
-                        className={`text-[13.5px] font-bold ${
-                          isActive ? "text-[#b36a18]" : "text-[#241c15]"
-                        }`}
+                        className={`text-[13.5px] font-bold ${isActive ? "text-[#b36a18]" : "text-[#241c15]"
+                          }`}
                       >
                         {tab.label}
                       </span>
@@ -623,29 +560,31 @@ const YagyaPujaNavBar = () => {
                           {data.items.length}
                         </span>
                       )}
-                    </div>
-                    <ChevronDown
-                      size={15}
-                      className={`transition-transform duration-200 ${
-                        isExpanded ? "rotate-180 text-[#b36a18]" : "text-[#8a7c6b]"
-                      }`}
-                    />
-                  </button>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = isExpanded ? null : tab.id;
+                        setMobileExpanded(next);
+                        if (next && !loadedRef.current.has(next)) {
+                          loadedRef.current.add(next);
+                          loadCategoryData(next);
+                        }
+                      }}
+                      className="flex min-h-[48px] items-center justify-center px-4 py-2.5 cursor-pointer"
+                      aria-expanded={isExpanded}
+                      aria-label={`Toggle ${tab.label} categories`}
+                    >
+                      <ChevronDown
+                        size={15}
+                        className={`transition-transform duration-200 ${isExpanded ? "rotate-180 text-[#b36a18]" : "text-[#8a7c6b]"
+                          }`}
+                      />
+                    </button>
+                  </div>
 
                   {isExpanded && (
-                    <div className="border-t border-[#ebdcc2]/50 bg-[#fffaf2] px-4 py-3">
-                      <div className="flex items-center justify-between pb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b36a18]">
-                          {tab.heading}
-                        </span>
-                        <Link
-                          to={tab.path}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="text-[11.5px] font-bold text-[#b36a18] hover:underline"
-                        >
-                          {tab.viewAllLabel} →
-                        </Link>
-                      </div>
+                    <div className="border-t border-[#ebdcc2]/50 bg-[#fffaf2] px-4 py-2.5">
 
                       {data?.loading ? (
                         <div className="flex items-center gap-2 py-3 text-[12px] text-[#8a7c6b]">
@@ -678,11 +617,10 @@ const YagyaPujaNavBar = () => {
                                 key={item.id || item.slug}
                                 to={itemUrl}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className={`flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors ${
-                                  isCurrent
-                                    ? "bg-[#fbf0db] font-bold text-[#b36a18]"
-                                    : "font-medium text-[#2b241d] hover:bg-[#faf4e6] hover:text-[#b36a18]"
-                                }`}
+                                className={`flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors ${isCurrent
+                                  ? "bg-[#fbf0db] font-bold text-[#b36a18]"
+                                  : "font-medium text-[#2b241d] hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                                  }`}
                               >
                                 {item.name}
                               </Link>
