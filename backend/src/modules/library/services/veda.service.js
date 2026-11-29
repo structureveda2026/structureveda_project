@@ -53,6 +53,8 @@ export class VedaService {
         order: [["orderIndex", "ASC"], ["createdAt", "ASC"]],
       });
 
+      if (!vedas?.length) return [];
+
       if (vedas && vedas.length > 0) {
         if (category && category !== "ALL") {
           return vedas;
@@ -90,6 +92,8 @@ export class VedaService {
         },
       });
 
+      if (!veda) return null;
+
       if (veda) {
         const nodes = await VedaNode.findAll({
           where: {
@@ -99,18 +103,7 @@ export class VedaService {
           order: [["orderIndex", "ASC"], ["createdAt", "ASC"]],
         });
 
-        if (nodes && nodes.length > 0) {
-          const tree = this.buildNodeTree(nodes);
-          return {
-            ...veda.toJSON(),
-            tree,
-          };
-        }
-
-        // Fallback to initial tree nodes if DB nodes not yet populated
-        const allNodes = [...INITIAL_VEDA_NODES, ...INITIAL_GRANTHA_NODES];
-        const initialNodes = allNodes.filter((n) => n.vedaId === veda.id);
-        const tree = this.buildNodeTree(initialNodes);
+        const tree = this.buildNodeTree(nodes || []);
         return {
           ...veda.toJSON(),
           tree,
@@ -174,6 +167,8 @@ export class VedaService {
   static async getNodeById(nodeId) {
     try {
       const node = await VedaNode.findByPk(nodeId);
+      if (!node) return null;
+
       if (node) {
         const mantras = await VedaMantra.findAll({
           where: {
@@ -269,6 +264,8 @@ export class VedaService {
         order: [["orderIndex", "ASC"], ["createdAt", "ASC"]],
       });
 
+      if (!vedas?.length) return [];
+
       if (vedas && vedas.length > 0) {
         let items = vedas;
         if (!category || category === "ALL") {
@@ -295,13 +292,6 @@ export class VedaService {
               mantraCount = await VedaMantra.count({ where: { vedaId: plain.id } });
             } catch (cErr) {
               // Ignore count error
-            }
-
-            if (nodeCount === 0) {
-              nodeCount = allNodes.filter((n) => n.vedaId === plain.id).length;
-            }
-            if (mantraCount === 0) {
-              mantraCount = allMantras.filter((m) => m.vedaId === plain.id).length;
             }
 
             return {

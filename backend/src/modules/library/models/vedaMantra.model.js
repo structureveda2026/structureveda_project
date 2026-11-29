@@ -90,6 +90,18 @@ const VedaMantra = sequelize.define(
         notEmpty: true,
       },
     },
+    verses: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: [],
+      set(val) {
+        if (typeof val === "string") {
+          try { this.setDataValue("verses", JSON.parse(val)); } catch { this.setDataValue("verses", []); }
+        } else {
+          this.setDataValue("verses", Array.isArray(val) ? val : []);
+        }
+      },
+    },
     transliteration: {
       type: DataTypes.TEXT,
       allowNull: true,
