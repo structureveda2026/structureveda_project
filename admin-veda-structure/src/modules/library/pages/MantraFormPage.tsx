@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom"
 import {
   ArrowLeft,
   Save,
-  Sparkles,
   Scroll,
   Languages,
   BookOpen,
@@ -14,7 +13,6 @@ import PageHeader from "@/components/PageHeader";
 import { useToast } from "@/context/ToastContext";
 import type { VedaMantra } from "../types/veda.types";
 import VedaMantraAdminService from "../services/vedaMantra.service";
-import PadapathaEditor from "../components/PadapathaEditor";
 
 export const MantraFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +30,7 @@ export const MantraFormPage: React.FC = () => {
 
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"content" | "translations" | "padapatha" | "shastric">("content");
+  const [activeTab, setActiveTab] = useState<"content" | "translations" | "shastric">("content");
 
   const [formData, setFormData] = useState<Partial<VedaMantra>>({
     id: "",
@@ -188,7 +186,7 @@ export const MantraFormPage: React.FC = () => {
             ? `Edit Mantra (${formData.mantraNumber || formData.id})`
             : "Add Vedic Mantra"
         }
-        subtitle="Sanskrit text, Padapatha, and Hindi, English & Hinglish meanings"
+        subtitle="Sanskrit text and Hindi, English & Hinglish meanings"
         actions={
           <Link
             to="/admin/library/mantras"
@@ -217,14 +215,8 @@ export const MantraFormPage: React.FC = () => {
             badgeColor: formData.hindiTranslation?.trim() ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
           },
           {
-            id: "padapatha",
-            label: "3. Padapatha (Word Meanings)",
-            icon: Sparkles,
-            badge: formData.padapatha && formData.padapatha.length > 0 ? `${formData.padapatha.length} padas` : undefined,
-          },
-          {
             id: "shastric",
-            label: "4. Shastric Context & Viniyoga",
+            label: "3. Shastric Context & Viniyoga",
             icon: Flame,
           },
         ].map((tab) => {
@@ -235,7 +227,7 @@ export const MantraFormPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() =>
-                setActiveTab(tab.id as "content" | "translations" | "padapatha" | "shastric")
+                setActiveTab(tab.id as "content" | "translations" | "shastric")
               }
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer ${
                 isActive
@@ -542,37 +534,6 @@ export const MantraFormPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("padapatha")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-saffron-50 hover:bg-saffron-100 border border-saffron-300 text-saffron-800 text-xs font-bold transition-all cursor-pointer shadow-2xs"
-              >
-                <span>Next: Padapatha (Word Meanings)</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: PADAPATHA (WORD-BY-WORD BREAKDOWN) */}
-        {activeTab === "padapatha" && (
-          <div className="bg-white p-6 rounded-2xl border border-cream-200 shadow-2xs space-y-4">
-            <PadapathaEditor
-              items={formData.padapatha || []}
-              onChange={(padapatha) =>
-                setFormData((prev) => ({ ...prev, padapatha }))
-              }
-            />
-
-            {/* Step Navigation Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-cream-100">
-              <button
-                type="button"
-                onClick={() => setActiveTab("translations")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-300 text-charcoal-700 text-xs font-bold transition-all cursor-pointer"
-              >
-                <span>← Previous: Translations</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setActiveTab("shastric")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-saffron-50 hover:bg-saffron-100 border border-saffron-300 text-saffron-800 text-xs font-bold transition-all cursor-pointer shadow-2xs"
               >
@@ -583,7 +544,8 @@ export const MantraFormPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 4: SHASTRIC CONTEXT & AUDIO */}
+        {/* TAB 3: SHASTRIC CONTEXT & AUDIO */}
+
         {activeTab === "shastric" && (
           <div className="bg-white p-6 rounded-2xl border border-cream-200 shadow-2xs space-y-4">
             <h3 className="font-serif text-sm font-bold text-charcoal-900 border-b border-cream-100 pb-2.5 flex items-center gap-2">
@@ -677,10 +639,10 @@ export const MantraFormPage: React.FC = () => {
             <div className="flex items-center justify-start pt-3 border-t border-cream-100">
               <button
                 type="button"
-                onClick={() => setActiveTab("padapatha")}
+                onClick={() => setActiveTab("translations")}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-300 text-charcoal-700 text-xs font-bold transition-all cursor-pointer"
               >
-                <span>← Previous: Padapatha</span>
+                <span>← Previous: Translations</span>
               </button>
             </div>
           </div>

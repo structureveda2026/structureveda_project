@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft,
   Save,
-  Sparkles,
   Scroll,
   Languages,
   BookOpen,
@@ -16,7 +15,6 @@ import {
 import { useToast } from "@/context/ToastContext";
 import type { PuranaItihasaShloka } from "../types/puranaItihasa.types";
 import { PuranaItihasaAdminService } from "../services/puranaItihasa.service";
-import PadapathaEditor from "../components/PadapathaEditor";
 import {
   GRANTHA_CATALOGUE,
   INITIAL_PURANA_ITIHASA_SHLOKAS,
@@ -46,7 +44,7 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
 
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"content" | "translations" | "padapatha" | "shastric">("content");
+  const [activeTab, setActiveTab] = useState<"content" | "translations" | "shastric">("content");
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [copied, setCopied] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -302,7 +300,7 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
           </h1>
 
           <p className="text-xs text-charcoal-600 leading-relaxed">
-            Save original Sanskrit verse, Padapatha breakdown, 3-language meanings (Hindi, English, Hinglish), and shastric commentary.
+            Save original Sanskrit verse, 3-language meanings (Hindi, English, Hinglish), and shastric commentary.
           </p>
         </div>
 
@@ -345,24 +343,6 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setActiveTab("padapatha")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-            activeTab === "padapatha"
-              ? "bg-saffron-50 text-saffron-700 shadow-2xs border border-saffron-200"
-              : "text-charcoal-500 hover:text-charcoal-800 hover:bg-cream-50"
-          }`}
-        >
-          <Sparkles className="w-4 h-4" />
-          <span>3. Padapatha Breakdown</span>
-          {formData.padapatha && formData.padapatha.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-saffron-200 text-saffron-900 font-bold">
-              {formData.padapatha.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
           onClick={() => setActiveTab("shastric")}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
             activeTab === "shastric"
@@ -371,7 +351,7 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
           }`}
         >
           <Flame className="w-4 h-4" />
-          <span>4. Shastric Context &amp; Settings</span>
+          <span>3. Shastric Context &amp; Settings</span>
         </button>
       </div>
 
@@ -699,37 +679,6 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("padapatha")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-saffron-50 hover:bg-saffron-100 border border-saffron-300 text-saffron-800 text-xs font-bold transition-all cursor-pointer shadow-2xs"
-              >
-                <span>Next: Padapatha Breakdown</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: PADAPATHA BREAKDOWN */}
-        {activeTab === "padapatha" && (
-          <div className="bg-white p-6 rounded-2xl border border-cream-200 shadow-2xs space-y-5">
-            <PadapathaEditor
-              items={formData.padapatha || []}
-              onChange={(padapatha) =>
-                setFormData((prev) => ({ ...prev, padapatha }))
-              }
-            />
-
-            {/* Step Navigation Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-cream-100">
-              <button
-                type="button"
-                onClick={() => setActiveTab("translations")}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-300 text-charcoal-700 text-xs font-bold transition-all cursor-pointer"
-              >
-                <span>← Previous: Meanings</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setActiveTab("shastric")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-saffron-50 hover:bg-saffron-100 border border-saffron-300 text-saffron-800 text-xs font-bold transition-all cursor-pointer shadow-2xs"
               >
@@ -740,7 +689,8 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 4: SHASTRIC CONTEXT, RISHI, DEVATA & SETTINGS */}
+        {/* TAB 3: SHASTRIC CONTEXT, RISHI, DEVATA & SETTINGS */}
+
         {activeTab === "shastric" && (
           <div className="bg-white p-6 rounded-2xl border border-cream-200 shadow-2xs space-y-5">
             <h3 className="font-serif text-sm font-bold text-charcoal-900 border-b border-cream-100 pb-2.5 flex items-center gap-2">
@@ -875,10 +825,10 @@ export const PuranaItihasaShlokaFormPage: React.FC = () => {
             <div className="flex items-center justify-start pt-3 border-t border-cream-100">
               <button
                 type="button"
-                onClick={() => setActiveTab("padapatha")}
+                onClick={() => setActiveTab("translations")}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-300 text-charcoal-700 text-xs font-bold transition-all cursor-pointer"
               >
-                <span>← Previous: Padapatha</span>
+                <span>← Previous: Meanings</span>
               </button>
             </div>
           </div>

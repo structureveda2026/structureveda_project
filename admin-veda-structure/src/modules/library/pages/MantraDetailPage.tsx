@@ -202,7 +202,7 @@ export const MantraDetailPage: React.FC = () => {
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Feather className="w-3 h-3" />
-              Sage (Rishi)
+              Rishi
             </span>
             <strong className="text-xs text-charcoal-900 block truncate">
               {mantra.rishi || "Vedic Seer"}
@@ -213,7 +213,7 @@ export const MantraDetailPage: React.FC = () => {
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Flame className="w-3 h-3 text-amber-600" />
-              Deity (Devata)
+              Devatā
             </span>
             <strong className="text-xs text-charcoal-900 block truncate">
               {mantra.devata || "Vedic Deity"}
@@ -224,7 +224,7 @@ export const MantraDetailPage: React.FC = () => {
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Sparkles className="w-3 h-3" />
-              Meter (Chhanda)
+              Chhanda
             </span>
             <strong className="text-xs text-charcoal-900 block truncate">
               {mantra.chhanda || "Gayatri"}
@@ -235,7 +235,7 @@ export const MantraDetailPage: React.FC = () => {
           <div className="space-y-1 sm:pl-2 pt-2 sm:pt-0">
             <span className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-saffron-800">
               <Music className="w-3 h-3" />
-              Chanting (Svara)
+              Svara
             </span>
             <strong className="text-xs text-charcoal-900 block truncate">
               {mantra.svara || "Svara Chanting"}
@@ -311,11 +311,8 @@ export const MantraDetailPage: React.FC = () => {
             <Languages className="w-5 h-5 text-saffron-600" />
             <div>
               <h3 className="font-bold text-sm text-charcoal-900">
-                Authentic 3-Language Translations
+                3-Language Translations
               </h3>
-              <p className="text-[11px] text-charcoal-400">
-                Classical Hindi, English, and conversational Hinglish meanings
-              </p>
             </div>
           </div>
 
@@ -331,7 +328,7 @@ export const MantraDetailPage: React.FC = () => {
                     : "text-charcoal-600 hover:text-charcoal-900"
                 }`}
               >
-                Authentic Hindi
+                Hindi
               </button>
               <button
                 type="button"
@@ -353,7 +350,7 @@ export const MantraDetailPage: React.FC = () => {
                     : "text-charcoal-600 hover:text-charcoal-900"
                 }`}
               >
-                Simple Hinglish
+                Hinglish
               </button>
             </div>
 
@@ -377,8 +374,7 @@ export const MantraDetailPage: React.FC = () => {
           {selectedLang === "hindi" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-saffron-800 font-bold border-b border-cream-100 pb-2">
-                <span>Authentic Hindi Meaning</span>
-                <span className="text-[11px] text-charcoal-400">Vedic Tradition</span>
+                <span>Hindi Meaning</span>
               </div>
               <p className="font-devanagari text-base sm:text-lg text-charcoal-800 leading-relaxed sm:leading-loose whitespace-pre-line select-text">
                 {mantra.hindiTranslation || "Hindi translation is not available."}
@@ -386,11 +382,10 @@ export const MantraDetailPage: React.FC = () => {
             </div>
           )}
 
-          {selectedLang === "english" && (
+{selectedLang === "english" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-blue-800 font-bold border-b border-cream-100 pb-2">
-                <span>Authentic English Translation (Classical &amp; Scholarly)</span>
-                <span className="text-[11px] text-charcoal-400">Scholarly Vedic Exposition</span>
+                <span>English Translation</span>
               </div>
               <p className="font-serif text-base sm:text-lg text-charcoal-800 leading-relaxed italic whitespace-pre-line select-text">
                 {mantra.englishTranslation ||
@@ -402,8 +397,7 @@ export const MantraDetailPage: React.FC = () => {
           {selectedLang === "hinglish" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-purple-800 font-bold border-b border-cream-100 pb-2">
-                <span>Accessible Hinglish Meaning</span>
-                <span className="text-[11px] text-charcoal-400">Conversational Romanized</span>
+                <span>Hinglish Meaning</span>
               </div>
               <p className="font-sans text-sm sm:text-base text-charcoal-800 leading-relaxed whitespace-pre-line select-text">
                 {mantra.hinglishTranslation ||
@@ -413,57 +407,6 @@ export const MantraDetailPage: React.FC = () => {
           )}
         </div>
       </div>
-
-      {/* Padapatha (Word-by-word) Breakdown Cards Grid */}
-      {mantra.padapatha && mantra.padapatha.length > 0 ? (
-        <div className="bg-white p-6 rounded-3xl border border-cream-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between border-b border-cream-100 pb-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-saffron-600" />
-              <div>
-                <h3 className="font-bold text-sm text-charcoal-900">
-                  Padapatha &amp; Word Breakdown
-                </h3>
-                <p className="text-[11px] text-charcoal-400">
-                  Sandhi-split word forms and individual meanings
-                </p>
-              </div>
-            </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-              Total {mantra.padapatha.length} padas
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-            {mantra.padapatha.map((p, idx) => (
-              <div
-                key={idx}
-                className="p-3.5 rounded-2xl bg-[#FFFDF9] border border-cream-200 hover:border-amber-300 hover:shadow-2xs transition-all flex flex-col justify-between group"
-              >
-                <div className="flex items-start justify-between gap-1 mb-1.5">
-                  <span className="font-devanagari font-bold text-base text-saffron-900 group-hover:text-saffron-600 transition-colors">
-                    {p.word}
-                  </span>
-                  <span className="text-[10px] text-charcoal-400 font-mono bg-cream-100 px-1.5 py-0.2 rounded">
-                    #{idx + 1}
-                  </span>
-                </div>
-                <p className="font-devanagari text-xs text-charcoal-700 leading-relaxed border-t border-cream-100 pt-1.5">
-                  {p.meaning}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="bg-white p-6 rounded-3xl border border-cream-200 shadow-2xs text-center space-y-2">
-          <Sparkles className="w-6 h-6 text-charcoal-300 mx-auto" />
-          <h4 className="font-bold text-xs text-charcoal-700">Padapatha is not added yet</h4>
-          <p className="text-[11px] text-charcoal-400 max-w-md mx-auto">
-            Click &quot;Edit&quot; to add word-by-word Padapatha breakdown and meanings for this mantra.
-          </p>
-        </div>
-      )}
 
       {/* Shastric Commentary & Viniyoga Card */}
       {mantra.shastricContext && (
@@ -476,9 +419,7 @@ export const MantraDetailPage: React.FC = () => {
               <h3 className="font-bold text-sm text-charcoal-900">
                 Shastric Context, Viniyoga &amp; Spiritual Commentary
               </h3>
-              <p className="text-[11px] text-charcoal-400">
-                Sage, Deity, Meter, and liturgical / spiritual application
-              </p>
+              
             </div>
           </div>
 
@@ -541,3 +482,86 @@ export const MantraDetailPage: React.FC = () => {
 };
 
 export default MantraDetailPage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

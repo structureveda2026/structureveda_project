@@ -26,7 +26,6 @@ import VedaMantraAdminService from "../services/vedaMantra.service";
 import VedaHierarchySelect from "../components/VedaHierarchySelect";
 
 const VEDA_PILLS = [
-  { id: "all", label: "All Vedas", enLabel: "All Vedas" },
   { id: "rigveda", label: "Rigveda", enLabel: "Rigveda", badgeBg: "bg-amber-100 text-amber-900 border-amber-300" },
   { id: "yajurveda", label: "Yajurveda", enLabel: "Yajurveda", badgeBg: "bg-orange-100 text-orange-900 border-orange-300" },
   { id: "samaveda", label: "Samaveda", enLabel: "Samaveda", badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-300" },
@@ -52,7 +51,7 @@ export const MantraListPage: React.FC = () => {
 
   // Filters
   const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [vedaFilter, setVedaFilter] = useState(searchParams.get("vedaId") || "all");
+  const [vedaFilter, setVedaFilter] = useState(searchParams.get("vedaId") || "rigveda");
   const [nodeFilter, setNodeFilter] = useState(searchParams.get("nodeId") || "");
   const [hierarchyReset, setHierarchyReset] = useState(0);
   const [sectionRef] = useState(searchParams.get("sectionRef") || "");
@@ -145,18 +144,15 @@ export const MantraListPage: React.FC = () => {
     }
   };
 
-  // Language & Padapatha statistics calculation
+  // Language statistics calculation
   const stats = useMemo(() => {
     const hindiCount = mantras.filter((m) => Boolean(m.hindiTranslation?.trim())).length;
     const engCount = mantras.filter((m) => Boolean(m.englishTranslation?.trim())).length;
     const hingCount = mantras.filter((m) => Boolean(m.hinglishTranslation?.trim())).length;
-    const padaCount = mantras.filter((m) => m.padapatha && m.padapatha.length > 0).length;
     return {
       hindiCount,
       engCount,
       hingCount,
-      padaCount,
-      totalLoaded: mantras.length,
     };
   }, [mantras]);
 
@@ -181,7 +177,7 @@ export const MantraListPage: React.FC = () => {
       {/* Page Header */}
       <PageHeader
         title="Vedic Mantras & Suktas"
-        subtitle="Manage original Sanskrit mantras, Svara chanting, Padapatha, and 3-language meanings across all four Vedas"
+        subtitle="Manage original Sanskrit mantras, Svara chanting, and 3-language meanings across all four Vedas"
         actions={
           <div className="flex items-center gap-2">
             <Link
@@ -202,7 +198,7 @@ export const MantraListPage: React.FC = () => {
       />
 
       {/* Compact Vedic Stats Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         {/* Metric 1: Total Mantras */}
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
@@ -266,25 +262,6 @@ export const MantraListPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Metric 4: Padapatha */}
-        <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-2.5">
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <span className="text-[11px] font-medium text-charcoal-500 truncate block">
-              Padapatha
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-bold text-charcoal-900 tracking-tight leading-none">
-                {stats.padaCount} / {stats.totalLoaded}
-              </span>
-              <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded text-[10px] font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200/80">
-                With Word Meanings
-              </span>
-            </div>
-          </div>
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-            <Sparkles className="w-4 h-4" />
-          </div>
-        </div>
       </div>
 
       {/* Main Filter & Control Toolbar */}
@@ -311,15 +288,13 @@ export const MantraListPage: React.FC = () => {
                   }`}
                 >
                   <span>{tab.label}</span>
-                  {tab.id !== "all" && (
-                    <span
-                      className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
-                        isActive ? "bg-white/20 text-white" : "bg-cream-200 text-charcoal-600"
-                      }`}
-                    >
-                      {tab.enLabel.slice(0, 3)}
-                    </span>
-                  )}
+                  <span
+                    className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
+                      isActive ? "bg-white/20 text-white" : "bg-cream-200 text-charcoal-600"
+                    }`}
+                  >
+                    {tab.enLabel.slice(0, 3)}
+                  </span>
                 </button>
               );
             })}
@@ -390,7 +365,7 @@ export const MantraListPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setSearch("");
-                setVedaFilter("all");
+                setVedaFilter("rigveda");
                 setNodeFilter("");
                 setHierarchyReset((key) => key + 1);
                 setPage(1);
@@ -608,11 +583,6 @@ export const MantraListPage: React.FC = () => {
                               Hg {m.hinglishTranslation?.trim() ? "✓" : "—"}
                             </span>
 
-                            {m.padapatha && m.padapatha.length > 0 && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                                {m.padapatha.length} pad(s)
-                              </span>
-                            )}
                           </div>
                         </td>
 
@@ -788,11 +758,6 @@ export const MantraListPage: React.FC = () => {
                         >
                           Hg
                         </span>
-                        {m.padapatha && m.padapatha.length > 0 && (
-                          <span className="text-[9px] font-semibold text-amber-800 ml-0.5">
-                            {m.padapatha.length} pad(s)
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-1">

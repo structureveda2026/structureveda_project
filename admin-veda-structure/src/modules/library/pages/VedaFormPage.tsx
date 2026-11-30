@@ -191,7 +191,7 @@ export const VedaFormPage: React.FC = () => {
             ? `Edit ${categoryLabel}: ${formData.enName || formData.name}`
             : `Add New ${categoryLabel}`
         }
-        subtitle="Classical Samhita, Author/Ritvik, introduction, overview, and visual layout"
+        subtitle="Manage Veda details, classification, structure stats, and visual layout"
         actions={
           <Link
             to={backRoute}
@@ -355,24 +355,6 @@ export const VedaFormPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-charcoal-700 mb-1.5">
-              Intro / Subtitle
-            </label>
-            <textarea
-              rows={2}
-              value={formData.intro || ""}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  intro: e.target.value,
-                  desc: e.target.value,
-                })
-              }
-              placeholder="Ancient Vedic collection of hymns and suktas — foundational source of devotion, wisdom, and spiritual consciousness..."
-              className="w-full px-3.5 py-2.5 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none leading-relaxed"
-            />
-          </div>
         </div>
 
         {/* SECTION 2: Classification & Priest Tradition */}
@@ -529,20 +511,6 @@ export const VedaFormPage: React.FC = () => {
             </span>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-charcoal-700 mb-1.5">
-              Overview Text
-            </label>
-            <textarea
-              rows={4}
-              value={formData.overviewText || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, overviewText: e.target.value })
-              }
-              placeholder="Comprehensive introduction to the scripture, Rishi lineage, presiding deities, ritual role, and philosophical significance..."
-              className="w-full px-3.5 py-2.5 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none leading-relaxed"
-            />
-          </div>
         </div>
 
         {/* SECTION 4: Visual Media & Live Card Preview */}
@@ -623,11 +591,6 @@ export const VedaFormPage: React.FC = () => {
                     {formData.enName || "English Name"}
                   </p>
                 </div>
-
-                <p className="text-xs text-charcoal-600 line-clamp-2 leading-relaxed">
-                  {formData.intro ||
-                    "Eternal collection of Vedic hymns and suktas — foundational source of wisdom, devotion, and spiritual awakening."}
-                </p>
 
                 <div className="p-2.5 rounded-xl bg-cream-50 text-xs flex items-center justify-between">
                   <span className="text-[11px] font-mono font-bold text-charcoal-700">

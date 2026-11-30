@@ -290,7 +290,7 @@ export const PuranaItihasaShlokaListPage: React.FC = () => {
 
           <p className="text-xs text-charcoal-600 max-w-3xl leading-relaxed">
             {currentGrantha
-              ? `Edit and manage authentic shlokas, Padapatha, 3-language meanings (Hindi, English, Hinglish), and shastric references for ${currentGrantha.enName}.`
+              ? `Edit and manage authentic shlokas, 3-language meanings (Hindi, English, Hinglish), and shastric references for ${currentGrantha.enName}.`
               : "Comprehensive Vedic collection of shlokas from 18 Mahapuranas, 18 Upapuranas, Valmiki Ramayana, Mahabharata, and Shrimad Bhagavad Gita."}
           </p>
         </div>
@@ -623,11 +623,6 @@ export const PuranaItihasaShlokaListPage: React.FC = () => {
                       Meter: {shloka.chhanda}
                     </span>
                   )}
-                  {shloka.padapatha && shloka.padapatha.length > 0 && (
-                    <span className="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded font-bold">
-                      Padapatha: {shloka.padapatha.length} padas
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -725,7 +720,6 @@ export const PuranaItihasaShlokaListPage: React.FC = () => {
                   <th className="py-3 px-4">Grantha &amp; Reference</th>
                   <th className="py-3 px-4 min-w-[280px]">Original Sanskrit Shloka</th>
                   <th className="py-3 px-4 min-w-[260px]">3-Language Meanings</th>
-                  <th className="py-3 px-4">Padapatha</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -767,16 +761,6 @@ export const PuranaItihasaShlokaListPage: React.FC = () => {
                         <div className="text-[10px] text-charcoal-500 italic line-clamp-1">
                           {shloka.englishTranslation}
                         </div>
-                      )}
-                    </td>
-
-                    <td className="py-3 px-4">
-                      {shloka.padapatha && shloka.padapatha.length > 0 ? (
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                          {shloka.padapatha.length} padas
-                        </span>
-                      ) : (
-                        <span className="text-charcoal-300 text-[11px]">-</span>
                       )}
                     </td>
 
