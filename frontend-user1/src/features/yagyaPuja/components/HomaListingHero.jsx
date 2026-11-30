@@ -1,9 +1,36 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Flame, ArrowRight, ChevronRight, ShieldCheck, MapPin } from "lucide-react";
 import homaHeroImg from "../../../assets/images/homa/homa-hero-morning-sanctum.jpg";
+import { useHeroBanner } from "../../../hooks/useHeroBanner";
+import { buildDynamicOverlayStyle } from "../../../services/heroBannerService";
+import {
+  HeroResponsiveImage,
+  HeroCtaAction,
+} from "./heroBannerUtils";
+
+const HOMA_HERO_DEFAULTS = {
+  desktopImage: homaHeroImg,
+  mobileImage: homaHeroImg,
+  subheading: "VEDIC HOMA • HAVAN • AGNI",
+  heading: "Vedic Homa & Havan",
+  description:
+    "Experience traditional Vedic fire rituals performed with prescribed mantras, sacred offerings and personalized Sankalpa. Choose a ceremony conducted in the sacred Kashi Kshetra or participate remotely.",
+  overlayTheme: "dark",
+  overlayIntensity: 85,
+  imageFocalPosition: "center",
+  primaryCTAText: "Explore Homa Ceremonies",
+  primaryCTALink: "#homa-categories-showcase",
+  secondaryCTAText: "Browse All Categories",
+  secondaryCTALink: "/yagya-puja/homa/all",
+};
 
 export default function HomaListingHero({ onExploreClick }) {
+  const hero = useHeroBanner("homa", HOMA_HERO_DEFAULTS);
+  const dynamicOverlayStyle = hero.isDynamic
+    ? buildDynamicOverlayStyle(hero.overlayTheme, hero.overlayIntensity)
+    : null;
+  const isLightOverlay = hero.isDynamic && hero.overlayTheme === "light";
+
   const handleScrollToCategories = () => {
     if (onExploreClick) {
       onExploreClick();
@@ -20,29 +47,51 @@ export default function HomaListingHero({ onExploreClick }) {
       {/* =========================================================
           AUTHENTIC SUNLIT TEMPLE SANCTUM BACKGROUND IMAGE
       ========================================================== */}
-      <div
-        className="absolute inset-0 bg-cover bg-no-repeat bg-[position:82%_center] sm:bg-[position:78%_center] md:bg-[position:75%_center] lg:bg-[position:85%_center] xl:bg-[position:88%_center] transition-all duration-700"
-        style={{
-          backgroundImage: `url(${homaHeroImg})`,
-        }}
-        role="img"
-        aria-label="Traditional Vedic Homa and Havan fire ceremony in temple sanctum"
-      />
+      {hero.isDynamic && hero.hasCustomImage ? (
+        <div className="absolute inset-0">
+          <HeroResponsiveImage
+            desktopImage={hero.desktopImage}
+            mobileImage={hero.mobileImage}
+            alt={hero.heading || "Traditional Vedic Homa and Havan fire ceremony in temple sanctum"}
+            className="h-full w-full object-cover transition-all duration-700"
+            focalPosition={hero.imageFocalPosition}
+            isDynamic
+          />
+        </div>
+      ) : (
+        <div
+          className="absolute inset-0 bg-cover bg-no-repeat bg-[position:82%_center] sm:bg-[position:78%_center] md:bg-[position:75%_center] lg:bg-[position:85%_center] xl:bg-[position:88%_center] transition-all duration-700"
+          style={{
+            backgroundImage: `url(${homaHeroImg})`,
+          }}
+          role="img"
+          aria-label="Traditional Vedic Homa and Havan fire ceremony in temple sanctum"
+        />
+      )}
 
       {/* =========================================================
           REFINED MULTI-DIRECTIONAL WARM GRADIENT OVERLAYS
       ========================================================== */}
-      {/* Horizontal gradient: Rich dark earthy brown on left for text readability, transitioning cleanly to preserve bright natural daylight and Agni Kund on the right */}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-[#1C120C]/95 via-[#231710]/85 via-45% md:via-[#261810]/75 md:via-55% lg:via-[#261810]/65 lg:via-50% to-transparent pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* Vertical subtle gradient for soft top and bottom blending without dark murkiness */}
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-[#1C120C]/60 via-transparent via-25% to-[#1C120C]/70 pointer-events-none"
-        aria-hidden="true"
-      />
+      {hero.isDynamic ? (
+        dynamicOverlayStyle && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={dynamicOverlayStyle}
+            aria-hidden="true"
+          />
+        )
+      ) : (
+        <>
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#1C120C]/95 via-[#231710]/85 via-45% md:via-[#261810]/75 md:via-55% lg:via-[#261810]/65 lg:via-50% to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-b from-[#1C120C]/60 via-transparent via-25% to-[#1C120C]/70 pointer-events-none"
+            aria-hidden="true"
+          />
+        </>
+      )}
 
       {/* Muted warm temple gold ambient glow near the fire */}
       <div
@@ -53,88 +102,128 @@ export default function HomaListingHero({ onExploreClick }) {
       {/* =========================================================
           HERO TEXT & EDITORIAL CONTENT (LEFT-ALIGNED)
       ========================================================== */}
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <div className="max-w-[620px] text-left">
-          {/* Breadcrumb Navigation */}
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-5 sm:mb-6 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#D4C8B8]"
-          >
-            <Link to="/" className="transition-colors hover:text-[#C59B27]">
-              Home
-            </Link>
-            <ChevronRight size={13} className="text-[#A39280]" />
-            <Link to="/yagya-puja" className="transition-colors hover:text-[#C59B27]">
-              Yagya &amp; Puja
-            </Link>
-            <ChevronRight size={13} className="text-[#A39280]" />
-            <span className="font-semibold text-[#FFFDF9]">Vedic Homa &amp; Havan</span>
-          </nav>
+      {(hero.showTextContent || hero.showPrimaryCTA || hero.showSecondaryCTA) && (
+        <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <div className="max-w-[620px] text-left">
+            {hero.showTextContent && (
+              <>
+                {/* Breadcrumb Navigation */}
+                <nav
+                  aria-label="Breadcrumb"
+                  className={`mb-5 sm:mb-6 flex flex-wrap items-center gap-1.5 text-[12px] font-medium ${
+                    isLightOverlay ? "text-[#6b5c4e]" : "text-[#D4C8B8]"
+                  }`}
+                >
+                  <Link to="/" className="transition-colors hover:text-[#C59B27]">
+                    Home
+                  </Link>
+                  <ChevronRight size={13} className="text-[#A39280]" />
+                  <Link to="/yagya-puja" className="transition-colors hover:text-[#C59B27]">
+                    Yagya &amp; Puja
+                  </Link>
+                  <ChevronRight size={13} className="text-[#A39280]" />
+                  <span className={`font-semibold ${isLightOverlay ? "text-[#2b241d]" : "text-[#FFFDF9]"}`}>
+                    Vedic Homa &amp; Havan
+                  </span>
+                </nav>
 
-          {/* Eyebrow Label Pill */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#C59B27]/35 bg-[#2A1B10]/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-xs">
-            <Flame size={13} className="text-[#C59B27] shrink-0" />
-            <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-[#E0B84C]">
-              VEDIC HOMA • HAVAN • AGNI
-            </span>
-          </div>
+                {/* Eyebrow Label Pill */}
+                {hero.subheading && (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#C59B27]/35 bg-[#2A1B10]/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-xs">
+                    <Flame size={13} className="text-[#C59B27] shrink-0" />
+                    <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-[#E0B84C]">
+                      {hero.subheading}
+                    </span>
+                  </div>
+                )}
 
-          {/* Main Heading */}
-          <h1 className="mt-4 sm:mt-5 font-serif text-[36px] sm:text-[46px] md:text-[52px] lg:text-[58px] xl:text-[62px] font-bold leading-[1.1] tracking-[-0.02em] text-[#FFFDF9] drop-shadow-xs">
-            Vedic Homa &amp; Havan
-          </h1>
+                {/* Main Heading */}
+                <h1
+                  className={`mt-4 sm:mt-5 font-serif text-[36px] sm:text-[46px] md:text-[52px] lg:text-[58px] xl:text-[62px] font-bold leading-[1.1] tracking-[-0.02em] drop-shadow-xs ${
+                    isLightOverlay ? "text-[#2b241d]" : "text-[#FFFDF9]"
+                  }`}
+                >
+                  {hero.heading}
+                </h1>
 
-          {/* Subtitle */}
-          <p className="mt-3 sm:mt-3.5 font-serif text-[17.5px] sm:text-[20px] lg:text-[22px] font-medium leading-relaxed text-[#D8B45E]">
-            Sacred Fire Ceremonies, Rooted in Vedic Tradition
-          </p>
+                {/* Subtitle */}
+                {!hero.isDynamic && (
+                  <p className="mt-3 sm:mt-3.5 font-serif text-[17.5px] sm:text-[20px] lg:text-[22px] font-medium leading-relaxed text-[#D8B45E]">
+                    Sacred Fire Ceremonies, Rooted in Vedic Tradition
+                  </p>
+                )}
 
-          {/* Description */}
-          <p className="mt-3 max-w-[560px] text-[14px] sm:text-[15px] leading-relaxed text-[#E6DDD3] drop-shadow-2xs">
-            Experience traditional Vedic fire rituals performed with prescribed mantras, sacred offerings and personalized Sankalpa. Choose a ceremony conducted in the sacred Kashi Kshetra or participate remotely.
-          </p>
+                {/* Description */}
+                {hero.description && (
+                  <p
+                    className={`mt-3 max-w-[560px] text-[14px] sm:text-[15px] leading-relaxed drop-shadow-2xs ${
+                      isLightOverlay ? "text-[#4a3d30]" : "text-[#E6DDD3]"
+                    }`}
+                  >
+                    {hero.description}
+                  </p>
+                )}
+              </>
+            )}
 
-          {/* Action CTA Buttons */}
-          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
-            <button
-              type="button"
-              onClick={handleScrollToCategories}
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#9E6524] to-[#B87B2E] hover:brightness-105 px-7 py-3.5 text-[14px] font-semibold text-white shadow-[0_4px_16px_rgba(158,101,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
-            >
-              <span>Explore Homa Ceremonies</span>
-              <ArrowRight
-                size={15}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </button>
+            {/* Action CTA Buttons */}
+            {(hero.showPrimaryCTA || hero.showSecondaryCTA) && (
+              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
+                {hero.showPrimaryCTA && (
+                  <HeroCtaAction
+                    href={hero.primaryCTALink}
+                    defaultHref={HOMA_HERO_DEFAULTS.primaryCTALink}
+                    onFallbackClick={handleScrollToCategories}
+                    isDynamic={hero.isDynamic}
+                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#9E6524] to-[#B87B2E] hover:brightness-105 px-7 py-3.5 text-[14px] font-semibold text-white shadow-[0_4px_16px_rgba(158,101,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <span>{hero.primaryCTAText}</span>
+                    <ArrowRight
+                      size={15}
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </HeroCtaAction>
+                )}
 
-            <Link
-              to="/yagya-puja/homa/all"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#EAD8B8]/35 bg-[#24170E]/55 backdrop-blur-xs px-6 py-3.5 text-[14px] font-medium text-[#FFFDF9] shadow-2xs transition-all duration-300 hover:border-[#EAD8B8]/70 hover:bg-[#24170E]/80 hover:text-white hover:-translate-y-0.5"
-            >
-              <span>Browse All Categories</span>
-            </Link>
-          </div>
+                {hero.showSecondaryCTA && (
+                  <HeroCtaAction
+                    href={hero.secondaryCTALink}
+                    defaultHref={HOMA_HERO_DEFAULTS.secondaryCTALink}
+                    isDynamic={hero.isDynamic}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#EAD8B8]/35 bg-[#24170E]/55 backdrop-blur-xs px-6 py-3.5 text-[14px] font-medium text-[#FFFDF9] shadow-2xs transition-all duration-300 hover:border-[#EAD8B8]/70 hover:bg-[#24170E]/80 hover:text-white hover:-translate-y-0.5"
+                  >
+                    <span>{hero.secondaryCTAText}</span>
+                  </HeroCtaAction>
+                )}
+              </div>
+            )}
 
-          {/* Bottom Trust Indicators */}
-          <div className="mt-10 sm:mt-12 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-[12px] sm:text-[12.5px] text-[#E0D2C1]">
-            <div className="flex items-center gap-2 font-medium">
-              <Flame size={14} className="text-[#C59B27] shrink-0" />
-              <span>Sacred Fire Rituals</span>
-            </div>
-            <span className="hidden sm:inline text-white/30 select-none">·</span>
-            <div className="flex items-center gap-2 font-medium">
-              <ShieldCheck size={14} className="text-[#C59B27] shrink-0" />
-              <span>Initiated Vedic Purohits</span>
-            </div>
-            <span className="hidden sm:inline text-white/30 select-none">·</span>
-            <div className="flex items-center gap-2 font-medium">
-              <MapPin size={14} className="text-[#C59B27] shrink-0" />
-              <span>Kashi &amp; Remote Participation</span>
-            </div>
+            {/* Bottom Trust Indicators */}
+            {hero.showTextContent && (
+              <div
+                className={`mt-10 sm:mt-12 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-[12px] sm:text-[12.5px] ${
+                  isLightOverlay ? "text-[#473a2e]" : "text-[#E0D2C1]"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-medium">
+                  <Flame size={14} className="text-[#C59B27] shrink-0" />
+                  <span>Sacred Fire Rituals</span>
+                </div>
+                <span className="hidden sm:inline text-white/30 select-none">·</span>
+                <div className="flex items-center gap-2 font-medium">
+                  <ShieldCheck size={14} className="text-[#C59B27] shrink-0" />
+                  <span>Initiated Vedic Purohits</span>
+                </div>
+                <span className="hidden sm:inline text-white/30 select-none">·</span>
+                <div className="flex items-center gap-2 font-medium">
+                  <MapPin size={14} className="text-[#C59B27] shrink-0" />
+                  <span>Kashi &amp; Remote Participation</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

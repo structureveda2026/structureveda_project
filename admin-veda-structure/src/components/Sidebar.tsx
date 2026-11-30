@@ -10,6 +10,7 @@ import {
   Sparkles,
   CalendarCheck,
   Plus,
+  Image as ImageIcon,
 } from "lucide-react";
 import Logo from "./Logo";
 import LibrarySectionService from "../modules/library/services/librarySection.service";
@@ -251,7 +252,8 @@ export default function Sidebar({
     location.pathname.startsWith("/admin/homa-services") ||
     location.pathname.startsWith("/admin/path-services") ||
     location.pathname.startsWith("/admin/path/categories") ||
-    location.pathname.startsWith("/admin/path-categories");
+    location.pathname.startsWith("/admin/path-categories") ||
+    location.pathname.startsWith("/admin/hero-banners");
 
   // Dynamic custom library sections loaded from API with localStorage fallback
   const [customLibraryItems, setCustomLibraryItems] = useState<LibrarySubItem[]>(() => {
@@ -1203,6 +1205,28 @@ export default function Sidebar({
                     </div>
                   );
                 })}
+
+                {/* Hero Banner Management (Nested under Yagya & Puja) */}
+                <div className="pt-1 mt-1 border-t border-cream-200/70">
+                  <NavLink
+                    to="/admin/hero-banners"
+                    onClick={handleLinkClick}
+                    className={`flex items-center gap-2 px-2.5 py-2 rounded-md text-[12.5px] transition ${
+                      location.pathname.startsWith("/admin/hero-banners")
+                        ? "text-saffron-700 font-semibold bg-saffron-50/80"
+                        : "text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-50 font-medium"
+                    }`}
+                  >
+                    <ImageIcon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        location.pathname.startsWith("/admin/hero-banners")
+                          ? "text-saffron-600"
+                          : "text-charcoal-400"
+                      }`}
+                    />
+                    <span className="truncate">Hero Banner Management</span>
+                  </NavLink>
+                </div>
               </div>
             )}
           </div>

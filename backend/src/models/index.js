@@ -30,6 +30,7 @@ import AstrologerPackage from "./astrologerPackageModel.js";
 import LibraryBranch from "./libraryBranchModel.js";
 import LibraryMantraStotra from "./libraryMantraStotraModel.js";
 import LibrarySection from "./librarySectionModel.js";
+import HeroBanner from "./heroBannerModel.js";
 
 // Library Branch & Mantra-Stotra Associations
 if (!LibraryBranch.associations?.items) {
@@ -298,6 +299,7 @@ const db = {
   AstrologerPackage,
   LibraryBranch,
   LibraryMantraStotra,
+  HeroBanner,
 };
 
 export {
@@ -332,5 +334,6 @@ export {
   LibraryBranch,
   LibraryMantraStotra,
   LibrarySection,
+  HeroBanner,
 };
 export default db;

@@ -32,8 +32,36 @@ import {
   SPECIAL_PUJA_FAQS,
   SPECIAL_PUJA_IMAGES,
 } from "../data/specialPujaData";
+import { useHeroBanner } from "../../../hooks/useHeroBanner";
+import { buildDynamicOverlayStyle } from "../../../services/heroBannerService";
+import {
+  HeroResponsiveImage,
+  HeroCtaAction,
+} from "../components/heroBannerUtils";
+
+const SPECIAL_PUJA_HERO_DEFAULTS = {
+  desktopImage: SPECIAL_PUJA_IMAGES.hero,
+  mobileImage: SPECIAL_PUJA_IMAGES.hero,
+  subheading: "SPECIAL VEDIC CEREMONIES",
+  heading: "Celebrate Every Sacred Milestone with Authentic Vedic Rituals",
+  description:
+    "From the 16 Shodasha Samskars of human life to annual Janamdin Pujas, sacred Pinda Daan, and Tirth Shradh — performed with strict Shastric Vidhi by experienced Vedic Acharyas.",
+  overlayTheme: "light",
+  overlayIntensity: 85,
+  imageFocalPosition: "center",
+  primaryCTAText: "Explore Special Pujas",
+  primaryCTALink: "#special-puja-categories",
+  secondaryCTAText: "Consult an Acharya",
+  secondaryCTALink: "/contact",
+};
 
 export default function SpecialPujaLanding() {
+  const hero = useHeroBanner("special-puja", SPECIAL_PUJA_HERO_DEFAULTS);
+  const dynamicOverlayStyle = hero.isDynamic
+    ? buildDynamicOverlayStyle(hero.overlayTheme, hero.overlayIntensity)
+    : null;
+  const useDarkText = !hero.isDynamic || hero.overlayTheme !== "dark";
+
   const [openFaq, setOpenFaq] = useState(null);
   const [selectedPhase, setSelectedPhase] = useState("all");
 
@@ -71,17 +99,40 @@ export default function SpecialPujaLanding() {
       ========================================================= */}
       <section className="relative flex min-h-[620px] items-center overflow-hidden border-b border-[#ebdcc4] px-5 py-14 sm:min-h-[660px] sm:px-8 sm:py-18 lg:min-h-[720px] lg:px-12 lg:py-24">
         {/* Layer 1: Traditional Vedic Puja Ceremony Backdrop */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center sm:bg-[center_right_20%] lg:bg-[center_right_10%]"
-          style={{ backgroundImage: `url(${SPECIAL_PUJA_IMAGES.hero})` }}
-        />
+        {hero.isDynamic && hero.hasCustomImage ? (
+          <div aria-hidden="true" className="absolute inset-0">
+            <HeroResponsiveImage
+              desktopImage={hero.desktopImage}
+              mobileImage={hero.mobileImage}
+              alt={hero.heading || "Special Vedic Ceremonies"}
+              className="h-full w-full object-cover"
+              focalPosition={hero.imageFocalPosition}
+              isDynamic
+            />
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center sm:bg-[center_right_20%] lg:bg-[center_right_10%]"
+            style={{ backgroundImage: `url(${SPECIAL_PUJA_IMAGES.hero})` }}
+          />
+        )}
 
         {/* Layer 2: Editorial Readability Gradient Overlay */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#fffaf0]/96 via-[#fffaf0]/90 via-[42%] via-[#fffaf0]/40 via-[64%] to-transparent to-[84%] max-lg:bg-gradient-to-b max-lg:from-[#fffaf0]/98 max-lg:via-[#fffaf0]/90 max-lg:to-[#fffaf0]/45"
-        />
+        {hero.isDynamic ? (
+          dynamicOverlayStyle && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={dynamicOverlayStyle}
+            />
+          )
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#fffaf0]/96 via-[#fffaf0]/90 via-[42%] via-[#fffaf0]/40 via-[64%] to-transparent to-[84%] max-lg:bg-gradient-to-b max-lg:from-[#fffaf0]/98 max-lg:via-[#fffaf0]/90 max-lg:to-[#fffaf0]/45"
+          />
+        )}
 
         {/* Layer 3: Warm Golden Atmospheric Glow */}
         <div
@@ -90,71 +141,115 @@ export default function SpecialPujaLanding() {
         />
 
         {/* Main Content */}
-        <div className="relative z-10 mx-auto w-full max-w-[1360px]">
-          <div className="max-w-[640px] lg:max-w-[680px]">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 text-[#b36c1e]">
-              <span className="text-[12px] text-[#c77722]">✦</span>
-              <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-[#8e4f0d]">
-                SPECIAL VEDIC CEREMONIES
-              </span>
-              <span aria-hidden="true" className="h-px w-12 bg-[#c77722]/35 sm:w-16" />
-            </div>
+        {(hero.showTextContent || hero.showPrimaryCTA || hero.showSecondaryCTA) && (
+          <div className="relative z-10 mx-auto w-full max-w-[1360px]">
+            <div className="max-w-[640px] lg:max-w-[680px]">
+              {hero.showTextContent && (
+                <>
+                  {/* Eyebrow */}
+                  {hero.subheading && (
+                    <div className="inline-flex items-center gap-2 text-[#b36c1e]">
+                      <span className="text-[12px] text-[#c77722]">✦</span>
+                      <span
+                        className={`font-sans text-[11px] font-bold uppercase tracking-[0.24em] ${
+                          useDarkText ? "text-[#8e4f0d]" : "text-[#f5ce6f]"
+                        }`}
+                      >
+                        {hero.subheading}
+                      </span>
+                      <span aria-hidden="true" className="h-px w-12 bg-[#c77722]/35 sm:w-16" />
+                    </div>
+                  )}
 
-            {/* Main Headline */}
-            <h1 className="mt-3.5 font-serif text-[34px] font-bold leading-[1.12] tracking-[-0.02em] text-[#2b241d] sm:text-[44px] lg:text-[50px] xl:text-[54px]">
-              Celebrate Every Sacred Milestone with <span className="text-[#b36c1e]">Authentic Vedic Rituals</span>
-            </h1>
+                  {/* Main Headline */}
+                  {hero.isDynamic ? (
+                    <h1
+                      className={`mt-3.5 font-serif text-[34px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[44px] lg:text-[50px] xl:text-[54px] ${
+                        useDarkText ? "text-[#2b241d]" : "text-[#fffdfa]"
+                      }`}
+                    >
+                      {hero.heading}
+                    </h1>
+                  ) : (
+                    <h1 className="mt-3.5 font-serif text-[34px] font-bold leading-[1.12] tracking-[-0.02em] text-[#2b241d] sm:text-[44px] lg:text-[50px] xl:text-[54px]">
+                      Celebrate Every Sacred Milestone with <span className="text-[#b36c1e]">Authentic Vedic Rituals</span>
+                    </h1>
+                  )}
 
-            {/* Subtitle */}
-            <p className="mt-4 font-serif text-[16px] font-medium leading-relaxed text-[#45372a] sm:text-[17.5px]">
-              From the 16 Shodasha Samskars of human life to annual Janamdin Pujas, sacred Pinda Daan, and Tirth Shradh — performed with strict Shastric Vidhi by experienced Vedic Acharyas.
-            </p>
+                  {/* Subtitle / Description */}
+                  {hero.description && (
+                    <p
+                      className={`mt-4 font-serif text-[16px] font-medium leading-relaxed sm:text-[17.5px] ${
+                        useDarkText ? "text-[#45372a]" : "text-[#ede1d1]"
+                      }`}
+                    >
+                      {hero.description}
+                    </p>
+                  )}
+                </>
+              )}
 
-            {/* Action CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
-              <button
-                type="button"
-                onClick={handleScrollToCategories}
-                className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#eab12c] px-7 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_18px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.4)] active:scale-[0.98]"
-              >
-                <span>Explore Special Pujas</span>
-                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
+              {/* Action CTAs */}
+              {(hero.showPrimaryCTA || hero.showSecondaryCTA) && (
+                <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+                  {hero.showPrimaryCTA && (
+                    <HeroCtaAction
+                      href={hero.primaryCTALink}
+                      defaultHref={SPECIAL_PUJA_HERO_DEFAULTS.primaryCTALink}
+                      onFallbackClick={handleScrollToCategories}
+                      isDynamic={hero.isDynamic}
+                      className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#eab12c] px-7 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_18px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.4)] active:scale-[0.98]"
+                    >
+                      <span>{hero.primaryCTAText}</span>
+                      <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+                    </HeroCtaAction>
+                  )}
 
-              <Link
-                to="/contact"
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#dcc5a7] bg-[#fffaf0]/85 px-6 py-3.5 text-[13.5px] font-semibold text-[#2b241d] shadow-2xs transition-all duration-300 hover:border-[#b36c1e] hover:bg-[#fffdfa] hover:text-[#b36c1e]"
-              >
-                <Phone size={14} className="text-[#b36c1e]" />
-                <span>Consult an Acharya</span>
-              </Link>
-            </div>
+                  {hero.showSecondaryCTA && (
+                    <HeroCtaAction
+                      href={hero.secondaryCTALink}
+                      defaultHref={SPECIAL_PUJA_HERO_DEFAULTS.secondaryCTALink}
+                      isDynamic={hero.isDynamic}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#dcc5a7] bg-[#fffaf0]/85 px-6 py-3.5 text-[13.5px] font-semibold text-[#2b241d] shadow-2xs transition-all duration-300 hover:border-[#b36c1e] hover:bg-[#fffdfa] hover:text-[#b36c1e]"
+                    >
+                      <Phone size={14} className="text-[#b36c1e]" />
+                      <span>{hero.secondaryCTAText}</span>
+                    </HeroCtaAction>
+                  )}
+                </div>
+              )}
 
-            {/* Trust Line */}
-            <div className="mt-7 flex flex-wrap items-center gap-y-2 gap-x-4 text-[12px] font-medium text-[#5c4e3f] sm:text-[12.5px]">
-              <div className="flex items-center gap-1.5">
-                <MapPin size={14} className="text-[#b36c1e] shrink-0" />
-                <span>Sacred Kashi &amp; Holy Tirthas</span>
-              </div>
-              <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
-              <div className="flex items-center gap-1.5">
-                <Sparkles size={14} className="text-[#b36c1e] shrink-0" />
-                <span>Family Gotra Sankalp</span>
-              </div>
-              <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-[#b36c1e] shrink-0" />
-                <span>100% Shastric Authenticity</span>
-              </div>
-              <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
-              <div className="flex items-center gap-1.5">
-                <Camera size={14} className="text-[#b36c1e] shrink-0" />
-                <span>Video Updates &amp; Blessed Prasad</span>
-              </div>
+              {/* Trust Line */}
+              {hero.showTextContent && (
+                <div
+                  className={`mt-7 flex flex-wrap items-center gap-y-2 gap-x-4 text-[12px] font-medium sm:text-[12.5px] ${
+                    useDarkText ? "text-[#5c4e3f]" : "text-[#d9c9b5]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <MapPin size={14} className="text-[#b36c1e] shrink-0" />
+                    <span>Sacred Kashi &amp; Holy Tirthas</span>
+                  </div>
+                  <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles size={14} className="text-[#b36c1e] shrink-0" />
+                    <span>Family Gotra Sankalp</span>
+                  </div>
+                  <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck size={14} className="text-[#b36c1e] shrink-0" />
+                    <span>100% Shastric Authenticity</span>
+                  </div>
+                  <span aria-hidden="true" className="hidden text-[#d5c3aa] sm:inline">•</span>
+                  <div className="flex items-center gap-1.5">
+                    <Camera size={14} className="text-[#b36c1e] shrink-0" />
+                    <span>Video Updates &amp; Blessed Prasad</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ========================================================

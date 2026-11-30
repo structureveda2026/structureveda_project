@@ -240,14 +240,14 @@ const YagyaPujaNavBar = () => {
 
         const filtered = Array.isArray(data)
           ? data.filter((item) => {
-              const name = String(item?.name || "").trim();
-              const slug = String(item?.slug || "").trim();
-              if (!name) return false;
-              if (/^duplicate\s+slug\s+test$/i.test(name)) return false;
-              if (/^e2e\b/i.test(name) || /^e2e-/i.test(slug)) return false;
-              if (/^test-/i.test(slug) && /\d{10,}$/.test(slug)) return false;
-              return true;
-            })
+            const name = String(item?.name || "").trim();
+            const slug = String(item?.slug || "").trim();
+            if (!name) return false;
+            if (/^duplicate\s+slug\s+test$/i.test(name)) return false;
+            if (/^e2e\b/i.test(name) || /^e2e-/i.test(slug)) return false;
+            if (/^test-/i.test(slug) && /\d{10,}$/.test(slug)) return false;
+            return true;
+          })
           : [];
 
         setCategoriesData((prev) => ({
@@ -606,8 +606,8 @@ const YagyaPujaNavBar = () => {
                 items.length <= 5
                   ? "grid-cols-1"
                   : items.length <= 10
-                  ? "grid-cols-1 sm:grid-cols-2"
-                  : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
+                    ? "grid-cols-1 sm:grid-cols-2"
+                    : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
 
               return (
                 <div
