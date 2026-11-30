@@ -4,6 +4,7 @@ import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
+import HeroBanners from "@/pages/HeroBanners";
 import Settings from "@/pages/Settings";
 import UpcomingPujas from "@/pages/UpcomingPujas";
 import UpcomingPujaForm from "@/pages/UpcomingPujaForm";
@@ -384,6 +385,10 @@ export default function App() {
               <Route path="blogs/new" element={<BlogFormPage />} />
               <Route path="blogs/:id" element={<BlogDetailPage />} />
               <Route path="blogs/:id/edit" element={<BlogFormPage />} />
+
+              {/* Hero Banner Management */}
+              <Route path="hero-banners" element={<HeroBanners />} />
+              <Route path="hero-banners/:sectionKey" element={<HeroBanners />} />
 
               {/* Settings */}
               <Route path="settings" element={<Settings />} />
