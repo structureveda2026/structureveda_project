@@ -196,6 +196,11 @@ export const VedaTreePage: React.FC = () => {
     ).length;
   }, [allNodesFlat]);
 
+  const structureCounts = useMemo(() => ({
+    shakhas: allNodesFlat.filter((node) => node.nodeType === "SHAKHA").length,
+    mandalas: allNodesFlat.filter((node) => node.nodeType === "MANDALA").length,
+  }), [allNodesFlat]);
+
   // Expand all / Collapse all helpers
   const handleExpandAll = () => {
     const exp: Record<string, boolean> = {};
@@ -449,7 +454,7 @@ export const VedaTreePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 pb-8">
+    <div className="space-y-4 pt-4 pb-8">
       {/* Breadcrumb Navigation & Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 text-xs text-charcoal-500 font-medium">
@@ -579,6 +584,14 @@ export const VedaTreePage: React.FC = () => {
 
           {/* Quick Metrics Badges */}
           <div className="flex items-center gap-2 shrink-0">
+            <div className="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200/80 text-center">
+              <span className="block text-[9px] font-bold uppercase text-orange-700">
+                Shakhas / Mandalas
+              </span>
+              <strong className="text-sm font-bold text-orange-950 font-mono">
+                {structureCounts.shakhas} / {structureCounts.mandalas}
+              </strong>
+            </div>
             <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-center">
               <span className="block text-[9px] font-bold uppercase text-amber-700">
                 Total Nodes
@@ -600,7 +613,7 @@ export const VedaTreePage: React.FC = () => {
         </div>
 
         {/* Controls: Search, Filter, Expand/Collapse */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-cream-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-4 border-t border-cream-100">
           {/* Real-time search filter */}
           <div className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
@@ -746,6 +759,7 @@ export const VedaTreePage: React.FC = () => {
         onSuccess={fetchTree}
         vedaId={id}
         parentId={activeModal.parentId}
+        parentNodeType={allNodesFlat.find((node) => node.id === activeModal.parentId)?.nodeType || null}
         initialData={activeModal.initialData}
       />
 

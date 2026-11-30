@@ -22,7 +22,8 @@ function nodeLabel(node: VedaNode): string {
 }
 
 function levelLabel(nodes: VedaNode[], depth: number): string {
-  const type = nodes[0]?.nodeType;
+  const types = [...new Set(nodes.map((node) => String(node.nodeType || "").toUpperCase()).filter(Boolean))];
+  const type = types.length === 1 ? types[0] : "";
   const labels: Record<string, string> = {
     SHAKHA: "Shakha", SAMHITA: "Samhita", BRAHMANA: "Brahmana", ARANYAKA: "Aranyaka",
     UPANISHAD: "Upanishad", SUTRA: "Sutra", MANDALA: "Mandala", KANDA: "Kanda",
@@ -30,7 +31,19 @@ function levelLabel(nodes: VedaNode[], depth: number): string {
     ARCHIKA: "Archika", POORVARCHIK: "Poorvarchik", UTTARARCHIK: "Uttararchik",
     SUKTA: "Sukta", VARGA: "Varga", PARVA: "Parva",
   };
-  return labels[String(type || "").toUpperCase()] || (depth === 0 ? "Veda division" : `Division ${depth + 1}`);
+  return labels[type] || (depth === 0 ? "Veda division" : `Veda division ${depth + 1}`);
+}
+
+function nodeTypeLabel(type?: string): string {
+  const labels: Record<string, string> = {
+    SHAKHA: "Shakha", SAMHITA: "Samhita", BRAHMANA: "Brahmana", ARANYAKA: "Aranyaka",
+    UPANISHAD: "Upanishad", SUTRA: "Sutra", MANDALA: "Mandala", KANDA: "Kanda",
+    ADHYAYA: "Adhyaya", ANUVAKA: "Anuvaka", PRAPATHAKA: "Prapathaka", ASHTAKA: "Ashtaka",
+    ARCHIKA: "Archika", POORVARCHIK: "Poorvarchik", UTTARARCHIK: "Uttararchik",
+    SUKTA: "Sukta", VARGA: "Varga", PARVA: "Parva",
+  };
+  const normalized = String(type || "").toUpperCase();
+  return labels[normalized] || type || "Division";
 }
 
 interface Props {
@@ -67,16 +80,10 @@ const VedaHierarchySelect: React.FC<Props> = ({ vedaId, value, onChange, label =
           setPathIds(selectedPath.map((node) => node.id));
           setHasChildren(Boolean(selectedPath[selectedPath.length - 1]?.children?.length));
         } else {
-          // Skip levels that have exactly one choice so the admin reaches the
-          // first real branch point immediately (for example Shakha -> Samhita).
-          const initialPath: string[] = [];
-          let nodes = nextTree;
-          while (nodes.length === 1 && nodes[0].children?.length) {
-            initialPath.push(nodes[0].id);
-            nodes = nodes[0].children || [];
-          }
-          setPathIds(initialPath);
-          setHasChildren(initialPath.length > 0);
+          // Keep each saved hierarchy level visible, including single-choice
+          // levels, so the admin can confirm the complete Veda path.
+          setPathIds([]);
+          setHasChildren(false);
         }
       })
       .catch((err: unknown) => {
@@ -128,19 +135,21 @@ const VedaHierarchySelect: React.FC<Props> = ({ vedaId, value, onChange, label =
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {levels.map((nodes, depth) => {
           if (depth > 0 && !pathIds[depth - 1]) return null;
+          const mixedTypes = new Set(nodes.map((node) => String(node.nodeType || "").toUpperCase())).size > 1;
+          const currentLevelLabel = levelLabel(nodes, depth);
           return (
             <label className="block text-[11px] font-semibold text-charcoal-600" key={`${depth}-${pathIds.slice(0, depth).join("/")}`}>
-              {levelLabel(nodes, depth)}
+              {currentLevelLabel}
               <select
                 value={pathIds[depth] || ""}
                 onChange={(event) => handleSelect(depth, event.target.value)}
                 className="mt-1 w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-xs text-charcoal-800 focus:border-saffron-500 focus:outline-none"
-                aria-label={`${label} ${levelLabel(nodes, depth)}`}
+                aria-label={`${label} ${currentLevelLabel}`}
               >
-                <option value="">Select {levelLabel(nodes, depth)}</option>
+                <option value="">Select {currentLevelLabel}</option>
                 {nodes.map((node) => (
                   <option key={node.id} value={node.id}>
-                    {nodeLabel(node)}{SELECTABLE_TYPES.has(String(node.nodeType).toUpperCase()) && !node.children?.length ? " (content section)" : ""}
+                    {nodeLabel(node)}{mixedTypes ? ` (${nodeTypeLabel(node.nodeType)})` : ""}{SELECTABLE_TYPES.has(String(node.nodeType).toUpperCase()) && !node.children?.length ? " (content section)" : ""}
                   </option>
                 ))}
               </select>

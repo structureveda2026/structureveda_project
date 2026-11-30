@@ -4,7 +4,6 @@ import {
   Upload,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
 } from "lucide-react";
 import Modal from "@/components/Modal";
 import PageHeader from "@/components/PageHeader";
@@ -27,6 +26,12 @@ interface SectionOption {
   id: string;
   label: string;
   referencePrefix: string;
+  shakha?: string;
+}
+
+interface ShakhaOption {
+  id: string;
+  label: string;
 }
 
 interface BulkUploadErrorItem {
@@ -102,24 +107,36 @@ function getNodeNumber(node: VedaNode): string {
 function getSectionOptions(
   nodes: VedaNode[],
   ancestors: string[] = [],
-  referenceParts: string[] = []
+  referenceParts: string[] = [],
+  inheritedShakha = "",
 ): SectionOption[] {
   return nodes.flatMap((node) => {
     const name = node.enName || node.name;
     const path = [...ancestors, name];
     const number = getNodeNumber(node);
     const nextReferenceParts = number ? [...referenceParts, number] : referenceParts;
+    const nextShakha = String(node.nodeType).toUpperCase() === "SHAKHA" ? name : inheritedShakha;
     const options = !node.children?.length && IMPORTABLE_NODE_TYPES.has(String(node.nodeType).toUpperCase())
       ? [{
           id: node.id,
           label: path.join(" / "),
           referencePrefix: nextReferenceParts.slice(-2).join("."),
+          shakha: nextShakha,
         }]
       : [];
     return [
       ...options,
-      ...getSectionOptions(node.children || [], path, nextReferenceParts),
+      ...getSectionOptions(node.children || [], path, nextReferenceParts, nextShakha),
     ];
+  });
+}
+
+function getShakhaOptions(nodes: VedaNode[]): ShakhaOption[] {
+  return nodes.flatMap((node) => {
+    const option = String(node.nodeType).toUpperCase() === "SHAKHA"
+      ? [{ id: node.id, label: node.enName || node.name }]
+      : [];
+    return [...option, ...getShakhaOptions(node.children || [])];
   });
 }
 
@@ -164,6 +181,7 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BulkUploadResult | null>(null);
   const [sectionOptions, setSectionOptions] = useState<SectionOption[]>([]);
+  const [shakhaOptions, setShakhaOptions] = useState<ShakhaOption[]>([]);
   const [sectionsLoading, setSectionsLoading] = useState(false);
   const [sectionsError, setSectionsError] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState(defaultNodeId || "");
@@ -186,6 +204,7 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
     setSectionsLoading(true);
     setSectionsError(null);
     setSectionOptions([]);
+    setShakhaOptions([]);
     setJsonText("");
     editorTextRef.current = "";
     setError(null);
@@ -205,7 +224,9 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
     VedaAdminService.getVedaTree(defaultVedaId)
       .then((veda) => {
         if (isCurrent) {
-          setSectionOptions(getSectionOptions(veda.tree || []));
+          const tree = veda.tree || [];
+          setSectionOptions(getSectionOptions(tree));
+          setShakhaOptions(getShakhaOptions(tree));
         }
       })
       .catch((err: unknown) => {
@@ -251,6 +272,7 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
     if (option) {
       setSectionRef(option.label);
       setReferencePrefix(option.referencePrefix);
+      if (option.shakha) setShakha(option.shakha);
     }
   }, [sectionOptions, selectedNodeId, sectionRef]);
 
@@ -523,13 +545,6 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
 
   const form = (
       <div className={`space-y-4 pr-1 ${displayMode === "page" ? "" : "max-h-[78vh] overflow-y-auto"}`}>
-        <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-saffron-600 shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            Choose the Veda section, then paste the complete Sukta. End each verse with its number, such as double danda, 1, double danda.
-          </p>
-        </div>
-
         <section className="space-y-3 rounded-xl border border-cream-200 bg-white p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -572,6 +587,7 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
                   if (option) {
                     setSectionRef(option.label);
                     setReferencePrefix(option.referencePrefix);
+                    if (option.shakha) setShakha(option.shakha);
                   }
                 }}
               />
@@ -580,6 +596,35 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
                   No uploadable sections found. Add the required Veda structure first.
                 </p>
               )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-charcoal-700 mb-1">
+                Shakha
+              </label>
+              {shakhaOptions.length ? (
+                <select
+                  value={shakha}
+                  onChange={(event) => setShakha(event.target.value)}
+                  className="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-xs text-charcoal-800 focus:border-saffron-500 focus:outline-none"
+                >
+                  <option value="">Select Shakha (optional)</option>
+                  {shakha && !shakhaOptions.some((option) => option.label === shakha) && (
+                    <option value={shakha}>{shakha} (saved on this Sukta)</option>
+                  )}
+                  {shakhaOptions.map((option) => (
+                    <option key={option.id} value={option.label}>{option.label}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={shakha}
+                  onChange={(event) => setShakha(event.target.value)}
+                  placeholder="No Shakha nodes found; enter a value if needed"
+                  className="w-full rounded-lg border border-cream-300 px-3 py-2 text-xs focus:border-saffron-500 focus:outline-none"
+                />
+              )}
+              <p className="mt-1 text-[10px] text-charcoal-500">Options load from this Veda’s saved structure.</p>
             </div>
 
             <details className="rounded-lg border border-cream-200 bg-cream-50/60">
@@ -642,7 +687,7 @@ export const BulkMantraModal: React.FC<BulkMantraModalProps> = ({
           </div>
         </details>
 
-{parsedMantras && parsedMantras.length > 0 && (
+{!editMode && parsedMantras && parsedMantras.length > 0 && (
           <div className="overflow-hidden rounded-xl border border-cream-200 bg-white">
             <div className="flex items-center justify-between border-b border-cream-100 px-3 py-2">
               <span className="text-xs font-bold text-charcoal-800">Import preview</span>

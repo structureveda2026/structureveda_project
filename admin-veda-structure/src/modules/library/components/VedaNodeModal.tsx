@@ -9,6 +9,7 @@ interface VedaNodeModalProps {
   onSuccess: () => void;
   vedaId: string;
   parentId?: string | null;
+  parentNodeType?: string | null;
   initialData?: VedaNode | null;
 }
 
@@ -33,12 +34,28 @@ const NODE_TYPES = [
   { value: "VARGA", label: "Varga / Parva" },
 ];
 
+const TYPE_SUGGESTIONS: Record<string, string[]> = {
+  ROOT: ["SHAKHA", "SAMHITA", "MANDALA", "KANDA", "ASHTAKA", "ARCHIKA"],
+  SHAKHA: ["SAMHITA", "BRAHMANA", "ARANYAKA", "UPANISHAD", "SUTRA"],
+  SAMHITA: ["MANDALA", "KANDA", "ASHTAKA", "ARCHIKA", "BRAHMANA", "ARANYAKA", "UPANISHAD", "SUTRA"],
+  MANDALA: ["SUKTA", "ANUVAKA"],
+  KANDA: ["PRAPATHAKA", "ADHYAYA", "ANUVAKA", "SUKTA", "VARGA", "PARVA"],
+  ASHTAKA: ["ADHYAYA", "VARGA", "SUKTA"],
+  ARCHIKA: ["POORVARCHIK", "UTTARARCHIK", "SUKTA"],
+  PRAPATHAKA: ["KANDA", "ADHYAYA", "ANUVAKA", "SUKTA"],
+  ADHYAYA: ["ANUVAKA", "SUKTA", "VARGA", "PARVA"],
+  ANUVAKA: ["SUKTA", "VARGA", "PARVA"],
+  POORVARCHIK: ["SUKTA", "VARGA"],
+  UTTARARCHIK: ["SUKTA", "VARGA"],
+};
+
 export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
   vedaId,
   parentId = null,
+  parentNodeType = null,
   initialData = null,
 }) => {
   const [formData, setFormData] = useState<Partial<VedaNode>>({
@@ -59,6 +76,10 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const suggestedTypes = TYPE_SUGGESTIONS[String(parentNodeType || "ROOT").toUpperCase()] || [];
+  const suggestedTypeOptions = NODE_TYPES.filter((type) => suggestedTypes.includes(type.value));
+  const otherTypeOptions = NODE_TYPES.filter((type) => !suggestedTypes.includes(type.value));
+  const defaultNodeType = suggestedTypes[0] || (parentId ? "SUKTA" : "SHAKHA");
 
   useEffect(() => {
     if (initialData) {
@@ -73,7 +94,7 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
         parentId: parentId || null,
         name: "",
         enName: "",
-        nodeType: parentId ? "SUKTA" : "SHAKHA",
+        nodeType: defaultNodeType as VedaNode["nodeType"],
         desc: "",
         stats: "",
         priest: "",
@@ -84,7 +105,7 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
         status: "ACTIVE",
       });
     }
-  }, [initialData, vedaId, parentId, isOpen]);
+  }, [initialData, vedaId, parentId, parentNodeType, defaultNodeType, isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,11 +126,16 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
         initialData?.id ||
         formData.id?.trim() ||
         `${vedaId}-${generatedSlug}`;
+      // Keep this in sync with the grouped Sukta record ID created by bulk upload.
+      const generatedMantraId = initialData?.mantraId || (
+        formData.nodeType === "SUKTA" ? `${vedaId}-${generatedId}-sukta` : null
+      );
 
       const payload = {
         ...formData,
         id: generatedId,
         slug: generatedSlug,
+        mantraId: generatedMantraId,
         vedaId,
         parentId: initialData ? formData.parentId : parentId,
       };
@@ -159,12 +185,24 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
               }
               className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 bg-white focus:border-saffron-500 focus:outline-none"
             >
-              {NODE_TYPES.map((t) => (
+              {suggestedTypeOptions.length > 0 && (
+                <optgroup label={parentNodeType ? `Suggested under ${parentNodeType}` : "Suggested Veda roots"}>
+                  {suggestedTypeOptions.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </optgroup>
+              )}
+              <optgroup label="Other supported divisions">
+              {otherTypeOptions.map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>
               ))}
+              </optgroup>
             </select>
+            <p className="mt-1 text-[10px] font-normal text-charcoal-500">
+              Suggestions follow the selected parent. Other Veda-specific division types remain available.
+            </p>
           </div>
 
           <div>
@@ -246,15 +284,22 @@ export const VedaNodeModal: React.FC<VedaNodeModalProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-charcoal-700 mb-1">
-              Starting Mantra ID
+              Starting Mantra ID (Auto-generated)
             </label>
             <input
               type="text"
-              value={formData.mantraId || ""}
-              onChange={(e) => setFormData({ ...formData, mantraId: e.target.value })}
-              placeholder="e.g. rv-1-1-1 or vs-16-1"
-              className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 focus:border-saffron-500 focus:outline-none font-mono"
+              value={formData.mantraId || (formData.nodeType === "SUKTA" && (formData.slug || formData.enName)
+                ? `${vedaId}-${vedaId}-${(formData.slug?.trim() || formData.enName?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}-sukta`
+                : "")}
+              readOnly
+              placeholder={formData.nodeType === "SUKTA" ? "Generated automatically when saved" : "Available for Sukta sections"}
+              className="w-full px-3 py-2 rounded-xl text-xs border border-cream-300 bg-cream-50 text-charcoal-600 font-mono cursor-not-allowed"
             />
+            <p className="mt-1 text-[10px] font-normal text-charcoal-500">
+              {formData.nodeType === "SUKTA"
+                ? "Created automatically from this Veda node and linked to its grouped Sukta record."
+                : "A starting mantra ID is only generated for Sukta content sections."}
+            </p>
           </div>
         </div>
 
