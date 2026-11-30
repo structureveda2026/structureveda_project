@@ -1,39 +1,35 @@
+
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
+  Search,
+  Heart,
+  UserRound,
   ChevronDown,
   ArrowRight,
-  ArrowLeft,
-  Phone,
-  ShieldCheck,
   Loader2,
   AlertCircle,
   Menu,
   X,
 } from "lucide-react";
+
 import pujaCatalogueService from "../../../services/pujaCatalogueService";
 import yagyaCatalogueService from "../../../services/yagyaCatalogueService";
 import japaCatalogueService from "../../../services/japaCatalogueService";
 import pathCatalogueService from "../../../services/pathCatalogueService";
 import homaCatalogueService from "../../../services/homaCatalogueService";
 import { SPECIAL_PUJA_CATEGORIES } from "../data/specialPujaData";
-import vedaLogo from "../../../assets/images/brand/veda-logo.png";
 
-/**
- * REFINED 2-ROW DEDICATED PUJA & YAGYA NAVBAR
- *
- * ROW 1: Compact Information Strip (Trust statements, helpline, Main Website link)
- * ROW 2: Single Combined Brand & 6-Category Navigation
- *        [ VEDA STRUCTURE LOGO ] [ Upcoming Puja ] [ Puja ] [ Yagya ] [ Japa ] [ Path ] [ Homa ] [ Puja in Kashi ]
- *
- * DROPDOWN: Wide cream multi-column panel directly below Row 2 on hover/click.
- */
+import vedaLogo from "../../../assets/images/brand/vedalogo-new-v2.png (1).avif";
+
+/* =========================================================
+   NAVIGATION CONFIGURATION
+========================================================= */
 
 const RITUAL_NAV_TABS = [
   {
     id: "puja",
     label: "Puja",
-    shortLabel: "Puja",
     path: "/yagya-puja/puja",
     viewAllLabel: "View All Pujas",
     heading: "PUJA CATEGORIES",
@@ -43,7 +39,6 @@ const RITUAL_NAV_TABS = [
   {
     id: "yagya",
     label: "Yagya",
-    shortLabel: "Yagya",
     path: "/yagya-puja/yagya",
     viewAllLabel: "View All Yagyas",
     heading: "YAGYA CATEGORIES",
@@ -52,8 +47,7 @@ const RITUAL_NAV_TABS = [
   },
   {
     id: "japa",
-    label: "Japa / Chanting",
-    shortLabel: "Japa",
+    label: "Japa | Chanting",
     path: "/yagya-puja/japa",
     viewAllLabel: "View All Japa Services",
     heading: "JAPA CATEGORIES",
@@ -62,8 +56,7 @@ const RITUAL_NAV_TABS = [
   },
   {
     id: "path",
-    label: "Path / Recitation",
-    shortLabel: "Path",
+    label: "Path | Recitation",
     path: "/yagya-puja/path",
     viewAllLabel: "View All Path Services",
     heading: "PATH CATEGORIES",
@@ -72,8 +65,7 @@ const RITUAL_NAV_TABS = [
   },
   {
     id: "homa",
-    label: "Homa / Havan",
-    shortLabel: "Homa",
+    label: "Homa | Havan",
     path: "/yagya-puja/homa",
     viewAllLabel: "View All Homa Services",
     heading: "HOMA CATEGORIES",
@@ -83,7 +75,6 @@ const RITUAL_NAV_TABS = [
   {
     id: "kashi",
     label: "Puja in Kashi",
-    shortLabel: "Puja in Kashi",
     path: "/yagya-puja/kashi",
     viewAllLabel: "View All Kashi Ceremonies",
     heading: "KASHI PUJA CEREMONIES",
@@ -93,7 +84,6 @@ const RITUAL_NAV_TABS = [
   {
     id: "special-puja",
     label: "Special Puja",
-    shortLabel: "Special Puja",
     path: "/yagya-puja/special-puja",
     viewAllLabel: "View All Special Pujas & Samskars",
     heading: "SPECIAL PUJA & SAMSKARS",
@@ -102,21 +92,37 @@ const RITUAL_NAV_TABS = [
   },
 ];
 
+/* =========================================================
+   NAVBAR TYPOGRAPHY
+========================================================= */
+
+const NAV_TEXT =
+  "font-sans text-[13px] xl:text-[14px] font-bold uppercase tracking-[0.02em]";
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
 const YagyaPujaNavBar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
-  // Desktop active dropdown ID (null = closed)
   const [openDropdown, setOpenDropdown] = useState(null);
-
-  // Mobile menu open state (< lg)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // Mobile accordion expanded tab ID
   const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Categories data for each of the 6 disciplines
+  const navContainerRef = useRef(null);
+  const dropdownTimeoutRef = useRef(null);
+  const loadedRef = useRef(new Set());
+
+  /* =========================================================
+     CATEGORY DATA STATE
+  ========================================================= */
+
   const [categoriesData, setCategoriesData] = useState(() => {
     const initial = {};
+
     RITUAL_NAV_TABS.forEach((tab) => {
       initial[tab.id] = {
         items: [],
@@ -125,82 +131,140 @@ const YagyaPujaNavBar = () => {
         loaded: false,
       };
     });
+
     return initial;
   });
 
-  const loadedRef = useRef(new Set());
-  const dropdownTimeoutRef = useRef(null);
-  const navContainerRef = useRef(null);
+  /* =========================================================
+     FETCH CATEGORY DATA
+  ========================================================= */
 
-  // Fetch categories from existing services
-  const fetchCategories = useCallback(async (ritualId, forceRefresh = false) => {
-    switch (ritualId) {
-      case "puja": {
-        const res = await pujaCatalogueService.getPujaCategories(forceRefresh);
-        return Array.isArray(res) ? res : [];
+  const fetchCategories = useCallback(
+    async (ritualId, forceRefresh = false) => {
+      switch (ritualId) {
+        case "puja": {
+          const res =
+            await pujaCatalogueService.getPujaCategories(forceRefresh);
+
+          return Array.isArray(res) ? res : [];
+        }
+
+        case "yagya": {
+          const res =
+            await yagyaCatalogueService.getYagyaCategories(forceRefresh);
+
+          return Array.isArray(res) ? res : [];
+        }
+
+        case "japa": {
+          const res =
+            await japaCatalogueService.getJapaCategories(forceRefresh);
+
+          return Array.isArray(res) ? res : [];
+        }
+
+        case "path": {
+          const res =
+            await pathCatalogueService.getPathCategories(forceRefresh);
+
+          return Array.isArray(res) ? res : [];
+        }
+
+        case "homa": {
+          const res =
+            await homaCatalogueService.getHomaCategories(forceRefresh);
+
+          return Array.isArray(res) ? res : [];
+        }
+
+        case "kashi": {
+          const result =
+            await pujaCatalogueService.getPujaServices({
+              limit: 100,
+            });
+
+          const list = Array.isArray(result?.services)
+            ? result.services
+            : [];
+
+          const kashiList = list.filter(
+            (service) => service.isKashiAvailable !== false
+          );
+
+          return kashiList.map((service) => ({
+            id: service.id,
+            name: service.name,
+            slug: service.slug,
+            path: `/yagya-puja/puja/${service.slug}`,
+          }));
+        }
+
+        case "special-puja": {
+          return SPECIAL_PUJA_CATEGORIES.map((cat) => ({
+            id: cat.id,
+            name: cat.name,
+            slug: cat.slug,
+            count: cat.count,
+            description: cat.tagline,
+            path: cat.path,
+          }));
+        }
+
+        default:
+          return [];
       }
-      case "yagya": {
-        const res = await yagyaCatalogueService.getYagyaCategories(forceRefresh);
-        return Array.isArray(res) ? res : [];
-      }
-      case "japa": {
-        const res = await japaCatalogueService.getJapaCategories(forceRefresh);
-        return Array.isArray(res) ? res : [];
-      }
-      case "path": {
-        const res = await pathCatalogueService.getPathCategories(forceRefresh);
-        return Array.isArray(res) ? res : [];
-      }
-      case "homa": {
-        const res = await homaCatalogueService.getHomaCategories(forceRefresh);
-        return Array.isArray(res) ? res : [];
-      }
-      case "kashi": {
-        const result = await pujaCatalogueService.getPujaServices({ limit: 100 });
-        const list = Array.isArray(result?.services) ? result.services : [];
-        const kashiList = list.filter((s) => s.isKashiAvailable !== false);
-        return kashiList.map((s) => ({
-          id: s.id,
-          name: s.name,
-          slug: s.slug,
-          path: `/yagya-puja/puja/${s.slug}`,
-        }));
-      }
-      case "special-puja": {
-        return SPECIAL_PUJA_CATEGORIES.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-          slug: cat.slug,
-          count: cat.count,
-          description: cat.tagline,
-          path: cat.path,
-        }));
-      }
-      default:
-        return [];
-    }
-  }, []);
+    },
+    []
+  );
+
+  /* =========================================================
+     LOAD CATEGORY DATA
+  ========================================================= */
 
   const loadCategoryData = useCallback(
     async (ritualId, forceRefresh = false) => {
       setCategoriesData((prev) => ({
         ...prev,
-        [ritualId]: { ...prev[ritualId], loading: true, error: false },
+        [ritualId]: {
+          ...prev[ritualId],
+          loading: true,
+          error: false,
+        },
       }));
 
       try {
-        const data = await fetchCategories(ritualId, forceRefresh);
+        const data = await fetchCategories(
+          ritualId,
+          forceRefresh
+        );
+
+        const filtered = Array.isArray(data)
+          ? data.filter((item) => {
+              const name = String(item?.name || "").trim();
+              const slug = String(item?.slug || "").trim();
+              if (!name) return false;
+              if (/^duplicate\s+slug\s+test$/i.test(name)) return false;
+              if (/^e2e\b/i.test(name) || /^e2e-/i.test(slug)) return false;
+              if (/^test-/i.test(slug) && /\d{10,}$/.test(slug)) return false;
+              return true;
+            })
+          : [];
+
         setCategoriesData((prev) => ({
           ...prev,
           [ritualId]: {
-            items: Array.isArray(data) ? data : [],
+            items: filtered,
             loading: false,
             error: false,
             loaded: true,
           },
         }));
-      } catch (err) {
-        console.error(`YagyaPujaNavBar: failed to load categories for ${ritualId}:`, err);
+      } catch (error) {
+        console.error(
+          `Failed to load ${ritualId} categories:`,
+          error
+        );
+
         setCategoriesData((prev) => ({
           ...prev,
           [ritualId]: {
@@ -215,7 +279,10 @@ const YagyaPujaNavBar = () => {
     [fetchCategories]
   );
 
-  // Pre-load all 6 categories on mount so badges and dropdowns are immediate
+  /* =========================================================
+     INITIAL CATEGORY PRELOADING
+  ========================================================= */
+
   useEffect(() => {
     RITUAL_NAV_TABS.forEach((tab) => {
       if (!loadedRef.current.has(tab.id)) {
@@ -225,35 +292,77 @@ const YagyaPujaNavBar = () => {
     });
   }, [loadCategoryData]);
 
-  // Route change: close dropdowns & mobile menu
+  /* =========================================================
+     SEARCH HANDLER
+  ========================================================= */
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+
+    const query = searchQuery.trim();
+
+    if (query) {
+      navigate(`/shop?q=${encodeURIComponent(query)}`);
+    } else {
+      navigate("/shop");
+    }
+
+    setIsMobileMenuOpen(false);
+  };
+
+  /* =========================================================
+     ROUTE CHANGE HANDLING
+  ========================================================= */
+
   useEffect(() => {
     setOpenDropdown(null);
     setIsMobileMenuOpen(false);
     setMobileExpanded(null);
   }, [location.pathname]);
 
-  // Click outside and Escape key handler
+  /* =========================================================
+     CLICK OUTSIDE AND ESCAPE
+  ========================================================= */
+
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setOpenDropdown(null);
-      }
-    };
-    const handleClickOutside = (e) => {
-      if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
+    const handleClickOutside = (event) => {
+      if (
+        navContainerRef.current &&
+        !navContainerRef.current.contains(event.target)
+      ) {
         setOpenDropdown(null);
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setOpenDropdown(null);
+        setIsMobileMenuOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+
+      clearTimeout(dropdownTimeoutRef.current);
     };
   }, []);
 
-  // Hover handlers with debounce to prevent abrupt closing
+  /* =========================================================
+     DROPDOWN HANDLERS
+  ========================================================= */
+
   const handleMouseEnterTab = (tabId) => {
     clearTimeout(dropdownTimeoutRef.current);
     setOpenDropdown(tabId);
@@ -275,116 +384,251 @@ const YagyaPujaNavBar = () => {
     }, 220);
   };
 
-  // Determine active tab from URL path
+  const toggleDropdown = (tabId) => {
+    const next = openDropdown === tabId ? null : tabId;
+
+    setOpenDropdown(next);
+
+    if (next && !loadedRef.current.has(next)) {
+      loadedRef.current.add(next);
+      loadCategoryData(next);
+    }
+  };
+
+  /* =========================================================
+     ACTIVE TAB DETECTION
+  ========================================================= */
+
   const getActiveTabId = () => {
-    const p = location.pathname;
-    if (p.startsWith("/yagya-puja/puja/upcoming")) return null;
-    if (p.startsWith("/yagya-puja/special-puja")) return "special-puja";
-    if (p.startsWith("/yagya-puja/yagya")) return "yagya";
-    if (p.startsWith("/yagya-puja/japa")) return "japa";
-    if (p.startsWith("/yagya-puja/path")) return "path";
-    if (p.startsWith("/yagya-puja/homa")) return "homa";
-    if (p.startsWith("/yagya-puja/kashi")) return "kashi";
-    if (p.startsWith("/yagya-puja/puja")) return "puja";
+    const path = location.pathname;
+
+    if (path.startsWith("/yagya-puja/puja/upcoming")) {
+      return null;
+    }
+
+    if (path.startsWith("/yagya-puja/special-puja")) {
+      return "special-puja";
+    }
+
+    if (path.startsWith("/yagya-puja/yagya")) return "yagya";
+    if (path.startsWith("/yagya-puja/japa")) return "japa";
+    if (path.startsWith("/yagya-puja/path")) return "path";
+    if (path.startsWith("/yagya-puja/homa")) return "homa";
+    if (path.startsWith("/yagya-puja/kashi")) return "kashi";
+    if (path.startsWith("/yagya-puja/puja")) return "puja";
+
     return null;
   };
 
   const activeTabId = getActiveTabId();
-  const currentOpenTab = RITUAL_NAV_TABS.find((t) => t.id === openDropdown);
+
+  /* =========================================================
+     GET CATEGORY URL
+  ========================================================= */
+
+  const getCategoryUrl = (item, tab) => {
+    if (item.path) {
+      return item.path;
+    }
+
+    if (tab.categoryRoutePrefix) {
+      return `${tab.categoryRoutePrefix}${item.slug}`;
+    }
+
+    return tab.path;
+  };
+
+  /* =========================================================
+     RENDER NAVBAR
+  ========================================================= */
 
   return (
     <header
       ref={navContainerRef}
-      className="sticky top-0 z-40 border-b border-[#ebdcc2] bg-[#fffdf9]/95 backdrop-blur-md shadow-[0_2px_12px_rgba(50,35,15,0.04)]"
-      aria-label="Veda Structure Puja & Yagya Navigation"
+      className="sticky top-0 z-50 w-full bg-[#FFFCF7]/95 backdrop-blur-md border-b border-[#EBDCC2] shadow-[0_2px_14px_rgba(50,35,15,0.05)] font-sans"
+      aria-label="Veda Structure Yagya and Puja Navigation"
     >
-      {/* ========================================================
-          ROW 1: COMPACT INFORMATION STRIP
-      ========================================================= */}
 
-      {/* ========================================================
-          ROW 2: SINGLE COMBINED BRAND & CATEGORY NAVBAR
-          [ VEDA STRUCTURE LOGO ]       [ Upcoming ] [ Puja ] [ Yagya ] [ Japa ] [ Path ] [ Homa ] [ Kashi ] [ Special Puja ]
-      ========================================================= */}
-      <div className="relative mx-auto flex h-[62px] max-w-[1440px] 2xl:max-w-[1536px] items-center justify-between px-3 sm:px-4 lg:px-6">
-        {/* Far Left: Existing Veda Structure Branding */}
-        <Link
-          to="/yagya-puja"
-          className="group flex shrink-0 items-center gap-2 sm:gap-2.5 transition-opacity hover:opacity-90 mr-2"
-          aria-label="Veda Structure - Puja & Yagya Home"
-        >
-          {/* Official Veda Structure Emblem */}
-          <img
-            src={vedaLogo}
-            alt="Veda Structure Emblem"
-            className="h-[34px] w-[34px] sm:h-[38px] sm:w-[38px] shrink-0 rounded-full object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105"
-          />
+      {/* =====================================================
+          ROW 1: LOGO, SEARCH, WISHLIST AND LOGIN
+      ===================================================== */}
 
-          <div>
-            <p className="font-serif text-[16px] xl:text-[18px] 2xl:text-[19px] font-bold leading-tight tracking-[-0.01em] text-[#241c15] whitespace-nowrap">
-              VEDA STRUCTURE
-            </p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[8px] xl:text-[9px] font-bold uppercase tracking-[0.2em] text-[#b36a18] whitespace-nowrap">
-                Yagya &amp; Puja
-              </span>
-            </div>
-          </div>
-        </Link>
+      <div className="border-b border-[#EBDCC2]/70">
+        <div className="mx-auto flex h-[76px] xl:h-[84px] max-w-[1536px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
 
-        {/* Desktop: Navigation (Upcoming Puja + 7 Ritual Categories) */}
-        <nav
-          className="hidden lg:flex flex-1 items-center justify-end xl:justify-center pl-2 xl:pl-4 2xl:pl-6 min-w-0"
-          aria-label="Ritual Disciplines"
-        >
-          <div className="flex items-center gap-0.5 xl:gap-1.5 2xl:gap-2 shrink-0">
-            {/* Upcoming Puja Link */}
-            <Link
-              to="/yagya-puja/puja/upcoming"
-              className={`group relative flex items-center rounded-full px-2.5 xl:px-3.5 2xl:px-4 py-1.5 xl:py-2 text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${location.pathname.startsWith("/yagya-puja/puja/upcoming")
-                ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
-                : "text-[#3c3125] hover:bg-[#faf4e6] hover:text-[#b36a18]"
-                }`}
+          {/* LEFT: BRAND LOGO */}
+
+          <Link
+            to="/yagya-puja"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="group flex shrink-0 items-center transition-opacity hover:opacity-90"
+            aria-label="Veda Structure Home"
+          >
+            <img
+              src={vedaLogo}
+              alt="Veda Structure - Yagya and Puja"
+              className="h-[52px] w-[190px] sm:h-[58px] sm:w-[220px] xl:h-[62px] xl:w-[240px] object-contain object-left transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+          </Link>
+
+          {/* CENTER: DESKTOP SEARCH BAR */}
+
+          <div className="hidden md:flex flex-1 max-w-[560px] mx-auto px-3">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative flex h-[46px] w-full items-center rounded-full border border-[#EBDCC2] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all focus-within:border-[#D99426] focus-within:ring-2 focus-within:ring-[#D99426]/10"
             >
-              <span>Upcoming Puja</span>
+              <Search
+                size={19}
+                strokeWidth={2}
+                className="absolute left-4 text-[#8A7C6B]"
+              />
+
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search for Pujas, Yagyas, Sacred Rituals..."
+                className="h-full w-full rounded-full bg-transparent pl-11 pr-4 text-[13px] text-[#2C2217] outline-none placeholder:text-[#A99C8E]"
+                aria-label="Search Pujas and Yagyas"
+              />
+
+              <button
+                type="submit"
+                className="mr-1.5 flex h-[34px] shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#D99426] to-[#C98218] px-4 text-[11px] font-bold uppercase tracking-wider text-[#1A1106] transition-all hover:brightness-105 active:scale-95 cursor-pointer"
+              >
+                Search
+              </button>
+            </form>
+          </div>
+
+          {/* RIGHT: WISHLIST AND LOGIN */}
+
+          <div className="hidden md:flex shrink-0 items-center gap-3 xl:gap-4">
+
+            {/* WISHLIST */}
+
+            <Link
+              to="/wishlist"
+              aria-label="Wishlist"
+              className="grid h-[46px] w-[46px] place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+            >
+              <Heart size={20} strokeWidth={2} />
             </Link>
 
-            {RITUAL_NAV_TABS.map((tab) => {
+            {/* LOGIN */}
+
+            <Link
+              to="/login"
+              className="group flex h-[46px] items-center gap-2 rounded-full border border-[#EBDCC2] bg-white px-4 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+            >
+              <UserRound
+                size={19}
+                strokeWidth={2}
+                className="transition-colors group-hover:text-[#B36A18]"
+              />
+
+              <span>Login</span>
+            </Link>
+          </div>
+
+          {/* MOBILE RIGHT ACTIONS */}
+
+          <div className="flex md:hidden items-center gap-2">
+
+            <Link
+              to="/wishlist"
+              aria-label="Wishlist"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
+            >
+              <Heart size={18} />
+            </Link>
+
+            <Link
+              to="/login"
+              aria-label="Login"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
+            >
+              <UserRound size={18} />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() =>
+                setIsMobileMenuOpen(!isMobileMenuOpen)
+              }
+              aria-label="Toggle navigation menu"
+              aria-expanded={isMobileMenuOpen}
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217] hover:bg-[#FAF4E6]"
+            >
+              {isMobileMenuOpen ? (
+                <X size={19} />
+              ) : (
+                <Menu size={19} />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* =====================================================
+          ROW 2: DESKTOP MAIN NAVIGATION
+      ===================================================== */}
+
+      <nav className="relative hidden lg:block bg-[#FFFCF7]">
+        <div className="mx-auto max-w-[1536px] px-4 xl:px-6 2xl:px-8">
+
+          <div className="flex h-[52px] items-center justify-center gap-0.5 lg:gap-1.5 xl:gap-2.5 2xl:gap-3">
+
+            {/* UPCOMING PUJA */}
+
+            <Link
+              to="/yagya-puja/puja/upcoming"
+              className={`flex shrink-0 items-center rounded-full px-2.5 xl:px-3 py-2 whitespace-nowrap ${NAV_TEXT} transition-all duration-200 ${location.pathname.startsWith(
+                "/yagya-puja/puja/upcoming"
+              )
+                ? "bg-[#F8EBD6] text-[#B36A18] shadow-[inset_0_-2px_0_#C77722]"
+                : "text-[#3C3125] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                }`}
+            >
+              UPCOMING PUJA
+            </Link>
+
+            {/* RITUAL NAVIGATION ITEMS */}
+
+            {RITUAL_NAV_TABS.map((tab, tabIndex) => {
               const isActive = activeTabId === tab.id;
               const isOpen = openDropdown === tab.id;
+              const tabData = categoriesData[tab.id];
+              const items = tabData?.items || [];
+              const alignRight = tabIndex >= RITUAL_NAV_TABS.length - 3;
+              const gridColsClass =
+                items.length <= 5
+                  ? "grid-cols-1"
+                  : items.length <= 10
+                  ? "grid-cols-1 sm:grid-cols-2"
+                  : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
 
               return (
                 <div
                   key={tab.id}
-                  onMouseEnter={() => handleMouseEnterTab(tab.id)}
-                  onMouseLeave={handleMouseLeaveTab}
-                  className={`group relative flex items-center rounded-full text-[12px] xl:text-[13px] 2xl:text-[13.5px] font-semibold transition-all duration-150 whitespace-nowrap ${isActive
-                    ? "bg-gradient-to-r from-[#d99426]/18 to-[#c98218]/12 text-[#b36a18] font-bold shadow-[inset_0_-2px_0_#c77722]"
+                  className={`relative flex shrink-0 items-center rounded-full whitespace-nowrap transition-all duration-200 ${isActive
+                    ? "bg-[#F8EBD6] text-[#B36A18] shadow-[inset_0_-2px_0_#C77722]"
                     : isOpen
-                      ? "bg-[#faf2df] text-[#b36a18]"
-                      : "text-[#3c3125] hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                      ? "bg-[#FAF2DF] text-[#B36A18]"
+                      : "text-[#3C3125] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
                     }`}
+                  onMouseEnter={() =>
+                    handleMouseEnterTab(tab.id)
+                  }
+                  onMouseLeave={handleMouseLeaveTab}
                 >
                   <Link
                     to={tab.path}
                     onClick={() => setOpenDropdown(null)}
-                    className="pl-2.5 xl:pl-3.5 2xl:pl-4 pr-1 py-1.5 xl:py-2 rounded-l-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/50"
+                    className={`py-2 pl-2.5 xl:pl-3 pr-1 ${NAV_TEXT} rounded-l-full`}
                   >
-                    {tab.id === "japa" ? (
-                      <>
-                        Japa<span className="hidden xl:inline"> / Chanting</span>
-                      </>
-                    ) : tab.id === "path" ? (
-                      <>
-                        Path<span className="hidden xl:inline"> / Recitation</span>
-                      </>
-                    ) : tab.id === "homa" ? (
-                      <>
-                        Homa<span className="hidden xl:inline"> / Havan</span>
-                      </>
-                    ) : (
-                      tab.label
-                    )}
+                    {tab.label}
                   </Link>
 
                   <button
@@ -392,149 +636,152 @@ const YagyaPujaNavBar = () => {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      const next = isOpen ? null : tab.id;
-                      setOpenDropdown(next);
-                      if (next && !loadedRef.current.has(next)) {
-                        loadedRef.current.add(next);
-                        loadCategoryData(next);
-                      }
+                      toggleDropdown(tab.id);
                     }}
-                    className="pr-2 xl:pr-3 2xl:pr-3.5 pl-0.5 py-1.5 xl:py-2 rounded-r-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/50"
+                    className="flex items-center py-2 pl-0.5 pr-2 xl:pr-2.5 cursor-pointer rounded-r-full"
+                    aria-label={`Toggle ${tab.label} categories`}
                     aria-expanded={isOpen}
                     aria-haspopup="true"
-                    aria-label={`Toggle ${tab.label} categories`}
                   >
                     <ChevronDown
-                      size={11}
-                      className={`transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#b36a18]" : "text-[#8c7b69]"
+                      size={12}
+                      strokeWidth={2}
+                      className={`transition-transform duration-200 ${isOpen
+                        ? "rotate-180 text-[#B36A18]"
+                        : "text-[#8A7C6B]"
                         }`}
                     />
                   </button>
+
+                  {/* ===================================================
+                      ANCHORED PER-TAB DROPDOWN PANEL
+                  =================================================== */}
+                  {isOpen && (
+                    <div
+                      className={`absolute top-full ${alignRight ? "right-0" : "left-0"} pt-1.5 z-50`}
+                      onMouseEnter={handleDropdownMouseEnter}
+                      onMouseLeave={handleDropdownMouseLeave}
+                    >
+                      <div className="w-max min-w-[240px] max-w-[min(720px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[#EBDCC2] bg-white shadow-[0_12px_32px_rgba(48,37,28,0.12)] animate-in fade-in slide-in-from-top-1 duration-150">
+                        <div className="p-3">
+                          {tabData?.loading ? (
+                            <div className="flex items-center justify-center gap-2 px-3 py-3 text-[13px] text-[#75695C]">
+                              <Loader2
+                                size={15}
+                                className="animate-spin text-[#B77920]"
+                              />
+                              <span>Loading {tab.label}...</span>
+                            </div>
+                          ) : tabData?.error ? (
+                            <div className="flex flex-col items-center gap-1.5 px-4 py-3 text-center">
+                              <AlertCircle
+                                size={18}
+                                className="text-[#B77920]"
+                              />
+                              <p className="text-[12.5px] text-[#75695C]">
+                                Unable to load categories.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => loadCategoryData(tab.id, true)}
+                                className="text-[12px] font-bold text-[#B77920] underline cursor-pointer"
+                              >
+                                Retry
+                              </button>
+                            </div>
+                          ) : items.length === 0 ? (
+                            <div className="px-4 py-3 text-center text-[12.5px] text-[#75695C]">
+                              No categories available at this time.
+                            </div>
+                          ) : (
+                            <div className={`grid ${gridColsClass} gap-x-5 gap-y-1.5`}>
+                              {items.map((item) => {
+                                const itemUrl = getCategoryUrl(item, tab);
+                                const isCurrent = location.pathname === itemUrl;
+
+                                return (
+                                  <Link
+                                    key={item.id || item.slug}
+                                    to={itemUrl}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className={`flex min-w-0 items-center rounded-lg px-3 py-1.5 text-[13px] leading-snug whitespace-normal break-words transition-colors duration-150 ${isCurrent
+                                      ? "bg-[#F8F1E6] font-semibold text-[#B36A18]"
+                                      : "font-medium text-[#30251C] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                                      }`}
+                                  >
+                                    {item.name}
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-        </nav>
-
-        {/* Mobile / Tablet Toggle (< lg) */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="flex items-center gap-1.5 rounded-full border border-[#ebdcc2] bg-[#fbf5e8] px-3.5 py-2 text-[12px] font-bold text-[#b36a18] hover:bg-[#faf0dc] transition-colors"
-            aria-expanded={isMobileMenuOpen}
-            aria-label="Toggle Ritual Categories Menu"
-          >
-            {isMobileMenuOpen ? (
-              <>
-                <X size={15} />
-                <span>Close</span>
-              </>
-            ) : (
-              <>
-                <Menu size={15} />
-                <span>Categories</span>
-                <span className="rounded-full bg-[#ebdcc2]/60 px-1.5 py-0.2 text-[10px]">
-                  {RITUAL_NAV_TABS.length}
-                </span>
-              </>
-            )}
-          </button>
         </div>
+      </nav>
 
-        {/* ========================================================
-            COMPACT CREAM DROPDOWN PANEL (Directly below Row 2)
-        ========================================================= */}
-        {currentOpenTab && (
-          <div
-            className="hidden lg:block absolute left-0 right-0 top-full z-50 px-4 sm:px-6 pt-1"
-            onMouseEnter={handleDropdownMouseEnter}
-            onMouseLeave={handleDropdownMouseLeave}
+      {/* =====================================================
+          MOBILE SEARCH BAR
+      ===================================================== */}
+
+      <div className="md:hidden border-t border-[#EBDCC2]/50 px-4 py-2.5">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="relative flex h-[40px] items-center rounded-full border border-[#EBDCC2] bg-white"
+        >
+          <Search
+            size={16}
+            className="absolute left-3.5 text-[#8A7C6B]"
+          />
+
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search Pujas, Yagyas, Rituals..."
+            className="h-full w-full rounded-full bg-transparent pl-10 pr-16 text-[12px] text-[#2C2217] outline-none placeholder:text-[#A99C8E]"
+          />
+
+          <button
+            type="submit"
+            className="absolute right-1 flex h-[32px] items-center rounded-full bg-[#D99426] px-3 text-[10px] font-bold uppercase text-[#1A1106]"
           >
-            <div className="mx-auto max-w-[860px]">
-              <div className="overflow-hidden rounded-xl border border-[#EAD8BC] bg-[#FFFCF6] shadow-[0_12px_32px_rgba(48,37,28,0.10)] animate-in fade-in slide-in-from-top-1 duration-150">
-                {/* Body: Compact 3-column grid of category links */}
-                <div className="px-5 py-4">
-                  {categoriesData[currentOpenTab.id]?.loading ? (
-                    <div className="flex items-center justify-center gap-2 py-4 text-[13px] text-[#75695c]">
-                      <Loader2 size={15} className="animate-spin text-[#B77920]" />
-                      <span>Loading {currentOpenTab.label} categories…</span>
-                    </div>
-                  ) : categoriesData[currentOpenTab.id]?.error ? (
-                    <div className="flex flex-col items-center gap-1.5 py-3 text-center">
-                      <AlertCircle size={18} className="text-[#B77920]" />
-                      <p className="text-[13px] text-[#75695c]">
-                        Unable to load {currentOpenTab.label} categories.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => loadCategoryData(currentOpenTab.id, true)}
-                        className="text-[12px] font-semibold text-[#B77920] underline hover:text-[#8a4b08] cursor-pointer"
-                      >
-                        Retry
-                      </button>
-                    </div>
-                  ) : categoriesData[currentOpenTab.id]?.items?.length === 0 ? (
-                    <div className="py-3 text-center text-[13px] text-[#75695c]">
-                      No {currentOpenTab.countLabel.toLowerCase()} available at this time.
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-2.5">
-                      {categoriesData[currentOpenTab.id].items.map((item) => {
-                        const itemUrl =
-                          item.path ||
-                          (currentOpenTab.categoryRoutePrefix
-                            ? `${currentOpenTab.categoryRoutePrefix}${item.slug}`
-                            : currentOpenTab.path);
-                        const isCurrent = location.pathname === itemUrl;
-
-                        return (
-                          <Link
-                            key={item.id || item.slug}
-                            to={itemUrl}
-                            onClick={() => setOpenDropdown(null)}
-                            className={`flex items-center rounded-lg px-2.5 py-1.5 text-[13.5px] leading-snug transition-colors duration-150 ${
-                              isCurrent
-                                ? "bg-[#F8F1E6] font-semibold text-[#B77920]"
-                                : "font-medium text-[#30251C] hover:bg-[#F8F1E6]/85 hover:text-[#B77920]"
-                            }`}
-                          >
-                            <span>{item.name}</span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+            Search
+          </button>
+        </form>
       </div>
 
-      {/* ========================================================
-          MOBILE / TABLET ACCORDION MENU (< lg)
-      ========================================================= */}
+      {/* =====================================================
+          MOBILE / TABLET NAVIGATION MENU
+      ===================================================== */}
+
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#ebdcc2] bg-[#fffdf9] px-4 py-3 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
-          <p className="px-1 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#b36a18]">
+        <div className="lg:hidden border-t border-[#EBDCC2] bg-[#FFFCF7] px-4 py-3 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
+
+          <p className="px-2 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B36A18]">
             RITUAL DISCIPLINES
           </p>
-          <div className="divide-y divide-[#ebdcc2]/60 rounded-xl border border-[#ebdcc2] bg-white overflow-hidden">
-            {/* Upcoming Puja Link */}
-            <div className="bg-[#fffdf9]">
-              <Link
-                to="/yagya-puja/puja/upcoming"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left text-[13.5px] font-bold ${location.pathname.startsWith("/yagya-puja/puja/upcoming")
-                  ? "text-[#b36a18] bg-[#fbf0db]"
-                  : "text-[#241c15] hover:text-[#b36a18]"
-                  }`}
-              >
-                <span>Upcoming Puja</span>
-                <ArrowRight size={14} className="text-[#8a7c6b]" />
-              </Link>
-            </div>
+
+          <div className="overflow-hidden rounded-xl border border-[#EBDCC2] bg-white divide-y divide-[#EBDCC2]/60">
+
+            {/* UPCOMING PUJA */}
+
+            <Link
+              to="/yagya-puja/puja/upcoming"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex min-h-[48px] items-center justify-between px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em] text-[#30251C] hover:bg-[#FAF4E6]"
+            >
+              UPCOMING PUJA
+              <ArrowRight size={14} className="text-[#8A7C6B]" />
+            </Link>
+
+            {/* RITUAL NAVIGATION */}
 
             {RITUAL_NAV_TABS.map((tab) => {
               const data = categoriesData[tab.id];
@@ -542,84 +789,98 @@ const YagyaPujaNavBar = () => {
               const isActive = activeTabId === tab.id;
 
               return (
-                <div key={tab.id} className="bg-[#fffdf9]">
-                  <div className="flex min-h-[48px] w-full items-center justify-between">
+                <div key={tab.id}>
+
+                  <div className="flex min-h-[48px] items-center justify-between">
+
                     <Link
                       to={tab.path}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex flex-1 items-center gap-2 px-4 py-2.5 text-left"
+                      className={`flex flex-1 items-center px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em] ${isActive
+                        ? "text-[#B36A18]"
+                        : "text-[#30251C]"
+                        }`}
                     >
-                      <span
-                        className={`text-[13.5px] font-bold ${isActive ? "text-[#b36a18]" : "text-[#241c15]"
-                          }`}
-                      >
-                        {tab.label}
-                      </span>
-                      {data?.loaded && !data?.error && data?.items?.length > 0 && (
-                        <span className="rounded-full bg-[#fbf0db] px-1.5 py-0.5 text-[9.5px] font-bold text-[#b36a18]">
-                          {data.items.length}
-                        </span>
-                      )}
+                      {tab.label}
                     </Link>
+
                     <button
                       type="button"
                       onClick={() => {
                         const next = isExpanded ? null : tab.id;
+
                         setMobileExpanded(next);
-                        if (next && !loadedRef.current.has(next)) {
+
+                        if (
+                          next &&
+                          !loadedRef.current.has(next)
+                        ) {
                           loadedRef.current.add(next);
                           loadCategoryData(next);
                         }
                       }}
-                      className="flex min-h-[48px] items-center justify-center px-4 py-2.5 cursor-pointer"
-                      aria-expanded={isExpanded}
+                      className="flex h-[48px] items-center justify-center px-4"
                       aria-label={`Toggle ${tab.label} categories`}
+                      aria-expanded={isExpanded}
                     >
                       <ChevronDown
                         size={15}
-                        className={`transition-transform duration-200 ${isExpanded ? "rotate-180 text-[#b36a18]" : "text-[#8a7c6b]"
+                        className={`transition-transform duration-200 ${isExpanded
+                          ? "rotate-180 text-[#B36A18]"
+                          : "text-[#8A7C6B]"
                           }`}
                       />
                     </button>
                   </div>
 
+                  {/* MOBILE CATEGORY LIST */}
+
                   {isExpanded && (
-                    <div className="border-t border-[#ebdcc2]/50 bg-[#fffaf2] px-4 py-2.5">
+                    <div className="border-t border-[#EBDCC2]/50 bg-[#FFFAF2] px-4 py-3">
 
                       {data?.loading ? (
-                        <div className="flex items-center gap-2 py-3 text-[12px] text-[#8a7c6b]">
-                          <Loader2 size={13} className="animate-spin text-[#c77722]" />
-                          <span>Loading…</span>
+                        <div className="flex items-center gap-2 py-3 text-[12px] text-[#8A7C6B]">
+                          <Loader2
+                            size={14}
+                            className="animate-spin text-[#B77920]"
+                          />
+                          Loading categories...
                         </div>
                       ) : data?.error ? (
-                        <div className="py-2 text-center text-[12px] text-[#75695c]">
+                        <div className="py-2 text-[12px] text-[#75695C]">
                           Unable to load categories.{" "}
+
                           <button
                             type="button"
-                            onClick={() => loadCategoryData(tab.id, true)}
-                            className="font-bold text-[#b36a18] underline cursor-pointer"
+                            onClick={() =>
+                              loadCategoryData(tab.id, true)
+                            }
+                            className="font-bold text-[#B36A18] underline"
                           >
                             Retry
                           </button>
                         </div>
                       ) : (
-                        <div className="space-y-1 pt-1">
+                        <div className="space-y-1">
                           {data.items.map((item) => {
-                            const itemUrl =
-                              item.path ||
-                              (tab.categoryRoutePrefix
-                                ? `${tab.categoryRoutePrefix}${item.slug}`
-                                : tab.path);
-                            const isCurrent = location.pathname === itemUrl;
+                            const itemUrl = getCategoryUrl(
+                              item,
+                              tab
+                            );
+
+                            const isCurrent =
+                              location.pathname === itemUrl;
 
                             return (
                               <Link
                                 key={item.id || item.slug}
                                 to={itemUrl}
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                className={`flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors ${isCurrent
-                                  ? "bg-[#fbf0db] font-bold text-[#b36a18]"
-                                  : "font-medium text-[#2b241d] hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                                onClick={() =>
+                                  setIsMobileMenuOpen(false)
+                                }
+                                className={`flex min-h-[40px] items-center rounded-lg px-3 py-2 text-[13px] ${isCurrent
+                                  ? "bg-[#F8EBD6] font-bold text-[#B36A18]"
+                                  : "font-medium text-[#30251C] hover:bg-[#FAF4E6]"
                                   }`}
                               >
                                 {item.name}
@@ -633,6 +894,29 @@ const YagyaPujaNavBar = () => {
                 </div>
               );
             })}
+          </div>
+
+          {/* MOBILE QUICK LINKS */}
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+
+            <Link
+              to="/wishlist"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#EBDCC2] bg-white px-3 py-3 text-[12px] font-semibold text-[#30251C]"
+            >
+              <Heart size={15} />
+              Wishlist
+            </Link>
+
+            <Link
+              to="/login"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#EBDCC2] bg-white px-3 py-3 text-[12px] font-semibold text-[#30251C]"
+            >
+              <UserRound size={15} />
+              Login
+            </Link>
           </div>
         </div>
       )}

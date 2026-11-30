@@ -49,31 +49,6 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
       {/* Main Editorial Content */}
       <div className="relative z-10 mx-auto w-full max-w-[1360px]">
 
-        {/* Breadcrumb Navigation */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-1.5 text-[12.5px] font-medium text-[#5c4e3f] sm:mb-7"
-        >
-          <Link to="/" className="transition-colors hover:text-[#b36c1e]">
-            Home
-          </Link>
-
-          <ChevronRight size={13} className="text-[#b36c1e]" />
-
-          <Link
-            to="/yagya-puja"
-            className="transition-colors hover:text-[#b36c1e]"
-          >
-            Yagya & Puja
-          </Link>
-
-          <ChevronRight size={13} className="text-[#b36c1e]" />
-
-          <span className="font-semibold text-[#2b241d]">
-            Puja Services
-          </span>
-        </nav>
-
         {/* Left Editorial Content Area */}
         <div className="max-w-[620px] lg:max-w-[640px]">
 
