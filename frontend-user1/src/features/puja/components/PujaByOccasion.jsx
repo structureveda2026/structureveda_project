@@ -153,7 +153,7 @@ const PujaByOccasion = ({ pujas = null }) => {
             return (
               <Link
                 key={category.id}
-                to={`/puja/${singleEvent.slug}`}
+                to={`/yagya-puja/puja/upcoming/${singleEvent.slug}`}
                 aria-label={`View ceremony details for ${singleEvent.name} (${category.title})`}
                 className={itemClass}
               >

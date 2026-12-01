@@ -42,8 +42,9 @@ const PujaFAQ = ({ faqs = [] }) => {
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() => toggleFaq(idx)}
-                  className="flex w-full items-center justify-between p-5 text-left sm:p-6"
+                  className="flex w-full items-center justify-between p-5 text-left sm:p-6 cursor-pointer"
                 >
                   <span className="font-serif text-[18px] font-bold text-[#2b241d] sm:text-[19px]">
                     {faq.question}

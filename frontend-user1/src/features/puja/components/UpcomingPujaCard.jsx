@@ -67,7 +67,7 @@ const UpcomingPujaCard = ({ puja }) => {
 
   return (
     <Link
-      to={`/puja/${puja.slug}`}
+      to={`/yagya-puja/puja/upcoming/${puja.slug}`}
       aria-label={`View details and book Sankalp for ${puja.name}`}
       className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#fffdfa] text-inherit no-underline shadow-[0_8px_24px_rgba(43,36,29,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d4872b] hover:shadow-[0_16px_36px_rgba(212,135,43,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] focus-visible:ring-offset-2"
     >

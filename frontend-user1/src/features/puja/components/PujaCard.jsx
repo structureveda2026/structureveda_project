@@ -7,7 +7,7 @@ const PujaCard = ({ puja }) => {
 
   return (
     <Link
-      to={`/puja/${puja.slug}`}
+      to={`/yagya-puja/puja/upcoming/${puja.slug}`}
       className="veda-hover-lift group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#edd7ab] bg-veda-gold-surface shadow-[0_10px_30px_rgba(80,60,30,0.06)] transition-all duration-500 hover:border-amber-400 hover:shadow-[0_20px_45px_rgba(212,135,43,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
     >
       {/* Top Image Frame */}

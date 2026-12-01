@@ -306,7 +306,7 @@ const NextUpcomingPujaSpotlight = ({ pujas }) => {
             {/* Column 2: Event Information (Title, Purpose, Date, Location) - Flexible Width with min-w-0 */}
             <div className="flex flex-1 min-w-0 flex-col justify-center border-b border-[#f0e2cd]/80 p-5 sm:p-6 lg:border-b-0 lg:border-r lg:p-5 xl:p-6">
               <Link
-                to={`/puja/${currentEvent.slug}`}
+                to={`/yagya-puja/puja/upcoming/${currentEvent.slug}`}
                 className="font-serif text-[18px] sm:text-[20px] lg:text-[20px] xl:text-[22px] font-bold leading-snug text-[#2b241d] transition-colors hover:text-[#c77722] line-clamp-2"
               >
                 {currentEvent.name}
@@ -353,7 +353,7 @@ const NextUpcomingPujaSpotlight = ({ pujas }) => {
               <div className="w-full sm:w-auto lg:w-full flex justify-start sm:justify-end lg:justify-center">
                 {isBookable ? (
                   <Link
-                    to={`/puja/${currentEvent.slug}`}
+                    to={`/yagya-puja/puja/upcoming/${currentEvent.slug}`}
                     className="group inline-flex w-full sm:w-auto lg:w-full max-w-[220px] items-center justify-center flex-nowrap whitespace-nowrap gap-2 rounded-full bg-[#eab12c] px-5 py-2.5 text-[12px] xl:text-[12.5px] font-bold uppercase tracking-wider text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_18px_rgba(234,177,44,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] text-center"
                   >
                     <span className="whitespace-nowrap">Book Your Sankalp</span>
@@ -364,7 +364,7 @@ const NextUpcomingPujaSpotlight = ({ pujas }) => {
                   </Link>
                 ) : currentEvent.bookingStatus === "Coming Soon" ? (
                   <Link
-                    to={`/puja/${currentEvent.slug}`}
+                    to={`/yagya-puja/puja/upcoming/${currentEvent.slug}`}
                     className="inline-flex w-full sm:w-auto lg:w-full max-w-[220px] items-center justify-center flex-nowrap whitespace-nowrap gap-2 rounded-full border border-[#c77722] bg-[#fffdfa] px-5 py-2.5 text-[12px] font-bold text-[#9d5b12] shadow-2xs transition-colors hover:bg-[#fbf4e8] text-center"
                   >
                     <span className="whitespace-nowrap">Notify Me</span>

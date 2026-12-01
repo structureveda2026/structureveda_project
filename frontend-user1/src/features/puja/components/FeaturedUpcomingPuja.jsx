@@ -173,7 +173,7 @@ const FeaturedUpcomingPuja = ({ excludeId = null, puja = null, pujas = null }) =
               <div>
                 {isBookable ? (
                   <Link
-                    to={`/puja/${event.slug}`}
+                    to={`/yagya-puja/puja/upcoming/${event.slug}`}
                     className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_22px_rgba(234,177,44,0.4)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
                   >
                     <span>Book Puja</span>
@@ -184,7 +184,7 @@ const FeaturedUpcomingPuja = ({ excludeId = null, puja = null, pujas = null }) =
                   </Link>
                 ) : (
                   <Link
-                    to={`/puja/${event.slug}`}
+                    to={`/yagya-puja/puja/upcoming/${event.slug}`}
                     className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#c77722] bg-[#fffdfa] px-7 py-3.5 text-[13.5px] font-bold text-[#9d5b12] shadow-2xs transition-all duration-200 hover:bg-[#fbf4e8] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
                   >
                     <span>View Puja Details</span>
