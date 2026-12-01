@@ -8,10 +8,10 @@ import {
 } from "lucide-react";
 
 const getGridClass = (count) => {
-  if (count === 1) return "max-w-[680px] mx-auto grid-cols-1";
-  if (count === 2) return "max-w-[1040px] mx-auto grid-cols-1 lg:grid-cols-2";
-  if (count === 3) return "max-w-[1160px] mx-auto grid-cols-1 lg:grid-cols-3";
-  return "max-w-[1120px] mx-auto grid-cols-1 lg:grid-cols-2";
+  if (count === 1) return "max-w-[520px] mx-auto grid-cols-1";
+  if (count === 2) return "max-w-[920px] mx-auto grid-cols-1 md:grid-cols-2";
+  if (count === 3) return "max-w-[1180px] mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+  return "max-w-[1320px] mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
 };
 
 const PujaPackages = ({
@@ -29,7 +29,7 @@ const PujaPackages = ({
       id="packages"
       className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#ead8b8] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
     >
-      <div className="mx-auto max-w-[1200px]">
+      <div className="mx-auto max-w-[1340px]">
         {/* Section Header */}
         <div className="mx-auto mb-9 max-w-[680px] text-center sm:mb-11">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#b7791f]">
