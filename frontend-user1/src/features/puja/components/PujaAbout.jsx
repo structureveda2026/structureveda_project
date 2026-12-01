@@ -1,5 +1,5 @@
 import { BookOpen, MapPin } from "lucide-react";
-import defaultPujaAboutImage from "../../../assets/images/puja_about.png";
+import defaultPujaAboutImage from "../../../assets/images/puja/puja-devotional-altar.webp.png";
 
 const PujaAbout = ({ puja }) => {
   if (!puja) return null;

@@ -50,7 +50,6 @@ import rahulExpertImage from "../../../assets/images/e-1.jpg";
 import meeraExpertImage from "../../../assets/images/e-2.jpg";
 import ananyaExpertImage from "../../../assets/images/e-4.jpg";
 import PujaCard from "../../puja/components/PujaCard";
-import { getFeaturedPujas } from "../../puja/data/pujaData";
 import upcomingPujaService from "../../../services/upcomingPujaService";
 
 const AnimatedCounter = ({ target, suffix = "", duration = 1800 }) => {
@@ -379,9 +378,11 @@ const quickNavLinks = [
   { label: "Veda Library", path: "https://veda-library-five.vercel.app/library", isExternal: true, icon: Scroll, color: "from-amber-600 to-amber-800" },
 ];
 
+const HOME_MAX_UPCOMING_PUJAS = 4;
+
 const Home = () => {
   const [activeStep, setActiveStep] = useState(0);
-  const [featuredPujas, setFeaturedPujas] = useState(() => getFeaturedPujas());
+  const [upcomingPujas, setUpcomingPujas] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -389,22 +390,20 @@ const Home = () => {
       .getUpcomingPujas()
       .then((data) => {
         if (!isMounted) return;
-        if (Array.isArray(data) && data.length > 0) {
-          const featured = data.filter((p) => p.isFeatured || p.featured);
-          setFeaturedPujas(featured.length > 0 ? featured : data);
-        }
+        setUpcomingPujas(Array.isArray(data) ? data : []);
       })
       .catch((err) => {
-        console.warn(
-          "Could not load dynamic pujas for Home page, using default:",
-          err
-        );
+        console.warn("Could not load dynamic pujas for Home page:", err);
+        if (isMounted) setUpcomingPujas([]);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const displayedHomePujas = upcomingPujas.slice(0, HOME_MAX_UPCOMING_PUJAS);
+  const showViewAllUpcoming = upcomingPujas.length > HOME_MAX_UPCOMING_PUJAS;
 
   return (
     <main className="bg-[#fffdfa] text-[#241c15] selection:bg-amber-400/30 selection:text-amber-950 font-sans">
@@ -689,41 +688,45 @@ const Home = () => {
           UPCOMING SACRED PUJAS
       ====================================================== */}
       <section className="relative border-t border-[#ead8b8] bg-gradient-to-b from-[#fcf6ed] to-[#fffdfa] px-6 py-10 sm:py-12 lg:py-14 lg:px-8">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="mb-8 sm:mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf0dc]/80 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
-                <Sparkles size={11} className="text-[#d4872b]" />
-                UPCOMING PUJA
-              </div>
-
-              <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
-                Sacred Rituals. Authentic Tradition.
-              </h2>
-
-              <p className="mt-1.5 max-w-[650px] text-[13.5px] sm:text-[14px] leading-relaxed text-[#75695c]">
-                Participate in sacred Vedic rituals performed in Kashi and other
-                sacred places.
-              </p>
+        <div className="mx-auto max-w-[1320px]">
+          <div className="mb-8 sm:mb-9">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf0dc]/80 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
+              <Sparkles size={11} className="text-[#d4872b]" />
+              UPCOMING PUJA
             </div>
 
-            <Link
-              to="/puja/upcoming"
-              className="veda-shimmer-wrap group inline-flex items-center gap-2 self-start rounded-full bg-veda-gold-gradient px-6 py-3 text-[12.5px] font-bold text-[#1c1308] shadow-[0_8px_25px_rgba(217,148,38,0.28)] border border-[#ffea9f]/60 transition-all duration-300 hover:shadow-[0_12px_32px_rgba(217,148,38,0.42)] hover:-translate-y-0.5 sm:self-auto"
-            >
-              <span>View All Upcoming Puja</span>
-              <ArrowRight
-                size={14}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </Link>
+            <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
+              Sacred Rituals. Authentic Tradition.
+            </h2>
+
+            <p className="mt-1.5 max-w-[650px] text-[13.5px] sm:text-[14px] leading-relaxed text-[#75695c]">
+              Participate in sacred Vedic rituals performed in Kashi and other
+              sacred places.
+            </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredPujas.slice(0, 3).map((puja) => (
-              <PujaCard key={puja.id} puja={puja} />
-            ))}
-          </div>
+          {displayedHomePujas.length > 0 && (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {displayedHomePujas.map((puja) => (
+                <PujaCard key={puja.id} puja={puja} />
+              ))}
+            </div>
+          )}
+
+          {showViewAllUpcoming && (
+            <div className="mt-9 flex justify-center">
+              <Link
+                to="/yagya-puja/puja/upcoming"
+                className="veda-shimmer-wrap group inline-flex items-center justify-center gap-2 rounded-full border border-[#ffea9f]/60 bg-veda-gold-gradient px-7 py-3.5 text-[13px] font-bold text-[#1c1308] shadow-[0_8px_25px_rgba(217,148,38,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(217,148,38,0.42)]"
+              >
+                <span>View All Upcoming Pujas</span>
+                <ArrowRight
+                  size={15}
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -1175,18 +1178,16 @@ const Home = () => {
                       key={item.num}
                       type="button"
                       onClick={() => setActiveStep(idx)}
-                      className={`group flex items-center gap-2 rounded-full px-3.5 py-1.5 text-left transition-all duration-300 cursor-pointer ${
-                        activeStep === idx
-                          ? "bg-gradient-to-r from-amber-500 via-amber-600 to-[#b85d0d] text-white shadow-[0_4px_16px_rgba(217,119,6,0.35)] ring-3 ring-amber-200"
-                          : "bg-white/95 text-[#6e5842] border border-[#ebd7b2] hover:bg-amber-50/80 hover:border-amber-400 shadow-xs"
-                      }`}
+                      className={`group flex items-center gap-2 rounded-full px-3.5 py-1.5 text-left transition-all duration-300 cursor-pointer ${activeStep === idx
+                        ? "bg-gradient-to-r from-amber-500 via-amber-600 to-[#b85d0d] text-white shadow-[0_4px_16px_rgba(217,119,6,0.35)] ring-3 ring-amber-200"
+                        : "bg-white/95 text-[#6e5842] border border-[#ebd7b2] hover:bg-amber-50/80 hover:border-amber-400 shadow-xs"
+                        }`}
                     >
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-serif text-[11px] font-bold transition-all ${
-                          activeStep === idx
-                            ? "bg-white text-[#945305] shadow-xs"
-                            : "bg-amber-100/80 text-[#b36a18] group-hover:bg-amber-400 group-hover:text-amber-950"
-                        }`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-serif text-[11px] font-bold transition-all ${activeStep === idx
+                          ? "bg-white text-[#945305] shadow-xs"
+                          : "bg-amber-100/80 text-[#b36a18] group-hover:bg-amber-400 group-hover:text-amber-950"
+                          }`}
                       >
                         {item.num}
                       </span>
@@ -1283,11 +1284,10 @@ const Home = () => {
                 <div
                   key={step.number}
                   onClick={() => setActiveStep(idx)}
-                  className={`veda-hover-lift group relative flex flex-col justify-between rounded-[22px] border p-5 sm:p-5.5 shadow-[0_8px_24px_rgba(90,65,25,0.06)] transition-all duration-500 cursor-pointer ${
-                    isSelected
-                      ? "border-amber-400 bg-gradient-to-b from-[#fffdf8] via-[#fffbf2] to-[#faedd0] ring-3 ring-amber-300/60 shadow-[0_16px_36px_rgba(217,148,38,0.22)] -translate-y-1"
-                      : "border-[#edd7ab] bg-gradient-to-b from-white via-[#fffdf9] to-[#faf2de] hover:border-amber-400 hover:shadow-[0_14px_30px_rgba(217,148,38,0.16)]"
-                  }`}
+                  className={`veda-hover-lift group relative flex flex-col justify-between rounded-[22px] border p-5 sm:p-5.5 shadow-[0_8px_24px_rgba(90,65,25,0.06)] transition-all duration-500 cursor-pointer ${isSelected
+                    ? "border-amber-400 bg-gradient-to-b from-[#fffdf8] via-[#fffbf2] to-[#faedd0] ring-3 ring-amber-300/60 shadow-[0_16px_36px_rgba(217,148,38,0.22)] -translate-y-1"
+                    : "border-[#edd7ab] bg-gradient-to-b from-white via-[#fffdf9] to-[#faf2de] hover:border-amber-400 hover:shadow-[0_14px_30px_rgba(217,148,38,0.16)]"
+                    }`}
                 >
                   {/* Clipped Inner Layer for Watermark & Glows */}
                   <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
@@ -1301,9 +1301,8 @@ const Home = () => {
 
                     {/* Bottom Golden Line Accent on Hover / Active */}
                     <span
-                      className={`absolute bottom-0 left-0 h-[3.5px] bg-gradient-to-r from-amber-400 via-[#ffd56b] to-amber-500 transition-all duration-500 ${
-                        isSelected ? "w-full" : "w-0 group-hover:w-full"
-                      }`}
+                      className={`absolute bottom-0 left-0 h-[3.5px] bg-gradient-to-r from-amber-400 via-[#ffd56b] to-amber-500 transition-all duration-500 ${isSelected ? "w-full" : "w-0 group-hover:w-full"
+                        }`}
                     />
                   </div>
 
@@ -1345,11 +1344,10 @@ const Home = () => {
                     {/* Step Icon Medallion & Title */}
                     <div className="my-3.5 flex items-center gap-3">
                       <div
-                        className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border transition-all duration-300 group-hover:scale-105 ${
-                          isSelected
-                            ? "bg-veda-gold-gradient border-amber-400 text-amber-950 shadow-[0_4px_14px_rgba(217,148,38,0.35)] ring-2 ring-amber-300"
-                            : "bg-gradient-to-br from-[#fef5e4] via-[#fbedcc] to-[#f7ddad] border-[#edd5a8] text-[#cf6915] shadow-inner group-hover:bg-veda-gold-gradient group-hover:text-amber-950"
-                        }`}
+                        className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border transition-all duration-300 group-hover:scale-105 ${isSelected
+                          ? "bg-veda-gold-gradient border-amber-400 text-amber-950 shadow-[0_4px_14px_rgba(217,148,38,0.35)] ring-2 ring-amber-300"
+                          : "bg-gradient-to-br from-[#fef5e4] via-[#fbedcc] to-[#f7ddad] border-[#edd5a8] text-[#cf6915] shadow-inner group-hover:bg-veda-gold-gradient group-hover:text-amber-950"
+                          }`}
                       >
                         <StepIcon size={20} strokeWidth={2.2} />
                       </div>

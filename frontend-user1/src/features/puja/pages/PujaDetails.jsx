@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import { AlertCircle, ArrowRight, Flame } from "lucide-react";
 import upcomingPujaService from "../../../services/upcomingPujaService";
+import finalCtaBg from "../../../assets/images/upcoming_puja_hero.jpg";
 import PujaHero from "../components/PujaHero";
 import PujaAbout from "../components/PujaAbout";
 import PujaWhyMatters from "../components/PujaWhyMatters";
@@ -185,30 +186,43 @@ const PujaDetails = () => {
       <PujaReviewsSection puja={puja} />
 
       {/* SECTION 9: Final Booking CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#fffaf0] via-[#fbf3e4] to-[#f8edd8] px-5 py-16 text-center sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[740px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-3.5 py-1">
-            <Flame size={13} className="text-[#b7791f]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b7791f]">
+      <section
+        className="relative overflow-hidden px-5 py-16 text-center sm:px-8 sm:py-22"
+        style={{
+          backgroundImage: `url(${finalCtaBg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {/* Warm Dark Overlay for High Text Contrast */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a1109]/82 via-[#21160c]/78 to-[#1a1109]/88"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[740px]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#d99a20]/45 bg-[#1c130b]/70 px-3.5 py-1 backdrop-blur-sm">
+            <Flame size={13} className="text-[#eab12c]" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#f5ce6f]">
               {puja.eyebrow || puja.category}
             </span>
           </div>
 
-          <h2 className="mt-4 font-serif text-[32px] font-semibold leading-tight text-[#2b241d] sm:text-[42px]">
+          <h2 className="mt-4 font-serif text-[32px] font-semibold leading-tight text-[#fffaf0] sm:text-[42px]">
             Participate in {puja.name}
           </h2>
 
-          <p className="mt-3.5 text-[15.5px] leading-relaxed text-[#6b5d4d]">
+          <p className="mt-3.5 text-[15.5px] leading-relaxed text-[#ebd9bc]">
             Scheduled on {puja.formattedDate} at{" "}
             {puja.temple || puja.location}. Select your participation package
             above to reserve your Sankalp.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={handleScrollToBooking}
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d99a20] via-[#e5aa32] to-[#c98718] px-8 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_10px_24px_rgba(217,154,32,0.28)] transition hover:brightness-105 cursor-pointer"
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d99a20] via-[#e5aa32] to-[#c98718] px-8 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_10px_28px_rgba(217,154,32,0.34)] transition hover:brightness-105 cursor-pointer"
             >
               <span>Book This Puja</span>
               <ArrowRight
@@ -219,7 +233,7 @@ const PujaDetails = () => {
 
             <Link
               to="/yagya-puja/puja/upcoming"
-              className="inline-flex items-center gap-2 rounded-full border border-[#d6b8a0] bg-white px-7 py-3.5 text-[14px] font-bold text-[#2b241d] transition hover:border-[#d99a20]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#e6caa0]/60 bg-[#fffaf0]/95 px-7 py-3.5 text-[14px] font-bold text-[#2b241d] transition hover:bg-white hover:border-[#d99a20]"
             >
               Explore All Upcoming Pujas
             </Link>

@@ -109,18 +109,18 @@ const UpcomingPujaAll = () => {
               </Link>
             </div>
 
-            {/* Middle: Editorial Title & Subtext (Left-Aligned) */}
-            <div className="my-auto py-4 max-w-[660px] space-y-2">
-              <h1 className="font-serif text-[28px] font-bold leading-tight text-[#faf4e8] sm:text-[34px] lg:text-[38px] tracking-tight">
+            {/* Middle: Centered Page Heading & Subtext */}
+            <div className="mx-auto my-auto max-w-[680px] space-y-2 py-4 text-center">
+              <h1 className="font-serif text-[28px] font-bold leading-tight text-[#faf4e8] sm:text-[34px] lg:text-[40px] tracking-tight">
                 All Upcoming Pujas
               </h1>
-              <p className="text-[14px] leading-relaxed text-[#eedcc5]/90 sm:text-[15px]">
+              <p className="text-[14px] leading-relaxed text-[#eedcc5]/90 sm:text-[15.5px]">
                 Explore all scheduled Vedic ceremonies and reserve your Sankalp.
               </p>
             </div>
 
             {/* Bottom: Dynamic Ceremony Count Metadata */}
-            <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#f5ce6f]">
+            <div className="flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#f5ce6f]">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
               <span>{allUpcomingPujas.length} Scheduled Ceremonies</span>
             </div>

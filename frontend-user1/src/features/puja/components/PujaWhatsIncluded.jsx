@@ -29,8 +29,9 @@ const pickIncludedIcon = (text = "") => {
 
 const getGridClass = (count) => {
   if (count === 1) return "max-w-[520px] mx-auto grid-cols-1";
-  if (count === 2) return "max-w-[900px] mx-auto grid-cols-1 sm:grid-cols-2";
-  return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+  if (count === 2) return "max-w-[900px] mx-auto grid-cols-1 md:grid-cols-2";
+  if (count === 3) return "max-w-[1160px] mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+  return "max-w-[1300px] mx-auto grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
 };
 
 const PujaWhatsIncluded = ({ items = [] }) => {
@@ -41,7 +42,7 @@ const PujaWhatsIncluded = ({ items = [] }) => {
       id="whats-included"
       className="border-b border-[#ead8b8] bg-[#f8edd8] px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
     >
-      <div className="mx-auto max-w-[1160px]">
+      <div className="mx-auto max-w-[1320px]">
         <div className="mx-auto mb-10 max-w-[680px] text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#b7791f]">
             RITUAL DELIVERABLES
@@ -61,7 +62,7 @@ const PujaWhatsIncluded = ({ items = [] }) => {
             return (
               <div
                 key={idx}
-                className="flex items-start gap-3.5 rounded-2xl border border-[#ead8b8] bg-white p-5 shadow-[0_6px_18px_rgba(80,60,30,0.04)] transition hover:border-[#d99a20]"
+                className="flex h-full items-start gap-3.5 rounded-2xl border border-[#ead8b8] bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(80,60,30,0.04)] transition hover:border-[#d99a20]"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ead8b8] bg-[#fffaf0] text-[#b7791f]">
                   <Icon size={18} strokeWidth={1.8} />
