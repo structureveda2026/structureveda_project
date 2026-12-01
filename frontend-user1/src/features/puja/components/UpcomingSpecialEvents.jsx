@@ -95,7 +95,7 @@ const UpcomingSpecialEvents = ({ pujas = null }) => {
 
       const hasMatch = matchingEvents.length > 0;
       const targetRoute = hasMatch
-        ? `/puja/${matchingEvents[0].slug}`
+        ? `/yagya-puja/puja/upcoming/${matchingEvents[0].slug}`
         : "/yagya-puja/puja";
 
       return {

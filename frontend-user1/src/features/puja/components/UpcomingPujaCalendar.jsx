@@ -485,7 +485,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
 
                           {/* Ceremony Title */}
                           <h4 className="mt-1 font-serif text-[16px] sm:text-[17px] font-bold leading-snug text-[#2b241d] transition-colors hover:text-[#c77722] line-clamp-2">
-                            <Link to={`/puja/${event.slug}`}>{event.name}</Link>
+                            <Link to={`/yagya-puja/puja/upcoming/${event.slug}`}>{event.name}</Link>
                           </h4>
 
                           {/* Muhurat / Timing */}
@@ -516,7 +516,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                             </div>
 
                             <Link
-                              to={`/puja/${event.slug}`}
+                              to={`/yagya-puja/puja/upcoming/${event.slug}`}
                               className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#eab12c] px-3.5 py-1.5 text-[12px] font-bold text-[#1c1308] shadow-2xs transition-all duration-200 hover:bg-[#dda018] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
                             >
                               <span>View Puja</span>

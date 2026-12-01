@@ -1,59 +1,98 @@
-import { Sparkles, CheckCircle2 } from "lucide-react";
+import { BookOpen, CircleCheck, Flame, ScrollText, Sun } from "lucide-react";
+
+const STEP_ICONS = [ScrollText, Flame, BookOpen, Sun, CircleCheck];
+
+const getGridClass = (count) => {
+  if (count === 1) return "max-w-[460px] mx-auto grid-cols-1";
+  if (count === 2) return "max-w-[880px] mx-auto grid-cols-1 sm:grid-cols-2";
+  if (count === 3) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+  return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+};
 
 const PujaProcedure = ({ steps = [] }) => {
-  if (!steps || steps.length === 0) return null;
+  const normalized = (Array.isArray(steps) ? steps : [])
+    .map((s, idx) => {
+      const num = String(idx + 1).padStart(2, "0");
+      if (typeof s === "string") {
+        const t = s.trim();
+        return t ? { step: num, title: t, description: "" } : null;
+      }
+      if (s && typeof s === "object") {
+        const title = String(s.title || s.name || "").trim();
+        const description = String(s.description || "").trim();
+        if (!title && !description) return null;
+        return {
+          step: String(s.step || num),
+          title,
+          description,
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
+
+  if (normalized.length === 0) return null;
+
+  const totalLabel = String(normalized.length).padStart(2, "0");
 
   return (
-    <section className="border-b border-[#ead8b8] bg-[#f8edd8] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-      <div className="mx-auto max-w-[1240px]">
-        {/* Section Header */}
-        <div className="mx-auto mb-14 max-w-[700px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#b36c1e]">
-            AUTHENTIC VEDIC VIDHI
+    <section
+      id="puja-process"
+      className="border-b border-[#ead8b8] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
+    >
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto mb-10 max-w-[680px] text-center sm:mb-12">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#b7791f]">
+            SACRED RITUAL SEQUENCE
           </p>
-          <h2 className="mt-3 font-serif text-[32px] font-semibold leading-tight text-[#2b241d] sm:text-[42px]">
+          <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-[#2b241d] sm:text-[38px]">
             How the Puja is Performed
           </h2>
-          <p className="mt-3 text-[15px] text-[#685c4f]">
-            A sacred, transparent 4-stage ceremonial process conducted by experienced Kashi Vedic Priests.
-          </p>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <span className="h-[2px] w-12 rounded-full bg-[#d99a20]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#b7791f]" />
+          </div>
         </div>
 
-        {/* 4-Step Process Timeline Cards */}
-        <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, idx) => (
-            <div
-              key={idx}
-              className="relative flex flex-col justify-between rounded-[22px] border border-[#e6cca0] bg-[#fffaf0] p-6 shadow-[0_6px_20px_rgba(80,60,30,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d4872b] hover:shadow-[0_16px_35px_rgba(212,135,43,0.12)]"
-            >
-              <div>
-                {/* Step Number Badge */}
-                <div className="flex items-center justify-between">
-                  <span className="font-serif text-[28px] font-bold text-[#d4872b]">
-                    {step.step}
-                  </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f8edd8] text-[#b36c1e]">
-                    <CheckCircle2 size={16} />
-                  </span>
+        <div className={`grid gap-5 ${getGridClass(normalized.length)}`}>
+          {normalized.map((step, idx) => {
+            const Icon = STEP_ICONS[idx % STEP_ICONS.length];
+            const stepNum = String(step.step || idx + 1).padStart(2, "0");
+
+            return (
+              <div
+                key={idx}
+                className="flex flex-col justify-between rounded-[22px] border border-[#ead8b8] bg-white p-6 shadow-[0_8px_22px_rgba(80,60,30,0.05)] transition hover:-translate-y-0.5 hover:border-[#d99a20]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-serif text-[26px] font-bold text-[#b7791f]">
+                      {stepNum}
+                    </span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ead8b8] bg-[#fffaf0] text-[#b7791f]">
+                      <Icon size={18} strokeWidth={1.8} />
+                    </div>
+                  </div>
+
+                  {step.title && (
+                    <h3 className="mt-4 font-serif text-[19px] font-semibold leading-snug text-[#2b241d]">
+                      {step.title}
+                    </h3>
+                  )}
+
+                  {step.description && (
+                    <p className="mt-2 text-[14px] leading-relaxed text-[#6b5d4d]">
+                      {step.description}
+                    </p>
+                  )}
                 </div>
 
-                {/* Step Title */}
-                <h3 className="mt-4 font-serif text-[20px] font-bold text-[#2b241d]">
-                  {step.title}
-                </h3>
-
-                {/* Step Description */}
-                <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#685c4f]">
-                  {step.description}
-                </p>
+                <div className="mt-5 border-t border-[#f0e2cd] pt-3 text-[11px] font-bold uppercase tracking-wider text-[#8a7863]">
+                  Step {stepNum} of {totalLabel}
+                </div>
               </div>
-
-              {/* Bottom Subtle Step Status */}
-              <div className="mt-6 border-t border-[#ead8b8] pt-3 text-[11px] font-bold uppercase tracking-wider text-[#b36c1e]">
-                Phase 0{idx + 1} of 04
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

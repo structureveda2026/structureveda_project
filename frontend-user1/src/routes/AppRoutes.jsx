@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 
 import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
@@ -25,6 +25,7 @@ import FAQsPage from "../pages/FAQsPage";
 import PujaListing from "../features/puja/pages/PujaListing";
 import UpcomingPujaAll from "../features/puja/pages/UpcomingPujaAll";
 import PujaDetails from "../features/puja/pages/PujaDetails";
+import PujaBookingPage from "../features/puja/pages/PujaBookingPage";
 import YagyaListing from "../features/yagya/pages/YagyaListing";
 import YagyaDetails from "../features/yagya/pages/YagyaDetails";
 import YagyaPujaLanding from "../features/yagyaPuja/pages/YagyaPujaLanding";
@@ -63,6 +64,18 @@ import CommunityLandingPage from "../features/community/pages/CommunityLandingPa
 import CommunityCreateProfilePage from "../features/community/pages/CommunityCreateProfilePage";
 import CommunityProfileDetailPage from "../features/community/pages/CommunityProfileDetailPage";
 
+const LegacyUpcomingPujaRedirect = () => {
+  const { slug } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={`/yagya-puja/puja/upcoming/${slug}${search}${hash}`} replace />;
+};
+
+const LegacyUpcomingPujaBookingRedirect = () => {
+  const { slug } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={`/yagya-puja/puja/upcoming/${slug}/book${search}${hash}`} replace />;
+};
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -86,6 +99,8 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/puja" element={<PujaCatalogueListing />} />
         <Route path="/yagya-puja/puja/upcoming" element={<PujaListing />} />
         <Route path="/yagya-puja/puja/upcoming/all" element={<UpcomingPujaAll />} />
+        <Route path="/yagya-puja/puja/upcoming/:slug" element={<PujaDetails />} />
+        <Route path="/yagya-puja/puja/upcoming/:slug/book" element={<PujaBookingPage />} />
         <Route path="/yagya-puja/puja/all" element={<PujaAllCatalogueListing />} />
         <Route path="/yagya-puja/puja/category/:categorySlug" element={<PujaCategoryListing />} />
         <Route path="/yagya-puja/puja/:slug" element={<PujaServiceDetails />} />
@@ -153,7 +168,8 @@ const AppRoutes = () => {
         <Route path="/puja" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />
         <Route path="/puja/upcoming" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />
         <Route path="/puja/upcoming/all" element={<Navigate to="/yagya-puja/puja/upcoming/all" replace />} />
-        <Route path="/puja/:slug" element={<PujaDetails />} />
+        <Route path="/puja/:slug" element={<LegacyUpcomingPujaRedirect />} />
+        <Route path="/puja/:slug/book" element={<LegacyUpcomingPujaBookingRedirect />} />
 
         {/* Vedic Yagyas */}
         <Route path="/yagya" element={<YagyaListing />} />

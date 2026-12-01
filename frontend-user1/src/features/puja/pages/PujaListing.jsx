@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ArrowRight, AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import upcomingPujaService from "../../../services/upcomingPujaService";
 import PujaListingHero from "../components/PujaListingHero";
 import NextUpcomingPujaSpotlight from "../components/NextUpcomingPujaSpotlight";
-import UpcomingPujaDiscovery from "../components/UpcomingPujaDiscovery";
 import UpcomingPujaCard from "../components/UpcomingPujaCard";
 import FeaturedUpcomingPuja from "../components/FeaturedUpcomingPuja";
 import UpcomingPujaCalendar from "../components/UpcomingPujaCalendar";
@@ -40,32 +39,19 @@ const PujaListing = () => {
     loadPujas();
   }, [loadPujas]);
 
-  const handleResetFilters = () => {
-    setSelectedPurpose("All");
-  };
-
-  // Filter and sort items chronologically strictly by startDateTime
-  const filteredPujas = useMemo(() => {
+  // Sort all available API records chronologically by startDateTime / date
+  const sortedPujas = useMemo(() => {
     const list = Array.isArray(pujas) ? pujas : [];
-    return list.filter((puja) => {
-      // Purpose In-Page Filter
-      if (selectedPurpose !== "All") {
-        const matchesPurpose =
-          puja.purposeCategory === selectedPurpose ||
-          (Array.isArray(puja.purposeCategories) && puja.purposeCategories.includes(selectedPurpose));
-        if (!matchesPurpose) return false;
-      }
-
-      return true;
-    }).sort((a, b) => {
-      const timeA = a.startDateTime ? new Date(a.startDateTime).getTime() : new Date(a.date).getTime();
-      const timeB = b.startDateTime ? new Date(b.startDateTime).getTime() : new Date(b.date).getTime();
+    return [...list].sort((a, b) => {
+      const timeA = a.startDateTime
+        ? new Date(a.startDateTime).getTime()
+        : new Date(a.date).getTime();
+      const timeB = b.startDateTime
+        ? new Date(b.startDateTime).getTime()
+        : new Date(b.date).getTime();
       return timeA - timeB;
     });
-  }, [pujas, selectedPurpose]);
-
-  // Primary view: exactly the top 3 cards for the main page
-  const displayedPujas = filteredPujas.slice(0, 3);
+  }, [pujas]);
 
   return (
     <div className="min-h-screen bg-[#fffaf0] pb-24">
@@ -80,29 +66,20 @@ const PujaListing = () => {
       <NextUpcomingPujaSpotlight pujas={pujas} />
 
       {/* =========================================================
-          MAIN CONTENT AREA: DISCOVERY & MAIN CEREMONY CARDS
+          MAIN CONTENT AREA: ALL UPCOMING PUJAS GRID
       ========================================================== */}
       <div id="puja-list" className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6 lg:px-8 xl:px-10">
-        
-        {/* SECTION 3: FILTER / DISCOVERY BAR */}
-        <UpcomingPujaDiscovery
-          selectedPurpose={selectedPurpose}
-          onSelectPurpose={(pur) => setSelectedPurpose(pur)}
-          onResetFilters={handleResetFilters}
-          totalResults={filteredPujas.length}
-        />
 
-        {/* SECTION 4: UPCOMING SACRED CEREMONIES (HEADING & 3-CARD MAIN GRID) */}
-        <div id="upcoming-ceremonies" className="mt-8 mb-8 space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-            <Sparkles size={12} className="text-[#c77722]" />
-            <span>Vedic Ritual Schedule</span>
-          </div>
-          <h2 className="font-serif text-[28px] font-bold text-[#2b241d] sm:text-[34px]">
-            Upcoming Sacred Ceremonies
+        {/* SECTION 3: ALL UPCOMING PUJAS (CENTERED HEADING & 3-COLUMN GRID) */}
+        <div
+          id="upcoming-ceremonies"
+          className="mx-auto mb-9 max-w-[700px] text-center sm:mb-10"
+        >
+          <h2 className="font-serif text-[28px] font-bold leading-tight text-[#30251C] sm:text-[42px] lg:text-[46px]">
+            All Upcoming Pujas
           </h2>
-          <p className="max-w-[720px] text-[14.5px] leading-relaxed text-[#6b5d4e]">
-            Participate in carefully scheduled Vedic rituals conducted in Kashi and other sacred locations.
+          <p className="mt-2.5 text-[15px] leading-relaxed text-[#A47A3C] sm:text-[16.5px]">
+            Explore upcoming sacred ceremonies and reserve your participation.
           </p>
         </div>
 
@@ -139,48 +116,39 @@ const PujaListing = () => {
               Try Again
             </button>
           </div>
-        ) : filteredPujas.length > 0 ? (
-          /* Ceremonies Grid (Desktop: exactly 3 cards per row, Tablet: 2, Mobile: 1) */
-          <div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7">
-              {displayedPujas.map((puja) => (
+        ) : sortedPujas.length > 0 ? (
+          /* Maximum 4 Ceremonies in 1 Desktop Row (Tablet: 2, Mobile: 1) */
+          <>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:gap-6">
+              {sortedPujas.slice(0, 4).map((puja) => (
                 <UpcomingPujaCard key={puja.id} puja={puja} />
               ))}
             </div>
 
-            {/* View All Button navigating to /puja/upcoming/all (when results exceed 3) */}
-            {filteredPujas.length > 3 && (
-              <div className="mt-10 text-center">
+            {sortedPujas.length > 4 && (
+              <div className="mt-10 flex justify-center">
                 <Link
                   to="/yagya-puja/puja/upcoming/all"
-                  aria-label={`View all ${filteredPujas.length} upcoming ceremonies`}
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-8 py-3.5 text-[13.5px] font-bold text-[#2b241d] shadow-2xs transition-all duration-200 hover:border-[#c77722] hover:bg-[#fffaf0] hover:text-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#ffea9f]/60 bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_8px_24px_rgba(234,177,44,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105"
                 >
-                  <span>View All ({filteredPujas.length}) Upcoming Ceremonies</span>
+                  <span>View All Upcoming Pujas</span>
                   <ArrowRight
                     size={16}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
+                    className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </Link>
               </div>
             )}
-          </div>
+          </>
         ) : (
           /* Graceful Empty State */
           <div className="rounded-[28px] border border-[#ebdcc4] bg-[#fffdfa] p-12 text-center shadow-xs">
             <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
-              No upcoming ceremonies found for this selection
+              No upcoming Pujas available right now
             </h3>
             <p className="mt-2 text-[14px] text-[#75695c]">
-              Try selecting &ldquo;All&rdquo; or adjusting your category and purpose filters to discover more Vedic rituals.
+              New sacred ceremonies will appear here as soon as they are scheduled.
             </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018] cursor-pointer"
-            >
-              Reset Filters
-            </button>
           </div>
         )}
 

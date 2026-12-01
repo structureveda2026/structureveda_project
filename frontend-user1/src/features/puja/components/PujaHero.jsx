@@ -1,24 +1,105 @@
 import { useState, useEffect } from "react";
 import {
-  Calendar,
-  MapPin,
-  Sparkles,
   ArrowRight,
-  Star,
-  Users,
-  Clock,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Flame,
+  IndianRupee,
+  MapPin,
+  Star,
 } from "lucide-react";
 import defaultPujaImg from "../../../assets/images/puja-kashi.jpg";
+import { HERO_BOOKED_AVATARS } from "../data/pujaReviewsDemoData";
+
+const HeroAvatar = ({ avatar }) => {
+  const [failed, setFailed] = useState(false);
+
+  if (!avatar?.avatarUrl || failed) {
+    return (
+      <span
+        title={avatar.name}
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fffaf0] bg-[#f8edd8] font-serif text-[10px] font-bold text-[#9d5b12] shadow-2xs ring-1 ring-[#e6caa0]/60"
+      >
+        {avatar.initials}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={avatar.avatarUrl}
+      alt={avatar.name}
+      title={avatar.name}
+      onError={() => setFailed(true)}
+      className="h-7 w-7 rounded-full border-2 border-[#fffaf0] object-cover shadow-2xs ring-1 ring-[#e6caa0]/60"
+      loading="eager"
+    />
+  );
+};
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+const formatCloseDate = (iso) => {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const PujaHero = ({ puja, onBookClick }) => {
-  // Multiple carousel images support
-  const images = Array.isArray(puja?.images) && puja.images.length > 0
-    ? puja.images
-    : [puja?.image].filter(Boolean);
+  const images =
+    Array.isArray(puja?.images) && puja.images.length > 0
+      ? puja.images
+      : [puja?.image || defaultPujaImg].filter(Boolean);
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const targetTime = puja?.bookingCloseAt
+    ? new Date(puja.bookingCloseAt).getTime()
+    : NaN;
+  const isFutureTarget = !isNaN(targetTime) && targetTime > nowMs;
+  const isTimerWindow = isFutureTarget && targetTime - nowMs <= THIRTY_DAYS_MS;
+
+  useEffect(() => {
+    if (!isTimerWindow) return;
+    const interval = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [isTimerWindow]);
+
+  let countdown = null;
+  if (isFutureTarget) {
+    if (isTimerWindow) {
+      const diff = Math.max(0, targetTime - nowMs);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      countdown = {
+        mode: "timer",
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        minutes: String(minutes).padStart(2, "0"),
+        seconds: String(seconds).padStart(2, "0"),
+      };
+    } else {
+      countdown = { mode: "date", label: formatCloseDate(puja.bookingCloseAt) };
+    }
+  }
+
+  if (!puja) return null;
+
+  const safeSlide = currentSlide < images.length ? currentSlide : 0;
+
+  const hasPackages = Array.isArray(puja.packages) && puja.packages.length > 0;
+  const showTagline = Boolean(
+    puja.tagline && puja.tagline.trim() !== (puja.description || "").trim()
+  );
 
   const handlePrevSlide = (e) => {
     e?.stopPropagation();
@@ -30,140 +111,72 @@ const PujaHero = ({ puja, onBookClick }) => {
     setCurrentSlide((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
-  // Dynamic booking countdown timer
-  const [timeLeft, setTimeLeft] = useState({
-    hours: "17",
-    minutes: "05",
-    seconds: "37",
-  });
-
-  useEffect(() => {
-    if (!puja) return;
-
-    const getTargetTime = () => {
-      if (puja.bookingCloseAt) {
-        const target = new Date(puja.bookingCloseAt).getTime();
-        if (!isNaN(target) && target > Date.now()) return target;
-      }
-      
-      // Default: anchor dynamically to 17h 5m 37s relative to midnight / current day
-      const now = new Date();
-      const target = new Date(now);
-      target.setHours(23, 59, 59, 999);
-      if (target.getTime() - now.getTime() < 3 * 3600 * 1000) {
-        target.setTime(now.getTime() + (17 * 3600 + 5 * 60 + 37) * 1000);
-      }
-      return target.getTime();
-    };
-
-    const targetTime = getTargetTime();
-
-    const updateTimer = () => {
-      const now = Date.now();
-      const difference = targetTime - now;
-
-      if (difference <= 0) {
-        setTimeLeft({ hours: "00", minutes: "00", seconds: "00" });
-        return;
-      }
-
-      const totalHours = Math.floor(difference / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft({
-        hours: String(totalHours).padStart(2, "0"),
-        minutes: String(minutes).padStart(2, "0"),
-        seconds: String(seconds).padStart(2, "0"),
-      });
-    };
-
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-
-    return () => clearInterval(interval);
-  }, [puja?.bookingCloseAt, puja?.date]);
-
-  // Early return only after all hooks execute unconditionally
-  if (!puja) return null;
-
   return (
     <section className="relative overflow-hidden border-b border-[#ead8b8] bg-gradient-to-b from-[#fbf4e8] via-[#fffaf0] to-[#fffdfa] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16 xl:px-12">
-      {/* Warm Ambient Spiritual Glow */}
-      <div className="pointer-events-none absolute -left-20 top-10 h-[380px] w-[380px] rounded-full bg-[#eab12c]/10 blur-[100px]" />
-      <div className="pointer-events-none absolute right-0 bottom-0 h-[320px] w-[320px] rounded-full bg-[#d4872b]/8 blur-[90px]" />
+      <div className="pointer-events-none absolute -left-20 top-10 h-[360px] w-[360px] rounded-full bg-[#d99a20]/10 blur-[100px]" />
 
-      <div className="relative mx-auto max-w-[1320px]">
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-14">
-          
-          {/* =========================================================
-              LEFT COLUMN: PUJA IMAGE CAROUSEL
-          ========================================================== */}
+      <div className="relative mx-auto max-w-[1260px]">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* LEFT COLUMN: CEREMONY IMAGE / GALLERY */}
           <div className="lg:col-span-6">
-            <div className="group relative overflow-hidden rounded-[26px] sm:rounded-[30px] border-2 border-[#e6caa0] bg-[#fffdfa] p-2 shadow-[0_16px_45px_rgba(80,60,30,0.08)] transition-all duration-500 hover:border-[#d4872b]/70 hover:shadow-[0_20px_50px_rgba(212,135,43,0.12)]">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] sm:rounded-[24px] bg-[#241a12]">
+            <div className="group relative overflow-hidden rounded-[26px] border border-[#e6caa0] bg-white p-2 shadow-[0_14px_40px_rgba(80,60,30,0.08)]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#241a12]">
                 <img
-                  src={images[currentSlide] || puja.image}
-                  alt={`${puja.name} - slide ${currentSlide + 1}`}
-                  className="h-full w-full object-cover object-center transition-all duration-500"
+                  src={images[safeSlide] || defaultPujaImg}
+                  alt={`${puja.name} ceremony`}
+                  className="h-full w-full object-cover object-center transition-transform duration-500"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = defaultPujaImg;
                   }}
                 />
-                
-                {/* Subtle Bottom Gradient Scrim */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1b120a]/75 via-transparent to-black/20" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1b120a]/70 via-transparent to-black/15" />
 
-                {/* Floating Badge (Top Left) */}
                 {puja.badge && (
                   <div className="absolute left-4 top-4 z-10">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#1c130b]/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f5ce6f] backdrop-blur-md shadow-sm">
-                      <Sparkles size={11} className="text-[#eab12c]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#1c130b]/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f5ce6f] backdrop-blur-md">
+                      <Flame size={12} className="text-[#d99a20]" />
                       {puja.badge}
                     </span>
                   </div>
                 )}
 
-                {/* Location Overlay Pill (Bottom Left) */}
-                <div className="absolute bottom-4 left-4 z-10 max-w-[85%]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11.5px] font-medium text-[#f0e3ce] backdrop-blur-sm shadow-sm">
-                    <MapPin size={13} className="shrink-0 text-[#eab12c]" />
+                <div className="absolute bottom-4 left-4 z-10 max-w-[82%]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11.5px] font-medium text-[#f5e8d2] backdrop-blur-sm">
+                    <MapPin size={13} className="shrink-0 text-[#d99a20]" />
                     <span className="truncate">{puja.temple || puja.location}</span>
                   </span>
                 </div>
 
-                {/* Carousel Navigation Arrows */}
                 {images.length > 1 && (
                   <>
                     <button
                       type="button"
                       onClick={handlePrevSlide}
-                      aria-label="Previous slide"
-                      className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/85 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#eab12c]"
+                      aria-label="Previous image"
+                      className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80 cursor-pointer"
                     >
-                      <ChevronLeft size={20} />
+                      <ChevronLeft size={18} />
                     </button>
                     <button
                       type="button"
                       onClick={handleNextSlide}
-                      aria-label="Next slide"
-                      className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/85 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#eab12c]"
+                      aria-label="Next image"
+                      className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80 cursor-pointer"
                     >
-                      <ChevronRight size={20} />
+                      <ChevronRight size={18} />
                     </button>
 
-                    {/* Pagination Indicators / Dots */}
                     <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1.5 backdrop-blur-sm">
                       {images.map((_, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => setCurrentSlide(idx)}
-                          aria-label={`Go to slide ${idx + 1}`}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            idx === currentSlide
-                              ? "w-4 bg-[#eab12c]"
+                          aria-label={`View image ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            idx === safeSlide
+                              ? "w-4 bg-[#d99a20]"
                               : "w-1.5 bg-white/60 hover:bg-white"
                           }`}
                         />
@@ -175,129 +188,155 @@ const PujaHero = ({ puja, onBookClick }) => {
             </div>
           </div>
 
-          {/* =========================================================
-              RIGHT COLUMN: PUJA INFORMATION & BOOKING HIERARCHY
-          ========================================================== */}
+          {/* RIGHT COLUMN: CEREMONY SUMMARY & PRIMARY CTA */}
           <div className="space-y-4 lg:col-span-6">
-            
-            {/* 1. Small Puja Category / Type Badge */}
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4872b]/35 bg-[#fdf5e6] px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
-                <Sparkles size={11} className="text-[#c77722]" />
-                {puja.eyebrow || "VEDIC YAGYA • KASHI"}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8b8] bg-[#fdf5e6] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#b7791f]">
+                <Flame size={12} className="text-[#b7791f]" />
+                {puja.eyebrow || puja.category}
               </span>
             </div>
 
-            {/* 2. Main Puja Name */}
-            <h1 className="font-serif text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-[#2b241d] sm:text-[34px] lg:text-[38px] xl:text-[42px]">
+            <h1 className="font-serif text-[30px] font-bold leading-[1.15] tracking-[-0.015em] text-[#2b241d] sm:text-[36px] lg:text-[42px]">
               {puja.name}
             </h1>
 
-            {/* 3. Short Meaningful Subtitle / Tagline */}
-            {puja.tagline && (
-              <p className="font-serif text-[15px] italic leading-snug text-[#9d5b12] sm:text-[16.5px]">
-                "{puja.tagline}"
+            {showTagline && (
+              <p className="font-serif text-[16px] italic leading-snug text-[#9d5b12] sm:text-[17px]">
+                {puja.tagline}
               </p>
             )}
 
-            {/* 4. Short Description (1-2 lines) */}
-            <p className="text-[13.5px] sm:text-[14px] leading-relaxed text-[#5e5143] line-clamp-2">
-              {puja.description}
-            </p>
+            {puja.description && (
+              <p className="text-[14.5px] leading-relaxed text-[#6b5d4d] line-clamp-3">
+                {puja.description}
+              </p>
+            )}
 
-            {/* 5. Date + Location Pills */}
+            {/* Ceremony Date & Location */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#ead8b8] bg-[#fffaf0] px-3.5 py-1.5 text-[13px] font-semibold text-[#2b241d] shadow-2xs">
-                <Calendar size={14} className="text-[#d4872b]" />
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#ead8b8] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#2b241d]">
+                <CalendarDays size={15} className="text-[#b7791f]" />
                 <span>{puja.formattedDate}</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#ead8b8] bg-[#fffaf0] px-3.5 py-1.5 text-[13px] font-semibold text-[#2b241d] shadow-2xs">
-                <MapPin size={14} className="text-[#d4872b]" />
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#ead8b8] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#2b241d]">
+                <MapPin size={15} className="text-[#b7791f]" />
                 <span>{puja.location}</span>
               </div>
             </div>
 
-            {/* 6. Booking Closing Countdown (Inline, individual number boxes only) */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 text-[13px]">
-              <span className="text-[13px] font-medium text-[#75695c]">Booking closes in</span>
-              <div className="flex items-center gap-1.5 font-medium text-[#75695c]">
-                <span className="inline-flex min-w-[34px] items-center justify-center rounded-md border border-[#e6caa0] bg-[#fffdf9] px-1.5 py-0.5 font-mono text-[13.5px] font-bold text-[#2b241d] shadow-2xs">
-                  {timeLeft.hours}
+            {/* Validated Booking Close Window (only when bookingCloseAt is valid & future) */}
+            {countdown?.mode === "timer" && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 text-[13px]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#6b5d4d]">
+                  <Clock size={14} className="text-[#b7791f]" />
+                  Booking closes in
                 </span>
-                <span className="text-[12px] font-semibold text-[#8c7e6c]">H</span>
-                <span className="text-[#d6b8a0] font-bold">:</span>
-                <span className="inline-flex min-w-[34px] items-center justify-center rounded-md border border-[#e6caa0] bg-[#fffdf9] px-1.5 py-0.5 font-mono text-[13.5px] font-bold text-[#2b241d] shadow-2xs">
-                  {timeLeft.minutes}
-                </span>
-                <span className="text-[12px] font-semibold text-[#8c7e6c]">M</span>
-                <span className="text-[#d6b8a0] font-bold">:</span>
-                <span className="inline-flex min-w-[34px] items-center justify-center rounded-md border border-[#e6caa0] bg-[#fffdf9] px-1.5 py-0.5 font-mono text-[13.5px] font-bold text-[#2b241d] shadow-2xs">
-                  {timeLeft.seconds}
-                </span>
-                <span className="text-[12px] font-semibold text-[#8c7e6c]">S</span>
+                <div className="flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#2b241d]">
+                  {Number(countdown.days) > 0 && (
+                    <>
+                      <span className="rounded-md border border-[#ead8b8] bg-white px-2 py-0.5">
+                        {countdown.days}d
+                      </span>
+                      <span className="text-[#b7791f]">:</span>
+                    </>
+                  )}
+                  <span className="rounded-md border border-[#ead8b8] bg-white px-2 py-0.5">
+                    {countdown.hours}h
+                  </span>
+                  <span className="text-[#b7791f]">:</span>
+                  <span className="rounded-md border border-[#ead8b8] bg-white px-2 py-0.5">
+                    {countdown.minutes}m
+                  </span>
+                  <span className="text-[#b7791f]">:</span>
+                  <span className="rounded-md border border-[#ead8b8] bg-white px-2 py-0.5">
+                    {countdown.seconds}s
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* 7. Social Proof / Trust Info */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 text-[13.5px] text-[#5e5143]">
-              {/* Rating & Reviews */}
-              <div className="flex items-center gap-1.5">
+            {countdown?.mode === "date" && countdown.label && (
+              <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[#6b5d4d]">
+                <Clock size={14} className="text-[#b7791f]" />
+                <span>Bookings open until {countdown.label}</span>
+              </div>
+            )}
+
+            {/* Social Proof Row */}
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-0.5 text-[13.5px] text-[#6b5d4d]">
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("puja-reviews");
+                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99a20]"
+              >
                 <span className="inline-flex items-center gap-1 rounded-md border border-[#ecd5a8] bg-[#fbf0d9] px-2 py-0.5 text-[12.5px] font-bold text-[#9d5b12] shadow-2xs">
                   <Star size={12} fill="#d4872b" className="text-[#d4872b]" />
-                  <span>{puja.rating || "4.8"}</span>
+                  <span>{puja.rating || "4.9"}</span>
                 </span>
-                <span className="font-semibold text-[#2b241d]">
-                  {puja.reviewCount ? `${puja.reviewCount} Reviews` : "7.3K Reviews"}
+                <span className="text-[#d6b8a0]">|</span>
+                <span className="font-semibold text-[#2b241d] underline decoration-[#d6b8a0] underline-offset-4">
+                  {puja.reviewCount ? `${puja.reviewCount} Reviews` : "8.4K Reviews"}
                 </span>
-              </div>
+              </button>
 
-              <span className="text-[#d6b8a0]">•</span>
+              <span className="hidden text-[#d6b8a0] sm:inline">•</span>
 
-              {/* Devotees Booked */}
-              <div className="flex items-center gap-1.5 text-[#5e5143]">
-                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f6e7cb] text-[#a36316]">
-                  <Users size={12} strokeWidth={2.2} />
+              <div className="flex items-center gap-2.5 text-[#6b5d4d]">
+                <div className="flex -space-x-2" aria-hidden="true">
+                  {HERO_BOOKED_AVATARS.map((avatar) => (
+                    <HeroAvatar key={avatar.id} avatar={avatar} />
+                  ))}
                 </div>
-                <span className="text-[13px]">
-                  <strong className="font-bold text-[#2b241d]">{puja.bookingCount || "15K+"}</strong> already booked this puja
+                <span className="text-[13px] font-medium text-[#6b5d4d]">
+                  <strong className="font-bold text-[#2b241d]">
+                    {puja.bookingCount || "15K+"}
+                  </strong>{" "}
+                  already booked this puja
                 </span>
               </div>
             </div>
 
-            {/* 8. Single Subtle Horizontal Divider & Price + Primary CTA */}
-            <div className="border-t border-[#ead8b8] pt-4.5 sm:pt-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Price & Primary CTA */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#ead8b8] pt-5 mt-2">
+              {hasPackages ? (
                 <div>
-                  <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[#8a7c6b]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a7863]">
                     Participation Starts At
-                  </span>
-                  <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
-                    <span className="font-serif text-[28px] font-bold leading-none text-[#2b241d] sm:text-[34px]">
-                      {puja.formattedPrice}
-                    </span>
-                    <span className="text-[12px] font-medium text-[#7a6d5f]">
-                      Incl. Samagri & Sankalp
-                    </span>
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-1 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[32px]">
+                    <IndianRupee size={22} className="text-[#b7791f]" />
+                    <span>{Number(puja.price || 0).toLocaleString("en-IN")}</span>
                   </div>
                 </div>
+              ) : (
+                <div className="text-[13px] font-medium text-[#6b5d4d]">
+                  Packages will be announced soon
+                </div>
+              )}
 
-                <button
-                  type="button"
-                  onClick={onBookClick}
-                  className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_6px_22px_rgba(234,177,44,0.32)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_8px_28px_rgba(234,177,44,0.42)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4872b]"
-                >
-                  <span>Book This Puja</span>
+              <button
+                type="button"
+                onClick={onBookClick}
+                disabled={!puja.isBookingOpen || !hasPackages}
+                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d99a20] via-[#e5aa32] to-[#c98718] px-7 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_10px_24px_rgba(217,154,32,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              >
+                <span>
+                  {puja.isBookingOpen ? "Book This Puja" : "Bookings Closed"}
+                </span>
+                {puja.isBookingOpen && (
                   <ArrowRight
-                    size={16}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
+                    size={17}
+                    className="transition-transform group-hover:translate-x-1"
                   />
-                </button>
-              </div>
+                )}
+              </button>
             </div>
-
           </div>
-
         </div>
       </div>
     </section>
