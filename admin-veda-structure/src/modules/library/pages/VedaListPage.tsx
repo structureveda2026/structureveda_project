@@ -818,7 +818,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
             {resolvedCategory !== "veda" && <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-amber-200/80">
               <span className="inline-flex items-center gap-1 bg-black/30 px-2 py-0.5 rounded-md border border-white/10">
                 <ShieldCheck className="w-3 h-3 text-amber-400" />
-                <span>Authentic Padapatha &amp; Scriptural References</span>
+                <span>Authentic Vedic Texts &amp; Scriptural References</span>
               </span>
               <span className="inline-flex items-center gap-1 bg-black/30 px-2 py-0.5 rounded-md border border-white/10">
                 <Layers className="w-3 h-3 text-amber-400" />
@@ -1011,8 +1011,8 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
 
                   <div className="p-2.5 sm:p-3 space-y-2">
                     {/* Top Meta Badges & Status */}
-                    <div className="flex items-start justify-between gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1">
+                    <div className={`flex items-start gap-1.5 ${resolvedCategory === "veda" ? "justify-end" : "justify-between"}`}>
+                      {resolvedCategory !== "veda" && <div className="flex flex-wrap items-center gap-1">
                         {/* Category Badge */}
                         <span
                           className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeBorder} ${theme.badgeText} tracking-wide`}
@@ -1027,7 +1027,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                             <span>{priestDisplay}</span>
                           </div>
                         )}
-                      </div>
+                      </div>}
 
                       {/* Status Badge */}
                       <span
@@ -1047,9 +1047,11 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                         <h2 className="font-serif text-base sm:text-[17px] font-bold text-charcoal-900 tracking-tight group-hover:text-saffron-700 transition-colors leading-tight">
                           {veda.enName || veda.name}
                         </h2>
-                        <span className="text-[9.5px] font-mono font-bold text-charcoal-400">
-                          {veda.id}
-                        </span>
+                        {resolvedCategory !== "veda" && (
+                          <span className="text-[9.5px] font-mono font-bold text-charcoal-400">
+                            {veda.id}
+                          </span>
+                        )}
                       </div>
                       {veda.name && veda.name !== veda.enName && (
                         <p className="text-[10.5px] font-semibold text-saffron-700 tracking-wide">
@@ -1058,8 +1060,8 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
                       )}
                     </div>
 
-                    {/* Intro / Description */}
-                    {(veda.intro || veda.desc || veda.overviewText) && (
+                    {/* Keep descriptions for non-Veda scripture cards. */}
+                    {resolvedCategory !== "veda" && (veda.intro || veda.desc || veda.overviewText) && (
                       <p className="text-[10.5px] text-charcoal-500 line-clamp-2 leading-relaxed">
                         {veda.intro || veda.desc || veda.overviewText}
                       </p>
