@@ -86,18 +86,18 @@ const PujaWorkflowSection = () => {
     return (
       <div
         key={item.step}
-        className="group relative flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#ebdcc4] bg-[#fffdfa] p-4.5 shadow-[0_2px_10px_rgba(60,40,15,0.04)] transition-all duration-300 hover:border-[#c77722] hover:bg-[#fffcf7] hover:shadow-[0_8px_24px_rgba(199,119,34,0.10)] sm:p-5"
+        className="group relative flex flex-col justify-between overflow-hidden rounded-[18px] border border-veda-border bg-veda-surface p-4.5 shadow-[0_2px_10px_rgba(43,36,29,0.04)] transition-all duration-300 hover:border-veda-primary hover:bg-veda-surface-tint hover:shadow-[0_8px_24px_rgba(252,163,18,0.12)] sm:p-5"
       >
         {/* Top Bar: Number + Icon + Arrow */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             {/* Step Number Badge */}
-            <span className="flex h-7 items-center justify-center rounded-md border border-[#ecdcc3] bg-[#faf2e4]/80 px-2 font-sans text-[11px] font-bold tracking-wider text-[#b36c1e] transition-all duration-300 group-hover:border-[#eab12c] group-hover:bg-[#eab12c] group-hover:text-[#1c1308]">
+            <span className="flex h-7 items-center justify-center rounded-md border border-veda-border bg-veda-surface-tint px-2 font-sans text-[11px] font-bold tracking-wider text-veda-primary-hover transition-all duration-300 group-hover:border-veda-primary group-hover:bg-veda-primary group-hover:text-veda-text">
               {item.step}
             </span>
 
             {/* Compact Supporting Icon */}
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#eedcc7]/70 bg-[#fffdfa] text-[#b36c1e] transition-all duration-300 group-hover:border-[#eab12c] group-hover:bg-[#eab12c] group-hover:text-[#1c1308]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-veda-border/80 bg-veda-surface text-veda-primary-hover transition-all duration-300 group-hover:border-veda-primary group-hover:bg-veda-primary group-hover:text-veda-text">
               <Icon size={14} />
             </div>
           </div>
@@ -105,23 +105,23 @@ const PujaWorkflowSection = () => {
           {/* Interaction Cue Arrow */}
           <ArrowRight
             size={14}
-            className="text-[#c5b59f] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#c77722]"
+            className="text-veda-muted/60 transition-all duration-300 group-hover:translate-x-1 group-hover:text-veda-primary-hover"
           />
         </div>
 
         {/* Bottom Area: Main Content + Right-Aligned Ritual Visual */}
         <div className="mt-3.5 flex items-end justify-between gap-3.5">
           <div className="flex-1">
-            <h3 className="font-serif text-[17px] font-semibold leading-snug text-[#2b241d] transition-colors duration-250 group-hover:text-[#b36c1e] sm:text-[18px]">
+            <h3 className="font-serif text-[17px] font-semibold leading-snug text-veda-text transition-colors duration-250 group-hover:text-veda-primary-hover sm:text-[18px]">
               {item.title}
             </h3>
-            <p className="mt-1 text-[12.5px] leading-[1.55] text-[#685c4f] sm:text-[13px]">
+            <p className="mt-1 text-[12.5px] leading-[1.55] text-veda-muted sm:text-[13px]">
               {item.description}
             </p>
           </div>
 
           {/* Compact Integrated Ritual Visual Thumbnail */}
-          <div className="relative h-[68px] w-[82px] shrink-0 overflow-hidden rounded-[12px] border border-[#ebdcc4] bg-[#22170f] shadow-2xs transition-all duration-300 group-hover:border-[#c77722]/60 sm:h-[74px] sm:w-[96px]">
+          <div className="relative h-[68px] w-[82px] shrink-0 overflow-hidden rounded-[12px] border border-veda-border bg-[#22170f] shadow-2xs transition-all duration-300 group-hover:border-veda-primary/70 sm:h-[74px] sm:w-[96px]">
             <img
               src={item.image}
               alt={item.alt}
@@ -136,42 +136,42 @@ const PujaWorkflowSection = () => {
   };
 
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <section className="relative border-b border-veda-border bg-veda-background px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1360px]">
 
         {/* ── Section Header ── */}
         <div className="mb-12 text-center lg:mb-14">
-          <div className="inline-flex items-center gap-2 border-b border-[#c77722]/40 pb-1.5">
-            <Sparkles size={11} className="text-[#c77722]" />
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
+          <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1.5">
+            <Sparkles size={11} className="text-veda-primary" />
+            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-veda-primary-hover">
               Transparent Ceremony Arrangement
             </span>
           </div>
 
           <h2 className="mt-5 font-serif leading-[1.15]">
-            <span className="block text-[24px] font-semibold text-[#2b241d] sm:text-[30px] lg:text-[36px]">
+            <span className="block text-[24px] font-semibold text-veda-text sm:text-[30px] lg:text-[36px]">
               From Sankalpa to
             </span>
-            <span className="block text-[32px] font-bold text-[#c77722] sm:text-[40px] lg:text-[44px]">
+            <span className="block text-[32px] font-bold text-veda-primary sm:text-[40px] lg:text-[44px]">
               Completion
               <span
                 aria-hidden="true"
-                className="mx-auto mt-1 block h-[2px] w-10 rounded-full bg-[#c77722]/50 sm:w-14"
+                className="mx-auto mt-1 block h-[2px] w-10 rounded-full bg-veda-primary/50 sm:w-14"
               />
             </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-[620px] text-[14.5px] leading-[1.75] text-[#5c4e3f] sm:text-[15.5px]">
+          <p className="mx-auto mt-5 max-w-[620px] text-[14.5px] leading-[1.75] text-veda-muted sm:text-[15.5px]">
             A clear and disciplined 7-step sequence ensuring your Vedic ritual is conducted with authenticity and peace of mind.
           </p>
 
           <div
             aria-hidden="true"
-            className="mx-auto mt-6 flex items-center justify-center gap-3 text-[#c77722]/70"
+            className="mx-auto mt-6 flex items-center justify-center gap-3 text-veda-primary/70"
           >
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
             <span className="text-[13px]">✦</span>
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
           </div>
         </div>
 

@@ -1415,6 +1415,7 @@ export const RitualBookingProvider = ({
         const errorElement =
           document.querySelector(`[data-error-field="${firstErrorKey}"]`) ||
           document.querySelector(`input[name="${firstErrorKey}"]`) ||
+          document.querySelector(".text-veda-error") ||
           document.querySelector(".text-red-600");
         if (errorElement) {
           errorElement.scrollIntoView({ behavior: "smooth", block: "center" });

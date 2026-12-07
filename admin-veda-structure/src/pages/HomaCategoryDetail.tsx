@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Edit,
-  Power,
+  Trash2,
   CheckCircle2,
   Calendar,
   Flame,
@@ -27,6 +27,7 @@ import homaServiceCatalogueService, {
 
 export default function HomaCategoryDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const [category, setCategory] = useState<AdminHomaCategory | null>(null);
@@ -34,7 +35,7 @@ export default function HomaCategoryDetail() {
   const [loading, setLoading] = useState(true);
   const [servicesLoading, setServicesLoading] = useState(false);
   const [error, setError] = useState("");
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -72,35 +73,16 @@ export default function HomaCategoryDetail() {
     fetchCategory();
   }, [id]);
 
-  const handleDeactivate = async () => {
+  const handleDelete = async () => {
     if (!category) return;
     setActionLoading(true);
     try {
       await homaCategoryAdminService.deleteCategory(category.id);
-      toast.success(`Category "${category.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
-      // Refresh detail
-      const updated = await homaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
+      toast.success(`Category "${category.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/homa/categories");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to deactivate Homa category.");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleReactivate = async () => {
-    if (!category) return;
-    setActionLoading(true);
-    try {
-      await homaCategoryAdminService.updateCategory(category.id, {
-        isActive: true,
-      });
-      toast.success(`Category "${category.name}" reactivated successfully.`);
-      const updated = await homaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to reactivate Homa category.");
+      toast.error((err as Error)?.message || "Failed to move Homa category to Trash.");
     } finally {
       setActionLoading(false);
     }
@@ -158,27 +140,15 @@ export default function HomaCategoryDetail() {
               <Edit className="w-4 h-4" />
               <span>Edit Category</span>
             </Link>
-            {category.isActive ? (
-              <button
-                type="button"
-                onClick={() => setDeactivateOpen(true)}
-                disabled={actionLoading}
-                className="btn-secondary border-red-200 text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
-              >
-                <Power className="w-4 h-4" />
-                <span>Deactivate</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleReactivate}
-                disabled={actionLoading}
-                className="btn-secondary border-green-200 text-green-700 hover:bg-green-50 flex items-center gap-1.5 cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Reactivate</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={actionLoading}
+              className="btn-secondary border-red-200 text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete</span>
+            </button>
           </div>
         }
       />
@@ -432,16 +402,17 @@ export default function HomaCategoryDetail() {
         </div>
       </div>
 
-      {/* Deactivate Confirm Dialog */}
+      {/* Delete (Move to Trash) Confirm Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        title="Deactivate Homa Category"
-        message={`Are you sure you want to deactivate "${category.name}"? This category will be hidden from customer discovery. Associated Homa services will remain in the database.`}
-        confirmLabel={actionLoading ? "Deactivating..." : "Deactivate Category"}
+        isOpen={deleteOpen}
+        title={`Move "${category.name}" to Trash?`}
+        message={`Are you sure you want to delete "${category.name}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Homa services still reference this category.`}
+        confirmLabel={actionLoading ? "Moving to Trash..." : "Move to Trash"}
         cancelLabel="Cancel"
-        onConfirm={handleDeactivate}
-        onCancel={() => setDeactivateOpen(false)}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteOpen(false)}
         variant="danger"
+        loading={actionLoading}
       />
     </div>
   );

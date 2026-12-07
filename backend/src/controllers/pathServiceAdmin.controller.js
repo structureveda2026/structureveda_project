@@ -10,6 +10,13 @@ import {
   normalizeSeo,
   mergeSeo,
 } from "../services/seo.service.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteServiceRecord,
+  restoreServiceRecord,
+  permanentDeleteServiceRecord,
+} from "../services/ritualDelete.service.js";
 
 const VALID_ADMIN_SORTS = [
   "name-asc",
@@ -212,10 +219,12 @@ export const getAdminPathServices = async (req, res) => {
       status,
       isFeatured,
       featured,
+      trash,
       sortBy = "created-newest",
       page = "1",
       limit = "20",
     } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const pageNum = parseInt(page, 10);
     if (isNaN(pageNum) || pageNum <= 0 || String(pageNum) !== String(page).trim()) {
@@ -235,19 +244,23 @@ export const getAdminPathServices = async (req, res) => {
 
     const where = {};
 
-    // Active status filter (supports isActive, status: "active" | "inactive" | "all")
-    const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
-    if (typeof activeParam !== "undefined" && activeParam !== "") {
-      const trimmedActive = String(activeParam).trim().toLowerCase();
-      if (trimmedActive === "true" || trimmedActive === "active") {
-        where.isActive = true;
-      } else if (trimmedActive === "false" || trimmedActive === "inactive") {
-        where.isActive = false;
-      } else if (trimmedActive !== "all") {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid isActive/status parameter. Must be true, false, active, inactive, or all.",
-        });
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else {
+      // Active status filter (supports isActive, status: "active" | "inactive" | "all")
+      const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
+      if (typeof activeParam !== "undefined" && activeParam !== "") {
+        const trimmedActive = String(activeParam).trim().toLowerCase();
+        if (trimmedActive === "true" || trimmedActive === "active") {
+          where.isActive = true;
+        } else if (trimmedActive === "false" || trimmedActive === "inactive") {
+          where.isActive = false;
+        } else if (trimmedActive !== "all") {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid isActive/status parameter. Must be true, false, active, inactive, or all.",
+          });
+        }
       }
     }
 
@@ -348,15 +361,20 @@ export const getAdminPathServices = async (req, res) => {
         break;
     }
 
+    const finalOrder = isTrashView && !req.query.sortBy ? [["deleted_at", "DESC"]] : order;
     const offset = (pageNum - 1) * limitNum;
-    const { count, rows } = await PathService.findAndCountAll({
-      where,
-      include: [purposeInclude, categoryInclude],
-      order,
-      limit: limitNum,
-      offset,
-      distinct: true,
-    });
+    const [{ count, rows }, trashCount] = await Promise.all([
+      PathService.findAndCountAll({
+        where,
+        paranoid: !isTrashView,
+        include: [purposeInclude, categoryInclude],
+        order: finalOrder,
+        limit: limitNum,
+        offset,
+        distinct: true,
+      }),
+      countTrashedRecords(PathService),
+    ]);
 
     const totalPages = Math.ceil(count / limitNum) || 1;
 
@@ -364,6 +382,7 @@ export const getAdminPathServices = async (req, res) => {
       success: true,
       count: rows.length,
       total: count,
+      trashCount,
       page: pageNum,
       limit: limitNum,
       totalPages,
@@ -518,11 +537,11 @@ export const createAdminPathService = async (req, res) => {
       });
     }
 
-    const existingSlug = await PathService.findOne({ where: { slug: finalSlug } });
-    if (existingSlug) {
-      return res.status(400).json({
+    const slugConflict = await checkSlugUniqueness(PathService, finalSlug, null, "Path service");
+    if (slugConflict) {
+      return res.status(409).json({
         success: false,
-        message: `A Path service with slug '${finalSlug}' already exists. Slugs must be unique.`,
+        message: slugConflict,
       });
     }
 
@@ -904,11 +923,11 @@ export const updateAdminPathService = async (req, res) => {
         return res.status(400).json({ success: false, message: "slug cannot be empty." });
       }
       if (cleanSlug !== service.slug) {
-        const existing = await PathService.findOne({ where: { slug: cleanSlug } });
-        if (existing && existing.id !== service.id) {
-          return res.status(400).json({
+        const slugConflict = await checkSlugUniqueness(PathService, cleanSlug, service.id, "Path service");
+        if (slugConflict) {
+          return res.status(409).json({
             success: false,
-            message: `A Path service with slug '${cleanSlug}' already exists. Slugs must be unique.`,
+            message: slugConflict,
           });
         }
         service.slug = cleanSlug;
@@ -1172,38 +1191,81 @@ export const updatePathService = updateAdminPathService;
 
 /**
  * DELETE /api/admin/path-services/:id
- * Soft delete (isActive: false)
+ * Soft delete by setting deleted_at (preserves isActive state and historical bookings)
  */
 export const deleteAdminPathService = async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Path service ID format. Must be a valid UUID.",
-      });
-    }
-
-    const service = await PathService.findByPk(id);
-    if (!service) {
-      return res.status(404).json({
-        success: false,
-        message: "Path service not found.",
-      });
-    }
-
-    service.isActive = false;
-    await service.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Path service deactivated successfully (soft-delete).",
+    const result = await softDeleteServiceRecord({
+      Model: PathService,
+      id: req.params.id,
+      label: "Path service",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete path service error:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to delete Path service",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/path-services/:id/restore
+ * Restore a soft-deleted Path service from Trash
+ */
+export const restoreAdminPathService = async (req, res) => {
+  try {
+    const result = await restoreServiceRecord({
+      Model: PathService,
+      CategoryModel: PathCategory,
+      id: req.params.id,
+      label: "Path service",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+
+    const reloaded = await PathService.findByPk(result.service.id, {
+      include: [
+        { model: PathPurpose, as: "purposeDetails", required: false },
+        { model: PathCategory, as: "categoryDetails", required: false },
+      ],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Path service '${result.service.name}' restored successfully`,
+      data: serializeAdminPathServiceListing(reloaded || result.service),
+    });
+  } catch (error) {
+    console.error("Admin restore path service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to restore Path service",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/path-services/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminPathService = async (req, res) => {
+  try {
+    const result = await permanentDeleteServiceRecord({
+      Model: PathService,
+      bookingServiceType: "PATH",
+      wishlistItemType: "path",
+      id: req.params.id,
+      label: "Path service",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete path service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to permanently delete Path service",
     });
   }
 };
@@ -1229,5 +1291,7 @@ export default {
   updateAdminPathService,
   updatePathService,
   deleteAdminPathService,
+  restoreAdminPathService,
+  permanentDeleteAdminPathService,
   deletePathService,
 };

@@ -11,7 +11,7 @@ const JapaArrangementsSection = () => {
       title: "Consecrated Japa Mala & Asana",
       category: "Ritual Equipment",
       status: "Included as per Tradition",
-      statusColor: "bg-[#eaf4ea] text-[#2d6a2d] border-[#bfe0bf]",
+      statusColor: "bg-veda-success/10 text-veda-success border-veda-success/25",
       description:
         "Priests recite using traditional counting rosaries matched to the deity: Rudraksha for Shiva, Lal Chandan for Durga, Kamalgatta for Lakshmi, and Tulsi for Vishnu/Hanuman.",
       icon: Sparkles,
@@ -20,7 +20,7 @@ const JapaArrangementsSection = () => {
       title: "Daily Gotra & Nakshatra Sankalpa",
       category: "Core Ceremonial Anchor",
       status: "Universal Inclusion",
-      statusColor: "bg-[#fbf4ea] text-[#8a561c] border-[#ebd8bc]",
+      statusColor: "bg-veda-surface-tint text-veda-warning border-veda-border",
       description:
         "Every recitation session opens with your personal Sankalpa, invoking the names of the Yajman and family members with their Vedic Gotra and Janma Nakshatra.",
       icon: HeartHandshake,
@@ -29,7 +29,7 @@ const JapaArrangementsSection = () => {
       title: "Concluding Purnahuti & Havan",
       category: "Ceremonial Completion",
       status: "Included with Anushthan Packages",
-      statusColor: "bg-[#fbf4ea] text-[#8a561c] border-[#ebd8bc]",
+      statusColor: "bg-veda-surface-tint text-veda-warning border-veda-border",
       description:
         "Traditional Dashamsha Homa (one-tenth or ritual conclusion) with pure cow ghee, sacred samidha, and herbal ahutis to seal and complete the recited mantra count.",
       icon: Flame,
@@ -38,7 +38,7 @@ const JapaArrangementsSection = () => {
       title: "Sanctum Prasad & Tracking Dispatch",
       category: "Post-Ritual Delivery",
       status: "Standard Shipment",
-      statusColor: "bg-[#eaf4ea] text-[#2d6a2d] border-[#bfe0bf]",
+      statusColor: "bg-veda-success/10 text-veda-success border-veda-success/25",
       description:
         "The energized Japa Mala, sacred Raksha Sutra, and sanctum-touched dry Prasad (Vibhuti/Kumkum/Akshat) are carefully packed and couriered to your residence.",
       icon: Package,
@@ -46,18 +46,18 @@ const JapaArrangementsSection = () => {
   ];
 
   return (
-    <section className="border-b border-[#ead8bc] bg-[#f8f1e6] py-14 sm:py-20">
+    <section className="border-b border-veda-border bg-veda-surface-tint py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="text-center max-w-[700px] mx-auto">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8bc] bg-[#fffcf6] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8a561c]">
-            <Package size={12} className="text-[#b77920]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
+            <Package size={12} className="text-veda-primary-hover" />
             <span>Ritual Inclusions</span>
           </div>
-          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-[#30251c]">
+          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-veda-text">
             Ritual Arrangements & Vedic Integrity
           </h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-[#6b5845]">
+          <p className="mt-2 text-[14.5px] leading-relaxed text-veda-muted">
             Every Mantra Japa is arranged with pure Shastric samagri, initiated Vedic purohits, and transparent
             fulfillment standards.
           </p>
@@ -70,11 +70,11 @@ const JapaArrangementsSection = () => {
             return (
               <div
                 key={idx}
-                className="flex flex-col justify-between rounded-[20px] border border-[#ead8bc] bg-[#fffcf6] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#b77920] hover:shadow-[0_12px_24px_rgba(183,121,32,0.10)]"
+                className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:shadow-[0_12px_24px_rgba(252,163,18,0.12)]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faf2e4] text-[#b77920]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-veda-surface-tint text-veda-primary-hover">
                       <Icon size={22} />
                     </div>
                     <span
@@ -84,18 +84,18 @@ const JapaArrangementsSection = () => {
                     </span>
                   </div>
 
-                  <span className="mt-4 block text-[10.5px] font-bold uppercase tracking-wider text-[#8a725b]">
+                  <span className="mt-4 block text-[10.5px] font-bold uppercase tracking-wider text-veda-warning">
                     {item.category}
                   </span>
-                  <h3 className="mt-1 font-serif text-[17px] font-bold text-[#30251c]">
+                  <h3 className="mt-1 font-serif text-[17px] font-bold text-veda-text">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#5c4d3c]">
+                  <p className="mt-2 text-[13px] leading-relaxed text-veda-muted">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-[#f0e3ce] pt-3 text-[11px] font-medium text-[#8a725b]">
+                <div className="mt-5 border-t border-veda-border/70 pt-3 text-[11px] font-medium text-veda-muted">
                   Verified Vedic Standard
                 </div>
               </div>

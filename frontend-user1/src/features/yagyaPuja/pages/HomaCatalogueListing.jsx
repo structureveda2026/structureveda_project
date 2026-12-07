@@ -37,7 +37,7 @@ export default function HomaCatalogueListing() {
   };
 
   return (
-    <div className="bg-[#FFFDF9] text-[#29231B] min-h-screen">
+    <div className="bg-veda-background text-veda-text min-h-screen">
       {/* 1. HOMA HERO */}
       <HomaListingHero onExploreClick={handleScrollToCategories} />
 

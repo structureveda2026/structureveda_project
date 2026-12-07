@@ -46,36 +46,36 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
   };
 
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <section className="relative border-b border-veda-border bg-veda-background px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1280px]">
 
         {/* ── Section Header ── */}
         <div className="mb-12 text-center lg:mb-14">
 
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 border-b border-[#c77722]/40 pb-1.5">
-            <Sparkles size={11} className="text-[#c77722]" />
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
+          <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1.5">
+            <Sparkles size={11} className="text-veda-primary" />
+            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-veda-primary-hover">
               Ritual Duration &amp; Rigor
             </span>
           </div>
 
           {/* Two-color heading */}
           <h2 className="mt-5 font-serif leading-[1.15]">
-            <span className="block text-[26px] font-semibold text-[#2b241d] sm:text-[32px] lg:text-[38px]">
+            <span className="block text-[26px] font-semibold text-veda-text sm:text-[32px] lg:text-[38px]">
               Choose Your Puja
             </span>
-            <span className="block text-[34px] font-bold text-[#c77722] sm:text-[42px] lg:text-[46px]">
+            <span className="block text-[34px] font-bold text-veda-primary sm:text-[42px] lg:text-[46px]">
               Duration
               <span
                 aria-hidden="true"
-                className="mx-auto mt-1 block h-[2px] w-12 rounded-full bg-[#c77722]/50 sm:w-16"
+                className="mx-auto mt-1 block h-[2px] w-12 rounded-full bg-veda-primary/50 sm:w-16"
               />
             </span>
           </h2>
 
           {/* Description */}
-          <p className="mx-auto mt-5 max-w-[600px] text-[14.5px] leading-[1.75] text-[#5c4e3f] sm:text-[15.5px]">
+          <p className="mx-auto mt-5 max-w-[600px] text-[14.5px] leading-[1.75] text-veda-muted sm:text-[15.5px]">
             Available duration depends strictly upon the selected Puja and its
             prescribed Shastric requirements.
           </p>
@@ -83,11 +83,11 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
           {/* Divider */}
           <div
             aria-hidden="true"
-            className="mx-auto mt-6 flex items-center justify-center gap-3 text-[#c77722]/70"
+            className="mx-auto mt-6 flex items-center justify-center gap-3 text-veda-primary/70"
           >
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
             <span className="text-[13px]">✦</span>
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
           </div>
         </div>
 
@@ -99,10 +99,10 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
             return (
               <div
                 key={item.hours}
-                className={`group flex flex-col overflow-hidden rounded-[18px] border shadow-[0_3px_16px_rgba(60,40,15,0.06)] transition-all duration-300 ${
+                className={`group flex flex-col overflow-hidden rounded-[18px] border shadow-[0_3px_16px_rgba(43,36,29,0.06)] transition-all duration-300 ${
                   isSelected
-                    ? "border-[#c77722] bg-[#fff9ed] shadow-[0_8px_28px_rgba(199,119,34,0.14)]"
-                    : "border-[#e8d9bc] bg-[#fffdfa] hover:border-[#c77722] hover:bg-[#fdf8ee] hover:shadow-[0_8px_24px_rgba(199,119,34,0.10)]"
+                    ? "border-veda-primary bg-veda-surface-tint shadow-[0_8px_28px_rgba(252,163,18,0.16)]"
+                    : "border-veda-border bg-veda-surface hover:border-veda-primary hover:bg-veda-surface-tint/60 hover:shadow-[0_8px_24px_rgba(252,163,18,0.12)]"
                 }`}
               >
                 {/* Card Image */}
@@ -115,8 +115,8 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
                   />
                   {/* Selected indicator ribbon — top right */}
                   {isSelected && (
-                    <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#c77722] shadow-md">
-                      <Check size={14} className="text-white" />
+                    <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-veda-primary shadow-md">
+                      <Check size={14} className="text-veda-text" />
                     </div>
                   )}
                 </div>
@@ -128,8 +128,8 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
                   <span
                     className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] transition-colors duration-250 ${
                       isSelected
-                        ? "border-[#c77722]/60 bg-[#f8edd8] text-[#c77722]"
-                        : "border-[#eed7b6] bg-[#f8edd8] text-[#b36c1e] group-hover:border-[#c77722]/40 group-hover:text-[#c77722]"
+                        ? "border-veda-primary bg-veda-surface text-veda-primary-hover"
+                        : "border-veda-border bg-veda-surface-tint text-veda-primary-hover group-hover:border-veda-primary/60"
                     }`}
                   >
                     <Clock size={11} />
@@ -140,37 +140,37 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
                   <h3
                     className={`mt-3 font-serif text-[19px] font-bold leading-snug transition-colors duration-250 sm:text-[20px] ${
                       isSelected
-                        ? "text-[#c77722]"
-                        : "text-[#2b241d] group-hover:text-[#b36c1e]"
+                        ? "text-veda-primary-hover"
+                        : "text-veda-text group-hover:text-veda-primary-hover"
                     }`}
                   >
                     {item.title}
                   </h3>
 
                   {/* Subtitle */}
-                  <p className="mt-1.5 text-[12px] font-semibold text-[#b36c1e]">
+                  <p className="mt-1.5 text-[12px] font-semibold text-veda-primary-hover">
                     {item.subtitle}
                   </p>
 
                   {/* Description */}
-                  <p className="mt-3 flex-1 text-[13px] leading-[1.65] text-[#685c4f]">
+                  <p className="mt-3 flex-1 text-[13px] leading-[1.65] text-veda-muted">
                     {item.description}
                   </p>
 
                   {/* Bottom action */}
-                  <div className="mt-5 border-t border-[#f0e2cd] pt-4">
+                  <div className="mt-5 border-t border-veda-border/60 pt-4">
                     <button
                       type="button"
                       onClick={() => handleDurationClick(item, isSelected)}
-                      className={`group/btn flex w-full cursor-pointer items-center justify-between text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] focus-visible:ring-offset-2`}
+                      className="group/btn flex w-full cursor-pointer items-center justify-between text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus focus-visible:ring-offset-2"
                       aria-pressed={isSelected}
                       aria-label={isSelected ? `Clear ${item.hours} duration filter` : `Explore ${item.hours} Pujas`}
                     >
                       <span
                         className={`text-[12.5px] font-semibold transition-colors duration-200 ${
                           isSelected
-                            ? "text-[#c77722]"
-                            : "text-[#8a7b6a] group-hover/btn:text-[#c77722]"
+                            ? "text-veda-primary-hover"
+                            : "text-veda-muted group-hover/btn:text-veda-primary-hover"
                         }`}
                       >
                         {isSelected ? "Clear Duration Filter" : `Explore ${item.hours} →`}
@@ -178,7 +178,7 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
                       {!isSelected && (
                         <ArrowRight
                           size={14}
-                          className="text-[#d2baa0] transition-all duration-200 group-hover/btn:translate-x-1 group-hover/btn:text-[#c77722]"
+                          className="text-veda-muted/60 transition-all duration-200 group-hover/btn:translate-x-1 group-hover/btn:text-veda-primary-hover"
                         />
                       )}
                     </button>
@@ -190,10 +190,10 @@ const PujaDurationSection = ({ selectedDuration, onSelectDuration }) => {
         </div>
 
         {/* ── Service-Specific Duration Notice ── */}
-        <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#e8d9bc] bg-[#fbf5e8] px-5 py-4 text-[13px] text-[#756653]">
-          <Info size={15} className="mt-0.5 shrink-0 text-[#b36c1e]" />
+        <div className="mt-8 flex items-start gap-3 rounded-xl border border-veda-border bg-veda-surface-tint px-5 py-4 text-[13px] text-veda-muted">
+          <Info size={15} className="mt-0.5 shrink-0 text-veda-primary-hover" />
           <p>
-            <strong className="font-semibold text-[#2b241d]">
+            <strong className="font-semibold text-veda-text">
               Service-Specific Duration Architecture:
             </strong>{" "}
             Durations are controlled individually per Puja service. When viewing a

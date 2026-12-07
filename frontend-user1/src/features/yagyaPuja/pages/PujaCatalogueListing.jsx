@@ -28,7 +28,7 @@ const PujaCatalogueListing = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#fffaf0]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* 1. HERO SECTION */}
       <PujaServiceListingHero />
 

@@ -189,6 +189,7 @@ export const serializeAdminYagyaCategory = (category) => {
     iconName: category.iconName || null,
     displayOrder: category.displayOrder,
     isActive: Boolean(category.isActive),
+    deletedAt: category.deletedAt || category.deleted_at || null,
     createdAt: category.createdAt || category.created_at,
     updatedAt: category.updatedAt || category.updated_at,
   };
@@ -224,6 +225,7 @@ export const serializeAdminYagyaServiceListing = (service) => {
         }
       : null,
     bannerImage: service.bannerImage || null,
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };
@@ -305,6 +307,7 @@ export const serializeAdminYagyaServiceDetail = (service) => {
       : [],
     faqs: normalizeFaqs(service.faqs),
     seo: service.seo || {},
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };

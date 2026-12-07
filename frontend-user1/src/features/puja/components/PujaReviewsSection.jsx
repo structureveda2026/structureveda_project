@@ -7,7 +7,7 @@ function ReviewerAvatar({ avatarUrl, name }) {
 
   if (!avatarUrl || imgFailed) {
     return (
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#e6caa0] bg-[#f8edd8] text-[#9d5b12]">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint text-veda-warning">
         <User size={20} />
       </div>
     );
@@ -18,7 +18,7 @@ function ReviewerAvatar({ avatarUrl, name }) {
       src={avatarUrl}
       alt={name}
       onError={() => setImgFailed(true)}
-      className="h-11 w-11 shrink-0 rounded-full border border-[#e6caa0] object-cover"
+      className="h-11 w-11 shrink-0 rounded-full border border-veda-border object-cover"
       loading="lazy"
     />
   );
@@ -36,8 +36,8 @@ function StarRow({ rating = 5, size = 14 }) {
           size={size}
           className={
             star <= rating
-              ? "fill-[#d4872b] text-[#d4872b]"
-              : "fill-transparent text-[#d6b8a0]"
+              ? "fill-[var(--veda-primary)] text-veda-primary"
+              : "fill-transparent text-veda-border"
           }
         />
       ))}
@@ -51,14 +51,14 @@ function ReviewListItem({ review }) {
       <ReviewerAvatar avatarUrl={review.avatarUrl} name={review.name} />
 
       <div className="min-w-0 flex-1 space-y-1">
-        <h3 className="font-serif text-[16px] font-bold leading-snug text-[#2b241d] sm:text-[17px]">
+        <h3 className="font-serif text-[16px] font-bold leading-snug text-veda-text sm:text-[17px]">
           {review.name}
         </h3>
-        <p className="text-[12px] text-[#8a7c6b]">{review.date}</p>
+        <p className="text-[12px] text-veda-muted">{review.date}</p>
         <div className="pt-0.5">
           <StarRow rating={review.rating} size={14} />
         </div>
-        <p className="pt-1.5 text-[14px] leading-relaxed text-[#5e5143] sm:text-[14.5px]">
+        <p className="pt-1.5 text-[14px] leading-relaxed text-veda-muted sm:text-[14.5px]">
           {review.comment}
         </p>
       </div>
@@ -88,22 +88,22 @@ const PujaReviewsSection = ({ puja }) => {
     <section
       id="puja-reviews"
       aria-label="User Reviews"
-      className="scroll-mt-20 border-b border-[#ead8b8] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
+      className="scroll-mt-20 border-b border-veda-border bg-veda-surface px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
     >
       <div className="mx-auto max-w-[880px]">
         {/* Section Header */}
-        <div className="mb-6 border-b border-[#ead8b8] pb-5">
-          <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2b241d] sm:text-[34px]">
+        <div className="mb-6 border-b border-veda-border pb-5">
+          <h2 className="font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[34px]">
             User Reviews
           </h2>
-          <p className="mt-1.5 text-[14px] text-[#685c4f] sm:text-[15px]">
+          <p className="mt-1.5 text-[14px] text-veda-muted sm:text-[15px]">
             Reflections shared by devotees after participating in sacred Kashi
             ceremonies.
           </p>
         </div>
 
         {/* Vertical Reviews List */}
-        <div className="divide-y divide-[#ead8b8]">
+        <div className="divide-y divide-veda-border">
           {previewReviews.map((review) => (
             <ReviewListItem key={review.id} review={review} />
           ))}
@@ -115,7 +115,7 @@ const PujaReviewsSection = ({ puja }) => {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#d6b8a0] bg-[#fffdfa] px-7 py-2.5 text-[13.5px] font-semibold text-[#2b241d] transition-colors hover:border-[#d4872b] hover:bg-[#fbf4e8] hover:text-[#b36c1e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+              className="inline-flex cursor-pointer items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint px-7 py-2.5 text-[13.5px] font-semibold text-veda-text transition-colors hover:border-veda-primary hover:bg-veda-surface hover:text-veda-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               View More
             </button>
@@ -133,14 +133,14 @@ const PujaReviewsSection = ({ puja }) => {
           aria-labelledby="all-reviews-modal-title"
         >
           <div
-            className="relative flex max-h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-[#ead8b8] bg-[#fffdfa] shadow-xl"
+            className="relative flex max-h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-veda-border bg-veda-surface shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between gap-4 border-b border-[#ead8b8] bg-[#fffaf0] px-5 py-4 sm:px-6">
+            <div className="flex items-center justify-between gap-4 border-b border-veda-border bg-veda-surface-tint px-5 py-4 sm:px-6">
               <h3
                 id="all-reviews-modal-title"
-                className="font-serif text-[20px] font-bold text-[#2b241d] sm:text-[22px]"
+                className="font-serif text-[20px] font-bold text-veda-text sm:text-[22px]"
               >
                 User Reviews
               </h3>
@@ -149,14 +149,14 @@ const PujaReviewsSection = ({ puja }) => {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close reviews modal"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#ead8b8] bg-white text-[#5e5143] transition hover:border-[#d4872b] hover:text-[#2b241d]"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-muted transition hover:border-veda-primary hover:text-veda-text"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Scrollable Vertical Reviews List */}
-            <div className="divide-y divide-[#ead8b8] overflow-y-auto px-5 sm:px-6">
+            <div className="divide-y divide-veda-border overflow-y-auto px-5 sm:px-6">
               {reviews.map((review, idx) => (
                 <ReviewListItem key={review.id || idx} review={review} />
               ))}

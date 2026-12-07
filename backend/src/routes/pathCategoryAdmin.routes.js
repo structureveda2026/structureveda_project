@@ -5,6 +5,8 @@ import {
   createAdminPathCategory,
   updateAdminPathCategory,
   deleteAdminPathCategory,
+  restoreAdminPathCategory,
+  permanentDeleteAdminPathCategory,
 } from "../controllers/pathCategoryAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminPathCategory);
 
 // DELETE /api/admin/path-categories/:id
 router.delete("/:id", deleteAdminPathCategory);
+
+// POST /api/admin/path-categories/:id/restore
+router.post("/:id/restore", restoreAdminPathCategory);
+
+// DELETE /api/admin/path-categories/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminPathCategory);
 
 export default router;

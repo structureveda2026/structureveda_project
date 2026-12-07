@@ -80,6 +80,7 @@ export const serializeAdminPathCategory = (category) => {
     iconName: category.iconName || "BookOpen",
     displayOrder: category.displayOrder ?? 0,
     isActive: Boolean(category.isActive),
+    deletedAt: category.deletedAt || category.deleted_at || null,
     createdAt: category.createdAt || category.created_at,
     updatedAt: category.updatedAt || category.updated_at,
   };
@@ -230,6 +231,7 @@ export const serializeAdminPathServiceListing = (service) => {
     isFeatured: Boolean(service.isFeatured),
     isActive: Boolean(service.isActive),
     bannerImage: service.bannerImage || null,
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };
@@ -304,6 +306,7 @@ export const serializeAdminPathServiceDetail = (service) => {
     galleryImages: Array.isArray(service.galleryImages) ? service.galleryImages : [],
     seo: service.seo || {},
     faqs: normalizeFaqs(service.faqs),
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };

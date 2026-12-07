@@ -122,9 +122,9 @@ const JapaServiceDetails = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[65vh] flex-col items-center justify-center bg-[#fffcf6] p-6 text-center">
-        <div className="h-11 w-11 animate-spin rounded-full border-3 border-[#b77920] border-t-transparent" />
-        <p className="mt-4 font-serif text-[17px] text-[#5c4d3c]">
+      <div className="flex min-h-[65vh] flex-col items-center justify-center bg-veda-background p-6 text-center">
+        <div className="h-11 w-11 animate-spin rounded-full border-3 border-veda-primary border-t-transparent" />
+        <p className="mt-4 font-serif text-[17px] text-veda-muted">
           Loading Sacred Mantra Japa Service...
         </p>
       </div>
@@ -133,19 +133,19 @@ const JapaServiceDetails = () => {
 
   if (error || !service) {
     return (
-      <div className="flex min-h-[65vh] flex-col items-center justify-center bg-[#fffcf6] p-6 text-center">
-        <div className="max-w-[480px] rounded-2xl border border-[#ead8bc] bg-[#fffdfa] p-8 shadow-xs">
-          <Sparkles size={36} className="mx-auto text-[#b77920]" />
-          <h2 className="mt-3 font-serif text-[24px] font-bold text-[#30251c]">
+      <div className="flex min-h-[65vh] flex-col items-center justify-center bg-veda-background p-6 text-center">
+        <div className="max-w-[480px] rounded-2xl border border-veda-border bg-veda-surface p-8 shadow-xs">
+          <Sparkles size={36} className="mx-auto text-veda-warning" />
+          <h2 className="mt-3 font-serif text-[24px] font-bold text-veda-text">
             Mantra Japa Not Found
           </h2>
-          <p className="mt-2 text-[14px] text-[#6b5845]">
+          <p className="mt-2 text-[14px] text-veda-muted">
             {error || "The requested Japa service could not be located."}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               to="/yagya-puja/japa"
-              className="rounded-full bg-[#b77920] px-6 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-[#8f5211]"
+              className="rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text transition-all hover:bg-veda-primary-hover"
             >
               Back to Japa Catalogue
             </Link>
@@ -184,31 +184,31 @@ const JapaServiceDetails = () => {
     : galleryImages[currentSlide] || fallbackBaseImg;
 
   return (
-    <div className="min-h-screen bg-[#fffcf6] text-[#30251c]">
+    <div className="min-h-screen bg-veda-background text-veda-text veda-japa-scope">
       <PublicSEO service={service} serviceType="japa" />
 
       {/* Breadcrumb Navigation */}
-      <div className="border-b border-[#ead8bc] bg-[#fffdfa] px-5 py-3.5 sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-[#78644e]">
-          <Link to="/" className="hover:text-[#b77920]">Home</Link>
+      <div className="border-b border-veda-border bg-veda-surface px-5 py-3.5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-veda-muted">
+          <Link to="/" className="transition-colors hover:text-veda-warning">Home</Link>
           <span>/</span>
-          <Link to="/yagya-puja" className="hover:text-[#b77920]">Yagya & Puja</Link>
+          <Link to="/yagya-puja" className="transition-colors hover:text-veda-warning">Yagya & Puja</Link>
           <span>/</span>
-          <Link to="/yagya-puja/japa" className="hover:text-[#b77920]">Japa</Link>
+          <Link to="/yagya-puja/japa" className="transition-colors hover:text-veda-warning">Japa</Link>
           <span>/</span>
-          <span className="font-semibold text-[#30251c]">{service.name}</span>
+          <span className="font-semibold text-veda-text">{service.name}</span>
         </div>
       </div>
 
       {/* Main Detail Header Section */}
-      <section className="border-b border-[#ead8bc] bg-[#fffcf6] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <section className="border-b border-veda-border bg-veda-background px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         <div className="mx-auto max-w-[1280px]">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             
             {/* Gallery Column */}
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[24px] border border-[#ead8bc] bg-[#f5ecd9] shadow-sm">
-                <div className="relative h-[360px] w-full sm:h-[420px] bg-[#f5ecd9]">
+              <div className="relative overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface-tint shadow-sm">
+                <div className="relative h-[360px] w-full sm:h-[420px] bg-veda-surface-tint">
                   <img
                     src={currentSlideSrc}
                     alt={service.name}
@@ -248,7 +248,7 @@ const JapaServiceDetails = () => {
 
                 {/* Thumbnails */}
                 {galleryImages.length > 1 && (
-                  <div className="flex gap-2.5 bg-[#fffdfa] border-t border-[#ead8bc] p-3 overflow-x-auto">
+                  <div className="flex gap-2.5 bg-veda-surface border-t border-veda-border p-3 overflow-x-auto">
                     {galleryImages.map((img, i) => {
                       const thumbSrc = slideImageErrors[i] ? fallbackBaseImg : img;
                       return (
@@ -258,8 +258,8 @@ const JapaServiceDetails = () => {
                           onClick={() => setCurrentSlide(i)}
                           className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all cursor-pointer ${
                             currentSlide === i
-                              ? "border-[#b77920] shadow-xs"
-                              : "border-[#ead8bc] opacity-70 hover:opacity-100"
+                              ? "border-veda-primary shadow-xs"
+                              : "border-veda-border opacity-70 hover:opacity-100"
                           }`}
                         >
                           <img
@@ -281,37 +281,37 @@ const JapaServiceDetails = () => {
               <div>
                 {/* Eyebrow & Badges */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#ead8bc] bg-[#fbf6ed] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8a561c]">
+                  <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
                     VEDIC JAPA ANUSHTHAN
                   </span>
                   {service.kashiAvailable && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#f4e7d3] px-3 py-1 text-[11px] font-bold text-[#7a4814]">
-                      <MapPin size={11} className="text-[#b77920]" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold text-veda-warning">
+                      <MapPin size={11} className="text-veda-warning" />
                       Kashi Kshetra
                     </span>
                   )}
                   {service.remoteAvailable && (
-                    <span className="rounded-full bg-[#f0e4d0] px-3 py-1 text-[11px] font-bold text-[#6b5845]">
+                    <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold text-veda-muted">
                       Remote Sankalpa
                     </span>
                   )}
                 </div>
 
-                <h1 className="mt-4 font-serif text-[30px] sm:text-[38px] font-bold leading-tight text-[#30251c]">
+                <h1 className="mt-4 font-serif text-[30px] sm:text-[38px] font-bold leading-tight text-veda-text">
                   {service.name}
                 </h1>
 
                 {/* Mantra Display Box */}
                 {service.mantra && (
-                  <div className="mt-4 rounded-2xl border border-[#ead8bc] bg-[#faf3e8] p-4 sm:p-5">
-                    <span className="block text-[10.5px] font-bold uppercase tracking-widest text-[#8a561c]">
+                  <div className="mt-4 rounded-2xl border border-veda-border bg-veda-surface-tint p-4 sm:p-5">
+                    <span className="block text-[10.5px] font-bold uppercase tracking-widest text-veda-warning">
                       SACRED MANTRA TEXT
                     </span>
-                    <p className="mt-1.5 font-serif text-[17px] sm:text-[18px] font-medium leading-relaxed text-[#50371a]">
+                    <p className="mt-1.5 font-serif text-[17px] sm:text-[18px] font-medium leading-relaxed text-veda-text">
                       {service.mantra}
                     </p>
                     {service.mantraMeaning && (
-                      <p className="mt-2 text-[13px] italic text-[#6e563d]">
+                      <p className="mt-2 text-[13px] italic text-veda-muted">
                         {service.mantraMeaning}
                       </p>
                     )}
@@ -324,25 +324,25 @@ const JapaServiceDetails = () => {
                 />
 
                 {/* Purpose Note */}
-                <div className="mt-4 flex items-center gap-2 text-[13px] text-[#7d674b]">
-                  <Sparkles size={14} className="text-[#b77920]" />
+                <div className="mt-4 flex items-center gap-2 text-[13px] text-veda-muted">
+                  <Sparkles size={14} className="text-veda-warning" />
                   <span>
-                    Traditional Sankalpa: <strong className="text-[#30251c]">{service.purpose}</strong>
+                    Traditional Sankalpa: <strong className="text-veda-text">{service.purpose}</strong>
                   </span>
                 </div>
               </div>
 
               {/* Price & Action Strip */}
-              <div className="mt-8 rounded-2xl border border-[#ead8bc] bg-[#fffdfa] p-5 shadow-xs">
+              <div className="mt-8 rounded-2xl border border-veda-border bg-veda-surface p-5 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a725b]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-veda-muted">
                       Starting Dakshina
                     </span>
-                    <div className="font-serif text-[28px] font-bold text-[#30251c]">
+                    <div className="font-serif text-[28px] font-bold text-veda-text">
                       ₹{service.startingPrice?.toLocaleString("en-IN")}
                     </div>
-                    <span className="text-[11px] text-[#8c7a68]">
+                    <span className="text-[11px] text-veda-muted">
                       Includes personal Gotra Sankalpa & designated Purohit team
                     </span>
                   </div>
@@ -350,7 +350,7 @@ const JapaServiceDetails = () => {
                   <Link
                     to={`/yagya-puja/japa/${service.slug}/book`}
                     state={{ service, selectedVariant }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#b77920] px-7 py-3.5 text-[13.5px] font-bold text-white shadow-xs transition-all hover:bg-[#8f5211] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b77920] cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3.5 text-[13.5px] font-bold text-veda-text shadow-xs transition-all hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                   >
                     <span>Book Japa Anushthan</span>
                     <ArrowRight size={14} />
@@ -364,16 +364,16 @@ const JapaServiceDetails = () => {
       </section>
 
       {/* Configurable Count Selector for this Specific Service */}
-      <section className="border-b border-[#ead8bc] bg-[#f8f1e6] px-5 py-14 sm:px-8 lg:px-12">
+      <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1280px]">
           <div className="text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b77920]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
               SERVICE SPECIFIC RECITATIONS
             </span>
-            <h2 className="mt-2 font-serif text-[28px] sm:text-[34px] font-bold text-[#30251c]">
+            <h2 className="mt-2 font-serif text-[28px] sm:text-[34px] font-bold text-veda-text">
               Prescribed Counts for {service.name}
             </h2>
-            <p className="mx-auto mt-2 max-w-[620px] text-[14px] text-[#6b5845]">
+            <p className="mx-auto mt-2 max-w-[620px] text-[14px] text-veda-muted">
               Select from the classical Anushthan counts traditionally approved for this specific Mantra.
             </p>
           </div>
@@ -389,49 +389,49 @@ const JapaServiceDetails = () => {
                   onClick={() => setSelectedVariantIndex(idx)}
                   className={`relative flex cursor-pointer flex-col justify-between rounded-[22px] border p-6 transition-all duration-300 ${
                     isSelected
-                      ? "border-[#b77920] bg-white shadow-[0_10px_30px_rgba(183,121,32,0.15)] ring-2 ring-[#b77920]"
-                      : "border-[#ead8bc] bg-[#fffcf6] hover:border-[#b77920] hover:bg-white"
+                      ? "border-veda-primary bg-veda-surface shadow-[0_10px_30px_rgba(252,163,18,0.16)] ring-2 ring-veda-focus"
+                      : "border-veda-border bg-veda-background hover:border-veda-primary hover:bg-veda-surface"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase text-[#8a561c]">
-                        <Hash size={12} className="text-[#b77920]" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase text-veda-warning">
+                        <Hash size={12} className="text-veda-warning" />
                         Tier {idx + 1}
                       </span>
                       {isSelected && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#b77920] text-white">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-primary text-veda-text">
                           <CheckCircle2 size={13} />
                         </span>
                       )}
                     </div>
 
-                    <h3 className="mt-3 font-serif text-[22px] font-bold text-[#30251c]">
+                    <h3 className="mt-3 font-serif text-[22px] font-bold text-veda-text">
                       {v.label || `${formatCount(v.count)} Japa`}
                     </h3>
 
-                    <div className="mt-4 space-y-2 border-t border-[#f0e3ce] pt-3 text-[12.5px] text-[#6b5845]">
+                    <div className="mt-4 space-y-2 border-t border-veda-border pt-3 text-[12.5px] text-veda-muted">
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1">
-                          <Calendar size={12} className="text-[#b77920]" /> Duration:
+                          <Calendar size={12} className="text-veda-warning" /> Duration:
                         </span>
-                        <span className="font-semibold text-[#30251c]">{v.estimatedDuration}</span>
+                        <span className="font-semibold text-veda-text">{v.estimatedDuration}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1">
-                          <Users size={12} className="text-[#b77920]" /> Team:
+                          <Users size={12} className="text-veda-warning" /> Team:
                         </span>
-                        <span className="font-semibold text-[#30251c]">{v.minimumPandits} – {v.recommendedPandits} Priests</span>
+                        <span className="font-semibold text-veda-text">{v.minimumPandits} – {v.recommendedPandits} Priests</span>
                       </div>
-                      <div className="flex items-center justify-between pt-1 font-bold text-[#30251c]">
+                      <div className="flex items-center justify-between pt-1 font-bold text-veda-text">
                         <span>Starting Price:</span>
-                        <span className="text-[#b77920]">₹{v.startingPrice?.toLocaleString("en-IN")}</span>
+                        <span className="text-veda-warning">₹{v.startingPrice?.toLocaleString("en-IN")}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-[#f0e3ce]">
-                    <span className={`block text-center text-[12px] font-bold ${isSelected ? "text-[#b77920]" : "text-[#8a725b]"}`}>
+                  <div className="mt-5 pt-3 border-t border-veda-border">
+                    <span className={`block text-center text-[12px] font-bold ${isSelected ? "text-veda-warning" : "text-veda-muted"}`}>
                       {isSelected ? "Selected Configuration" : "Click to Select"}
                     </span>
                   </div>
@@ -441,31 +441,31 @@ const JapaServiceDetails = () => {
           </div>
 
           {/* Selected Plan Summary Banner */}
-          <div className="mx-auto mt-10 max-w-[800px] rounded-[24px] border border-[#ead8bc] bg-[#fffdfa] p-6 shadow-xs">
+          <div className="mx-auto mt-10 max-w-[800px] rounded-[24px] border border-veda-border bg-veda-surface p-6 shadow-xs">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <span className="rounded-full bg-[#f4e7d3] px-3 py-0.5 text-[10.5px] font-bold uppercase text-[#7a4814]">
+                <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-0.5 text-[10.5px] font-bold uppercase text-veda-warning">
                   Active Selection Preview
                 </span>
-                <h4 className="mt-1 font-serif text-[20px] font-bold text-[#30251c]">
+                <h4 className="mt-1 font-serif text-[20px] font-bold text-veda-text">
                   {selectedVariant.label} Plan
                 </h4>
-                <p className="text-[12.5px] text-[#6b5845]">
+                <p className="text-[12.5px] text-veda-muted">
                   {selectedVariant.estimatedDuration} • {selectedVariant.minimumPandits}–{selectedVariant.recommendedPandits} Vedic Priests
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
                 <div className="text-right">
-                  <span className="block text-[10.5px] font-bold uppercase text-[#8a725b]">Starting At</span>
-                  <span className="font-serif text-[22px] font-bold text-[#30251c]">
+                  <span className="block text-[10.5px] font-bold uppercase text-veda-muted">Starting At</span>
+                  <span className="font-serif text-[22px] font-bold text-veda-text">
                     ₹{selectedVariant.startingPrice?.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <Link
                   to={`/yagya-puja/japa/${service.slug}/book`}
                   state={{ service, selectedVariant }}
-                  className="rounded-full bg-[#b77920] px-5 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-[#8f5211]"
+                  className="rounded-full bg-veda-primary px-5 py-2.5 text-[13px] font-bold text-veda-text transition-all hover:bg-veda-primary-hover"
                 >
                   Book Japa Anushthan
                 </Link>
@@ -477,12 +477,12 @@ const JapaServiceDetails = () => {
 
       {/* Samagri & Inclusions Section */}
       {service.samagri && service.samagri.length > 0 && (
-        <section className="border-b border-[#ead8bc] bg-[#fffcf6] px-5 py-12 sm:px-8 lg:px-12">
+        <section className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-[1280px]">
-            <h3 className="font-serif text-[24px] font-bold text-[#30251c]">
+            <h3 className="font-serif text-[24px] font-bold text-veda-text">
               Ritual Inclusions & Samagri
             </h3>
-            <p className="mt-1 text-[13.5px] text-[#6b5845]">
+            <p className="mt-1 text-[13.5px] text-veda-muted">
               Tailored materials specifically prescribed for {service.name}.
             </p>
 
@@ -490,17 +490,17 @@ const JapaServiceDetails = () => {
               {service.samagri.map((item) => (
                 <span
                   key={item}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#ead8bc] bg-[#faf3e8] px-3.5 py-2 text-[13px] font-semibold text-[#5c421f]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-veda-border bg-veda-surface-tint px-3.5 py-2 text-[13px] font-semibold text-veda-text"
                 >
-                  <Package size={14} className="text-[#b77920]" />
+                  <Package size={14} className="text-veda-warning" />
                   {item}
                 </span>
               ))}
             </div>
 
             {service.prasad && (
-              <div className="mt-6 rounded-2xl border border-[#ead8bc] bg-[#fffdfa] p-4 text-[13px] text-[#6b5845]">
-                <strong className="text-[#30251c]">Prasad Provision:</strong> {service.prasad}
+              <div className="mt-6 rounded-2xl border border-veda-border bg-veda-surface p-4 text-[13px] text-veda-muted">
+                <strong className="text-veda-text">Prasad Provision:</strong> {service.prasad}
               </div>
             )}
           </div>
@@ -512,12 +512,12 @@ const JapaServiceDetails = () => {
         <section className="px-5 py-14 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-[1280px]">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-[26px] font-bold text-[#30251c]">
+              <h3 className="font-serif text-[26px] font-bold text-veda-text">
                 Explore Other Mantra Japa Services
               </h3>
               <Link
                 to="/yagya-puja/japa"
-                className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#b77920] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[13px] font-bold text-veda-warning hover:text-veda-primary-hover hover:underline"
               >
                 <span>All Japa</span>
                 <ArrowRight size={14} />

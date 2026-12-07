@@ -48,18 +48,18 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
   };
 
   return (
-    <section className="border-b border-[#ead8bc] bg-[#f8f1e6] py-14 sm:py-20">
+    <section className="border-b border-veda-border bg-veda-surface-tint py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="text-center max-w-[700px] mx-auto">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8bc] bg-[#fffcf6] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8a561c]">
-            <HelpCircle size={12} className="text-[#b77920]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
+            <HelpCircle size={12} className="text-veda-primary-hover" />
             <span>Frequently Asked Questions</span>
           </div>
-          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-[#30251c]">
+          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-veda-text">
             Questions About Vedic Mantra Japa
           </h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-[#6b5845]">
+          <p className="mt-2 text-[14.5px] leading-relaxed text-veda-muted">
             Everything you need to know about counts, duration, Pandit qualifications, and Prasad delivery.
           </p>
         </div>
@@ -71,21 +71,21 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
             return (
               <div
                 key={idx}
-                className="overflow-hidden rounded-2xl border border-[#ead8bc] bg-[#fffdfa] transition-all"
+                className="overflow-hidden rounded-2xl border border-veda-border bg-veda-surface transition-all"
               >
                 <button
                   type="button"
                   onClick={() => toggleFaq(idx)}
-                  className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-[#fffcf7] cursor-pointer"
+                  className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-veda-surface-tint/60 cursor-pointer"
                 >
-                  <span className="font-serif text-[16px] sm:text-[17px] font-bold text-[#30251c] pr-4">
+                  <span className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text pr-4">
                     {faq.q}
                   </span>
                   <div
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
                       isOpen
-                        ? "rotate-180 bg-[#b77920] text-white"
-                        : "bg-[#f4e7d3] text-[#7a4814]"
+                        ? "rotate-180 bg-veda-primary text-veda-text"
+                        : "bg-veda-surface-tint text-veda-warning"
                     }`}
                   >
                     <ChevronDown size={15} />
@@ -93,7 +93,7 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[#f0e3ce] bg-[#fdf9f2] p-5 pt-4 text-[13.5px] leading-relaxed text-[#5c4d3c]">
+                  <div className="border-t border-veda-border bg-veda-surface-tint/60 p-5 pt-4 text-[13.5px] leading-relaxed text-veda-muted">
                     {faq.a}
                   </div>
                 )}
@@ -103,17 +103,17 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
         </div>
 
         {/* Final Conversion Banner (Restrained Warm Palette) */}
-        <div className="mt-16 mx-auto max-w-[960px] overflow-hidden rounded-[26px] border border-[#ead8bc] bg-[#fffcf6] p-8 sm:p-12 text-center shadow-xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8bc] bg-[#fbf6ed] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8a561c]">
-            <Sparkles size={12} className="text-[#b77920]" />
+        <div className="mt-16 mx-auto max-w-[960px] overflow-hidden rounded-[26px] border border-veda-border bg-veda-surface p-8 sm:p-12 text-center shadow-xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
+            <Sparkles size={12} className="text-veda-primary-hover" />
             <span>Begin Your Sacred Sankalpa</span>
           </div>
 
-          <h2 className="mt-4 font-serif text-[28px] sm:text-[36px] font-bold text-[#30251c]">
+          <h2 className="mt-4 font-serif text-[28px] sm:text-[36px] font-bold text-veda-text">
             Begin Your Mantra Japa With Sankalpa
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#6b5845]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] sm:text-[15.5px] leading-relaxed text-veda-muted">
             Select from our authentic Vedic ceremonies performed by initiated scholars with rigorous
             anushthan counts, personalized Sankalpa, and consecrated sanctum Prasad.
           </p>
@@ -122,7 +122,7 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
             <button
               type="button"
               onClick={onExploreClick}
-              className="inline-flex items-center gap-2 rounded-full bg-[#b77920] px-7 py-3 text-[13.5px] font-bold text-white shadow-xs transition-all hover:bg-[#8f5211] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b77920] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-xs transition-all hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
             >
               <span>Explore All Japa Ceremonies</span>
               <ArrowRight size={14} />
@@ -131,9 +131,9 @@ const JapaFAQAndCTA = ({ onExploreClick, onCustomClick }) => {
             <button
               type="button"
               onClick={onCustomClick}
-              className="inline-flex items-center gap-2 rounded-full border border-[#ead8bc] bg-white px-6 py-3 text-[13.5px] font-bold text-[#6d4c1b] transition-all hover:border-[#b77920] hover:bg-[#faf3e8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b77920] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13.5px] font-bold text-veda-text transition-all hover:border-veda-primary hover:bg-veda-surface-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
             >
-              <MessageSquare size={14} className="text-[#b77920]" />
+              <MessageSquare size={14} className="text-veda-primary-hover" />
               <span>Request Custom Japa Enquiry</span>
             </button>
           </div>

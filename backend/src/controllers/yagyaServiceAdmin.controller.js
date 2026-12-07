@@ -11,6 +11,13 @@ import {
   normalizeSeo,
   mergeSeo,
 } from "../services/seo.service.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteServiceRecord,
+  restoreServiceRecord,
+  permanentDeleteServiceRecord,
+} from "../services/ritualDelete.service.js";
 
 const VALID_MODES = ["in_person", "remote", "hybrid"];
 const VALID_ADMIN_SORTS = [
@@ -48,10 +55,12 @@ export const getAdminYagyaServices = async (req, res) => {
       isActive,
       isFeatured,
       mode,
+      trash,
       sortBy = "created-newest",
       page = "1",
       limit = "20",
     } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const pageNum = parseInt(page, 10);
     if (isNaN(pageNum) || pageNum <= 0 || String(pageNum) !== String(page).trim()) {
@@ -71,7 +80,9 @@ export const getAdminYagyaServices = async (req, res) => {
 
     const where = {};
 
-    if (typeof isActive !== "undefined" && isActive !== "") {
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else if (typeof isActive !== "undefined" && isActive !== "") {
       const trimmedActive = String(isActive).trim().toLowerCase();
       if (trimmedActive !== "true" && trimmedActive !== "false") {
         return res.status(400).json({
@@ -169,15 +180,20 @@ export const getAdminYagyaServices = async (req, res) => {
         break;
     }
 
+    const finalOrder = isTrashView && !req.query.sortBy ? [["deleted_at", "DESC"]] : order;
     const offset = (pageNum - 1) * limitNum;
-    const { count, rows } = await YagyaService.findAndCountAll({
-      where,
-      include: [purposeInclude, categoryInclude],
-      order,
-      limit: limitNum,
-      offset,
-      distinct: true,
-    });
+    const [{ count, rows }, trashCount] = await Promise.all([
+      YagyaService.findAndCountAll({
+        where,
+        paranoid: !isTrashView,
+        include: [purposeInclude, categoryInclude],
+        order: finalOrder,
+        limit: limitNum,
+        offset,
+        distinct: true,
+      }),
+      countTrashedRecords(YagyaService),
+    ]);
 
     const serializedData = rows.map(serializeAdminYagyaServiceListing);
     const totalPages = Math.ceil(count / limitNum) || 1;
@@ -186,6 +202,7 @@ export const getAdminYagyaServices = async (req, res) => {
       success: true,
       count: serializedData.length,
       total: count,
+      trashCount,
       page: pageNum,
       limit: limitNum,
       totalPages,
@@ -311,11 +328,11 @@ export const createAdminYagyaService = async (req, res) => {
       });
     }
 
-    const existingSlug = await YagyaService.findOne({ where: { slug: finalSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(YagyaService, finalSlug, null, "Yagya service");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: `A Yagya service with slug '${finalSlug}' already exists.`,
+        message: slugConflict,
       });
     }
 
@@ -485,11 +502,11 @@ export const updateAdminYagyaService = async (req, res) => {
     if (slug) {
       const sanitized = sanitizeSlug(slug);
       if (sanitized !== service.slug) {
-        const conflict = await YagyaService.findOne({ where: { slug: sanitized } });
-        if (conflict) {
+        const slugConflict = await checkSlugUniqueness(YagyaService, sanitized, id, "Yagya service");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: `Slug '${sanitized}' is already in use.`,
+            message: slugConflict,
           });
         }
         service.slug = sanitized;
@@ -610,38 +627,81 @@ export const updateAdminYagyaService = async (req, res) => {
 
 /**
  * DELETE /api/admin/yagya-services/:id
- * Soft delete (isActive: false)
+ * Soft delete by setting deleted_at (preserves isActive state and historical bookings)
  */
 export const deleteAdminYagyaService = async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Yagya service ID format.",
-      });
-    }
-
-    const service = await YagyaService.findByPk(id);
-    if (!service) {
-      return res.status(404).json({
-        success: false,
-        message: "Yagya service not found.",
-      });
-    }
-
-    service.isActive = false;
-    await service.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Yagya service deactivated successfully (soft-delete).",
+    const result = await softDeleteServiceRecord({
+      Model: YagyaService,
+      id: req.params.id,
+      label: "Yagya service",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete yagya service error:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to delete Yagya service",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/yagya-services/:id/restore
+ * Restore a soft-deleted Yagya service from Trash
+ */
+export const restoreAdminYagyaService = async (req, res) => {
+  try {
+    const result = await restoreServiceRecord({
+      Model: YagyaService,
+      CategoryModel: YagyaCategory,
+      id: req.params.id,
+      label: "Yagya service",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+
+    const reloaded = await YagyaService.findByPk(result.service.id, {
+      include: [
+        { model: YagyaPurpose, as: "purposeDetails" },
+        { model: YagyaCategory, as: "categoryDetails" },
+      ],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Yagya service '${result.service.name}' restored successfully`,
+      data: serializeAdminYagyaServiceListing(reloaded || result.service),
+    });
+  } catch (error) {
+    console.error("Admin restore yagya service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to restore Yagya service",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/yagya-services/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminYagyaService = async (req, res) => {
+  try {
+    const result = await permanentDeleteServiceRecord({
+      Model: YagyaService,
+      bookingServiceType: "YAGYA",
+      wishlistItemType: "yagya",
+      id: req.params.id,
+      label: "Yagya service",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete yagya service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to permanently delete Yagya service",
     });
   }
 };

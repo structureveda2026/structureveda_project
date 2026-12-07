@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
-  Edit, ArrowLeft, Power, Sparkles, Clock, Users, MapPin,
+  Edit, ArrowLeft, Trash2, Sparkles, Clock, Users, MapPin,
   DollarSign, Calendar, BookOpen, HelpCircle,
   Flame, Layers, Star, Image as ImageIcon, ChevronRight,
 } from "lucide-react";
@@ -128,8 +128,8 @@ export default function YagyaServiceDetail() {
 
   const [service, setService] = useState<AdminYagyaServiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
-  const [toggling, setToggling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!id) { navigate("/admin/yagya-services"); return; }
@@ -143,30 +143,17 @@ export default function YagyaServiceDetail() {
       .finally(() => setLoading(false));
   }, [id, navigate, toast]);
 
-  const handleToggleStatus = async () => {
+  const handleDeleteConfirm = async () => {
     if (!service || !id) return;
-    if (service.isActive) { setDeactivateOpen(true); return; }
-    setToggling(true);
-    try {
-      await yagyaServiceCatalogueService.updateYagyaService(id, { isActive: true });
-      setService((prev) => prev ? { ...prev, isActive: true } : prev);
-      toast.success(`"${service.name}" activated.`);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Unable to activate service.");
-    } finally { setToggling(false); }
-  };
-
-  const handleDeactivateConfirm = async () => {
-    if (!service || !id) return;
-    setToggling(true);
+    setDeleting(true);
     try {
       await yagyaServiceCatalogueService.deleteYagyaService(id);
-      setService((prev) => prev ? { ...prev, isActive: false } : prev);
-      toast.success(`"${service.name}" deactivated.`);
-      setDeactivateOpen(false);
+      toast.success(`"${service.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/yagya-services");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Unable to deactivate service.");
-    } finally { setToggling(false); }
+      toast.error((err as Error)?.message || "Unable to move Yagya service to Trash.");
+    } finally { setDeleting(false); }
   };
 
   if (loading) return (
@@ -202,12 +189,13 @@ export default function YagyaServiceDetail() {
               <ArrowLeft className="w-4 h-4" /> Back
             </Link>
             <button
-              onClick={handleToggleStatus}
-              disabled={toggling}
-              className={`btn-secondary flex items-center gap-2 ${service.isActive ? "text-red-600 hover:border-red-300" : "text-green-600 hover:border-green-300"}`}
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleting}
+              className="btn-secondary flex items-center gap-2 text-red-600 hover:border-red-300 cursor-pointer"
             >
-              <Power className="w-4 h-4" />
-              {toggling ? "Saving..." : service.isActive ? "Deactivate" : "Activate"}
+              <Trash2 className="w-4 h-4" />
+              Delete
             </button>
             <Link to={`/admin/yagya-services/${id}/edit`} className="btn-primary flex items-center gap-2">
               <Edit className="w-4 h-4" /> Edit Service
@@ -509,12 +497,13 @@ export default function YagyaServiceDetail() {
               <Edit className="w-4 h-4" /> Edit Yagya Service
             </Link>
             <button
-              onClick={handleToggleStatus}
-              disabled={toggling}
-              className={`w-full btn-secondary flex items-center justify-center gap-2 ${service.isActive ? "text-red-600" : "text-green-600"}`}
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleting}
+              className="w-full btn-secondary flex items-center justify-center gap-2 text-red-600 cursor-pointer"
             >
-              <Power className="w-4 h-4" />
-              {toggling ? "Saving..." : service.isActive ? "Deactivate Service" : "Activate Service"}
+              <Trash2 className="w-4 h-4" />
+              Delete Service
             </button>
             <Link to="/admin/yagya-services" className="btn-secondary w-full flex items-center justify-center gap-2">
               <ArrowLeft className="w-4 h-4" /> Back to Catalogue
@@ -523,15 +512,16 @@ export default function YagyaServiceDetail() {
         </div>
       </div>
 
-      {/* Deactivate dialog */}
+      {/* Delete Confirm Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Yagya Service"
-        message={`Are you sure you want to deactivate "${service.name}"? It will be hidden from the public catalogue while preserving all data.`}
-        confirmText={toggling ? "Deactivating..." : "Deactivate Service"}
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${service.name}" to Trash?`}
+        message={`Are you sure you want to delete "${service.name}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

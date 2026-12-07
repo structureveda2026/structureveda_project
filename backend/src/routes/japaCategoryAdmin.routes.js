@@ -5,6 +5,8 @@ import {
   createAdminJapaCategory,
   updateAdminJapaCategory,
   deleteAdminJapaCategory,
+  restoreAdminJapaCategory,
+  permanentDeleteAdminJapaCategory,
 } from "../controllers/japaCategoryAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminJapaCategory);
 
 // DELETE /api/admin/japa-categories/:id
 router.delete("/:id", deleteAdminJapaCategory);
+
+// POST /api/admin/japa-categories/:id/restore
+router.post("/:id/restore", restoreAdminJapaCategory);
+
+// DELETE /api/admin/japa-categories/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminJapaCategory);
 
 export default router;

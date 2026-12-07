@@ -1,6 +1,13 @@
 import { Op } from "sequelize";
 import { PujaCategory, PujaService } from "../models/index.js";
 import { serializeAdminPujaCategory } from "../serializers/pujaService.serializer.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteCategoryRecord,
+  restoreCategoryRecord,
+  permanentDeleteCategoryRecord,
+} from "../services/ritualDelete.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -21,11 +28,14 @@ export const sanitizeSlug = (str) => {
  */
 export const getAdminPujaCategories = async (req, res) => {
   try {
-    const { isActive, search } = req.query;
+    const { isActive, search, trash } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const where = {};
 
-    if (typeof isActive !== "undefined" && isActive !== "") {
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else if (typeof isActive !== "undefined" && isActive !== "") {
       const trimmedActive = String(isActive).trim().toLowerCase();
       if (trimmedActive === "true" || trimmedActive === "false") {
         where.isActive = trimmedActive === "true";
@@ -41,19 +51,26 @@ export const getAdminPujaCategories = async (req, res) => {
       ];
     }
 
-    const categories = await PujaCategory.findAll({
-      where,
-      order: [
-        ["displayOrder", "ASC"],
-        ["name", "ASC"],
-      ],
-    });
+    const [categories, trashCount] = await Promise.all([
+      PujaCategory.findAll({
+        where,
+        paranoid: !isTrashView,
+        order: isTrashView
+          ? [["deleted_at", "DESC"]]
+          : [
+              ["displayOrder", "ASC"],
+              ["name", "ASC"],
+            ],
+      }),
+      countTrashedRecords(PujaCategory),
+    ]);
 
     const serialized = categories.map(serializeAdminPujaCategory);
 
     return res.status(200).json({
       success: true,
       count: serialized.length,
+      trashCount,
       data: serialized,
     });
   } catch (error) {
@@ -135,11 +152,11 @@ export const createAdminPujaCategory = async (req, res) => {
       });
     }
 
-    const existingSlug = await PujaCategory.findOne({ where: { slug: formattedSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(PujaCategory, formattedSlug, null, "Puja category");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: "A category with this slug already exists.",
+        message: slugConflict,
       });
     }
 
@@ -235,16 +252,11 @@ export const updateAdminPujaCategory = async (req, res) => {
       }
 
       if (formattedSlug !== category.slug) {
-        const existingSlug = await PujaCategory.findOne({
-          where: {
-            slug: formattedSlug,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (existingSlug) {
+        const slugConflict = await checkSlugUniqueness(PujaCategory, formattedSlug, id, "Puja category");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: "A category with this slug already exists.",
+            message: slugConflict,
           });
         }
         updateFields.slug = formattedSlug;
@@ -296,45 +308,72 @@ export const updateAdminPujaCategory = async (req, res) => {
 
 /**
  * DELETE /api/admin/puja-categories/:id
- * Admin deactivation (soft delete) of a category
+ * Soft delete (moves to Trash) if no Puja services depend on this category
  */
 export const deleteAdminPujaCategory = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid category ID format. Must be a valid UUID.",
-      });
-    }
-
-    const category = await PujaCategory.findByPk(id);
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: "Puja category not found",
-      });
-    }
-
-    // Soft delete: Deactivate category so historical relationships and existing services are never broken
-    await category.update({ isActive: false });
-
-    return res.status(200).json({
-      success: true,
-      message: "Puja category deactivated successfully",
-      data: {
-        id: category.id,
-        slug: category.slug,
-        name: category.name,
-        isActive: false,
-      },
+    const result = await softDeleteCategoryRecord({
+      CategoryModel: PujaCategory,
+      ServiceModel: PujaService,
+      id: req.params.id,
+      label: "Puja category",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete puja category error:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to deactivate Puja category",
+      message: "Unable to delete Puja category",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/puja-categories/:id/restore
+ * Restore a soft-deleted Puja category from Trash
+ */
+export const restoreAdminPujaCategory = async (req, res) => {
+  try {
+    const result = await restoreCategoryRecord({
+      CategoryModel: PujaCategory,
+      id: req.params.id,
+      label: "Puja category",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Puja category '${result.category.name}' restored successfully`,
+      data: serializeAdminPujaCategory(result.category),
+    });
+  } catch (error) {
+    console.error("Admin restore puja category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to restore Puja category",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/puja-categories/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminPujaCategory = async (req, res) => {
+  try {
+    const result = await permanentDeleteCategoryRecord({
+      CategoryModel: PujaCategory,
+      ServiceModel: PujaService,
+      id: req.params.id,
+      label: "Puja category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete puja category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to permanently delete Puja category",
     });
   }
 };

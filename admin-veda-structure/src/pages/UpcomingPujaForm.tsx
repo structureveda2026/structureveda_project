@@ -22,6 +22,8 @@ import {
   Info,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import BulkStringListModal from "@/components/BulkStringListModal";
+import CompactListManager from "@/components/CompactListManager";
 import { useToast } from "@/context/ToastContext";
 import mediaUploadService from "@/services/mediaUploadService";
 import upcomingPujaService, {
@@ -109,6 +111,107 @@ interface FormState {
   procedureSteps: string[];
 }
 
+type RitualContentField =
+  | "benefits"
+  | "significance"
+  | "whatsIncluded"
+  | "procedureSteps";
+
+const RITUAL_CONTENT_FIELDS: RitualContentField[] = [
+  "benefits",
+  "significance",
+  "whatsIncluded",
+  "procedureSteps",
+];
+
+const RITUAL_CONTENT_CONFIGS: Record<
+  RitualContentField,
+  {
+    title: string;
+    addLabel: string;
+    bulkAddTitle: string;
+    bulkEditTitle: string;
+    itemLabel: string;
+    rowPlaceholder: string;
+    bulkPlaceholder: string;
+    isNumbered: boolean;
+    sampleItems: string[];
+  }
+> = {
+  benefits: {
+    title: "Spiritual Benefits",
+    addLabel: "Add Benefit",
+    bulkAddTitle: "Bulk Add Spiritual Benefits",
+    bulkEditTitle: "Bulk Edit Spiritual Benefits",
+    itemLabel: "Benefit",
+    rowPlaceholder: "e.g. Dissolves negative energies and planetary doshas",
+    bulkPlaceholder:
+      "Paste spiritual benefits here (one per line)...\ne.g.\n• Dissolves negative energies and planetary doshas\n• Bestows health, vitality and mental tranquility",
+    isNumbered: false,
+    sampleItems: [
+      "Dissolves negative energies and planetary doshas",
+      "Bestows health, vitality and mental tranquility",
+      "Invokes divine blessings for harmony and spiritual upliftment",
+      "Protects household energy and removes obstacles",
+    ],
+  },
+  significance: {
+    title: "Vedic Significance & History",
+    addLabel: "Add Point",
+    bulkAddTitle: "Bulk Add Vedic Significance & History",
+    bulkEditTitle: "Bulk Edit Vedic Significance & History",
+    itemLabel: "Point",
+    rowPlaceholder: "e.g. Performed along the sacred Ganga on Pradosh tithi",
+    bulkPlaceholder:
+      "Paste significance & history points here (one per line)...\ne.g.\n• Performed along the sacred Ganga on the auspicious tithi\n• Follows authentic Vedic rituals chanted by certified Kashi Acharyas",
+    isNumbered: false,
+    sampleItems: [
+      "Performed along the sacred Ganga on the auspicious tithi",
+      "Follows authentic Vedic rituals chanted by certified Kashi Acharyas",
+      "Rooted in ancient Puranic tradition for inner purification",
+    ],
+  },
+  whatsIncluded: {
+    title: "What's Included in Sankalp",
+    addLabel: "Add Deliverable",
+    bulkAddTitle: "Bulk Add Sankalp Deliverables",
+    bulkEditTitle: "Bulk Edit Sankalp Deliverables",
+    itemLabel: "Deliverable",
+    rowPlaceholder: "e.g. Consecrated Prasad box dispatched to your doorstep",
+    bulkPlaceholder:
+      "Paste Sankalp deliverables here (one per line)...\ne.g.\n• Personalized Gotra & Name chanting during Sankalp\n• High-definition video recording snippet of your Sankalp\n• Consecrated Prasad box dispatched to your doorstep",
+    isNumbered: false,
+    sampleItems: [
+      "Personalized Gotra & Name chanting during Sankalp",
+      "High-definition video recording snippet of your Sankalp",
+      "Pure Desi Cow Ghee & complete consecrated Samagri",
+      "Consecrated Prasad box dispatched to your doorstep",
+    ],
+  },
+  procedureSteps: {
+    title: "Ritual Procedure Steps",
+    addLabel: "Add Step",
+    bulkAddTitle: "Bulk Add Ritual Procedure Steps",
+    bulkEditTitle: "Bulk Edit Ritual Procedure Steps",
+    itemLabel: "Step",
+    rowPlaceholder: "e.g. Swasti Vachan and Ganpati Pujan",
+    bulkPlaceholder:
+      "Paste procedure steps here (one per line or numbered)...\ne.g.\n1. Swasti Vachan and Ganpati Pujan\n2. Kalash Sthapana & Navgrah Aradhana\n3. Sri Rudrabhishek with Panchamrit and Gangajal\n4. Maha Mangal Aarti & Sankalp Samarpan",
+    isNumbered: true,
+    sampleItems: [
+      "1. Swasti Vachan and Ganpati Pujan",
+      "2. Kalash Sthapana & Navgrah Aradhana",
+      "3. Sri Rudrabhishek with Panchamrit and Gangajal",
+      "4. Maha Mangal Aarti & Sankalp Samarpan",
+    ],
+  },
+};
+
+const sanitizeStringArray = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.map((item) => String(item ?? "").trim()).filter((item) => item.length > 0)
+    : [];
+
 const defaultPackage: PujaPackageData = {
   name: "Individual Devotee Sankalp",
   price: 1100,
@@ -136,6 +239,11 @@ export default function UpcomingPujaForm() {
   const [bannerFileName, setBannerFileName] = useState<string | null>(null);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [galleryProgress, setGalleryProgress] = useState<{ current: number; total: number } | null>(null);
+  const [contentBulkModal, setContentBulkModal] = useState<{
+    isOpen: boolean;
+    mode: "add" | "edit";
+    field: RitualContentField;
+  } | null>(null);
 
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -230,10 +338,10 @@ export default function UpcomingPujaForm() {
           status: data.status || "Draft",
           bannerImage: data.bannerImage || "",
           galleryImages: Array.isArray(data.galleryImages) ? data.galleryImages : [],
-          benefits: Array.isArray(data.benefits) ? data.benefits : [],
-          significance: Array.isArray(data.significance) ? data.significance : [],
-          whatsIncluded: Array.isArray(data.whatsIncluded) ? data.whatsIncluded : [],
-          procedureSteps: Array.isArray(data.procedureSteps) ? data.procedureSteps : [],
+          benefits: sanitizeStringArray(data.benefits),
+          significance: sanitizeStringArray(data.significance),
+          whatsIncluded: sanitizeStringArray(data.whatsIncluded),
+          procedureSteps: sanitizeStringArray(data.procedureSteps),
         });
 
         if (Array.isArray(data.packages) && data.packages.length > 0) {
@@ -322,6 +430,37 @@ export default function UpcomingPujaForm() {
       list.splice(index, 1);
       return { ...prev, [field]: list };
     });
+  };
+
+  const openContentBulkModal = (field: RitualContentField, mode: "add" | "edit") => {
+    setContentBulkModal({ isOpen: true, mode, field });
+  };
+
+  const handleApplyBulkContent = (
+    items: string[],
+    applyMode: "append" | "replace",
+  ) => {
+    if (!contentBulkModal) return;
+    const { field, mode } = contentBulkModal;
+    const cleaned = sanitizeStringArray(items);
+    const conf = RITUAL_CONTENT_CONFIGS[field];
+
+    setForm((prev) => ({
+      ...prev,
+      [field]: applyMode === "replace" ? cleaned : [...prev[field], ...cleaned],
+    }));
+
+    if (mode === "edit") {
+      toast.success(
+        `${conf.title} updated (${cleaned.length} ${cleaned.length === 1 ? "entry" : "entries"}).`,
+      );
+    } else {
+      toast.success(
+        `${cleaned.length} ${conf.itemLabel.toLowerCase()}${cleaned.length === 1 ? "" : "s"} ${
+          applyMode === "replace" ? "replaced" : "added to"
+        } ${conf.title}.`,
+      );
+    }
   };
 
   // Package helpers
@@ -606,10 +745,10 @@ export default function UpcomingPujaForm() {
         status: finalStatus,
         bannerImage: form.bannerImage.trim() || null,
         galleryImages: form.galleryImages.filter((url) => url.trim().length > 0),
-        benefits: form.benefits.filter((b) => b.trim().length > 0),
-        significance: form.significance.filter((s) => s.trim().length > 0),
-        whatsIncluded: form.whatsIncluded.filter((w) => w.trim().length > 0),
-        procedureSteps: form.procedureSteps.filter((p) => p.trim().length > 0),
+        benefits: sanitizeStringArray(form.benefits),
+        significance: sanitizeStringArray(form.significance),
+        whatsIncluded: sanitizeStringArray(form.whatsIncluded),
+        procedureSteps: sanitizeStringArray(form.procedureSteps),
         packages: packages.map((pkg) => ({
           ...(pkg.id ? { id: pkg.id } : {}),
           name: pkg.name.trim(),
@@ -1372,148 +1511,35 @@ export default function UpcomingPujaForm() {
 
         {/* 6. Ritual Content */}
         <div className="card p-5">
-          <h3 className="text-base font-semibold text-charcoal-800 mb-4 pb-2 border-b border-cream-100">
-            6. Ritual Content
-          </h3>
-          <div className="space-y-6">
-            {/* Benefits */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="label-field mb-0">Spiritual Benefits</label>
-                <button
-                  type="button"
-                  onClick={() => handleAddListItem("benefits")}
-                  className="btn-secondary text-xs py-1 px-2.5 flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" /> Add Benefit
-                </button>
-              </div>
-              <div className="space-y-2">
-                {form.benefits.map((b, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      className="input-field text-xs py-2"
-                      value={b}
-                      onChange={(e) => handleUpdateListItem("benefits", i, e.target.value)}
-                      placeholder="e.g. Dissolves negative energies and planetary doshas"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveListItem("benefits", i)}
-                      className="text-charcoal-400 hover:text-red-500 p-1.5"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Significance */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="label-field mb-0">Vedic Significance & History</label>
-                <button
-                  type="button"
-                  onClick={() => handleAddListItem("significance")}
-                  className="btn-secondary text-xs py-1 px-2.5 flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" /> Add Point
-                </button>
-              </div>
-              <div className="space-y-2">
-                {form.significance.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      className="input-field text-xs py-2"
-                      value={s}
-                      onChange={(e) => handleUpdateListItem("significance", i, e.target.value)}
-                      placeholder="e.g. Performed along the sacred Ganga on Pradosh tithi"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveListItem("significance", i)}
-                      className="text-charcoal-400 hover:text-red-500 p-1.5"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* What's Included */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="label-field mb-0">What's Included in Sankalp</label>
-                <button
-                  type="button"
-                  onClick={() => handleAddListItem("whatsIncluded")}
-                  className="btn-secondary text-xs py-1 px-2.5 flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" /> Add Deliverable
-                </button>
-              </div>
-              <div className="space-y-2">
-                {form.whatsIncluded.map((w, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      className="input-field text-xs py-2"
-                      value={w}
-                      onChange={(e) => handleUpdateListItem("whatsIncluded", i, e.target.value)}
-                      placeholder="e.g. Consecrated Prasad box dispatched to your doorstep"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveListItem("whatsIncluded", i)}
-                      className="text-charcoal-400 hover:text-red-500 p-1.5"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Procedure Steps */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="label-field mb-0">Ritual Procedure Steps</label>
-                <button
-                  type="button"
-                  onClick={() => handleAddListItem("procedureSteps")}
-                  className="btn-secondary text-xs py-1 px-2.5 flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" /> Add Step
-                </button>
-              </div>
-              <div className="space-y-2">
-                {form.procedureSteps.map((p, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-cream-100 text-charcoal-600 font-bold text-[10px] flex items-center justify-center flex-shrink-0">
-                      {i + 1}
-                    </span>
-                    <input
-                      type="text"
-                      className="input-field text-xs py-2"
-                      value={p}
-                      onChange={(e) => handleUpdateListItem("procedureSteps", i, e.target.value)}
-                      placeholder="e.g. Swasti Vachan and Ganpati Pujan"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveListItem("procedureSteps", i)}
-                      className="text-charcoal-400 hover:text-red-500 p-1.5"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="mb-4 pb-2 border-b border-cream-100">
+            <h3 className="text-base font-semibold text-charcoal-800 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-saffron-600" />
+              6. Ritual Content
+            </h3>
+            <p className="text-xs text-charcoal-500 mt-1">
+              Manage repeatable ceremony highlights inline or use Bulk Add / Bulk Edit to paste or update all entries together.
+            </p>
+          </div>
+          <div className="space-y-4">
+            {RITUAL_CONTENT_FIELDS.map((field) => {
+              const conf = RITUAL_CONTENT_CONFIGS[field];
+              return (
+                <CompactListManager
+                  key={field}
+                  title={conf.title}
+                  items={form[field]}
+                  placeholder={conf.rowPlaceholder}
+                  isNumbered={conf.isNumbered}
+                  addLabel={conf.addLabel}
+                  onUpdateItem={(idx, val) => handleUpdateListItem(field, idx, val)}
+                  onRemoveItem={(idx) => handleRemoveListItem(field, idx)}
+                  onAddItem={() => handleAddListItem(field)}
+                  onOpenBulkModal={() => openContentBulkModal(field, "add")}
+                  onOpenBulkEditModal={() => openContentBulkModal(field, "edit")}
+                  defaultExpanded={form[field].length <= 4}
+                />
+              );
+            })}
           </div>
         </div>
 
@@ -1600,6 +1626,31 @@ export default function UpcomingPujaForm() {
           </button>
         </div>
       </form>
+
+      {contentBulkModal && (
+        <BulkStringListModal
+          isOpen={contentBulkModal.isOpen}
+          onClose={() => setContentBulkModal(null)}
+          title={
+            contentBulkModal.mode === "edit"
+              ? RITUAL_CONTENT_CONFIGS[contentBulkModal.field].bulkEditTitle
+              : RITUAL_CONTENT_CONFIGS[contentBulkModal.field].bulkAddTitle
+          }
+          itemLabel={RITUAL_CONTENT_CONFIGS[contentBulkModal.field].itemLabel}
+          placeholder={RITUAL_CONTENT_CONFIGS[contentBulkModal.field].bulkPlaceholder}
+          sampleItems={RITUAL_CONTENT_CONFIGS[contentBulkModal.field].sampleItems}
+          isNumbered={RITUAL_CONTENT_CONFIGS[contentBulkModal.field].isNumbered}
+          editorMode={contentBulkModal.mode}
+          initialItems={
+            contentBulkModal.mode === "edit" ? form[contentBulkModal.field] : undefined
+          }
+          existingItems={form[contentBulkModal.field]}
+          existingCount={
+            form[contentBulkModal.field].filter((s) => s.trim().length > 0).length
+          }
+          onApply={handleApplyBulkContent}
+        />
+      )}
     </div>
   );
 }

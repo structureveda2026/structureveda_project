@@ -300,26 +300,26 @@ const JapaBookingStatus = () => {
   // =========================================================================
   if (pageStatus === "LOADING" || (isVerifying && !booking)) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#fffaf0] px-4 py-16">
-        <div className="w-full max-w-[500px] rounded-[24px] border border-[#ead8b8] bg-[#fffdfa] p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
-          <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#d4872b] to-[#eab12c] text-white shadow-[0_8px_24px_rgba(212,135,43,0.35)]">
-            <RefreshCw size={36} className="animate-spin text-white" />
+      <div className="flex min-h-[70vh] items-center justify-center bg-veda-background px-4 py-16">
+        <div className="w-full max-w-[500px] rounded-[24px] border border-veda-border bg-veda-surface p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
+          <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-veda-primary text-veda-text shadow-[0_8px_24px_rgba(252,163,18,0.32)]">
+            <RefreshCw size={36} className="animate-spin text-veda-text" />
           </div>
 
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#d4872b]/30 bg-[#f8edd8] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
-            <Sparkles size={12} className="text-[#c77722]" />
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
+            <Sparkles size={12} className="text-veda-warning" />
             <span>AUTHORITATIVE VERIFICATION</span>
           </div>
 
-          <h2 className="mt-3 font-serif text-[24px] font-bold text-[#2b241d]">
+          <h2 className="mt-3 font-serif text-[24px] font-bold text-veda-text">
             Verifying Sacred Dakshina...
           </h2>
 
-          <p className="mt-2 text-[14px] leading-relaxed text-[#685c4f]">
+          <p className="mt-2 text-[14px] leading-relaxed text-veda-muted">
             Communicating with the payment gateway to retrieve authoritative confirmation for your Japa Anushthan.
           </p>
 
-          <div className="mt-6 rounded-xl border border-[#f0e2cd] bg-[#fbf5eb] p-3 text-[12px] text-[#706254]">
+          <div className="mt-6 rounded-xl border border-veda-border bg-veda-surface-tint p-3 text-[12px] text-veda-muted">
             <span>Please do not close or refresh this page.</span>
           </div>
         </div>
@@ -332,17 +332,17 @@ const JapaBookingStatus = () => {
   // =========================================================================
   if (pageStatus === "NOT_FOUND") {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#fffaf0] px-4 py-16">
-        <div className="w-full max-w-[520px] rounded-[24px] border border-[#ead8b8] bg-[#fffdfa] p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+      <div className="flex min-h-[70vh] items-center justify-center bg-veda-background px-4 py-16">
+        <div className="w-full max-w-[520px] rounded-[24px] border border-veda-border bg-veda-surface p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
             <AlertCircle size={36} />
           </div>
 
-          <h2 className="mt-4 font-serif text-[24px] font-bold text-[#2b241d]">
+          <h2 className="mt-4 font-serif text-[24px] font-bold text-veda-text">
             Ceremony Booking Not Found
           </h2>
 
-          <p className="mt-2 text-[14px] leading-relaxed text-[#685c4f]">
+          <p className="mt-2 text-[14px] leading-relaxed text-veda-muted">
             {candidateRef
               ? `No active Japa ceremony record could be located for reference ${candidateRef}.`
               : "No booking reference was provided in this session."}
@@ -351,7 +351,7 @@ const JapaBookingStatus = () => {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/yagya-puja/japa"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.25)] hover:brightness-105 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] hover:bg-veda-primary-hover transition"
             >
               <BookOpen size={15} />
               <span>Back to Japa Catalogue</span>
@@ -359,7 +359,7 @@ const JapaBookingStatus = () => {
 
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4e3f] hover:bg-[#faf4e8] transition"
+              className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-text hover:bg-veda-surface-tint transition"
             >
               <Home size={15} />
               <span>Return to Home</span>
@@ -375,22 +375,22 @@ const JapaBookingStatus = () => {
   // =========================================================================
   if (pageStatus === "ERROR") {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#fffaf0] px-4 py-16">
-        <div className="w-full max-w-[520px] rounded-[24px] border border-amber-200 bg-[#fffdfa] p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+      <div className="flex min-h-[70vh] items-center justify-center bg-veda-background px-4 py-16">
+        <div className="w-full max-w-[520px] rounded-[24px] border border-veda-border bg-veda-surface p-8 text-center shadow-[0_12px_36px_rgba(80,60,30,0.06)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
             <AlertTriangle size={36} />
           </div>
 
-          <h2 className="mt-4 font-serif text-[24px] font-bold text-[#2b241d]">
+          <h2 className="mt-4 font-serif text-[24px] font-bold text-veda-text">
             Payment Verification Notice
           </h2>
 
-          <p className="mt-2 text-[14px] leading-relaxed text-[#685c4f]">
+          <p className="mt-2 text-[14px] leading-relaxed text-veda-muted">
             {errorMessage || "We experienced a temporary delay communicating with the payment server."}
           </p>
 
           {candidateRef && (
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#ead8b8] bg-[#fbf5eb] px-4 py-2 font-mono text-[13px] font-bold text-[#b36c1e]">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-veda-border bg-veda-surface-tint px-4 py-2 font-mono text-[13px] font-bold text-veda-warning">
               <span>Ref: {candidateRef}</span>
             </div>
           )}
@@ -400,7 +400,7 @@ const JapaBookingStatus = () => {
               type="button"
               onClick={verifyAndFetchStatus}
               disabled={isVerifying}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.25)] hover:brightness-105 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] hover:bg-veda-primary-hover transition cursor-pointer"
             >
               <RefreshCw size={15} className={isVerifying ? "animate-spin" : ""} />
               <span>Retry Verification</span>
@@ -408,7 +408,7 @@ const JapaBookingStatus = () => {
 
             <Link
               to="/yagya-puja/japa"
-              className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4e3f] hover:bg-[#faf4e8] transition"
+              className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-text hover:bg-veda-surface-tint transition"
             >
               <BookOpen size={15} />
               <span>Back to Japa Catalogue</span>
@@ -424,9 +424,9 @@ const JapaBookingStatus = () => {
   // =========================================================================
   if (pageStatus === "FAILED") {
     return (
-      <div className="min-h-screen bg-[#fffaf0] pb-24 pt-6 sm:pb-32 sm:pt-10">
+      <div className="min-h-screen bg-veda-background pb-24 pt-6 sm:pb-32 sm:pt-10">
         <div className="mx-auto max-w-[760px] px-4 sm:px-6">
-          <div className="overflow-hidden rounded-[26px] border-2 border-red-200 bg-[#fffdfa] shadow-[0_12px_40px_rgba(180,40,30,0.08)]">
+          <div className="overflow-hidden rounded-[26px] border-2 border-veda-error/40 bg-veda-surface shadow-[0_12px_40px_rgba(180,40,30,0.08)]">
             {/* Header Banner */}
             <div className="relative bg-gradient-to-b from-[#3a1d1d] to-[#241111] px-6 py-10 text-center text-white sm:px-10">
               <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-red-600 to-rose-500 text-white shadow-[0_8px_24px_rgba(225,29,72,0.4)] ring-4 ring-white/20">
@@ -460,26 +460,26 @@ const JapaBookingStatus = () => {
 
             {/* Details & Actions */}
             <div className="p-6 sm:p-10 space-y-6">
-              <div className="rounded-2xl border border-[#ead8b8] bg-[#fffaf0] p-6 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#ebd7be] pb-3">
-                  <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+              <div className="rounded-2xl border border-veda-border bg-veda-background p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-veda-border pb-3">
+                  <span className="text-[12.5px] font-medium text-veda-muted">
                     Ceremony
                   </span>
-                  <span className="font-serif text-[16px] font-bold text-[#2b241d]">
+                  <span className="font-serif text-[16px] font-bold text-veda-text">
                     {booking?.serviceName || "Sacred Japa Anushthan"}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-b border-[#ebd7be] pb-3">
-                  <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+                <div className="flex items-center justify-between border-b border-veda-border pb-3">
+                  <span className="text-[12.5px] font-medium text-veda-muted">
                     Authoritative Dakshina
                   </span>
-                  <span className="font-serif text-[20px] font-bold text-[#b36c1e]">
+                  <span className="font-serif text-[20px] font-bold text-veda-warning">
                     ₹{Number(booking?.amount || 0).toLocaleString("en-IN")}
                   </span>
                 </div>
 
-                <p className="text-[12.5px] text-[#6d5f51]">
+                <p className="text-[12.5px] text-veda-muted">
                   You can retry secure payment without re-entering your Gotra, Nakshatra, or Sankalp parameters. The same booking reference will be safely preserved.
                 </p>
               </div>
@@ -488,7 +488,7 @@ const JapaBookingStatus = () => {
                 <button
                   type="button"
                   onClick={handleRetryPayment}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.3)] hover:brightness-105 transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] hover:bg-veda-primary-hover transition cursor-pointer"
                 >
                   <RefreshCw size={15} />
                   <span>Retry Secure Payment</span>
@@ -496,7 +496,7 @@ const JapaBookingStatus = () => {
 
                 <Link
                   to="/yagya-puja/japa"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-6 py-3 text-[13px] font-semibold text-[#5c4e3f] hover:bg-[#faf4e8] transition"
+                  className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-semibold text-veda-text hover:bg-veda-surface-tint transition"
                 >
                   <BookOpen size={15} />
                   <span>Back to Japa Catalogue</span>
@@ -514,34 +514,34 @@ const JapaBookingStatus = () => {
   // =========================================================================
   if (pageStatus === "PENDING") {
     return (
-      <div className="min-h-screen bg-[#fffaf0] pb-24 pt-6 sm:pb-32 sm:pt-10">
+      <div className="min-h-screen bg-veda-background pb-24 pt-6 sm:pb-32 sm:pt-10">
         <div className="mx-auto max-w-[760px] px-4 sm:px-6">
-          <div className="overflow-hidden rounded-[26px] border-2 border-amber-300 bg-[#fffdfa] shadow-[0_12px_40px_rgba(212,135,43,0.1)]">
+          <div className="overflow-hidden rounded-[26px] border-2 border-veda-primary bg-veda-surface shadow-[0_12px_40px_rgba(212,135,43,0.1)]">
             {/* Header Banner */}
             <div className="relative bg-gradient-to-b from-[#2e2316] to-[#1c150c] px-6 py-10 text-center text-white sm:px-10">
-              <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-[#1c1308] shadow-[0_8px_24px_rgba(245,158,11,0.45)] ring-4 ring-white/20">
+              <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-veda-text shadow-[0_8px_24px_rgba(245,158,11,0.45)] ring-4 ring-white/20">
                 <Clock size={44} className="stroke-[2.2]" />
               </div>
 
-              <div className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/20 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200">
+              <div className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-veda-primary/15 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-veda-secondary">
                 <span>PAYMENT PENDING CONFIRMATION</span>
               </div>
 
-              <h1 className="relative mt-3 font-serif text-[28px] font-bold text-white sm:text-[34px]">
+              <h1 className="relative mt-3 font-serif text-[28px] font-bold text-veda-surface sm:text-[34px]">
                 Awaiting Payment Confirmation
               </h1>
 
-              <p className="relative mx-auto mt-2 max-w-[520px] text-[14px] leading-relaxed text-amber-100/90">
+              <p className="relative mx-auto mt-2 max-w-[520px] text-[14px] leading-relaxed text-white/90">
                 Your Japa reservation is reserved. If you have already authorized payment via UPI or net banking, the gateway may take a moment to synchronize.
               </p>
 
               {/* Reference */}
               {candidateRef && (
-                <div className="relative mt-6 inline-flex items-center gap-2 rounded-2xl border border-amber-300/30 bg-white/10 px-5 py-2.5 backdrop-blur-xs">
-                  <span className="text-[12px] font-medium text-amber-200">
+                <div className="relative mt-6 inline-flex items-center gap-2 rounded-2xl border border-veda-border/30 bg-white/10 px-5 py-2.5 backdrop-blur-xs">
+                  <span className="text-[12px] font-medium text-white/80">
                     Booking Reference:
                   </span>
-                  <span className="font-mono text-[15px] font-bold tracking-wider text-amber-100">
+                  <span className="font-mono text-[15px] font-bold tracking-wider text-veda-secondary">
                     {candidateRef}
                   </span>
                   <button
@@ -557,30 +557,30 @@ const JapaBookingStatus = () => {
 
             {/* Details & Actions */}
             <div className="p-6 sm:p-10 space-y-6">
-              <div className="rounded-2xl border border-[#ead8b8] bg-[#fffaf0] p-6 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#ebd7be] pb-3">
-                  <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+              <div className="rounded-2xl border border-veda-border bg-veda-background p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-veda-border pb-3">
+                  <span className="text-[12.5px] font-medium text-veda-muted">
                     Ceremony
                   </span>
-                  <span className="font-serif text-[16px] font-bold text-[#2b241d]">
+                  <span className="font-serif text-[16px] font-bold text-veda-text">
                     {booking?.serviceName || "Sacred Japa Anushthan"}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-b border-[#ebd7be] pb-3">
-                  <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+                <div className="flex items-center justify-between border-b border-veda-border pb-3">
+                  <span className="text-[12.5px] font-medium text-veda-muted">
                     Commencement Date
                   </span>
-                  <span className="font-semibold text-[#2b241d]">
+                  <span className="font-semibold text-veda-text">
                     {formatDate(booking?.commencementDate || booking?.bookingDate)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+                  <span className="text-[12.5px] font-medium text-veda-muted">
                     Authoritative Dakshina
                   </span>
-                  <span className="font-serif text-[20px] font-bold text-[#b36c1e]">
+                  <span className="font-serif text-[20px] font-bold text-veda-warning">
                     ₹{Number(booking?.amount || 0).toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -591,7 +591,7 @@ const JapaBookingStatus = () => {
                   type="button"
                   onClick={verifyAndFetchStatus}
                   disabled={isVerifying}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-6 py-2.5 text-[13px] font-semibold text-[#5c4e3f] shadow-2xs hover:bg-[#faf4e8] transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-6 py-2.5 text-[13px] font-semibold text-veda-text shadow-2xs hover:bg-veda-surface-tint transition cursor-pointer"
                 >
                   <RefreshCw size={15} className={isVerifying ? "animate-spin" : ""} />
                   <span>Refresh Status</span>
@@ -600,7 +600,7 @@ const JapaBookingStatus = () => {
                 <button
                   type="button"
                   onClick={handleRetryPayment}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-7 py-2.5 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.3)] hover:brightness-105 transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-2.5 text-[13.5px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] hover:bg-veda-primary-hover transition cursor-pointer"
                 >
                   <CreditCard size={15} />
                   <span>Complete / Retry Payment</span>
@@ -608,7 +608,7 @@ const JapaBookingStatus = () => {
 
                 <Link
                   to="/yagya-puja/japa"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4e3f] hover:bg-[#faf4e8] transition"
+                  className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-text hover:bg-veda-surface-tint transition"
                 >
                   <BookOpen size={15} />
                   <span>Back to Japa Catalogue</span>
@@ -625,39 +625,39 @@ const JapaBookingStatus = () => {
   // STATE 6: PAYMENT SUCCESSFUL / CONFIRMED
   // =========================================================================
   return (
-    <div className="min-h-screen bg-[#fffaf0] pb-24 pt-6 sm:pb-32 sm:pt-10">
+    <div className="min-h-screen bg-veda-background pb-24 pt-6 sm:pb-32 sm:pt-10">
       <div className="mx-auto max-w-[820px] px-4 sm:px-6">
         {/* Printable Card Container */}
-        <div className="overflow-hidden rounded-[26px] border-2 border-[#e6cca6] bg-[#fffdfa] shadow-[0_12px_40px_rgba(80,60,30,0.08)]">
+        <div className="overflow-hidden rounded-[26px] border-2 border-veda-border bg-veda-surface shadow-[0_12px_40px_rgba(80,60,30,0.08)]">
           {/* Header Banner */}
           <div className="relative bg-gradient-to-b from-[#2b241d] to-[#1c1611] px-6 py-10 text-center text-white sm:px-10">
             {/* Auspicious background glow */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#eab12c]/20 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-veda-primary/20 via-transparent to-transparent pointer-events-none" />
 
             {/* Success Icon */}
-            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#2e7d32] to-[#4caf50] text-white shadow-[0_8px_24px_rgba(46,125,50,0.45)] ring-4 ring-[#fffdfa]/20">
+            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#2e7d32] to-[#4caf50] text-white shadow-[0_8px_24px_rgba(46,125,50,0.45)] ring-4 ring-white/20">
               <CheckCircle2 size={44} className="stroke-[2.2]" />
             </div>
 
-            <div className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-[#eab12c]/40 bg-[#eab12c]/15 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[#f7d686]">
-              <Sparkles size={12} className="text-[#f7d686]" />
+            <div className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-veda-primary/15 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-veda-secondary">
+              <Sparkles size={12} className="text-veda-secondary" />
               <span>SACRED JAPA ANUSHTHAN CONFIRMED</span>
             </div>
 
-            <h1 className="relative mt-3 font-serif text-[30px] font-bold text-[#fffdfa] sm:text-[38px]">
+            <h1 className="relative mt-3 font-serif text-[30px] font-bold text-veda-surface sm:text-[38px]">
               Booking Confirmed
             </h1>
 
-            <p className="relative mx-auto mt-2 max-w-[520px] text-[14px] leading-relaxed text-[#ead8b8]">
+            <p className="relative mx-auto mt-2 max-w-[520px] text-[14px] leading-relaxed text-white/90">
               Your auspicious Sankalp and sacred Japa Anushthan parameters have been sanctified in the Vedic registry. May divine grace and peace be bestowed upon your household.
             </p>
 
             {/* Reference Badge */}
-            <div className="relative mt-6 inline-flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-[#ead8b8]/30 bg-white/10 px-5 py-2.5 backdrop-blur-xs">
-              <span className="text-[12px] font-medium text-[#d9c5ab]">
+            <div className="relative mt-6 inline-flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-veda-border/30 bg-white/10 px-5 py-2.5 backdrop-blur-xs">
+              <span className="text-[12px] font-medium text-white/80">
                 Booking Reference:
               </span>
-              <span className="font-mono text-[15px] font-bold tracking-wider text-[#ffd375]">
+              <span className="font-mono text-[15px] font-bold tracking-wider text-veda-secondary">
                 {booking?.bookingReference || candidateRef}
               </span>
               <button
@@ -684,62 +684,62 @@ const JapaBookingStatus = () => {
           {/* Details Body */}
           <div className="p-6 sm:p-10 space-y-8">
             {/* Status Pills */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e2cd] pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-veda-border pb-6">
               <div>
-                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-[#8a7c6b]">
+                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-veda-muted">
                   Payment Status
                 </span>
-                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-[12.5px] font-bold text-emerald-800">
-                  <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-veda-success/30 bg-veda-success/10 px-3.5 py-1 text-[12.5px] font-bold text-veda-success">
+                  <span className="h-2 w-2 rounded-full bg-veda-success animate-pulse" />
                   <span>{booking?.paymentStatus || "Paid"}</span>
                 </div>
               </div>
 
               <div>
-                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-[#8a7c6b]">
+                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-veda-muted">
                   Booking Status
                 </span>
-                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-[12.5px] font-bold text-amber-800">
-                  <ShieldCheck size={14} className="text-amber-700" />
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[12.5px] font-bold text-veda-warning">
+                  <ShieldCheck size={14} className="text-veda-warning" />
                   <span>{booking?.bookingStatus || "Confirmed"}</span>
                 </div>
               </div>
 
               <div>
-                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-[#8a7c6b]">
+                <span className="block text-[11.5px] font-semibold uppercase tracking-wider text-veda-muted">
                   Dakshina Confirmed
                 </span>
-                <span className="mt-1 block font-serif text-[22px] font-bold text-[#b36c1e]">
+                <span className="mt-1 block font-serif text-[22px] font-bold text-veda-warning">
                   ₹{Number(booking?.amount || 0).toLocaleString("en-IN")}
                 </span>
               </div>
             </div>
 
             {/* Sacred Summary Grid */}
-            <div className="rounded-2xl border border-[#ead8b8] bg-[#fffaf0] p-6 space-y-5">
-              <h2 className="font-serif text-[17px] font-bold text-[#2b241d] border-b border-[#ebd7be] pb-3 flex items-center gap-2">
-                <Sparkles size={16} className="text-[#b36c1e]" />
+            <div className="rounded-2xl border border-veda-border bg-veda-background p-6 space-y-5">
+              <h2 className="font-serif text-[17px] font-bold text-veda-text border-b border-veda-border pb-3 flex items-center gap-2">
+                <Sparkles size={16} className="text-veda-warning" />
                 <span>Sanctified Japa Anushthan Details</span>
               </h2>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 text-[13.5px]">
                 {/* Service Name */}
                 <div className="sm:col-span-2">
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b]">
+                  <span className="block text-[11.5px] font-medium text-veda-muted">
                     Sacred Japa Anushthan
                   </span>
-                  <p className="mt-0.5 font-serif text-[18px] font-bold text-[#2b241d]">
+                  <p className="mt-0.5 font-serif text-[18px] font-bold text-veda-text">
                     {booking?.serviceName || "Maha Mrityunjaya Japa"}
                   </p>
                 </div>
 
                 {/* Mantra */}
                 {booking?.mantra && (
-                  <div className="sm:col-span-2 rounded-xl border border-[#ebdcc4] bg-[#faf3e8] p-3 text-center">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#b36c1e]">
+                  <div className="sm:col-span-2 rounded-xl border border-veda-border bg-veda-surface-tint p-3 text-center">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-veda-warning">
                       Sacred Vedic Mantra
                     </span>
-                    <p className="mt-1 font-serif text-[15.5px] font-bold text-[#2b241d]">
+                    <p className="mt-1 font-serif text-[15.5px] font-bold text-veda-text">
                       {booking.mantra}
                     </p>
                   </div>
@@ -747,22 +747,22 @@ const JapaBookingStatus = () => {
 
                 {/* Primary Yajman */}
                 <div>
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                    <User size={12} className="text-[#b36c1e]" />
+                  <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                    <User size={12} className="text-veda-warning" />
                     <span>Primary Yajman (Devotee)</span>
                   </span>
-                  <p className="mt-0.5 font-semibold text-[#2b241d]">
+                  <p className="mt-0.5 font-semibold text-veda-text">
                     {booking?.customerName || "Devotee"}
                   </p>
                 </div>
 
                 {/* Officiating Team */}
                 <div>
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                    <Users size={12} className="text-[#b36c1e]" />
+                  <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                    <Users size={12} className="text-veda-warning" />
                     <span>Officiating Team</span>
                   </span>
-                  <p className="mt-0.5 font-semibold text-[#2b241d]">
+                  <p className="mt-0.5 font-semibold text-veda-text">
                     {booking?.panditCount || 1} Learned Vedic Scholar{Number(booking?.panditCount) > 1 ? "s" : ""}
                   </p>
                 </div>
@@ -770,11 +770,11 @@ const JapaBookingStatus = () => {
                 {/* Recitation Count */}
                 {booking?.japaCount > 0 && (
                   <div>
-                    <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                      <Sparkles size={12} className="text-[#b36c1e]" />
+                    <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                      <Sparkles size={12} className="text-veda-warning" />
                       <span>Total Recitations</span>
                     </span>
-                    <p className="mt-0.5 font-semibold text-[#2b241d]">
+                    <p className="mt-0.5 font-semibold text-veda-text">
                       {Number(booking.japaCount).toLocaleString("en-IN")} Jaap
                     </p>
                   </div>
@@ -783,11 +783,11 @@ const JapaBookingStatus = () => {
                 {/* Daily Capacity */}
                 {booking?.totalDailyCapacity > 0 && (
                   <div>
-                    <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                      <Sparkles size={12} className="text-[#b36c1e]" />
+                    <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                      <Sparkles size={12} className="text-veda-warning" />
                       <span>Daily Chanting Capacity</span>
                     </span>
-                    <p className="mt-0.5 font-semibold text-[#2b241d]">
+                    <p className="mt-0.5 font-semibold text-veda-text">
                       {Number(booking.totalDailyCapacity).toLocaleString("en-IN")} Jaap / Day
                     </p>
                   </div>
@@ -795,22 +795,22 @@ const JapaBookingStatus = () => {
 
                 {/* Required Days */}
                 <div>
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                    <Calendar size={12} className="text-[#b36c1e]" />
+                  <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                    <Calendar size={12} className="text-veda-warning" />
                     <span>Required Anushthan Days</span>
                   </span>
-                  <p className="mt-0.5 font-semibold text-[#2b241d]">
+                  <p className="mt-0.5 font-semibold text-veda-text">
                     {booking?.requiredDays || 1} Day{Number(booking?.requiredDays) > 1 ? "s" : ""}
                   </p>
                 </div>
 
                 {/* Commencement Date */}
                 <div>
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                    <Calendar size={12} className="text-[#b36c1e]" />
+                  <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                    <Calendar size={12} className="text-veda-warning" />
                     <span>Commencement Date</span>
                   </span>
-                  <p className="mt-0.5 font-semibold text-[#2b241d]">
+                  <p className="mt-0.5 font-semibold text-veda-text">
                     {formatDate(booking?.commencementDate || booking?.bookingDate)}
                   </p>
                 </div>
@@ -818,11 +818,11 @@ const JapaBookingStatus = () => {
                 {/* Completion Date */}
                 {booking?.completionDate && (
                   <div>
-                    <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                      <Calendar size={12} className="text-[#2e7d32]" />
+                    <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                      <Calendar size={12} className="text-veda-success" />
                       <span>Purnahuti / Completion Date</span>
                     </span>
-                    <p className="mt-0.5 font-semibold text-[#2b241d]">
+                    <p className="mt-0.5 font-semibold text-veda-text">
                       {formatDate(booking.completionDate)}
                     </p>
                   </div>
@@ -830,22 +830,22 @@ const JapaBookingStatus = () => {
 
                 {/* Arrangement / Venue */}
                 <div className="sm:col-span-2">
-                  <span className="block text-[11.5px] font-medium text-[#8a7c6b] flex items-center gap-1">
-                    <MapPin size={12} className="text-[#b36c1e]" />
+                  <span className="block text-[11.5px] font-medium text-veda-muted flex items-center gap-1">
+                    <MapPin size={12} className="text-veda-warning" />
                     <span>Arrangement & Venue</span>
                   </span>
-                  <p className="mt-0.5 font-semibold text-[#2b241d]">
+                  <p className="mt-0.5 font-semibold text-veda-text">
                     {getArrangementLabel(booking?.arrangementMode)}
                   </p>
                 </div>
 
                 {/* Dakshina Amount */}
-                <div className="sm:col-span-2 border-t border-[#ebd7be] pt-3 flex items-baseline justify-between">
-                  <span className="text-[12px] font-semibold text-[#8a7c6b] flex items-center gap-1.5">
-                    <CreditCard size={13} className="text-[#2e7d32]" />
+                <div className="sm:col-span-2 border-t border-veda-border pt-3 flex items-baseline justify-between">
+                  <span className="text-[12px] font-semibold text-veda-muted flex items-center gap-1.5">
+                    <CreditCard size={13} className="text-veda-success" />
                     <span>Total Dakshina (Authoritative Confirmed):</span>
                   </span>
-                  <span className="font-serif text-[20px] font-bold text-[#b36c1e]">
+                  <span className="font-serif text-[20px] font-bold text-veda-warning">
                     ₹{Number(booking?.amount || 0).toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -853,9 +853,9 @@ const JapaBookingStatus = () => {
             </div>
 
             {/* Next Steps Card */}
-            <div className="rounded-2xl border border-[#f0e2cd] bg-[#fdf8f0] p-5 text-[12.5px] text-[#6d5f51] space-y-2">
-              <div className="flex items-center gap-2 font-serif text-[14.5px] font-bold text-[#2b241d]">
-                <ShieldCheck size={16} className="text-[#2e7d32]" />
+            <div className="rounded-2xl border border-veda-border bg-veda-surface-tint p-5 text-[12.5px] text-veda-muted space-y-2">
+              <div className="flex items-center gap-2 font-serif text-[14.5px] font-bold text-veda-text">
+                <ShieldCheck size={16} className="text-veda-success" />
                 <span>Next Steps for Your Sacred Japa Anushthan</span>
               </div>
               <p>
@@ -875,7 +875,7 @@ const JapaBookingStatus = () => {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4e3f] shadow-2xs hover:bg-[#faf4e8] transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-text shadow-2xs hover:bg-veda-surface-tint transition cursor-pointer"
                 >
                   <Printer size={15} />
                   <span>Print Receipt</span>
@@ -883,7 +883,7 @@ const JapaBookingStatus = () => {
 
                 <Link
                   to="/yagya-puja/japa"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-7 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_16px_rgba(234,177,44,0.25)] hover:brightness-105 transition"
+                  className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-2.5 text-[13px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] hover:bg-veda-primary-hover transition"
                 >
                   <BookOpen size={15} />
                   <span>Back to Japa Catalogue</span>
@@ -891,7 +891,7 @@ const JapaBookingStatus = () => {
 
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ead8b8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4e3f] shadow-2xs hover:bg-[#faf4e8] transition"
+                  className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-text shadow-2xs hover:bg-veda-surface-tint transition"
                 >
                   <Home size={15} />
                   <span>Return to Home</span>
@@ -901,7 +901,7 @@ const JapaBookingStatus = () => {
               <div className="text-center pt-2">
                 <Link
                   to={`/yagya-puja/japa/${slug || booking?.serviceSlug || ""}`}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#b36c1e] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
                 >
                   <span>Book Another Ceremony</span>
                   <ArrowRight size={13} />

@@ -34,6 +34,7 @@ export interface AdminPujaServiceListingItem {
   isFeatured: boolean;
   isActive: boolean;
   bannerImage: string | null;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -42,6 +43,7 @@ export interface AdminPujaServiceListingResponse {
   success: boolean;
   count: number;
   total: number;
+  trashCount?: number;
   page: number;
   limit: number;
   totalPages: number;
@@ -106,6 +108,7 @@ export interface PujaServiceFilters {
   isActive?: string | boolean;
   isFeatured?: string | boolean;
   mode?: PujaAvailableMode | "";
+  trash?: boolean;
   sortBy?:
     | "name-asc"
     | "name-desc"
@@ -171,6 +174,9 @@ const getPujaServices = async (
   if (filters.mode && filters.mode.trim()) {
     query.append("mode", filters.mode.trim());
   }
+  if (filters.trash === true) {
+    query.append("trash", "true");
+  }
   if (filters.sortBy && filters.sortBy.trim()) {
     query.append("sortBy", filters.sortBy.trim());
   }
@@ -216,13 +222,41 @@ const updatePujaService = async (
 };
 
 /**
- * Soft delete (deactivate) a Puja service.
+ * Soft delete a Puja service (move to Trash preserving isActive).
  */
 const deletePujaService = async (
   id: string,
-): Promise<{ success: boolean; message: string; data: { id: string; isActive: boolean } }> => {
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+}> => {
   const response = await api.delete(`/admin/puja-services/${id}`);
-  return response as { success: boolean; message: string; data: { id: string; isActive: boolean } };
+  return response as {
+    success: boolean;
+    message: string;
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+};
+
+/**
+ * Restore a soft-deleted Puja service from Trash.
+ */
+const restorePujaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; data: AdminPujaServiceListingItem }> => {
+  const response = await api.post(`/admin/puja-services/${id}/restore`, {});
+  return response as { success: boolean; message: string; data: AdminPujaServiceListingItem };
+};
+
+/**
+ * Permanently delete a Puja service from Trash (blocked if bookings or Special Puja dependencies exist).
+ */
+const permanentDeletePujaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = await api.delete(`/admin/puja-services/${id}/permanent`);
+  return response as { success: boolean; message: string; dependencies?: Record<string, unknown> };
 };
 
 /**
@@ -249,6 +283,8 @@ export default {
   createPujaService,
   updatePujaService,
   deletePujaService,
+  restorePujaService,
+  permanentDeletePujaService,
   getPurposes,
   getCategories,
 };

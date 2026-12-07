@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   ListPlus,
+  Pencil,
   Plus,
   Trash2,
   ChevronDown,
@@ -12,10 +13,12 @@ export interface CompactListManagerProps {
   items: string[];
   placeholder?: string;
   isNumbered?: boolean;
+  addLabel?: string;
   onUpdateItem: (idx: number, value: string) => void;
   onRemoveItem: (idx: number) => void;
   onAddItem: () => void;
   onOpenBulkModal: () => void;
+  onOpenBulkEditModal?: () => void;
   defaultExpanded?: boolean;
 }
 
@@ -24,10 +27,12 @@ export default function CompactListManager({
   items,
   placeholder = "Enter item details...",
   isNumbered = false,
+  addLabel = "Add",
   onUpdateItem,
   onRemoveItem,
   onAddItem,
   onOpenBulkModal,
+  onOpenBulkEditModal,
   defaultExpanded = true,
 }: CompactListManagerProps) {
   // If list has more than 4 items, administrators can collapse it to save space
@@ -46,17 +51,28 @@ export default function CompactListManager({
   return (
     <div className="rounded-xl border border-cream-200 bg-cream-50/40 p-3 transition-all">
       {/* Header Bar */}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <label className="text-xs font-bold text-charcoal-800 uppercase tracking-wider mb-0">
             {title}
           </label>
-          <span className="text-[11px] font-semibold text-charcoal-500 bg-white px-2 py-0.5 rounded-full border border-cream-200">
-            {items.length} {items.length === 1 ? "item" : "items"}
+          <span className="text-[11px] font-semibold text-charcoal-500 bg-white px-2 py-0.5 rounded-full border border-cream-200 shrink-0">
+            {items.length} {items.length === 1 ? "entry" : "entries"}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onOpenBulkEditModal && (
+            <button
+              type="button"
+              onClick={onOpenBulkEditModal}
+              className="text-xs font-semibold text-charcoal-700 hover:text-saffron-700 bg-white hover:bg-cream-100 px-2.5 py-1 rounded-lg border border-cream-200 transition flex items-center gap-1 shadow-2xs"
+              title="Edit all entries in one modal"
+            >
+              <Pencil className="w-3 h-3" />
+              <span>Bulk Edit</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenBulkModal}
@@ -73,7 +89,7 @@ export default function CompactListManager({
             title="Add a single row"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add</span>
+            <span>{addLabel}</span>
           </button>
 
           {items.length > 2 && (

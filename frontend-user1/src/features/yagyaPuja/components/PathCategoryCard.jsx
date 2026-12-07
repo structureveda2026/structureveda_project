@@ -50,10 +50,10 @@ const PathCategoryCard = ({ category }) => {
   return (
     <Link
       to={`/yagya-puja/path/category/${category.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#c77722] hover:bg-[#fffcf7] hover:shadow-[0_12px_24px_rgba(199,119,34,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]"
+      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:bg-veda-surface-tint hover:shadow-[0_12px_24px_rgba(252,163,18,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
     >
       {/* 1. Category Image */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f4ecd8]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-veda-surface-tint">
         <img
           src={imageSrc}
           alt={category.name}
@@ -62,7 +62,7 @@ const PathCategoryCard = ({ category }) => {
           onError={() => setImageError(true)}
         />
         {serviceCount !== null && (
-          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#2b241d]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#f7ecd5] backdrop-blur-xs">
+          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#241a12]/85 px-2.5 py-0.5 text-[11px] font-semibold text-veda-surface backdrop-blur-xs">
             {serviceCount} {serviceCount === 1 ? "Recitation" : "Recitations"}
           </span>
         )}
@@ -71,19 +71,19 @@ const PathCategoryCard = ({ category }) => {
       {/* 2. Card Content: Category Name + Description + Subtle Divider + Centered CTA */}
       <div className="flex flex-1 flex-col items-center justify-between p-5 text-center sm:p-6">
         <div>
-          <h3 className="font-serif text-[18px] font-bold text-[#2b241d] transition-colors group-hover:text-[#c77722] sm:text-[19px]">
+          <h3 className="font-serif text-[18px] font-bold text-veda-text transition-colors group-hover:text-veda-primary-hover sm:text-[19px]">
             {category.name}
           </h3>
           {category.description && (
-            <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[#685c4f]">
+            <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-veda-muted">
               {category.description}
             </p>
           )}
         </div>
 
         {/* 3. Subtle Divider & Centered CTA */}
-        <div className="mt-4 flex w-full justify-center border-t border-[#f2e6d5] pt-3.5">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#b36c1e] transition-colors group-hover:text-[#c77722]">
+        <div className="mt-4 flex w-full justify-center border-t border-veda-border pt-3.5">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-veda-warning transition-colors group-hover:text-veda-primary-hover">
             <span>Explore Path</span>
             <ArrowRight
               size={14}

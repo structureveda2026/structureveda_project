@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { logoutUser } from "../../features/auth/authSlice";
+import { selectWishlistCount } from "../../features/wishlist/wishlistSlice";
 import { useToast } from "../ui/toastContext";
 import vedaLogo from "../../assets/images/brand/veda-logo.png";
 
@@ -38,8 +39,10 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const wishlistCount = useSelector(selectWishlistCount);
   const displayName =
     user?.fullName || user?.name || user?.email || "Account";
+  const currentReturnPath = `${location.pathname}${location.search}${location.hash}`;
 
   const isYagyaPujaActive = location.pathname.startsWith("/yagya-puja");
 
@@ -163,9 +166,14 @@ const Navbar = () => {
             <Link
               to="/wishlist"
               aria-label="Favorites"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18] hover:bg-[#faf4e6] hover:shadow-xs shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer"
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18] hover:bg-[#faf4e6] hover:shadow-xs shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer"
             >
               <Heart size={16} strokeWidth={2.2} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FCA312] px-1 text-[10px] font-bold leading-none text-[#2B241D] shadow-xs ring-2 ring-[#fffcf7]">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
             </Link>
 
             {/* Account Dropdown or Login */}
@@ -242,6 +250,7 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/login"
+                state={{ from: currentReturnPath }}
                 className="flex h-10 items-center whitespace-nowrap rounded-full border border-[#ebdcc2] bg-white px-4 text-[12.5px] font-semibold text-[#2c2217] transition-all hover:border-[#b36a18] hover:bg-[#faf4e6] hover:text-[#b36a18] shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer"
               >
                 Login / Sign Up
@@ -270,9 +279,14 @@ const Navbar = () => {
             <Link
               to="/wishlist"
               aria-label="Favorites"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18]"
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18]"
             >
               <Heart size={16} strokeWidth={2.2} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FCA312] px-1 text-[9.5px] font-bold leading-none text-[#2B241D] ring-2 ring-[#fffcf7]">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
             </Link>
 
             {/* Book Consultation button visible on tablet (md - lg) */}
@@ -595,6 +609,7 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/login"
+                state={{ from: currentReturnPath }}
                 onClick={() => setIsMenuOpen(false)}
                 className="mt-4 block rounded-full bg-veda-gold-gradient px-5 py-3 text-center text-[14px] font-bold text-[#1a1106] shadow-md border border-[#ffea9f]/60"
               >

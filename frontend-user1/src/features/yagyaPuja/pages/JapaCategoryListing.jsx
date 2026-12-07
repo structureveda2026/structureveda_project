@@ -115,7 +115,7 @@ const JapaCategoryListing = () => {
     const parts = name.split(/(Japa)/i);
     return parts.map((part, i) =>
       part.toLowerCase() === "japa" ? (
-        <span key={i} className="text-[#f5ce6f]">{part}</span>
+        <span key={i} className="text-veda-secondary">{part}</span>
       ) : (
         part
       )
@@ -340,19 +340,19 @@ const JapaCategoryListing = () => {
   // 1. NOT FOUND / INACTIVE CATEGORY STATE
   if (!categoryLoading && categoryNotFound) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#fffaf0] px-4 py-20 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fdf3e7] text-[#c77722] shadow-xs">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-veda-background px-4 py-20 text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning shadow-xs">
           <FolderX size={36} />
         </div>
-        <h1 className="mt-6 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[34px]">
+        <h1 className="mt-6 font-serif text-[28px] font-bold text-veda-text sm:text-[34px]">
           Japa Category Not Found
         </h1>
-        <p className="mx-auto mt-3 max-w-[500px] text-[15px] leading-relaxed text-[#65584a]">
+        <p className="mx-auto mt-3 max-w-[500px] text-[15px] leading-relaxed text-veda-muted">
           The Japa category you&apos;re looking for is unavailable or no longer active.
         </p>
         <Link
           to="/yagya-puja/japa"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover"
         >
           <span>Back to All Japas</span>
           <ArrowRight size={15} />
@@ -364,14 +364,14 @@ const JapaCategoryListing = () => {
   // 2. CATEGORY FETCH ERROR STATE
   if (!categoryLoading && categoryError) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#fffaf0] px-4 py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fce8dc] text-[#c74422] shadow-xs">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-veda-background px-4 py-20 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-error/10 text-veda-error shadow-xs">
           <RefreshCw size={28} />
         </div>
-        <h1 className="mt-5 font-serif text-[26px] font-bold text-[#2b241d] sm:text-[32px]">
+        <h1 className="mt-5 font-serif text-[26px] font-bold text-veda-text sm:text-[32px]">
           Unable to Load Category
         </h1>
-        <p className="mx-auto mt-2.5 max-w-[460px] text-[14.5px] leading-relaxed text-[#75695c]">
+        <p className="mx-auto mt-2.5 max-w-[460px] text-[14.5px] leading-relaxed text-veda-muted">
           {categoryError} Please check your connection and try again.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
@@ -381,14 +381,14 @@ const JapaCategoryListing = () => {
               setCategoryLoading(true);
               setReloadTrigger((prev) => prev + 1);
             }}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover"
           >
             <RefreshCw size={14} />
             <span>Retry</span>
           </button>
           <Link
             to="/yagya-puja/japa"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#5c4e3f] transition hover:border-[#c77722] hover:text-[#c77722]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:border-veda-primary hover:bg-veda-surface-tint"
           >
             <span>Back to All Japas</span>
           </Link>
@@ -398,9 +398,9 @@ const JapaCategoryListing = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffaf0]">
+    <div className="min-h-screen bg-veda-background">
       {/* ── 1. IMMERSIVE EDITORIAL CATEGORY HERO ── */}
-      <header className="group relative w-full overflow-hidden border-y border-[#ebdcc4] bg-[#140c06]">
+      <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
         {/* Full-Bleed Background Imagery */}
         <div className="absolute inset-0 z-0">
           <img
@@ -433,7 +433,7 @@ const JapaCategoryListing = () => {
           {/* Warm Ambient Radial Glow Behind Content */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-[440px] w-[440px] rounded-full bg-[#eab12c]/12 blur-[130px]"
+            className="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-[440px] w-[440px] rounded-full bg-veda-primary/14 blur-[130px]"
           />
         </div>
 
@@ -442,21 +442,21 @@ const JapaCategoryListing = () => {
           {/* Top: Breadcrumb Navigation Layered Inside Hero */}
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#e8ded1]/90 drop-shadow-xs"
+            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/85 drop-shadow-xs"
           >
             <Link to="/" className="transition-colors hover:text-white">
               Home
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
+            <BreadcrumbChevron size={12} className="text-white/60" />
             <Link to="/yagya-puja" className="transition-colors hover:text-white">
               Yagya &amp; Puja
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
+            <BreadcrumbChevron size={12} className="text-white/60" />
             <Link to="/yagya-puja/japa" className="transition-colors hover:text-white">
               Mantra Japa
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <span className="font-semibold text-[#f5ce6f]">
+            <BreadcrumbChevron size={12} className="text-white/60" />
+            <span className="font-semibold text-veda-secondary">
               {categoryLoading ? "..." : category?.name}
             </span>
           </nav>
@@ -464,13 +464,13 @@ const JapaCategoryListing = () => {
           {/* Middle: Left-Aligned Editorial Category Content */}
           <div className="my-auto max-w-[720px] pt-8 pb-6 text-left xl:max-w-[760px]">
             {/* Eyebrow Badge */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#eab12c]/35 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f] shadow-xs backdrop-blur-md">
-              <Sparkles size={12} className="text-[#eab12c]" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
+              <Sparkles size={12} className="text-veda-primary" />
               <span>VEDIC JAPA CATEGORY</span>
             </div>
 
             {/* Category Title Heading */}
-            <h1 className="font-serif text-[36px] font-bold tracking-tight text-[#fffdfa] sm:text-[48px] lg:text-[56px] xl:text-[62px] leading-[1.12]">
+            <h1 className="font-serif text-[36px] font-bold tracking-tight text-veda-surface sm:text-[48px] lg:text-[56px] xl:text-[62px] leading-[1.12]">
               {categoryLoading ? (
                 <span className="inline-block h-12 w-64 rounded bg-white/20 animate-pulse" />
               ) : (
@@ -479,7 +479,7 @@ const JapaCategoryListing = () => {
             </h1>
 
             {/* Dynamic Category Description */}
-            <p className="mt-4 max-w-[650px] text-[15.5px] leading-relaxed text-[#ede1d1] sm:text-[17px] sm:leading-relaxed">
+            <p className="mt-4 max-w-[650px] text-[15.5px] leading-relaxed text-white/90 sm:text-[17px] sm:leading-relaxed">
               {categoryLoading ? (
                 <span className="inline-block h-5 w-full max-w-xl rounded bg-white/15 animate-pulse" />
               ) : (
@@ -488,17 +488,17 @@ const JapaCategoryListing = () => {
             </p>
 
             {/* Sacred Context & Authenticity Indicators */}
-            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#d9c9b5]">
+            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-white/80">
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Sacred Vedic Chanting</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Conducted by Initiated Vedapathis</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Kashi &amp; Remote Sankalpa</span>
               </div>
             </div>
@@ -514,7 +514,7 @@ const JapaCategoryListing = () => {
                     el.scrollIntoView({ behavior: "smooth" });
                   }
                 }}
-                className="group inline-flex items-center gap-2.5 rounded-full border border-[#f5ce6f] bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_20px_rgba(234,177,44,0.35)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_26px_rgba(234,177,44,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f]"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-veda-secondary bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_20px_rgba(252,163,18,0.35)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_26px_rgba(252,163,18,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 <span>{dynamicCtaText}</span>
                 <ArrowRight
@@ -533,30 +533,30 @@ const JapaCategoryListing = () => {
       {/* ── 2. CATEGORY SERVICE CATALOGUE SECTION (PAGE_SIZE = 6) ── */}
       <section
         id="category-catalogue"
-        className="border-b border-[#ebdcc4] bg-[#fffaf0] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 xl:px-10"
+        className="border-b border-veda-border bg-veda-background px-4 py-14 sm:px-6 sm:py-20 lg:px-8 xl:px-10"
       >
         <div className="mx-auto max-w-[1400px]">
           {/* Centered Editorial Header */}
           <div className="text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
               EXPLORE THIS TRADITION
             </p>
-            <h2 className="mt-2.5 font-serif text-[30px] font-semibold text-[#2b241d] sm:text-[38px] lg:text-[42px]">
+            <h2 className="mt-2.5 font-serif text-[30px] font-semibold text-veda-text sm:text-[38px] lg:text-[42px]">
               {catalogueHeading}
             </h2>
-            <p className="mx-auto mt-2.5 max-w-[640px] text-[15px] leading-relaxed text-[#685c4f]">
+            <p className="mx-auto mt-2.5 max-w-[640px] text-[15px] leading-relaxed text-veda-muted">
               Consecrated Vedic Mantra Japas chanted with traditional Sanskrit Chandas, disciplined count tracking, and personalized sankalpa.
             </p>
           </div>
 
           {/* Filters Panel Enclosure */}
-          <div className="mt-8 mb-8 rounded-2xl border border-[#e8d9bc] bg-[#fffdf8] px-5 py-4 shadow-[0_2px_12px_rgba(80,55,20,0.05)] sm:px-6 sm:py-5 space-y-4">
+          <div className="mt-8 mb-8 rounded-2xl border border-veda-border bg-veda-surface px-5 py-4 shadow-[0_2px_12px_rgba(80,55,20,0.05)] sm:px-6 sm:py-5 space-y-4">
             <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
               {/* Search Bar */}
               <form onSubmit={handleSearchSubmit} className="relative w-full sm:flex-1 sm:max-w-[440px]">
                 <Search
                   size={15}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a89d91]"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-veda-muted/70"
                 />
                 <input
                   type="text"
@@ -569,7 +569,7 @@ const JapaCategoryListing = () => {
                   }}
                   placeholder="Search by deity, mantra, or intention..."
                   aria-label="Search Japa services"
-                  className="h-[42px] w-full rounded-full border border-[#e0ceaf] bg-[#fffaf5] pl-10 pr-10 text-[13px] text-[#2b241d] outline-none transition placeholder:text-[#b0a494] hover:border-[#c77722]/50 focus:border-[#c77722] focus:ring-2 focus:ring-[#c77722]/10"
+                  className="h-[42px] w-full rounded-full border border-veda-border bg-veda-surface-tint pl-10 pr-10 text-[13px] text-veda-text outline-none transition placeholder:text-veda-muted/70 hover:border-veda-primary/60 focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/20"
                 />
                 {searchInput && (
                   <button
@@ -579,7 +579,7 @@ const JapaCategoryListing = () => {
                       updateParams({ search: "", page: 1 });
                     }}
                     aria-label="Clear search"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a7c6b] hover:text-[#2b241d]"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-veda-muted hover:text-veda-text"
                   >
                     <X size={13} />
                   </button>
@@ -595,7 +595,7 @@ const JapaCategoryListing = () => {
                       value={currentPurpose}
                       onChange={(e) => updateParams({ purpose: e.target.value, page: 1 })}
                       aria-label="Filter by Purpose"
-                      className="h-[42px] rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-4 text-[13px] font-medium text-[#2b241d] outline-none transition hover:border-[#c77722]/50 focus:border-[#c77722] focus:ring-2 focus:ring-[#c77722]/10 cursor-pointer"
+                      className="h-[42px] rounded-full border border-veda-border bg-veda-surface-tint px-4 text-[13px] font-medium text-veda-text outline-none transition hover:border-veda-primary/60 focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/20 cursor-pointer"
                     >
                       <option value="All">All Purposes</option>
                       {purposes.map((p) => (
@@ -613,7 +613,7 @@ const JapaCategoryListing = () => {
                     value={currentSort}
                     onChange={(e) => updateParams({ sortBy: e.target.value, page: 1 })}
                     aria-label="Sort Japa services"
-                    className="h-[42px] rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-4 text-[13px] font-medium text-[#2b241d] outline-none transition hover:border-[#c77722]/50 focus:border-[#c77722] focus:ring-2 focus:ring-[#c77722]/10 cursor-pointer"
+                    className="h-[42px] rounded-full border border-veda-border bg-veda-surface-tint px-4 text-[13px] font-medium text-veda-text outline-none transition hover:border-veda-primary/60 focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/20 cursor-pointer"
                   >
                     {SORT_FILTER_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -626,10 +626,10 @@ const JapaCategoryListing = () => {
             </div>
 
             {/* Count & Mode Filters Strip */}
-            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-[#f0e3ce]">
+            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-veda-border">
               {/* Count Filter */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-[#b36c1e] mr-1">
+                <span className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider text-veda-warning mr-1">
                   <SlidersHorizontal size={12} />
                   Count:
                 </span>
@@ -640,8 +640,8 @@ const JapaCategoryListing = () => {
                     onClick={() => updateParams({ count: opt.value, page: 1 })}
                     className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
                       String(currentCount) === String(opt.value)
-                        ? "border-[#c77722] bg-[#eab12c] text-[#1c1308] shadow-xs"
-                        : "border-[#e0ceaf] bg-[#fffaf5] text-[#5c4f42] hover:border-[#c77722]/60"
+                        ? "border-veda-primary-hover bg-veda-primary text-veda-text shadow-xs"
+                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
                     }`}
                   >
                     {opt.label}
@@ -650,8 +650,8 @@ const JapaCategoryListing = () => {
               </div>
 
               {/* Mode Filter */}
-              <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-[#e8d9bc] sm:pl-4">
-                <span className="flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-wider text-[#b36c1e] mr-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-veda-border sm:pl-4">
+                <span className="flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-wider text-veda-warning mr-1">
                   <MapPin size={11} />
                   Mode:
                 </span>
@@ -662,8 +662,8 @@ const JapaCategoryListing = () => {
                     onClick={() => updateParams({ mode: opt.value, page: 1 })}
                     className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
                       String(currentMode) === String(opt.value)
-                        ? "border-[#c77722] bg-[#eab12c] text-[#1c1308] shadow-xs"
-                        : "border-[#e0ceaf] bg-[#fffaf5] text-[#5c4f42] hover:border-[#c77722]/60"
+                        ? "border-veda-primary-hover bg-veda-primary text-veda-text shadow-xs"
+                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
                     }`}
                   >
                     {opt.label}
@@ -675,7 +675,7 @@ const JapaCategoryListing = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="ml-auto text-[12.5px] font-semibold text-[#c77722] hover:underline cursor-pointer"
+                  className="ml-auto text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
                 >
                   Clear all filters ({activeFilterCount})
                 </button>
@@ -684,10 +684,10 @@ const JapaCategoryListing = () => {
           </div>
 
           {/* Results Counter & Pagination Info */}
-          <div className="mb-7 flex flex-col gap-2 text-[13px] text-[#75695c] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-7 flex flex-col gap-2 text-[13px] text-veda-muted sm:flex-row sm:items-center sm:justify-between">
             <span>
               Showing{" "}
-              <strong className="font-bold text-[15px] text-[#2b241d]">
+              <strong className="font-bold text-[15px] text-veda-text">
                 {servicesLoading
                   ? "..."
                   : totalCount > 0
@@ -697,12 +697,12 @@ const JapaCategoryListing = () => {
                     )}`
                   : "0"}
               </strong>{" "}
-              of <strong className="font-bold text-[15px] text-[#2b241d]">{servicesLoading ? "..." : totalCount}</strong> Sacred Japa Anushthans in{" "}
-              <span className="font-semibold text-[#b36c1e]">
+              of <strong className="font-bold text-[15px] text-veda-text">{servicesLoading ? "..." : totalCount}</strong> Sacred Japa Anushthans in{" "}
+              <span className="font-semibold text-veda-warning">
                 {category?.name || "this tradition"}
               </span>
               {totalPages > 1 && (
-                <span className="ml-2 font-medium text-[#8c7e6e]">
+                <span className="ml-2 font-medium text-veda-muted">
                   (Page {currentPage} of {totalPages})
                 </span>
               )}
@@ -712,7 +712,7 @@ const JapaCategoryListing = () => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="cursor-pointer text-[12.5px] font-semibold text-[#c77722] hover:underline"
+                className="cursor-pointer text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover hover:underline"
               >
                 Clear all filters ({activeFilterCount})
               </button>
@@ -726,17 +726,17 @@ const JapaCategoryListing = () => {
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="flex flex-col overflow-hidden rounded-[24px] border border-[#e6caa0]/60 bg-[#fffdfa] animate-pulse"
+                  className="flex flex-col overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface animate-pulse"
                 >
-                  <div className="h-[220px] w-full bg-[#ebdcc4]/60" />
+                  <div className="h-[220px] w-full bg-veda-border/60" />
                   <div className="p-6 space-y-4">
-                    <div className="h-4 w-1/3 rounded bg-[#ebdcc4]/60" />
-                    <div className="h-6 w-3/4 rounded bg-[#ebdcc4]/80" />
-                    <div className="h-4 w-full rounded bg-[#ebdcc4]/40" />
-                    <div className="h-4 w-4/5 rounded bg-[#ebdcc4]/40" />
-                    <div className="pt-4 border-t border-[#f0e2cd] flex justify-between items-center">
-                      <div className="h-6 w-20 rounded bg-[#ebdcc4]/60" />
-                      <div className="h-9 w-28 rounded-full bg-[#ebdcc4]/70" />
+                    <div className="h-4 w-1/3 rounded bg-veda-border/60" />
+                    <div className="h-6 w-3/4 rounded bg-veda-border/80" />
+                    <div className="h-4 w-full rounded bg-veda-border/40" />
+                    <div className="h-4 w-4/5 rounded bg-veda-border/40" />
+                    <div className="pt-4 border-t border-veda-border flex justify-between items-center">
+                      <div className="h-6 w-20 rounded bg-veda-border/60" />
+                      <div className="h-9 w-28 rounded-full bg-veda-border/70" />
                     </div>
                   </div>
                 </div>
@@ -744,14 +744,14 @@ const JapaCategoryListing = () => {
             </div>
           ) : servicesError ? (
             /* Error State */
-            <div className="rounded-[28px] border border-[#f0c8a8] bg-[#fffbf7] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fce8dc] text-[#c74422]">
+            <div className="rounded-[28px] border border-veda-error/30 bg-veda-surface p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
                 <RefreshCw size={24} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 Unable to load Japa services
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 {servicesError}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -761,14 +761,14 @@ const JapaCategoryListing = () => {
                     setServicesLoading(true);
                     setReloadTrigger((prev) => prev + 1);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover"
                 >
                   <RefreshCw size={14} />
                   <span>Retry</span>
                 </button>
                 <Link
                   to="/yagya-puja/japa"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#5c4e3f] transition hover:border-[#c77722] hover:text-[#c77722]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:border-veda-primary hover:bg-veda-surface-tint"
                 >
                   <span>Explore All Japas</span>
                 </Link>
@@ -788,12 +788,12 @@ const JapaCategoryListing = () => {
 
               {/* Server-Side Pagination Controls */}
               {totalPages > 1 && (
-                <div className="mt-12 flex items-center justify-center gap-2 border-t border-[#ebdcc4] pt-8">
+                <div className="mt-12 flex items-center justify-center gap-2 border-t border-veda-border pt-8">
                   <button
                     type="button"
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e5d8c0] bg-white text-[#5c4f42] transition disabled:opacity-30 disabled:pointer-events-none hover:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-muted transition disabled:opacity-30 disabled:pointer-events-none hover:border-veda-primary hover:text-veda-text focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                     aria-label="Previous Page"
                   >
                     <ChevronLeft size={16} />
@@ -807,10 +807,10 @@ const JapaCategoryListing = () => {
                         type="button"
                         onClick={() => handlePageChange(pg)}
                         aria-current={isCurrent ? "page" : undefined}
-                        className={`h-10 w-10 rounded-full text-[13.5px] font-semibold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] ${
+                        className={`h-10 w-10 rounded-full text-[13.5px] font-semibold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus ${
                           isCurrent
-                            ? "bg-[#eab12c] text-[#1c1308] shadow-xs"
-                            : "border border-[#e5d8c0] bg-white text-[#5c4f42] hover:border-[#c77722]"
+                            ? "bg-veda-primary text-veda-text shadow-xs"
+                            : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
                         }`}
                       >
                         {pg}
@@ -822,7 +822,7 @@ const JapaCategoryListing = () => {
                     type="button"
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e5d8c0] bg-white text-[#5c4f42] transition disabled:opacity-30 disabled:pointer-events-none hover:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-muted transition disabled:opacity-30 disabled:pointer-events-none hover:border-veda-primary hover:text-veda-text focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                     aria-label="Next Page"
                   >
                     <ChevronRight size={16} />
@@ -831,10 +831,10 @@ const JapaCategoryListing = () => {
               )}
 
               {/* Bottom Actions: Back to All Japa */}
-              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-[#ebdcc4] pt-8 sm:flex-row">
+              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-veda-border pt-8 sm:flex-row">
                 <Link
                   to="/yagya-puja/japa"
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#c77722] bg-[#fffdfa] px-6 py-2.5 text-[13px] font-bold text-[#b36c1e] shadow-2xs transition-all duration-300 hover:border-[#eab12c] hover:bg-[#eab12c] hover:text-[#1c1308] hover:shadow-[0_4px_14px_rgba(234,177,44,0.25)]"
+                  className="group inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-2xs transition-all duration-300 hover:border-veda-primary hover:bg-veda-primary hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)]"
                 >
                   <span>Explore All Japa Traditions</span>
                   <ArrowRight
@@ -845,7 +845,7 @@ const JapaCategoryListing = () => {
 
                 <Link
                   to="/yagya-puja"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7d6f5f] transition-colors hover:text-[#c77722]"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-veda-muted transition-colors hover:text-veda-warning"
                 >
                   <span>Return to Yagya &amp; Puja Overview</span>
                 </Link>
@@ -853,16 +853,16 @@ const JapaCategoryListing = () => {
             </>
           ) : (
             /* Empty State */
-            <div className="rounded-[28px] border border-[#ead8b8] bg-[#fffdf9] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722]">
+            <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
                 <Sparkles size={24} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 {activeFilterCount > 0
                   ? "No Japas found matching your filters."
                   : "No Japas are currently available in this category."}
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 {activeFilterCount > 0
                   ? "Try resetting your search or filter options to see all Japas in this category."
                   : "We are currently curating more consecrated Vedic Japa Anushthans for this tradition. Explore all Japas in the meantime."}
@@ -872,14 +872,14 @@ const JapaCategoryListing = () => {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="cursor-pointer rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+                    className="cursor-pointer rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover"
                   >
                     Clear Filters
                   </button>
                 )}
                 <Link
                   to="/yagya-puja/japa"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#c77722] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#b36c1e] transition hover:border-[#eab12c] hover:bg-[#eab12c] hover:text-[#1c1308]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:border-veda-primary hover:bg-veda-primary"
                 >
                   <span>Explore All Japas</span>
                   <ArrowRight size={14} />
