@@ -44,10 +44,10 @@ const HomaCategoryCard = ({ category }) => {
   return (
     <Link
       to={`/yagya-puja/homa/category/${category.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#EAD8B8] bg-[#FFFDF9] shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#B7791F] hover:bg-[#FFFAF0] hover:shadow-[0_12px_24px_rgba(183,121,31,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B7791F]"
+      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:bg-veda-surface-tint hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
     >
       {/* 1. Category Image */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F8EEDD]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-veda-surface-tint">
         <img
           src={imageSrc}
           alt={category.name}
@@ -60,19 +60,19 @@ const HomaCategoryCard = ({ category }) => {
       {/* 2. Card Content: Category Name + Description + Subtle Divider + Centered CTA */}
       <div className="flex flex-1 flex-col items-center justify-between p-5 text-center sm:p-6">
         <div>
-          <h3 className="font-serif text-[18px] font-bold text-[#29231B] transition-colors group-hover:text-[#B7791F] sm:text-[19px]">
+          <h3 className="font-serif text-[18px] font-bold text-veda-text transition-colors group-hover:text-veda-primary-hover sm:text-[19px]">
             {category.name}
           </h3>
           {category.description && (
-            <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-[#766D60]">
+            <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-veda-muted">
               {category.description}
             </p>
           )}
         </div>
 
         {/* 3. Subtle Divider & Centered CTA */}
-        <div className="mt-4 flex w-full justify-center border-t border-[#F2E6D5] pt-3.5">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#B7791F] transition-colors group-hover:text-[#C77722]">
+        <div className="mt-4 flex w-full justify-center border-t border-veda-border pt-3.5">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-veda-warning transition-colors group-hover:text-veda-primary-hover">
             <span>Explore Homa</span>
             <ArrowRight
               size={14}

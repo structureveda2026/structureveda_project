@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 
 import { clearAuthError, signupUser } from "../authSlice";
+import { resolveAuthRedirect } from "../authRedirect";
 import AuthHeader from "./AuthHeader";
 import { useToast } from "../../../components/ui/toastContext";
 
@@ -44,6 +45,8 @@ const strengthColors = ["#b9583b", "#c98b40", "#8a9a4e", "#4f7a4e"];
 const SignupForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget = resolveAuthRedirect(location);
 
   const { isLoading, error } = useSelector((state) => state.auth);
   const { showToast } = useToast();
@@ -88,7 +91,7 @@ const SignupForm = () => {
 
     if (signupUser.fulfilled.match(result)) {
       showToast("Account created successfully.");
-      navigate("/", { replace: true });
+      navigate(redirectTarget, { replace: true });
     }
   };
 

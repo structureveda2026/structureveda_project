@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const AuthHeader = ({ activeTab, title, subtitle }) => {
+  const location = useLocation();
+
   return (
     <header>
       <div className="mb-7 text-center">
@@ -39,7 +41,8 @@ const AuthHeader = ({ activeTab, title, subtitle }) => {
         />
 
         <Link
-          to="/login"
+          to={{ pathname: "/login", search: location.search }}
+          state={location.state}
           className={`
             relative z-10
             flex flex-1
@@ -54,7 +57,8 @@ const AuthHeader = ({ activeTab, title, subtitle }) => {
         </Link>
 
         <Link
-          to="/signup"
+          to={{ pathname: "/signup", search: location.search }}
+          state={location.state}
           className={`
             relative z-10
             flex flex-1

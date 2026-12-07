@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Edit,
-  Power,
+  Trash2,
   CheckCircle2,
   Calendar,
   Sparkles,
@@ -23,12 +23,13 @@ import pujaCategoryAdminService, {
 
 export default function PujaCategoryDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const [category, setCategory] = useState<AdminPujaCategory | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -48,35 +49,16 @@ export default function PujaCategoryDetail() {
     fetchCategory();
   }, [id]);
 
-  const handleDeactivate = async () => {
+  const handleDelete = async () => {
     if (!category) return;
     setActionLoading(true);
     try {
       await pujaCategoryAdminService.deleteCategory(category.id);
-      toast.success(`Category "${category.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
-      // Refresh detail
-      const updated = await pujaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
+      toast.success(`Category "${category.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/puja/categories");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to deactivate Puja category.");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleReactivate = async () => {
-    if (!category) return;
-    setActionLoading(true);
-    try {
-      await pujaCategoryAdminService.updateCategory(category.id, {
-        isActive: true,
-      });
-      toast.success(`Category "${category.name}" reactivated successfully.`);
-      const updated = await pujaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to reactivate Puja category.");
+      toast.error((err as Error)?.message || "Failed to move Puja category to Trash.");
     } finally {
       setActionLoading(false);
     }
@@ -136,25 +118,15 @@ export default function PujaCategoryDetail() {
               <span>Edit Category</span>
             </Link>
 
-            {category.isActive ? (
-              <button
-                onClick={() => setDeactivateOpen(true)}
-                className="btn-danger flex items-center gap-1.5"
-                disabled={actionLoading}
-              >
-                <Power className="w-4 h-4" />
-                <span>Deactivate Category</span>
-              </button>
-            ) : (
-              <button
-                onClick={handleReactivate}
-                className="btn-primary flex items-center gap-1.5"
-                disabled={actionLoading}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Activate Category</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              className="btn-danger flex items-center gap-1.5 cursor-pointer"
+              disabled={actionLoading}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete Category</span>
+            </button>
           </div>
         }
       />
@@ -319,37 +291,29 @@ export default function PujaCategoryDetail() {
               >
                 <Edit className="w-3.5 h-3.5" /> Edit Details
               </Link>
-              {category.isActive ? (
-                <button
-                  onClick={() => setDeactivateOpen(true)}
-                  className="btn-danger w-full justify-center text-xs py-2 flex items-center gap-1.5"
-                  disabled={actionLoading}
-                >
-                  <Power className="w-3.5 h-3.5" /> Deactivate Category
-                </button>
-              ) : (
-                <button
-                  onClick={handleReactivate}
-                  className="btn-primary w-full justify-center text-xs py-2 flex items-center gap-1.5"
-                  disabled={actionLoading}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Activate Category
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(true)}
+                className="btn-danger w-full justify-center text-xs py-2 flex items-center gap-1.5 cursor-pointer"
+                disabled={actionLoading}
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete Category
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Safety Deactivate Confirmation Dialog */}
+      {/* Delete (Move to Trash) Confirmation Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivate}
-        title="Deactivate Puja Category"
-        message="Deactivate this Puja category? Existing Puja services will not be deleted. The category will simply become inactive."
-        confirmText="Deactivate Category"
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title={`Move "${category.name}" to Trash?`}
+        message={`Are you sure you want to delete "${category.name}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Puja services still reference this category.`}
+        confirmText="Move to Trash"
         danger={true}
+        loading={actionLoading}
       />
     </div>
   );

@@ -175,6 +175,7 @@ export const serializeAdminPujaCategory = (category) => {
     iconName: category.iconName || null,
     displayOrder: category.displayOrder,
     isActive: Boolean(category.isActive),
+    deletedAt: category.deletedAt || category.deleted_at || null,
     createdAt: category.createdAt || category.created_at,
     updatedAt: category.updatedAt || category.updated_at,
   };
@@ -206,6 +207,7 @@ export const serializeAdminPujaServiceListing = (service) => {
         }
       : null,
     bannerImage: service.bannerImage || null,
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };
@@ -282,6 +284,7 @@ export const serializeAdminPujaServiceDetail = (service) => {
           isActive: service.categoryDetails.isActive,
         }
       : null,
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };

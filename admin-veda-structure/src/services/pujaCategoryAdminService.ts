@@ -45,6 +45,7 @@ export interface AdminPujaCategory {
   iconName: string | null;
   displayOrder: number;
   isActive: boolean;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,20 +63,19 @@ export interface PujaCategoryPayload {
 export interface PujaCategoryFilters {
   search?: string;
   isActive?: string | boolean;
+  trash?: boolean;
 }
 
 export interface PujaCategoryListResponse {
   success: boolean;
   count: number;
+  trashCount?: number;
   data: AdminPujaCategory[];
 }
 
-/**
- * Fetch all Puja categories for admin view (both active & inactive).
- */
-export const getCategories = async (
+export const getCategoriesWithMeta = async (
   filters: PujaCategoryFilters = {}
-): Promise<AdminPujaCategory[]> => {
+): Promise<PujaCategoryListResponse> => {
   const query = new URLSearchParams();
   if (filters.search && filters.search.trim()) {
     query.append("search", filters.search.trim());
@@ -83,12 +83,25 @@ export const getCategories = async (
   if (typeof filters.isActive !== "undefined" && filters.isActive !== "") {
     query.append("isActive", String(filters.isActive));
   }
+  if (filters.trash === true) {
+    query.append("trash", "true");
+  }
 
   const queryString = query.toString() ? `?${query.toString()}` : "";
   const response = (await api.get(
     `/admin/puja-categories${queryString}`
   )) as PujaCategoryListResponse;
 
+  return response;
+};
+
+/**
+ * Fetch all Puja categories for admin view (both active & inactive).
+ */
+export const getCategories = async (
+  filters: PujaCategoryFilters = {}
+): Promise<AdminPujaCategory[]> => {
+  const response = await getCategoriesWithMeta(filters);
   return response.data || [];
 };
 
@@ -138,28 +151,52 @@ export const updateCategory = async (
 };
 
 /**
- * Soft deactivate a Puja category.
- * Existing Puja services will remain untouched.
+ * Soft delete (move to Trash) a Puja category if no child Puja services depend on it.
  */
 export const deleteCategory = async (
   id: string
 ): Promise<{
   success: boolean;
   message: string;
-  data: { id: string; slug: string; name: string; isActive: boolean };
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
 }> => {
   const response = (await api.delete(`/admin/puja-categories/${id}`)) as {
     success: boolean;
     message: string;
-    data: { id: string; slug: string; name: string; isActive: boolean };
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+  return response;
+};
+
+export const restoreCategory = async (
+  id: string
+): Promise<{ success: boolean; message: string; data: AdminPujaCategory }> => {
+  const response = (await api.post(`/admin/puja-categories/${id}/restore`, {})) as {
+    success: boolean;
+    message: string;
+    data: AdminPujaCategory;
+  };
+  return response;
+};
+
+export const permanentDeleteCategory = async (
+  id: string
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = (await api.delete(`/admin/puja-categories/${id}/permanent`)) as {
+    success: boolean;
+    message: string;
+    dependencies?: Record<string, unknown>;
   };
   return response;
 };
 
 export default {
   getCategories,
+  getCategoriesWithMeta,
   getCategoryById,
   createCategory,
   updateCategory,
   deleteCategory,
+  restoreCategory,
+  permanentDeleteCategory,
 };

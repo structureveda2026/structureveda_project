@@ -5,6 +5,8 @@ import {
   createAdminJapaService,
   updateAdminJapaService,
   deleteAdminJapaService,
+  restoreAdminJapaService,
+  permanentDeleteAdminJapaService,
 } from "../controllers/japaServiceAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminJapaService);
 
 // DELETE /api/admin/japa-services/:id
 router.delete("/:id", deleteAdminJapaService);
+
+// POST /api/admin/japa-services/:id/restore
+router.post("/:id/restore", restoreAdminJapaService);
+
+// DELETE /api/admin/japa-services/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminJapaService);
 
 export default router;

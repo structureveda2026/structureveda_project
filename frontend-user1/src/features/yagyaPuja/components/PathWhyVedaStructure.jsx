@@ -35,17 +35,17 @@ const PathWhyVedaStructure = () => {
   ];
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffdfa] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1280px]">
         {/* Header */}
         <div className="mx-auto max-w-[800px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             AUTHENTIC DISCIPLINE
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             A Structured Approach to Sacred Recitation
           </h2>
-          <p className="mx-auto mt-3 max-w-[680px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[680px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             A scripture recitation can involve multiple arrangements—from selecting the appropriate text and determining its schedule to coordinating Pandits and completion. Veda Structure brings these elements together into one organized experience.
           </p>
         </div>
@@ -57,18 +57,18 @@ const PathWhyVedaStructure = () => {
             return (
               <div
                 key={pillar.title}
-                className="flex flex-col justify-between rounded-[22px] border border-[#e8d7be] bg-[#fffaf2] p-6 shadow-[0_4px_16px_rgba(80,50,20,0.03)] transition duration-300 hover:border-[#c77722] hover:shadow-[0_8px_24px_rgba(199,119,34,0.09)]"
+                className="flex flex-col justify-between rounded-[22px] border border-veda-border bg-veda-surface-tint p-6 shadow-[0_4px_16px_rgba(80,50,20,0.03)] transition duration-300 hover:border-veda-primary hover:shadow-[0_8px_24px_rgba(252,163,18,0.12)]"
               >
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f4e6d1] text-[#9c5a17]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-veda-surface border border-veda-border text-veda-warning">
                     <Icon size={20} />
                   </div>
 
-                  <h3 className="mt-4 font-serif text-[19px] font-bold text-[#2b241d]">
+                  <h3 className="mt-4 font-serif text-[19px] font-bold text-veda-text">
                     {pillar.title}
                   </h3>
 
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#685c4f]">
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-veda-muted">
                     {pillar.desc}
                   </p>
                 </div>

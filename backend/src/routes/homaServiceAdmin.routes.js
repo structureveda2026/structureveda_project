@@ -5,6 +5,8 @@ import {
   createAdminHomaService,
   updateAdminHomaService,
   deleteAdminHomaService,
+  restoreAdminHomaService,
+  permanentDeleteAdminHomaService,
 } from "../controllers/homaServiceAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminHomaService);
 
 // DELETE /api/admin/homa-services/:id
 router.delete("/:id", deleteAdminHomaService);
+
+// POST /api/admin/homa-services/:id/restore
+router.post("/:id/restore", restoreAdminHomaService);
+
+// DELETE /api/admin/homa-services/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminHomaService);
 
 export default router;

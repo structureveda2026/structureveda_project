@@ -4,7 +4,7 @@ import {
   Plus,
   Eye,
   Edit,
-  Power,
+  Trash2,
   RefreshCw,
   Sparkles,
   X,
@@ -24,6 +24,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import Pagination from "@/components/Pagination";
 import HomaCategoryIcon from "@/components/HomaCategoryIcon";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import homaServiceCatalogueService, {
   AdminHomaServiceListingItem,
@@ -110,9 +111,42 @@ export default function HomaServices() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Deactivation state
-  const [deactivateTarget, setDeactivateTarget] = useState<AdminHomaServiceListingItem | null>(null);
-  const [deactivating, setDeactivating] = useState(false);
+  // Delete & Trash state
+  const [deleteTarget, setDeleteTarget] = useState<AdminHomaServiceListingItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
+
+  const mapServiceToTrashItem = (s: AdminHomaServiceListingItem): TrashTableItem => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    typeLabel: "Homa Service",
+    infoText: `${s.category?.name || s.purpose || "Uncategorized"} • ${
+      s.formattedPrice || `₹${s.startingPrice.toLocaleString("en-IN")}`
+    }`,
+    isActive: s.isActive,
+    deletedAt: s.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await homaServiceCatalogueService.getHomaServices({
+        trash: true,
+        limit: 100,
+      });
+      setTrashItems((res.data || []).map(mapServiceToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to load Homa trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   // Sync category state if URL parameter changes externally
   useEffect(() => {
@@ -170,6 +204,7 @@ export default function HomaServices() {
       setServices(res.data || []);
       setTotalCount(res.total || 0);
       setTotalPages(res.totalPages || 1);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to load Homa services.";
@@ -227,37 +262,58 @@ export default function HomaServices() {
     featured !== "" ||
     sortBy !== "created-newest";
 
-  const handleDeactivateConfirm = async () => {
-    const target = deactivateTarget;
+  const handleDeleteConfirm = async () => {
+    const target = deleteTarget;
     if (!target) return;
-    setDeactivating(true);
+    setDeleting(true);
     try {
       await homaServiceCatalogueService.deleteHomaService(target.id);
-      toast.success(`"${target.name}" deactivated successfully.`);
-      setDeactivateTarget(null);
+      toast.success(`"${target.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadServices();
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Unable to deactivate Homa service.";
+        err instanceof Error ? err.message : "Unable to move Homa service to Trash.";
       toast.error(msg);
     } finally {
-      setDeactivating(false);
+      setDeleting(false);
     }
   };
 
-  const handleToggleActivate = async (service: AdminHomaServiceListingItem) => {
-    if (service.isActive) {
-      setDeactivateTarget(service);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await homaServiceCatalogueService.restoreHomaService(item.id);
+      toast.success(res.message || `"${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to restore Homa service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await homaServiceCatalogueService.permanentDeleteHomaService(item.id);
+      toast.success(res.message || `"${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unable to permanently delete Homa service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
     } else {
-      try {
-        await homaServiceCatalogueService.updateHomaService(service.id, { isActive: true });
-        toast.success(`"${service.name}" activated successfully.`);
-        await loadServices();
-      } catch (err: unknown) {
-        const msg =
-          err instanceof Error ? err.message : "Unable to activate Homa service.";
-        toast.error(msg);
-      }
+      setViewMode("active");
+      loadServices();
     }
   };
 
@@ -299,12 +355,48 @@ export default function HomaServices() {
         title="Homa Services"
         subtitle="Manage Vedic Homa and Havan rituals, havan counts, multi-day durations, pricing, pandit requirements, and public catalogue visibility."
         actions={
-          <Link to="/admin/homa-services/new" className="btn-primary flex items-center gap-2">
-            <Plus className="w-4 h-4" />
-            Create Homa Service
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <Link to="/admin/homa-services/new" className="btn-primary flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Create Homa Service
+            </Link>
+          </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Homa Services"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadServices();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -647,14 +739,7 @@ export default function HomaServices() {
 
                     {/* 10. Active/Inactive Status Badge */}
                     <td className="px-5 py-3.5 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleActivate(s)}
-                        title={s.isActive ? "Click to deactivate" : "Click to activate"}
-                        className="focus:outline-none"
-                      >
-                        <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
-                      </button>
+                      <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
                     </td>
 
                     {/* 11. Actions */}
@@ -678,18 +763,14 @@ export default function HomaServices() {
                           <Edit className="w-4 h-4" />
                         </Link>
 
-                        {/* Delete / Deactivate Action */}
+                        {/* Delete Action (move to Trash) */}
                         <button
                           type="button"
-                          onClick={() => handleToggleActivate(s)}
-                          className={`p-1.5 rounded-lg transition ${
-                            s.isActive
-                              ? "text-charcoal-400 hover:bg-red-50 hover:text-red-600"
-                              : "text-charcoal-400 hover:bg-green-50 hover:text-green-600"
-                          }`}
-                          title={s.isActive ? "Deactivate Service" : "Activate Service"}
+                          onClick={() => setDeleteTarget(s)}
+                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                          title="Delete Service (Move to Trash)"
                         >
-                          <Power className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -713,15 +794,19 @@ export default function HomaServices() {
         )}
       </div>
 
-      {/* Deactivate Confirm Dialog */}
+        </>
+      )}
+
+      {/* Delete Confirm Dialog */}
       <ConfirmDialog
-        isOpen={Boolean(deactivateTarget)}
-        onClose={() => setDeactivateTarget(null)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Homa Service"
-        message={`Are you sure you want to deactivate "${deactivateTarget?.name}"? It will be removed from the public catalogue while preserving all historical ritual bookings.`}
-        confirmText={deactivating ? "Deactivating..." : "Deactivate Service"}
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ""}"? It will be moved to Trash and immediately hidden from the public website while preserving all existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

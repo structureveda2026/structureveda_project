@@ -38,6 +38,7 @@ import {
   HeroResponsiveImage,
   HeroCtaAction,
 } from "../components/heroBannerUtils";
+import WishlistHeartButton from "../../wishlist/components/WishlistHeartButton";
 
 const SPECIAL_PUJA_HERO_DEFAULTS = {
   desktopImage: SPECIAL_PUJA_IMAGES.hero,
@@ -417,6 +418,14 @@ export default function SpecialPujaLanding() {
                       #{s.number}
                     </span>
 
+                    <WishlistHeartButton
+                      itemType="special_puja"
+                      itemId={s.slug}
+                      slug={s.slug}
+                      name={s.name}
+                      className="absolute top-2.5 right-2.5"
+                    />
+
                     {/* Phase Badge */}
                     <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#fffaf0]/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#75695c] shadow-xs">
                       {s.phase}
@@ -572,6 +581,13 @@ export default function SpecialPujaLanding() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <WishlistHeartButton
+                      itemType="special_puja"
+                      itemId={srv.id}
+                      slug={srv.id}
+                      name={srv.name}
+                      className="absolute top-2.5 right-2.5"
+                    />
                     <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#180f08]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5ce6f] border border-[#eab12c]/40 backdrop-blur-xs">
                       {srv.timing}
                     </span>
@@ -662,6 +678,13 @@ export default function SpecialPujaLanding() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <WishlistHeartButton
+                      itemType="special_puja"
+                      itemId={loc.slug}
+                      slug={loc.slug}
+                      name={loc.name}
+                      className="absolute top-2 right-2"
+                    />
                     <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-[#180f08]/85 px-2 py-0.5 text-[9.5px] font-bold uppercase text-[#f5ce6f] border border-[#eab12c]/30">
                       <MapPin size={10} />
                       <span>{loc.state}</span>
@@ -797,6 +820,13 @@ export default function SpecialPujaLanding() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <WishlistHeartButton
+                      itemType="special_puja"
+                      itemId={c.id}
+                      slug={c.id}
+                      name={c.name}
+                      className="absolute top-2.5 right-2.5"
+                    />
                     <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#180f08]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5ce6f] border border-[#eab12c]/40 backdrop-blur-xs">
                       {c.hindiName}
                     </span>

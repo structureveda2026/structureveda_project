@@ -116,13 +116,13 @@ const PujaDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] bg-[#fffaf0] flex items-center justify-center p-8">
+      <div className="min-h-[70vh] bg-veda-surface-tint flex items-center justify-center p-8">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="h-12 w-12 rounded-full border-4 border-[#d99a20]/30 border-t-[#b7791f] animate-spin" />
-          <p className="font-serif text-[18px] font-bold text-[#2b241d]">
+          <div className="h-12 w-12 rounded-full border-4 border-veda-primary/30 border-t-veda-primary animate-spin" />
+          <p className="font-serif text-[18px] font-bold text-veda-text">
             Loading Sacred Ceremony Details...
           </p>
-          <p className="text-[13px] text-[#6b5d4d]">
+          <p className="text-[13px] text-veda-muted">
             Connecting with consecrated Vedic schedule
           </p>
         </div>
@@ -132,19 +132,19 @@ const PujaDetails = () => {
 
   if (error || !puja) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center p-6 text-center bg-[#fffaf0]">
-        <div className="rounded-[24px] border border-[#ead8b8] bg-white p-10 max-w-[520px] shadow-sm">
-          <AlertCircle size={42} className="mx-auto text-[#b7791f] mb-3" />
-          <h2 className="font-serif text-[26px] sm:text-[28px] font-bold text-[#2b241d]">
+      <div className="flex min-h-[70vh] items-center justify-center p-6 text-center bg-veda-surface-tint">
+        <div className="rounded-[24px] border border-veda-border bg-veda-surface p-10 max-w-[520px] shadow-sm">
+          <AlertCircle size={42} className="mx-auto text-veda-warning mb-3" />
+          <h2 className="font-serif text-[26px] sm:text-[28px] font-bold text-veda-text">
             {error ? "Unable to Load Ceremony" : "Puja Not Found"}
           </h2>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-[#6b5d4d]">
+          <p className="mt-2.5 text-[14px] leading-relaxed text-veda-muted">
             {error ||
               "The sacred ritual you are looking for is either unavailable or has been rescheduled."}
           </p>
           <Link
             to="/yagya-puja/puja/upcoming"
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-[#d99a20] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-sm transition hover:brightness-105"
+            className="mt-6 inline-flex items-center justify-center rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-sm transition hover:bg-veda-primary-hover"
           >
             Browse Upcoming Pujas
           </Link>
@@ -154,7 +154,7 @@ const PujaDetails = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffaf0] text-[#2b241d]">
+    <div className="min-h-screen bg-veda-surface-tint text-veda-text">
       {/* SECTION 1: Hero Banner */}
       <PujaHero puja={puja} onBookClick={handleScrollToBooking} />
 
@@ -201,9 +201,9 @@ const PujaDetails = () => {
         />
 
         <div className="relative z-10 mx-auto max-w-[740px]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#d99a20]/45 bg-[#1c130b]/70 px-3.5 py-1 backdrop-blur-sm">
-            <Flame size={13} className="text-[#eab12c]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#f5ce6f]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-veda-primary/45 bg-[#1c130b]/70 px-3.5 py-1 backdrop-blur-sm">
+            <Flame size={13} className="text-veda-primary" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-secondary">
               {puja.eyebrow || puja.category}
             </span>
           </div>
@@ -222,7 +222,7 @@ const PujaDetails = () => {
             <button
               type="button"
               onClick={handleScrollToBooking}
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#d99a20] via-[#e5aa32] to-[#c98718] px-8 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_10px_28px_rgba(217,154,32,0.34)] transition hover:brightness-105 cursor-pointer"
+              className="group inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14.5px] font-bold text-veda-text shadow-[0_10px_28px_rgba(252,163,18,0.34)] transition hover:bg-veda-primary-hover cursor-pointer"
             >
               <span>Book This Puja</span>
               <ArrowRight
@@ -233,7 +233,7 @@ const PujaDetails = () => {
 
             <Link
               to="/yagya-puja/puja/upcoming"
-              className="inline-flex items-center gap-2 rounded-full border border-[#e6caa0]/60 bg-[#fffaf0]/95 px-7 py-3.5 text-[14px] font-bold text-[#2b241d] transition hover:bg-white hover:border-[#d99a20]"
+              className="inline-flex items-center gap-2 rounded-full border border-veda-border/60 bg-veda-surface-tint/95 px-7 py-3.5 text-[14px] font-bold text-veda-text transition hover:bg-veda-surface hover:border-veda-primary"
             >
               Explore All Upcoming Pujas
             </Link>

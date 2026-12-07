@@ -81,6 +81,7 @@ export interface AdminYagyaServiceListingItem {
     slug: string;
   } | null;
   bannerImage: string | null;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,6 +90,7 @@ export interface AdminYagyaServiceListingResponse {
   success: boolean;
   count: number;
   total: number;
+  trashCount?: number;
   page: number;
   limit: number;
   totalPages: number;
@@ -168,6 +170,7 @@ export interface YagyaServiceFilters {
   isActive?: string | boolean;
   isFeatured?: string | boolean;
   mode?: YagyaAvailableMode | "";
+  trash?: boolean;
   sortBy?:
     | "name-asc"
     | "name-desc"
@@ -236,6 +239,7 @@ const getYagyaServices = async (
   if (typeof filters.isFeatured !== "undefined" && filters.isFeatured !== "")
     query.append("isFeatured", String(filters.isFeatured));
   if (filters.mode && filters.mode.trim()) query.append("mode", filters.mode.trim());
+  if (filters.trash === true) query.append("trash", "true");
   if (filters.sortBy && filters.sortBy.trim()) query.append("sortBy", filters.sortBy.trim());
   if (filters.page) query.append("page", String(filters.page));
   if (filters.limit) query.append("limit", String(filters.limit));
@@ -266,9 +270,31 @@ const updateYagyaService = async (
 
 const deleteYagyaService = async (
   id: string,
-): Promise<{ success: boolean; message: string }> => {
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+}> => {
   const response = await api.delete(`/admin/yagya-services/${id}`);
-  return response as { success: boolean; message: string };
+  return response as {
+    success: boolean;
+    message: string;
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+};
+
+const restoreYagyaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; data: AdminYagyaServiceListingItem }> => {
+  const response = await api.post(`/admin/yagya-services/${id}/restore`, {});
+  return response as { success: boolean; message: string; data: AdminYagyaServiceListingItem };
+};
+
+const permanentDeleteYagyaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = await api.delete(`/admin/yagya-services/${id}/permanent`);
+  return response as { success: boolean; message: string; dependencies?: Record<string, unknown> };
 };
 
 const getYagyaPurposes = async (): Promise<YagyaPurpose[]> => {
@@ -292,6 +318,8 @@ export default {
   createYagyaService,
   updateYagyaService,
   deleteYagyaService,
+  restoreYagyaService,
+  permanentDeleteYagyaService,
   getYagyaPurposes,
   getCategories,
 };

@@ -16,6 +16,7 @@ import {
   Flame,
   CheckCircle2,
   ListPlus,
+  Pencil,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -102,9 +103,9 @@ export default function PujaServiceForm() {
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Bulk entry modal states
-  const [isFaqBulkModalOpen, setIsFaqBulkModalOpen] = useState(false);
-  const [expandedFaqIndices, setExpandedFaqIndices] = useState<Record<number, boolean>>({});
+  // Bulk entry & FAQ accordion states
+  const [faqBulkModalMode, setFaqBulkModalMode] = useState<"add" | "edit" | null>(null);
+  const [expandedFaqIndices, setExpandedFaqIndices] = useState<number[]>([]);
   const [stringBulkModalConfig, setStringBulkModalConfig] = useState<{
     isOpen: boolean;
     field: "whatsIncluded" | "whyPerform" | "significance" | "procedureSteps";
@@ -218,6 +219,7 @@ export default function PujaServiceForm() {
             : [],
           seo: data.seo || {},
         });
+        setExpandedFaqIndices([]);
         setSlugManuallyEdited(true);
       } catch (err: any) {
         toast.error(err?.message || "Unable to load existing Puja service.");
@@ -283,28 +285,29 @@ export default function PujaServiceForm() {
   };
 
   // FAQ helpers
-  const toggleFaqExpand = (idx: number) => {
-    setExpandedFaqIndices((prev) => ({
-      ...prev,
-      [idx]: prev[idx] !== undefined ? !prev[idx] : false,
-    }));
+  const areAllFaqsExpanded =
+    form.faqs.length > 0 && expandedFaqIndices.length === form.faqs.length;
+
+  const handleToggleAllFaqs = () => {
+    setExpandedFaqIndices(
+      areAllFaqsExpanded ? [] : form.faqs.map((_, idx) => idx)
+    );
   };
 
-  const toggleAllFaqs = (expand: boolean) => {
-    const next: Record<number, boolean> = {};
-    form.faqs.forEach((_, i) => {
-      next[i] = expand;
+  const toggleFaqExpand = (idx: number) => {
+    setExpandedFaqIndices((prev) => {
+      if (prev.includes(idx)) {
+        return prev.filter((item) => item !== idx);
+      }
+      return prev.length <= 1 ? [idx] : [...prev, idx];
     });
-    setExpandedFaqIndices(next);
   };
 
   const handleAddFaq = () => {
-    const newIdx = form.faqs.length;
     setForm((prev) => ({
       ...prev,
       faqs: [...prev.faqs, { question: "", answer: "" }],
     }));
-    setExpandedFaqIndices((prev) => ({ ...prev, [newIdx]: true }));
   };
 
   const handleUpdateFaq = (index: number, key: "question" | "answer" | "q" | "a", value: string) => {
@@ -322,29 +325,36 @@ export default function PujaServiceForm() {
       faqs.splice(index, 1);
       return { ...prev, faqs };
     });
+    setExpandedFaqIndices((prev) =>
+      prev
+        .filter((item) => item !== index)
+        .map((item) => (item > index ? item - 1 : item))
+    );
   };
 
-  // Bulk FAQ handler
+  // Bulk FAQ handler (Bulk Add & Bulk Edit)
   const handleApplyBulkFaqs = (
     newFaqs: Array<{ question: string; answer: string }>,
     mode: "append" | "replace"
   ) => {
+    const activeModalMode = faqBulkModalMode;
     setForm((prev) => ({
       ...prev,
       faqs: mode === "replace" ? newFaqs : [...prev.faqs, ...newFaqs],
     }));
-    // Auto-expand the first 2 newly added FAQs
-    const startIndex = mode === "replace" ? 0 : form.faqs.length;
-    const newExpanded = { ...expandedFaqIndices };
-    newFaqs.forEach((_, i) => {
-      if (i < 2) newExpanded[startIndex + i] = true;
-    });
-    setExpandedFaqIndices(newExpanded);
-    toast.success(
-      `${newFaqs.length} FAQ${newFaqs.length > 1 ? "s" : ""} ${
-        mode === "replace" ? "replaced" : "added to"
-      } ritual.`
-    );
+    setExpandedFaqIndices([]);
+
+    if (activeModalMode === "edit") {
+      toast.success(
+        `FAQs updated (${newFaqs.length} ${newFaqs.length === 1 ? "FAQ" : "FAQs"}).`
+      );
+    } else {
+      toast.success(
+        `${newFaqs.length} FAQ${newFaqs.length > 1 ? "s" : ""} ${
+          mode === "replace" ? "replaced" : "added to"
+        } ritual.`
+      );
+    }
   };
 
   // Bulk string list modal configuration & handlers
@@ -1178,7 +1188,7 @@ export default function PujaServiceForm() {
         {/* Section 6: FAQs */}
         <div className="card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-cream-100">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold text-charcoal-800 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-saffron-600" />
                 6. Frequently Asked Questions (FAQs)
@@ -1186,31 +1196,29 @@ export default function PujaServiceForm() {
               <span className="text-xs font-semibold text-charcoal-500 bg-cream-100 px-2.5 py-0.5 rounded-full border border-cream-200">
                 {form.faqs.length} {form.faqs.length === 1 ? "FAQ" : "FAQs"}
               </span>
+              {form.faqs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleToggleAllFaqs}
+                  className="text-xs font-medium text-charcoal-600 hover:text-saffron-700 bg-cream-50 hover:bg-cream-100 px-2.5 py-0.5 rounded-full border border-cream-200 transition"
+                >
+                  {areAllFaqsExpanded ? "Collapse All" : "Expand All"}
+                </button>
+              )}
             </div>
 
-            <div className="flex items-center gap-2">
-              {form.faqs.length > 1 && (
-                <div className="flex items-center bg-cream-50 rounded-lg border border-cream-200 p-0.5 text-xs text-charcoal-600">
-                  <button
-                    type="button"
-                    onClick={() => toggleAllFaqs(true)}
-                    className="px-2 py-0.5 hover:text-saffron-700 transition"
-                  >
-                    Expand All
-                  </button>
-                  <span className="text-cream-300">|</span>
-                  <button
-                    type="button"
-                    onClick={() => toggleAllFaqs(false)}
-                    className="px-2 py-0.5 hover:text-saffron-700 transition"
-                  >
-                    Collapse All
-                  </button>
-                </div>
-              )}
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setIsFaqBulkModalOpen(true)}
+                onClick={() => setFaqBulkModalMode("edit")}
+                className="text-xs font-semibold text-charcoal-700 hover:text-saffron-700 bg-white hover:bg-cream-100 px-2.5 py-1 rounded-lg border border-cream-200 transition flex items-center gap-1 shadow-2xs"
+                title="Edit all FAQs together in one modal"
+              >
+                <Pencil className="w-3 h-3" /> Bulk Edit FAQs
+              </button>
+              <button
+                type="button"
+                onClick={() => setFaqBulkModalMode("add")}
                 className="text-xs font-semibold text-saffron-600 hover:text-saffron-700 bg-white hover:bg-saffron-50 px-2.5 py-1 rounded-lg border border-saffron-200 transition flex items-center gap-1 shadow-2xs"
               >
                 <ListPlus className="w-3.5 h-3.5" /> Bulk Add FAQs
@@ -1231,7 +1239,7 @@ export default function PujaServiceForm() {
               No FAQs added yet. Click{" "}
               <strong
                 className="text-saffron-600 cursor-pointer hover:underline"
-                onClick={() => setIsFaqBulkModalOpen(true)}
+                onClick={() => setFaqBulkModalMode("add")}
               >
                 Bulk Add FAQs
               </strong>{" "}
@@ -1245,15 +1253,11 @@ export default function PujaServiceForm() {
               to create one manually.
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               {form.faqs.map((faq, idx) => {
-                const isExpanded =
-                  expandedFaqIndices[idx] !== undefined
-                    ? expandedFaqIndices[idx]
-                    : idx < 2;
+                const isExpanded = expandedFaqIndices.includes(idx);
                 const questionText = faq.question || faq.q || "";
                 const answerText = faq.answer || faq.a || "";
-                const plainAnswer = answerText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
                 return (
                   <div
@@ -1261,41 +1265,35 @@ export default function PujaServiceForm() {
                     className={`rounded-xl border transition-all ${
                       isExpanded
                         ? "border-saffron-200 bg-white shadow-2xs p-3.5 space-y-3"
-                        : "border-cream-200 bg-cream-50/60 p-2.5 hover:bg-cream-50"
+                        : "border-cream-200 bg-cream-50/60 px-3 py-2 hover:bg-cream-50"
                     }`}
                   >
                     {/* Header Row */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
-                        onClick={() => toggleFaqExpand(idx)}
-                      >
+                    <div
+                      className="flex items-center justify-between gap-2 cursor-pointer"
+                      onClick={() => toggleFaqExpand(idx)}
+                    >
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
                         <span className="text-[11px] font-bold text-saffron-800 bg-saffron-100/80 px-2 py-0.5 rounded-md shrink-0">
                           Q{idx + 1}
                         </span>
-                        {!isExpanded ? (
-                          <div className="flex items-center gap-2 truncate text-xs">
-                            <span className="font-semibold text-charcoal-800 truncate">
-                              {questionText || <em className="text-charcoal-400 font-normal">Untitled Question</em>}
-                            </span>
-                            {plainAnswer && (
-                              <span className="text-charcoal-400 text-[11px] truncate hidden sm:inline">
-                                — {plainAnswer}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs font-semibold text-charcoal-700">
-                            Question & Answer Editor
-                          </span>
-                        )}
+                        <span className="text-xs font-semibold text-charcoal-800 truncate">
+                          {isExpanded
+                            ? questionText || "Question & Answer Editor"
+                            : questionText || <em className="text-charcoal-400 font-normal">Untitled Question</em>}
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() => toggleFaqExpand(idx)}
-                          className="p-1 text-charcoal-400 hover:text-charcoal-700 hover:bg-cream-100 rounded transition text-xs flex items-center gap-0.5"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFaqExpand(idx);
+                          }}
+                          className="p-1 text-charcoal-400 hover:text-charcoal-700 hover:bg-cream-100 rounded transition flex items-center"
+                          aria-label={isExpanded ? `Collapse FAQ ${idx + 1}` : `Expand FAQ ${idx + 1}`}
+                          aria-expanded={isExpanded}
                           title={isExpanded ? "Collapse" : "Expand"}
                         >
                           {isExpanded ? (
@@ -1306,8 +1304,12 @@ export default function PujaServiceForm() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleRemoveFaq(idx)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveFaq(idx);
+                          }}
                           className="p-1 text-charcoal-400 hover:text-red-500 hover:bg-red-50 rounded transition"
+                          aria-label={`Remove FAQ ${idx + 1}`}
                           title="Remove FAQ"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1317,7 +1319,7 @@ export default function PujaServiceForm() {
 
                     {/* Expanded Content */}
                     {isExpanded && (
-                      <div className="space-y-2.5 pt-1 border-t border-cream-100">
+                      <div className="space-y-2.5 pt-2 border-t border-cream-100">
                         <div>
                           <label className="text-[11px] font-bold text-charcoal-700 block mb-1">
                             Question <span className="text-red-500">*</span>
@@ -1336,7 +1338,7 @@ export default function PujaServiceForm() {
                               Answer (Rich-Text Formatted)
                             </label>
                             <span className="text-[10px] text-charcoal-400">
-                              Supports bold, lists & links
+                              Supports bold, lists &amp; links
                             </span>
                           </div>
                           <CompactRichTextEditor
@@ -1384,16 +1386,20 @@ export default function PujaServiceForm() {
         </div>
       </form>
 
-      {/* Bulk FAQ Modal */}
-      <BulkFaqModal
-        isOpen={isFaqBulkModalOpen}
-        onClose={() => setIsFaqBulkModalOpen(false)}
-        onApply={handleApplyBulkFaqs}
-        existingCount={
-          form.faqs.filter((f) => (f.question || f.q || "").trim().length > 0)
-            .length
-        }
-      />
+      {/* Bulk Add / Bulk Edit FAQ Modal */}
+      {faqBulkModalMode && (
+        <BulkFaqModal
+          isOpen={true}
+          onClose={() => setFaqBulkModalMode(null)}
+          editorMode={faqBulkModalMode}
+          initialFaqs={faqBulkModalMode === "edit" ? form.faqs : undefined}
+          onApply={handleApplyBulkFaqs}
+          existingCount={
+            form.faqs.filter((f) => (f.question || f.q || "").trim().length > 0)
+              .length
+          }
+        />
+      )}
 
       {/* Bulk String List Modal */}
       {stringBulkModalConfig && (

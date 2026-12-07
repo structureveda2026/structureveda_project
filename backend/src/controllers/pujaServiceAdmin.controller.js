@@ -11,6 +11,13 @@ import {
   normalizeSeo,
   mergeSeo,
 } from "../services/seo.service.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteServiceRecord,
+  restoreServiceRecord,
+  permanentDeleteServiceRecord,
+} from "../services/ritualDelete.service.js";
 
 const VALID_MODES = ["in_person", "remote", "hybrid"];
 const VALID_ADMIN_SORTS = [
@@ -48,10 +55,12 @@ export const getAdminPujaServices = async (req, res) => {
       isActive,
       isFeatured,
       mode,
+      trash,
       sortBy = "created-newest",
       page = "1",
       limit = "20",
     } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     // 1. Pagination Validation
     const pageNum = parseInt(page, 10);
@@ -73,8 +82,10 @@ export const getAdminPujaServices = async (req, res) => {
     // 2. Query Filtering
     const where = {};
 
-    // isActive filter
-    if (typeof isActive !== "undefined" && isActive !== "") {
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else if (typeof isActive !== "undefined" && isActive !== "") {
+      // isActive filter
       const trimmedActive = String(isActive).trim().toLowerCase();
       if (trimmedActive !== "true" && trimmedActive !== "false") {
         return res.status(400).json({
@@ -182,15 +193,20 @@ export const getAdminPujaServices = async (req, res) => {
     }
 
     // 4. Query Execution
+    const finalOrder = isTrashView && !req.query.sortBy ? [["deleted_at", "DESC"]] : order;
     const offset = (pageNum - 1) * limitNum;
-    const { count, rows } = await PujaService.findAndCountAll({
-      where,
-      include: [purposeInclude, categoryInclude],
-      order,
-      limit: limitNum,
-      offset,
-      distinct: true,
-    });
+    const [{ count, rows }, trashCount] = await Promise.all([
+      PujaService.findAndCountAll({
+        where,
+        paranoid: !isTrashView,
+        include: [purposeInclude, categoryInclude],
+        order: finalOrder,
+        limit: limitNum,
+        offset,
+        distinct: true,
+      }),
+      countTrashedRecords(PujaService),
+    ]);
 
     const serializedData = rows.map(serializeAdminPujaServiceListing);
     const totalPages = Math.ceil(count / limitNum) || 1;
@@ -199,6 +215,7 @@ export const getAdminPujaServices = async (req, res) => {
       success: true,
       count: serializedData.length,
       total: count,
+      trashCount,
       page: pageNum,
       limit: limitNum,
       totalPages,
@@ -463,11 +480,11 @@ export const createAdminPujaService = async (req, res) => {
     }
 
     // 5. Slug Uniqueness Check
-    const existingSlug = await PujaService.findOne({ where: { slug: formattedSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(PujaService, formattedSlug, null, "Puja service");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: "Puja service slug already exists",
+        message: slugConflict,
       });
     }
 
@@ -578,16 +595,11 @@ export const updateAdminPujaService = async (req, res) => {
       }
 
       if (formattedSlug !== service.slug) {
-        const conflict = await PujaService.findOne({
-          where: {
-            slug: formattedSlug,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (conflict) {
+        const slugConflict = await checkSlugUniqueness(PujaService, formattedSlug, id, "Puja service");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: "Puja service slug already exists",
+            message: slugConflict,
           });
         }
         updateFields.slug = formattedSlug;
@@ -829,45 +841,81 @@ export const updateAdminPujaService = async (req, res) => {
 
 /**
  * DELETE /api/admin/puja-services/:id
- * Soft delete by setting isActive = false
+ * Soft delete by setting deleted_at (preserves isActive state and historical bookings)
  */
 export const deleteAdminPujaService = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Puja service ID format. Must be a valid UUID.",
-      });
-    }
-
-    const service = await PujaService.findByPk(id);
-    if (!service) {
-      return res.status(404).json({
-        success: false,
-        message: "Puja service not found",
-      });
-    }
-
-    // Soft delete behavior: deactivate the service
-    await service.update({ isActive: false });
-
-    return res.status(200).json({
-      success: true,
-      message: "Puja service deactivated successfully",
-      data: {
-        id: service.id,
-        slug: service.slug,
-        name: service.name,
-        isActive: false,
-      },
+    const result = await softDeleteServiceRecord({
+      Model: PujaService,
+      id: req.params.id,
+      label: "Puja service",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete puja service error:", error);
     return res.status(500).json({
       success: false,
-      message: "An unexpected error occurred while deactivating the Puja service.",
+      message: "An unexpected error occurred while moving the Puja service to Trash.",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/puja-services/:id/restore
+ * Restore a soft-deleted Puja service from Trash preserving previous isActive state
+ */
+export const restoreAdminPujaService = async (req, res) => {
+  try {
+    const result = await restoreServiceRecord({
+      Model: PujaService,
+      CategoryModel: PujaCategory,
+      id: req.params.id,
+      label: "Puja service",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+
+    const reloaded = await PujaService.findByPk(result.service.id, {
+      include: [
+        { model: PujaPurpose, as: "purposeDetails" },
+        { model: PujaCategory, as: "categoryDetails" },
+      ],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Puja service '${result.service.name}' restored successfully`,
+      data: serializeAdminPujaServiceListing(reloaded || result.service),
+    });
+  } catch (error) {
+    console.error("Admin restore puja service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "An unexpected error occurred while restoring the Puja service.",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/puja-services/:id/permanent
+ * Restricted permanent deletion from Trash (blocked if bookings/payments/Special Puja dependencies exist)
+ */
+export const permanentDeleteAdminPujaService = async (req, res) => {
+  try {
+    const result = await permanentDeleteServiceRecord({
+      Model: PujaService,
+      bookingServiceType: "PUJA",
+      wishlistItemType: "puja",
+      id: req.params.id,
+      label: "Puja service",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete puja service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "An unexpected error occurred while permanently deleting the Puja service.",
     });
   }
 };

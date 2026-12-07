@@ -51,19 +51,19 @@ const getStatusBadge = (status) => {
   if (s.includes("included")) {
     return {
       label: "Included",
-      className: "bg-[#eaf5ea] text-[#2b7a35] border-[#c1e2c6]",
+      className: "bg-veda-success/10 text-veda-success border-veda-success/25",
     };
   }
   if (s.includes("optional")) {
     return {
       label: "Optional",
-      className: "bg-[#FFF9EE] text-[#B7791F] border-[#EAD8B8]",
+      className: "bg-veda-surface-tint text-veda-warning border-veda-border",
     };
   }
   if (s.includes("additional")) {
     return {
       label: "Additional",
-      className: "bg-[#F7F4EE] text-[#766D60] border-[#E5DECF]",
+      className: "bg-veda-surface-tint text-veda-muted border-veda-border",
     };
   }
   if (s.includes("not required") || s.includes("not_required")) {
@@ -74,7 +74,7 @@ const getStatusBadge = (status) => {
   }
   return {
     label: status || "Included",
-    className: "bg-[#eaf5ea] text-[#2b7a35] border-[#c1e2c6]",
+    className: "bg-veda-success/10 text-veda-success border-veda-success/25",
   };
 };
 
@@ -134,7 +134,7 @@ export default function HomaSamagriSection({ service }) {
     {
       title: "Ceremony-Specific Offerings",
       groupBadge: "Deity Specific",
-      groupBadgeStyle: "bg-[#FFF9EE] text-[#B7791F] border-[#EAD8B8]",
+      groupBadgeStyle: "bg-veda-surface-tint text-veda-warning border-veda-border",
       icon: Gift,
       description: "Oblations prescribed strictly per traditional Shastras for the presiding deity.",
       items: optionalItems.length > 0 ? optionalItems : [
@@ -150,7 +150,7 @@ export default function HomaSamagriSection({ service }) {
     {
       title: "Additional / As Configured",
       groupBadge: "As Configured",
-      groupBadgeStyle: "bg-[#F7F4EE] text-[#766D60] border-[#E5DECF]",
+      groupBadgeStyle: "bg-veda-surface text-veda-muted border-veda-border",
       icon: PlusCircle,
       description: "Extended sacred materials aligned with Anushthan scale and multi-day duration.",
       items: additionalItems.length > 0 ? additionalItems : [
@@ -189,24 +189,24 @@ export default function HomaSamagriSection({ service }) {
   ];
 
   return (
-    <section className="border-b border-[#EAD8B8] bg-[#FFFDF9] px-4 py-14 sm:px-6 sm:py-20 lg:px-10" id="samagri-inclusions">
+    <section className="border-b border-veda-border bg-veda-background px-4 py-14 sm:px-6 sm:py-20 lg:px-10" id="samagri-inclusions">
       <div className="mx-auto max-w-[1280px]">
         {/* Section Header */}
         <div className="mx-auto max-w-[800px] text-center mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFAF0] border border-[#EAD8B8] text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#B7791F] mb-3 shadow-2xs">
-            <Package size={13} className="text-[#C77722]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-veda-surface-tint border border-veda-border text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-warning mb-3 shadow-2xs">
+            <Package size={13} className="text-veda-primary" />
             <span>Sacred Samagri Specifications</span>
           </div>
-          <h2 className="font-serif text-[28px] sm:text-[34px] lg:text-[40px] font-bold text-[#29231B] leading-tight">
+          <h2 className="font-serif text-[28px] sm:text-[34px] lg:text-[40px] font-bold text-veda-text leading-tight">
             Samagri &amp; Sacred Inclusions
           </h2>
-          <p className="mx-auto mt-3 max-w-[660px] text-[14px] sm:text-[15px] leading-relaxed text-[#766D60]">
+          <p className="mx-auto mt-3 max-w-[660px] text-[14px] sm:text-[15px] leading-relaxed text-veda-muted">
             Every fire oblation for {service.name} is curated in strict adherence to Vedic treatises. We supply authenticated botanical herbs, unadulterated cow ghee, and consecrated ritual apparatus for complete spiritual purity.
           </p>
         </div>
 
         {/* Landscape Hero Banner Image */}
-        <div className="relative mb-12 overflow-hidden rounded-[24px] border border-[#EAD8B8] bg-[#1E140C] shadow-md group">
+        <div className="relative mb-12 overflow-hidden rounded-[24px] border border-veda-border bg-[#1E140C] shadow-md group">
           <div className="aspect-[16/7] sm:aspect-[21/8] lg:aspect-[24/8] w-full overflow-hidden">
             <img
               src={homaSamagriBannerImg}
@@ -219,14 +219,14 @@ export default function HomaSamagriSection({ service }) {
 
           <div className="absolute bottom-4 left-5 right-5 sm:bottom-6 sm:left-8 sm:right-8 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#B7791F] backdrop-blur-xs mb-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-veda-warning backdrop-blur-xs mb-1.5">
                 Authentic Shastric Dravya
               </span>
               <h3 className="font-serif text-[18px] sm:text-[22px] font-bold text-white leading-snug drop-shadow-xs">
                 Sattvic Ingredients &amp; Pure Oblations
               </h3>
             </div>
-            <p className="text-[12px] sm:text-[13px] text-amber-100/90 max-w-[420px] drop-shadow-xs">
+            <p className="text-[12px] sm:text-[13px] text-[#E6DDD3] max-w-[420px] drop-shadow-xs">
               Every item is freshly inspected, unadulterated, and sanctified prior to Havan commencement.
             </p>
           </div>
@@ -238,23 +238,23 @@ export default function HomaSamagriSection({ service }) {
               LEFT COLUMN: Included in Every Ceremony (col-span-6)
           ========================================================== */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            <div className="rounded-2xl border border-[#EAD8B8] bg-[#FFFAF0] p-5 sm:p-6 shadow-2xs">
+            <div className="rounded-2xl border border-veda-border bg-veda-surface-tint p-5 sm:p-6 shadow-2xs">
               {/* Column Header */}
-              <div className="flex items-center justify-between border-b border-[#EAD8B8]/80 pb-4 mb-5">
+              <div className="flex items-center justify-between border-b border-veda-border pb-4 mb-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#EAD8B8] text-[#2b7a35]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-veda-surface border border-veda-border text-veda-success">
                     <CheckCircle2 size={18} />
                   </div>
                   <div>
-                    <h3 className="font-serif text-[18px] font-bold text-[#29231B]">
+                    <h3 className="font-serif text-[18px] font-bold text-veda-text">
                       Included in Every Ceremony
                     </h3>
-                    <p className="text-[11.5px] text-[#766D60]">
+                    <p className="text-[11.5px] text-veda-muted">
                       Foundational sacred materials provided by default
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full px-3 py-1 text-[11px] font-semibold border bg-[#eaf5ea] text-[#2b7a35] border-[#c1e2c6]">
+                <span className="rounded-full px-3 py-1 text-[11px] font-semibold border bg-veda-success/10 text-veda-success border-veda-success/25">
                   Included
                 </span>
               </div>
@@ -267,9 +267,9 @@ export default function HomaSamagriSection({ service }) {
                   return (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="flex items-center gap-4 rounded-xl border border-[#EAD8B8]/70 bg-white p-3 sm:p-3.5 shadow-2xs transition-all hover:border-[#B7791F] hover:shadow-xs"
+                      className="flex items-center gap-4 rounded-xl border border-veda-border bg-veda-surface p-3 sm:p-3.5 shadow-2xs transition-all hover:border-veda-primary hover:shadow-xs"
                     >
-                      <div className="h-16 w-16 sm:h-18 sm:w-18 shrink-0 overflow-hidden rounded-xl border border-[#EAD8B8]/80 bg-[#FFFDF9]">
+                      <div className="h-16 w-16 sm:h-18 sm:w-18 shrink-0 overflow-hidden rounded-xl border border-veda-border bg-veda-surface-tint">
                         <img
                           src={item.image}
                           alt={item.alt}
@@ -280,7 +280,7 @@ export default function HomaSamagriSection({ service }) {
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="font-serif text-[14.5px] sm:text-[15.5px] font-bold text-[#29231B] truncate">
+                          <h4 className="font-serif text-[14.5px] sm:text-[15.5px] font-bold text-veda-text truncate">
                             {item.name}
                           </h4>
                           <span
@@ -289,7 +289,7 @@ export default function HomaSamagriSection({ service }) {
                             {badge.label}
                           </span>
                         </div>
-                        <p className="mt-1 text-[12px] sm:text-[12.5px] leading-snug text-[#766D60] line-clamp-2">
+                        <p className="mt-1 text-[12px] sm:text-[12.5px] leading-snug text-veda-muted line-clamp-2">
                           {item.desc}
                         </p>
                       </div>
@@ -310,19 +310,19 @@ export default function HomaSamagriSection({ service }) {
               return (
                 <div
                   key={group.title}
-                  className="rounded-2xl border border-[#EAD8B8] bg-[#FFFAF0] p-5 sm:p-6 shadow-2xs transition hover:border-[#B7791F]"
+                  className="rounded-2xl border border-veda-border bg-veda-surface-tint p-5 sm:p-6 shadow-2xs transition hover:border-veda-primary"
                 >
                   {/* Group Header */}
-                  <div className="flex items-center justify-between border-b border-[#EAD8B8]/80 pb-3.5 mb-4">
+                  <div className="flex items-center justify-between border-b border-veda-border pb-3.5 mb-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#EAD8B8] text-[#B7791F]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-veda-surface border border-veda-border text-veda-warning">
                         <GroupIcon size={16} />
                       </div>
                       <div>
-                        <h3 className="font-serif text-[17px] font-bold text-[#29231B]">
+                        <h3 className="font-serif text-[17px] font-bold text-veda-text">
                           {group.title}
                         </h3>
-                        <p className="text-[11.5px] text-[#766D60]">
+                        <p className="text-[11.5px] text-veda-muted">
                           {group.description}
                         </p>
                       </div>
@@ -342,9 +342,9 @@ export default function HomaSamagriSection({ service }) {
                       return (
                         <div
                           key={`${item.name}-${idx}`}
-                          className="flex items-center gap-4 rounded-xl border border-[#EAD8B8]/70 bg-white p-3 shadow-2xs transition-all hover:border-[#B7791F] hover:shadow-xs"
+                          className="flex items-center gap-4 rounded-xl border border-veda-border bg-veda-surface p-3 shadow-2xs transition-all hover:border-veda-primary hover:shadow-xs"
                         >
-                          <div className="h-15 w-15 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-[#EAD8B8]/80 bg-[#FFFDF9]">
+                          <div className="h-15 w-15 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-xl border border-veda-border bg-veda-surface-tint">
                             <img
                               src={item.image}
                               alt={item.alt}
@@ -355,7 +355,7 @@ export default function HomaSamagriSection({ service }) {
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
-                              <h4 className="font-serif text-[14px] sm:text-[15px] font-bold text-[#29231B] truncate">
+                              <h4 className="font-serif text-[14px] sm:text-[15px] font-bold text-veda-text truncate">
                                 {item.name}
                               </h4>
                               <span
@@ -364,7 +364,7 @@ export default function HomaSamagriSection({ service }) {
                                 {badge.label}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11.5px] sm:text-[12px] leading-snug text-[#766D60] line-clamp-2">
+                            <p className="mt-0.5 text-[11.5px] sm:text-[12px] leading-snug text-veda-muted line-clamp-2">
                               {item.desc}
                             </p>
                           </div>
@@ -379,9 +379,9 @@ export default function HomaSamagriSection({ service }) {
         </div>
 
         {/* Shastric Transparency Information Note */}
-        <div className="mx-auto mt-10 max-w-[880px] rounded-2xl border border-[#EAD8B8] bg-[#FFFAF0] p-4 text-center text-[13px] text-[#766D60] shadow-2xs">
+        <div className="mx-auto mt-10 max-w-[880px] rounded-2xl border border-veda-border bg-veda-surface-tint p-4 text-center text-[13px] text-veda-muted shadow-2xs">
           <div className="flex items-center justify-center gap-2">
-            <Info size={16} className="text-[#B7791F] shrink-0" />
+            <Info size={16} className="text-veda-warning shrink-0" />
             <span>
               Each specific Homa ceremony itemizes materials as <strong>Included</strong>, <strong>Optional</strong>, <strong>Additional</strong>, or <strong>Not Required</strong> on its service detail page.
             </span>

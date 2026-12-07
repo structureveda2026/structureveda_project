@@ -28,24 +28,24 @@ const PujaFinalCta = ({ onExploreClick }) => {
       </div>
 
       {/* Ambient Warm Golden Glow */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[550px] rounded-full bg-[#d4872b]/15 blur-[140px] z-0" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[550px] rounded-full bg-veda-primary/15 blur-[140px] z-0" />
 
       <div className="relative z-10 mx-auto max-w-[840px]">
         {/* Eyebrow */}
         <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 shadow-2xs backdrop-blur-md">
-          <Sparkles size={13} className="text-[#eab12c]" />
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#f5d070]">
+          <Sparkles size={13} className="text-veda-primary" />
+          <span className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-secondary">
             BEGIN YOUR SANKALPA
           </span>
         </div>
 
         {/* H2 */}
-        <h2 className="mt-4 font-serif text-[34px] font-semibold leading-tight text-[#fdf8f0] sm:text-[44px] lg:text-[50px]">
+        <h2 className="mt-4 font-serif text-[34px] font-semibold leading-tight text-veda-surface sm:text-[44px] lg:text-[50px]">
           Choose Your Puja
         </h2>
 
         {/* Supporting Text */}
-        <p className="mx-auto mt-4 max-w-[620px] font-serif text-[16px] leading-relaxed text-[#decab3] sm:text-[18px]">
+        <p className="mx-auto mt-4 max-w-[620px] font-serif text-[16px] leading-relaxed text-white/80 sm:text-[18px]">
           Select a traditional Puja, configure your requirements and begin your sacred ritual arrangement with Veda Structure.
         </p>
 
@@ -54,7 +54,7 @@ const PujaFinalCta = ({ onExploreClick }) => {
           <button
             type="button"
             onClick={handleScrollToCatalogue}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_22px_rgba(234,177,44,0.38)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_28px_rgba(234,177,44,0.5)] cursor-pointer"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_22px_rgba(252,163,18,0.38)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_28px_rgba(252,163,18,0.5)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
           >
             <span>Explore Vedic Pujas</span>
             <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -62,25 +62,25 @@ const PujaFinalCta = ({ onExploreClick }) => {
 
           <Link
             to="/astrologers"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-[13.5px] font-semibold text-[#fbf5eb] backdrop-blur-md transition-all duration-300 hover:border-[#eab12c] hover:bg-white/15 hover:text-[#eab12c]"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-[13.5px] font-semibold text-veda-surface backdrop-blur-md transition-all duration-300 hover:border-veda-primary hover:bg-white/15 hover:text-veda-secondary"
           >
-            <MessageSquareQuote size={15} className="text-[#eab12c]" />
+            <MessageSquareQuote size={15} className="text-veda-primary" />
             <span>Talk to a Vedic Expert</span>
           </Link>
         </div>
 
         {/* Bottom Trust Indicators */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap justify-center items-center gap-6 sm:gap-8 text-[12px] text-[#a89582]">
+        <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap justify-center items-center gap-6 sm:gap-8 text-[12px] text-white/70">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#eab12c]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-veda-primary" />
             <span>Sanatana Shastric Vidhi</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#eab12c]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-veda-primary" />
             <span>Dedicated Gotra Sankalpa</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#eab12c]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-veda-primary" />
             <span>Kashi & Remote Availability</span>
           </div>
         </div>

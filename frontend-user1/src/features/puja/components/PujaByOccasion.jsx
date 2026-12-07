@@ -69,24 +69,24 @@ const PujaByOccasion = ({ pujas = null }) => {
     <section
       id="puja-by-occasion"
       aria-label="Upcoming Pujas by Occasion"
-      className="mt-14 mb-12 sm:mt-18 sm:mb-16 border-t border-[#ebdcc4] pt-10 sm:pt-14"
+      className="mt-14 mb-12 sm:mt-18 sm:mb-16 border-t border-veda-border pt-10 sm:pt-14"
     >
       {/* ── Section Header ── */}
       <div className="mb-8 sm:mb-10 text-center">
-        <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-          <Calendar size={12} className="text-[#c77722]" />
+        <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-warning">
+          <Calendar size={12} className="text-veda-primary" />
           <span>SACRED OCCASIONS</span>
         </div>
-        <h2 className="mt-2 font-serif text-[28px] font-bold leading-tight text-[#2b241d] sm:text-[32px] lg:text-[34px]">
+        <h2 className="mt-2 font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[32px] lg:text-[34px]">
           Upcoming Pujas by Occasion
         </h2>
-        <p className="mx-auto mt-2.5 max-w-[650px] text-[13.5px] sm:text-[14px] leading-relaxed text-[#6b5d4e]">
+        <p className="mx-auto mt-2.5 max-w-[650px] text-[13.5px] sm:text-[14px] leading-relaxed text-veda-muted">
           Explore upcoming ceremonies through sacred festivals, tithis and special Kashi occasions.
         </p>
         <div className="mt-3.5 flex items-center justify-center gap-2" aria-hidden="true">
-          <span className="h-[1px] w-7 bg-[#ebdcc4]" />
-          <span className="text-[10px] text-[#c77722]/75">✦</span>
-          <span className="h-[1px] w-7 bg-[#ebdcc4]" />
+          <span className="h-[1px] w-7 bg-veda-border" />
+          <span className="text-[10px] text-veda-primary/75">✦</span>
+          <span className="h-[1px] w-7 bg-veda-border" />
         </div>
       </div>
 
@@ -115,7 +115,7 @@ const PujaByOccasion = ({ pujas = null }) => {
 
               {/* 2. Occasion Title BELOW Icon - Consistent Height & Center Aligned */}
               <div className="h-[36px] sm:h-[38px] flex items-center justify-center w-full px-1">
-                <h3 className="font-serif text-[12.5px] sm:text-[13px] lg:text-[13.5px] font-bold text-[#2b241d] leading-tight text-center transition-colors duration-200 group-hover:text-[#c77722]">
+                <h3 className="font-serif text-[12.5px] sm:text-[13px] lg:text-[13.5px] font-bold text-veda-text leading-tight text-center transition-colors duration-200 group-hover:text-veda-warning">
                   {category.title}
                 </h3>
               </div>
@@ -123,14 +123,14 @@ const PujaByOccasion = ({ pujas = null }) => {
               {/* 3. Small antique-gold horizontal accent line */}
               <div
                 aria-hidden="true"
-                className="mt-1.5 h-[1.5px] w-4 sm:w-5 bg-[#eab12c]/60 transition-all duration-200 group-hover:w-6 sm:group-hover:w-7 group-hover:bg-[#c77722] motion-reduce:transition-none"
+                className="mt-1.5 h-[1.5px] w-4 sm:w-5 bg-veda-primary/60 transition-all duration-200 group-hover:w-6 sm:group-hover:w-7 group-hover:bg-veda-primary motion-reduce:transition-none"
               />
 
               {/* 4. Small dynamic upcoming event indicator dot - Centered */}
               <div className="mt-1.5 h-2.5 flex items-center justify-center">
                 {count > 0 ? (
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-[#eab12c]"
+                    className="h-1.5 w-1.5 rounded-full bg-veda-primary"
                     title={`${count} upcoming ${count === 1 ? "ceremony" : "ceremonies"}`}
                   />
                 ) : (
@@ -142,12 +142,12 @@ const PujaByOccasion = ({ pujas = null }) => {
 
           // Responsive subtle vertical divider styling
           const borderClasses = `
-            ${idx % 2 === 0 ? "border-r border-[#eadbc3]/50" : "border-r-0"}
-            ${idx % 5 !== 4 ? "sm:border-r sm:border-[#eadbc3]/60" : "sm:border-r-0"}
-            ${idx < 9 ? "lg:border-r lg:border-[#eadbc3]/60" : "lg:border-r-0"}
+            ${idx % 2 === 0 ? "border-r border-veda-border/50" : "border-r-0"}
+            ${idx % 5 !== 4 ? "sm:border-r sm:border-veda-border/60" : "sm:border-r-0"}
+            ${idx < 9 ? "lg:border-r lg:border-veda-border/60" : "lg:border-r-0"}
           `.trim();
 
-          const itemClass = `group flex flex-col items-center justify-start text-center px-1.5 py-3 sm:px-2 sm:py-3.5 lg:px-1.5 lg:py-4 rounded-[10px] transition-all duration-200 hover:bg-[#fff9ee]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer ${borderClasses}`;
+          const itemClass = `group flex flex-col items-center justify-start text-center px-1.5 py-3 sm:px-2 sm:py-3.5 lg:px-1.5 lg:py-4 rounded-[10px] transition-all duration-200 hover:bg-veda-surface-tint/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer ${borderClasses}`;
 
           if (isSingleEvent) {
             return (

@@ -10,6 +10,13 @@ import {
   normalizeSeo,
   mergeSeo,
 } from "../services/seo.service.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteServiceRecord,
+  restoreServiceRecord,
+  permanentDeleteServiceRecord,
+} from "../services/ritualDelete.service.js";
 
 const VALID_ADMIN_SORTS = [
   "name-asc",
@@ -226,10 +233,12 @@ export const getAdminHomaServices = async (req, res) => {
       status,
       isFeatured,
       featured,
+      trash,
       sortBy = "created-newest",
       page = "1",
       limit = "20",
     } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const pageNum = parseInt(page, 10);
     if (isNaN(pageNum) || pageNum <= 0 || String(pageNum) !== String(page).trim()) {
@@ -249,19 +258,23 @@ export const getAdminHomaServices = async (req, res) => {
 
     const where = {};
 
-    // Active status filter (supports isActive, status: "active" | "inactive" | "all")
-    const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
-    if (typeof activeParam !== "undefined" && activeParam !== "") {
-      const trimmedActive = String(activeParam).trim().toLowerCase();
-      if (trimmedActive === "true" || trimmedActive === "active") {
-        where.isActive = true;
-      } else if (trimmedActive === "false" || trimmedActive === "inactive") {
-        where.isActive = false;
-      } else if (trimmedActive !== "all") {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid isActive/status parameter. Must be true, false, active, inactive, or all.",
-        });
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else {
+      // Active status filter (supports isActive, status: "active" | "inactive" | "all")
+      const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
+      if (typeof activeParam !== "undefined" && activeParam !== "") {
+        const trimmedActive = String(activeParam).trim().toLowerCase();
+        if (trimmedActive === "true" || trimmedActive === "active") {
+          where.isActive = true;
+        } else if (trimmedActive === "false" || trimmedActive === "inactive") {
+          where.isActive = false;
+        } else if (trimmedActive !== "all") {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid isActive/status parameter. Must be true, false, active, inactive, or all.",
+          });
+        }
       }
     }
 
@@ -361,15 +374,20 @@ export const getAdminHomaServices = async (req, res) => {
         break;
     }
 
+    const finalOrder = isTrashView && !req.query.sortBy ? [["deleted_at", "DESC"]] : order;
     const offset = (pageNum - 1) * limitNum;
-    const { count, rows } = await HomaService.findAndCountAll({
-      where,
-      include: [purposeInclude, categoryInclude],
-      order,
-      limit: limitNum,
-      offset,
-      distinct: true,
-    });
+    const [{ count, rows }, trashCount] = await Promise.all([
+      HomaService.findAndCountAll({
+        where,
+        paranoid: !isTrashView,
+        include: [purposeInclude, categoryInclude],
+        order: finalOrder,
+        limit: limitNum,
+        offset,
+        distinct: true,
+      }),
+      countTrashedRecords(HomaService),
+    ]);
 
     const serializedData = rows.map(serializeAdminHomaServiceListing);
     const totalPages = Math.ceil(count / limitNum) || 1;
@@ -378,6 +396,7 @@ export const getAdminHomaServices = async (req, res) => {
       success: true,
       count: serializedData.length,
       total: count,
+      trashCount,
       page: pageNum,
       limit: limitNum,
       totalPages,
@@ -492,11 +511,11 @@ export const createAdminHomaService = async (req, res) => {
       });
     }
 
-    const existingSlug = await HomaService.findOne({ where: { slug: finalSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(HomaService, finalSlug, null, "Homa service");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: `A Homa service with slug '${finalSlug}' already exists.`,
+        message: slugConflict,
       });
     }
 
@@ -787,16 +806,11 @@ export const updateAdminHomaService = async (req, res) => {
         });
       }
       if (sanitized !== service.slug) {
-        const conflict = await HomaService.findOne({
-          where: {
-            slug: sanitized,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (conflict) {
+        const slugConflict = await checkSlugUniqueness(HomaService, sanitized, id, "Homa service");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: `Slug '${sanitized}' is already in use.`,
+            message: slugConflict,
           });
         }
         service.slug = sanitized;
@@ -1020,38 +1034,81 @@ export const updateAdminHomaService = async (req, res) => {
 
 /**
  * DELETE /api/admin/homa-services/:id
- * Soft delete (isActive: false)
+ * Soft delete by setting deleted_at (preserves isActive state and historical bookings)
  */
 export const deleteAdminHomaService = async (req, res) => {
   try {
-    const { id } = req.params;
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid Homa service ID format. Must be a valid UUID.",
-      });
-    }
-
-    const service = await HomaService.findByPk(id);
-    if (!service) {
-      return res.status(404).json({
-        success: false,
-        message: "Homa service not found.",
-      });
-    }
-
-    service.isActive = false;
-    await service.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Homa service deactivated successfully (soft-delete).",
+    const result = await softDeleteServiceRecord({
+      Model: HomaService,
+      id: req.params.id,
+      label: "Homa service",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete homa service error:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to delete Homa service",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/homa-services/:id/restore
+ * Restore a soft-deleted Homa service from Trash
+ */
+export const restoreAdminHomaService = async (req, res) => {
+  try {
+    const result = await restoreServiceRecord({
+      Model: HomaService,
+      CategoryModel: HomaCategory,
+      id: req.params.id,
+      label: "Homa service",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+
+    const reloaded = await HomaService.findByPk(result.service.id, {
+      include: [
+        { model: HomaPurpose, as: "purposeDetails", required: false },
+        { model: HomaCategory, as: "categoryDetails", required: false },
+      ],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Homa service '${result.service.name}' restored successfully`,
+      data: serializeAdminHomaServiceListing(reloaded || result.service),
+    });
+  } catch (error) {
+    console.error("Admin restore homa service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to restore Homa service",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/homa-services/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminHomaService = async (req, res) => {
+  try {
+    const result = await permanentDeleteServiceRecord({
+      Model: HomaService,
+      bookingServiceType: "HOMA",
+      wishlistItemType: "homa",
+      id: req.params.id,
+      label: "Homa service",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete homa service error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to permanently delete Homa service",
     });
   }
 };

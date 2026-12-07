@@ -43,7 +43,7 @@ export default function HomaListingHero({ onExploreClick }) {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[#D8C7B0]/60 bg-[#1C120C] text-[#FFFDF9] min-h-[620px] sm:min-h-[640px] lg:min-h-[680px] xl:min-h-[700px] flex items-center">
+    <section className="relative overflow-hidden border-b border-veda-border bg-[#1C120C] text-[#FFFDF9] min-h-[620px] sm:min-h-[640px] lg:min-h-[680px] xl:min-h-[700px] flex items-center">
       {/* =========================================================
           AUTHENTIC SUNLIT TEMPLE SANCTUM BACKGROUND IMAGE
       ========================================================== */}
@@ -111,27 +111,27 @@ export default function HomaListingHero({ onExploreClick }) {
                 <nav
                   aria-label="Breadcrumb"
                   className={`mb-5 sm:mb-6 flex flex-wrap items-center gap-1.5 text-[12px] font-medium ${
-                    isLightOverlay ? "text-[#6b5c4e]" : "text-[#D4C8B8]"
+                    isLightOverlay ? "text-veda-muted" : "text-[#D4C8B8]"
                   }`}
                 >
-                  <Link to="/" className="transition-colors hover:text-[#C59B27]">
+                  <Link to="/" className="transition-colors hover:text-veda-secondary">
                     Home
                   </Link>
-                  <ChevronRight size={13} className="text-[#A39280]" />
-                  <Link to="/yagya-puja" className="transition-colors hover:text-[#C59B27]">
+                  <ChevronRight size={13} className="text-veda-muted" />
+                  <Link to="/yagya-puja" className="transition-colors hover:text-veda-secondary">
                     Yagya &amp; Puja
                   </Link>
-                  <ChevronRight size={13} className="text-[#A39280]" />
-                  <span className={`font-semibold ${isLightOverlay ? "text-[#2b241d]" : "text-[#FFFDF9]"}`}>
+                  <ChevronRight size={13} className="text-veda-muted" />
+                  <span className={`font-semibold ${isLightOverlay ? "text-veda-text" : "text-[#FFFDF9]"}`}>
                     Vedic Homa &amp; Havan
                   </span>
                 </nav>
 
                 {/* Eyebrow Label Pill */}
                 {hero.subheading && (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#C59B27]/35 bg-[#2A1B10]/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-xs">
-                    <Flame size={13} className="text-[#C59B27] shrink-0" />
-                    <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-[#E0B84C]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-veda-secondary/35 bg-[#2A1B10]/80 px-3.5 py-1.5 shadow-2xs backdrop-blur-xs">
+                    <Flame size={13} className="text-veda-primary shrink-0" />
+                    <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-veda-secondary">
                       {hero.subheading}
                     </span>
                   </div>
@@ -140,7 +140,7 @@ export default function HomaListingHero({ onExploreClick }) {
                 {/* Main Heading */}
                 <h1
                   className={`mt-4 sm:mt-5 font-serif text-[36px] sm:text-[46px] md:text-[52px] lg:text-[58px] xl:text-[62px] font-bold leading-[1.1] tracking-[-0.02em] drop-shadow-xs ${
-                    isLightOverlay ? "text-[#2b241d]" : "text-[#FFFDF9]"
+                    isLightOverlay ? "text-veda-text" : "text-[#FFFDF9]"
                   }`}
                 >
                   {hero.heading}
@@ -148,7 +148,7 @@ export default function HomaListingHero({ onExploreClick }) {
 
                 {/* Subtitle */}
                 {!hero.isDynamic && (
-                  <p className="mt-3 sm:mt-3.5 font-serif text-[17.5px] sm:text-[20px] lg:text-[22px] font-medium leading-relaxed text-[#D8B45E]">
+                  <p className="mt-3 sm:mt-3.5 font-serif text-[17.5px] sm:text-[20px] lg:text-[22px] font-medium leading-relaxed text-veda-secondary">
                     Sacred Fire Ceremonies, Rooted in Vedic Tradition
                   </p>
                 )}
@@ -157,7 +157,7 @@ export default function HomaListingHero({ onExploreClick }) {
                 {hero.description && (
                   <p
                     className={`mt-3 max-w-[560px] text-[14px] sm:text-[15px] leading-relaxed drop-shadow-2xs ${
-                      isLightOverlay ? "text-[#4a3d30]" : "text-[#E6DDD3]"
+                      isLightOverlay ? "text-veda-muted" : "text-[#E6DDD3]"
                     }`}
                   >
                     {hero.description}
@@ -175,7 +175,7 @@ export default function HomaListingHero({ onExploreClick }) {
                     defaultHref={HOMA_HERO_DEFAULTS.primaryCTALink}
                     onFallbackClick={handleScrollToCategories}
                     isDynamic={hero.isDynamic}
-                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#9E6524] to-[#B87B2E] hover:brightness-105 px-7 py-3.5 text-[14px] font-semibold text-white shadow-[0_4px_16px_rgba(158,101,36,0.35)] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full bg-veda-primary hover:bg-veda-primary-hover px-7 py-3.5 text-[14px] font-semibold text-veda-text shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <span>{hero.primaryCTAText}</span>
                     <ArrowRight
@@ -190,7 +190,7 @@ export default function HomaListingHero({ onExploreClick }) {
                     href={hero.secondaryCTALink}
                     defaultHref={HOMA_HERO_DEFAULTS.secondaryCTALink}
                     isDynamic={hero.isDynamic}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#EAD8B8]/35 bg-[#24170E]/55 backdrop-blur-xs px-6 py-3.5 text-[14px] font-medium text-[#FFFDF9] shadow-2xs transition-all duration-300 hover:border-[#EAD8B8]/70 hover:bg-[#24170E]/80 hover:text-white hover:-translate-y-0.5"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-veda-border/40 bg-[#24170E]/60 backdrop-blur-xs px-6 py-3.5 text-[14px] font-medium text-[#FFFDF9] shadow-2xs transition-all duration-300 hover:border-veda-secondary hover:bg-[#24170E]/85 hover:text-white hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <span>{hero.secondaryCTAText}</span>
                   </HeroCtaAction>
@@ -202,21 +202,21 @@ export default function HomaListingHero({ onExploreClick }) {
             {hero.showTextContent && (
               <div
                 className={`mt-10 sm:mt-12 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-[12px] sm:text-[12.5px] ${
-                  isLightOverlay ? "text-[#473a2e]" : "text-[#E0D2C1]"
+                  isLightOverlay ? "text-veda-text" : "text-[#E0D2C1]"
                 }`}
               >
                 <div className="flex items-center gap-2 font-medium">
-                  <Flame size={14} className="text-[#C59B27] shrink-0" />
+                  <Flame size={14} className="text-veda-primary shrink-0" />
                   <span>Sacred Fire Rituals</span>
                 </div>
                 <span className="hidden sm:inline text-white/30 select-none">·</span>
                 <div className="flex items-center gap-2 font-medium">
-                  <ShieldCheck size={14} className="text-[#C59B27] shrink-0" />
+                  <ShieldCheck size={14} className="text-veda-primary shrink-0" />
                   <span>Initiated Vedic Purohits</span>
                 </div>
                 <span className="hidden sm:inline text-white/30 select-none">·</span>
                 <div className="flex items-center gap-2 font-medium">
-                  <MapPin size={14} className="text-[#C59B27] shrink-0" />
+                  <MapPin size={14} className="text-veda-primary shrink-0" />
                   <span>Kashi &amp; Remote Participation</span>
                 </div>
               </div>

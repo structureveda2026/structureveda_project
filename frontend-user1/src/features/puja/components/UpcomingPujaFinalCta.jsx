@@ -16,7 +16,7 @@ const UpcomingPujaFinalCta = () => {
       aria-label="Reserve Your Sankalp Call to Action"
       className="mt-14 mb-10 sm:mt-18 sm:mb-14"
     >
-      <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#c77722]/35 bg-[#1a1109] px-6 py-13 sm:px-10 sm:py-16 lg:px-14 lg:py-20 text-center text-[#faf4e8] shadow-sm">
+      <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-veda-primary/35 bg-[#1a1109] px-6 py-13 sm:px-10 sm:py-16 lg:px-14 lg:py-20 text-center text-[#faf4e8] shadow-sm">
         {/* Wide Panoramic Background Image with Tasteful Warm Scrim */}
         <div aria-hidden="true" className="absolute inset-0 z-0">
           <img
@@ -48,7 +48,7 @@ const UpcomingPujaFinalCta = () => {
               href="#upcoming-ceremonies"
               onClick={handleScrollToCeremonies}
               aria-label="Explore upcoming pujas and ceremonies in Kashi"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#eab12c] px-7 sm:px-8 py-3 sm:py-3.5 text-[12.5px] sm:text-[13px] font-bold uppercase tracking-wider text-[#1c1308] shadow-xs transition-all duration-200 hover:bg-[#dda018] hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-veda-primary px-7 sm:px-8 py-3 sm:py-3.5 text-[12.5px] sm:text-[13px] font-bold uppercase tracking-wider text-veda-text shadow-xs transition-all duration-200 hover:bg-veda-primary-hover hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
             >
               <span>EXPLORE UPCOMING PUJAS</span>
               <ArrowRight

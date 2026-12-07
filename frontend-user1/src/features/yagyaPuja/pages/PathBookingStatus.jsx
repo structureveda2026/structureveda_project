@@ -265,16 +265,16 @@ const PathBookingStatus = () => {
   // LOADING STATE
   if (pageStatus === "LOADING" || isVerifying) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-[#faf4e6] p-6 text-center">
+      <div className="flex min-h-[65vh] items-center justify-center bg-veda-background p-6 text-center">
         <div className="space-y-4">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722] shadow-sm">
-            <RefreshCw size={28} className="animate-spin text-[#b36c1e]" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning shadow-sm">
+            <RefreshCw size={28} className="animate-spin text-veda-warning" />
           </div>
-          <h2 className="font-serif text-[22px] font-semibold text-[#2b241d]">
+          <h2 className="font-serif text-[22px] font-semibold text-veda-text">
             Verifying Sacred Path Reservation...
           </h2>
-          <p className="text-[14px] text-[#786958]">
-            Authoritatively retrieving booking details for <strong>{candidateRef || "order"}</strong>.
+          <p className="text-[14px] text-veda-muted">
+            Authoritatively retrieving booking details for <strong className="text-veda-text">{candidateRef || "order"}</strong>.
           </p>
         </div>
       </div>
@@ -284,28 +284,28 @@ const PathBookingStatus = () => {
   // NOT FOUND STATE
   if (pageStatus === "NOT_FOUND") {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-[#faf4e6] p-6 text-center">
-        <div className="max-w-[480px] rounded-2xl border border-[#ead8b8] bg-[#fffdfa] p-8 shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+      <div className="flex min-h-[65vh] items-center justify-center bg-veda-background p-6 text-center">
+        <div className="max-w-[480px] rounded-2xl border border-veda-border bg-veda-surface p-8 shadow-sm">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
             <AlertCircle size={28} />
           </div>
-          <h2 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+          <h2 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
             Reservation Record Not Found
           </h2>
-          <p className="mt-2 text-[14px] text-[#6d5b4a]">
+          <p className="mt-2 text-[14px] text-veda-muted">
             We could not locate an active Path booking associated with reference{" "}
-            <strong>{candidateRef || "N/A"}</strong>.
+            <strong className="text-veda-text">{candidateRef || "N/A"}</strong>.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/yagya-puja/path"
-              className="rounded-full bg-[#b56e20] px-6 py-2.5 text-[13px] font-bold text-white shadow-sm hover:bg-[#8f5211]"
+              className="rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-sm hover:bg-veda-primary-hover transition"
             >
               Browse Path Catalogue
             </Link>
             <Link
               to="/"
-              className="rounded-full border border-[#ebdcc4] bg-white px-6 py-2.5 text-[13px] font-bold text-[#5c4e3f] hover:bg-[#faf4e8]"
+              className="rounded-full border border-veda-border bg-veda-surface px-6 py-2.5 text-[13px] font-bold text-veda-text hover:border-veda-primary hover:bg-veda-surface-tint transition"
             >
               Return Home
             </Link>
@@ -316,16 +316,16 @@ const PathBookingStatus = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf4e6] py-10 px-4 sm:px-6 lg:px-8 text-[#2b241d]">
+    <div className="min-h-screen bg-veda-background py-10 px-4 sm:px-6 lg:px-8 text-veda-text">
       <div className="mx-auto max-w-[900px] space-y-6">
         {/* Status Header Banner */}
         <div
           className={`overflow-hidden rounded-2xl border p-6 sm:p-8 shadow-sm ${
             pageStatus === "CONFIRMED"
-              ? "border-[#c5e1a5] bg-[#f1f8e9]"
+              ? "border-veda-success/40 bg-veda-success/10"
               : pageStatus === "PENDING"
-              ? "border-[#ffe082] bg-[#fffde7]"
-              : "border-[#ffcdd2] bg-[#ffebee]"
+              ? "border-veda-warning/40 bg-veda-surface-tint"
+              : "border-veda-error/40 bg-veda-error/10"
           }`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -333,10 +333,10 @@ const PathBookingStatus = () => {
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
                   pageStatus === "CONFIRMED"
-                    ? "bg-[#2e7d32] text-white"
+                    ? "bg-veda-success text-white"
                     : pageStatus === "PENDING"
-                    ? "bg-[#f57f17] text-white"
-                    : "bg-[#c62828] text-white"
+                    ? "bg-veda-warning text-white"
+                    : "bg-veda-error text-white"
                 }`}
               >
                 {pageStatus === "CONFIRMED" ? (
@@ -349,24 +349,24 @@ const PathBookingStatus = () => {
               </div>
 
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#685c4f]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-veda-muted">
                   BOOKING REFERENCE & STATUS
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <h1 className="font-mono text-[20px] font-bold tracking-tight text-[#2b241d] sm:text-[24px]">
+                  <h1 className="font-mono text-[20px] font-bold tracking-tight text-veda-text sm:text-[24px]">
                     {candidateRef || booking?.bookingReference}
                   </h1>
                   <button
                     type="button"
                     onClick={handleCopyReference}
                     title="Copy reference code"
-                    className="p-1.5 rounded-lg border border-[#d6b8a0] bg-white text-[#786958] hover:text-[#2b241d] cursor-pointer"
+                    className="p-1.5 rounded-lg border border-veda-border bg-veda-surface text-veda-muted hover:text-veda-text hover:border-veda-primary cursor-pointer transition"
                   >
-                    {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                    {copied ? <Check size={14} className="text-veda-success" /> : <Copy size={14} />}
                   </button>
                 </div>
 
-                <p className="mt-1 text-[13.5px] font-medium text-[#5c4e3f]">
+                <p className="mt-1 text-[13.5px] font-medium text-veda-muted">
                   {pageStatus === "CONFIRMED"
                     ? "Your Sacred Path recitation has been confirmed and scheduled with initiated Vedic scholars."
                     : pageStatus === "PENDING"
@@ -380,10 +380,10 @@ const PathBookingStatus = () => {
               <span
                 className={`inline-block rounded-full px-4 py-1.5 text-[12px] font-bold uppercase tracking-wider ${
                   pageStatus === "CONFIRMED"
-                    ? "bg-[#2e7d32] text-white"
+                    ? "bg-veda-success text-white"
                     : pageStatus === "PENDING"
-                    ? "bg-[#f57f17] text-white"
-                    : "bg-[#c62828] text-white"
+                    ? "bg-veda-warning text-white"
+                    : "bg-veda-error text-white"
                 }`}
               >
                 {pageStatus === "CONFIRMED"
@@ -392,35 +392,35 @@ const PathBookingStatus = () => {
                   ? "Pending Verification"
                   : "Action Required"}
               </span>
-              <div className="mt-2 text-[12px] text-[#786958]">
-                Payment: <strong>{booking?.paymentStatus || "Logged"}</strong>
+              <div className="mt-2 text-[12px] text-veda-muted">
+                Payment: <strong className="text-veda-text">{booking?.paymentStatus || "Logged"}</strong>
               </div>
             </div>
           </div>
         </div>
 
         {/* Voucher / Sacred Ceremony Summary Slip */}
-        <div className="overflow-hidden rounded-2xl border border-[#e6d3ba] bg-[#fffdf9] p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="overflow-hidden rounded-2xl border border-veda-border bg-veda-surface p-6 sm:p-8 shadow-xs space-y-6">
           {/* Header Strip with Scripture info */}
-          <div className="flex flex-wrap items-center justify-between border-b border-[#f0e1cb] pb-5 gap-3">
+          <div className="flex flex-wrap items-center justify-between border-b border-veda-border pb-5 gap-3">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#b36c1e]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-veda-warning">
                 SACRED RECITATION SANCTUM
               </span>
-              <h2 className="font-serif text-[24px] font-bold text-[#2b241d]">
+              <h2 className="font-serif text-[24px] font-bold text-veda-text">
                 {serviceName}
               </h2>
-              <p className="text-[13px] text-[#786958] flex items-center gap-1.5 mt-0.5">
-                <BookOpen size={14} className="text-[#c77722]" />
-                Granth: <strong>{scripture}</strong>
+              <p className="text-[13px] text-veda-muted flex items-center gap-1.5 mt-0.5">
+                <BookOpen size={14} className="text-veda-warning shrink-0" />
+                Granth: <strong className="text-veda-text">{scripture}</strong>
               </p>
             </div>
 
             <div className="text-right">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a725b]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-veda-muted">
                 Canonical Dakshina
               </span>
-              <div className="font-serif text-[24px] font-bold text-[#b56e20]">
+              <div className="font-serif text-[24px] font-bold text-veda-warning">
                 ₹{Number(totalAmount).toLocaleString("en-IN")}
               </div>
             </div>
@@ -428,103 +428,103 @@ const PathBookingStatus = () => {
 
           {/* Grid of Recitation Parameters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-[13px]">
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Recitation Format
               </span>
-              <p className="mt-1 font-serif text-[15px] font-bold text-[#2b241d]">
+              <p className="mt-1 font-serif text-[15px] font-bold text-veda-text">
                 {selectedFormat}
               </p>
-              <span className="text-[11px] text-[#786958]">
+              <span className="text-[11px] text-veda-muted">
                 Duration: {selectedDuration}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Anushthan Timeline
               </span>
-              <p className="mt-1 font-serif text-[15px] font-bold text-[#2b241d]">
+              <p className="mt-1 font-serif text-[15px] font-bold text-veda-text">
                 {selectedDays} Day{Number(selectedDays) > 1 ? "s" : ""}
               </p>
-              <span className="text-[11px] text-[#786958]">
+              <span className="text-[11px] text-veda-muted">
                 {selectedDays === 1 ? "Single-day recitation" : "Consecutive daily sessions"}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Vedic Scholar Squad
               </span>
-              <p className="mt-1 font-serif text-[15px] font-bold text-[#2b241d]">
+              <p className="mt-1 font-serif text-[15px] font-bold text-veda-text">
                 {panditCount} Learned Brahmin{Number(panditCount) > 1 ? "s" : ""}
               </p>
-              <span className="text-[11px] text-[#786958]">
+              <span className="text-[11px] text-veda-muted">
                 Initiated in Granth chanting
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Commencement Date
               </span>
-              <p className="mt-1 font-semibold text-[#2b241d]">
+              <p className="mt-1 font-semibold text-veda-text">
                 {formatDate(commencementDate)}
               </p>
-              <span className="text-[11px] text-[#786958]">
+              <span className="text-[11px] text-veda-muted">
                 Muhurat: {config.bookingTime || config.timeSlot || "06:00 AM"}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Sacred Purnahuti (End Date)
               </span>
-              <p className="mt-1 font-semibold text-[#2e7d32]">
+              <p className="mt-1 font-semibold text-veda-success">
                 {formatDate(completionDate)}
               </p>
-              <span className="text-[11px] text-[#786958]">
+              <span className="text-[11px] text-veda-muted">
                 Authoritative completion
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#ebd8c1] bg-[#faf4e6] p-4">
-              <span className="block text-[11px] font-bold uppercase text-[#8a725b]">
+            <div className="rounded-xl border border-veda-border bg-veda-surface-tint p-4">
+              <span className="block text-[11px] font-bold uppercase text-veda-muted">
                 Arrangement Mode
               </span>
-              <p className="mt-1 font-semibold text-[#2b241d]">
+              <p className="mt-1 font-semibold text-veda-text">
                 {getArrangementLabel(config.arrangementMode || booking?.arrangementMode)}
               </p>
             </div>
           </div>
 
           {/* Devotee & Sankalp Details Strip */}
-          <div className="border-t border-[#f0e1cb] pt-5 space-y-4">
-            <h3 className="font-serif text-[16px] font-bold text-[#2b241d]">
+          <div className="border-t border-veda-border pt-5 space-y-4">
+            <h3 className="font-serif text-[16px] font-bold text-veda-text">
               Devotee & Sankalp Details
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
               <div className="space-y-1">
-                <span className="text-[#8a725b]">Devotee (Yajman):</span>
-                <p className="font-semibold text-[#2b241d]">
+                <span className="text-veda-muted">Devotee (Yajman):</span>
+                <p className="font-semibold text-veda-text">
                   {yajman.name || "Devotee"}
                 </p>
                 {yajman.gotra && (
-                  <p className="text-[12px] text-[#6d5b4a]">
-                    Gotra: <strong>{yajman.gotra}</strong>
+                  <p className="text-[12px] text-veda-muted">
+                    Gotra: <strong className="text-veda-text">{yajman.gotra}</strong>
                   </p>
                 )}
                 {yajman.nakshatra && (
-                  <p className="text-[12px] text-[#6d5b4a]">
-                    Nakshatra: <strong>{yajman.nakshatra}</strong>
+                  <p className="text-[12px] text-veda-muted">
+                    Nakshatra: <strong className="text-veda-text">{yajman.nakshatra}</strong>
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <span className="text-[#8a725b]">Sacred Intention / Sankalp:</span>
-                <p className="font-medium text-[#2b241d]">
+                <span className="text-veda-muted">Sacred Intention / Sankalp:</span>
+                <p className="font-medium text-veda-text">
                   {sankalp.specificSankalp ||
                     sankalp.purpose ||
                     serviceDetails?.purpose ||
@@ -535,12 +535,12 @@ const PathBookingStatus = () => {
           </div>
 
           {/* Actions & Print Row */}
-          <div className="border-t border-[#f0e1cb] pt-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="border-t border-veda-border pt-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 rounded-full border border-[#d6b8a0] bg-white px-5 py-2 text-[13px] font-semibold text-[#2b241d] hover:bg-[#faf4e8] transition cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2 text-[13px] font-semibold text-veda-text hover:border-veda-primary hover:bg-veda-surface-tint transition cursor-pointer"
               >
                 <Printer size={15} />
                 <span>Print Confirmation Slip</span>
@@ -550,7 +550,7 @@ const PathBookingStatus = () => {
             <div className="flex items-center gap-3">
               <Link
                 to="/yagya-puja/path"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#b56e20] px-6 py-2 text-[13px] font-bold text-white shadow-sm hover:bg-[#8f5211] transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-veda-primary px-6 py-2 text-[13px] font-bold text-veda-text shadow-sm hover:bg-veda-primary-hover transition"
               >
                 <span>Browse More Paths</span>
                 <ArrowRight size={14} />

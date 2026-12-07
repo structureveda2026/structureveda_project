@@ -45,10 +45,10 @@ const JapaCategoryCard = ({ category }) => {
   return (
     <Link
       to={`/yagya-puja/japa/category/${category.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#ead8bc] bg-[#fffdfa] shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#b77920] hover:bg-[#fffcf7] hover:shadow-[0_12px_24px_rgba(183,121,32,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b77920]"
+      className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:bg-veda-surface-tint/40 hover:shadow-[0_12px_24px_rgba(252,163,18,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
     >
       {/* 1. Category Image */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f5ecd9]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-veda-surface-tint">
         <img
           src={imageSrc}
           alt={category.name}
@@ -62,19 +62,19 @@ const JapaCategoryCard = ({ category }) => {
       {/* 2. Content Body */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5 text-center">
         <div>
-          <h3 className="font-serif text-[17px] sm:text-[18px] font-bold text-[#30251c] transition-colors duration-300 group-hover:text-[#b77920] line-clamp-1">
+          <h3 className="font-serif text-[17px] sm:text-[18px] font-bold text-veda-text transition-colors duration-300 group-hover:text-veda-primary-hover line-clamp-1">
             {category.name}
           </h3>
           {category.description && (
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6b5845] line-clamp-2">
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-veda-muted line-clamp-2">
               {category.description}
             </p>
           )}
         </div>
 
         {/* 3. Subtle Divider & 4. Centered Explore CTA */}
-        <div className="mt-3.5 border-t border-[#ead8bc] pt-3">
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#b77920] transition-colors duration-300 group-hover:text-[#8f5211]">
+        <div className="mt-3.5 border-t border-veda-border/60 pt-3">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-veda-warning transition-colors duration-300 group-hover:text-veda-primary-hover">
             <span>Explore Japa</span>
             <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>

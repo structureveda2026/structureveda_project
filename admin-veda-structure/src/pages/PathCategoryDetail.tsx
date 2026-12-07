@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Edit,
-  Power,
+  Trash2,
   CheckCircle2,
   Calendar,
   BookOpen,
@@ -25,6 +25,7 @@ import pathServiceCatalogueService, {
 
 export default function PathCategoryDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const [category, setCategory] = useState<AdminPathCategory | null>(null);
@@ -32,7 +33,7 @@ export default function PathCategoryDetail() {
   const [loading, setLoading] = useState(true);
   const [servicesLoading, setServicesLoading] = useState(false);
   const [error, setError] = useState("");
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -70,34 +71,16 @@ export default function PathCategoryDetail() {
     fetchCategory();
   }, [id]);
 
-  const handleDeactivate = async () => {
+  const handleDelete = async () => {
     if (!category) return;
     setActionLoading(true);
     try {
       await pathCategoryAdminService.deleteCategory(category.id);
-      toast.success(`Category "${category.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
-      const updated = await pathCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
+      toast.success(`Category "${category.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/path/categories");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to deactivate Path category.");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleReactivate = async () => {
-    if (!category) return;
-    setActionLoading(true);
-    try {
-      await pathCategoryAdminService.updateCategory(category.id, {
-        isActive: true,
-      });
-      toast.success(`Category "${category.name}" reactivated successfully.`);
-      const updated = await pathCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to reactivate Path category.");
+      toast.error((err as Error)?.message || "Failed to move Path category to Trash.");
     } finally {
       setActionLoading(false);
     }
@@ -152,24 +135,14 @@ export default function PathCategoryDetail() {
             >
               <Edit className="w-4 h-4" /> Edit Category
             </Link>
-            {category.isActive ? (
-              <button
-                type="button"
-                onClick={() => setDeactivateOpen(true)}
-                className="btn-secondary text-red-600 hover:bg-red-50 hover:border-red-200 flex items-center gap-2 cursor-pointer"
-              >
-                <Power className="w-4 h-4" /> Deactivate
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleReactivate}
-                disabled={actionLoading}
-                className="btn-secondary text-green-600 hover:bg-green-50 hover:border-green-200 flex items-center gap-2 cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4" /> Reactivate
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={actionLoading}
+              className="btn-secondary text-red-600 hover:bg-red-50 hover:border-red-200 flex items-center gap-2 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" /> Delete Category
+            </button>
           </div>
         }
       />
@@ -403,17 +376,17 @@ export default function PathCategoryDetail() {
         )}
       </div>
 
-      {/* Deactivate Modal */}
+      {/* Delete (Move to Trash) Modal */}
       <ConfirmDialog
-        open={deactivateOpen}
-        title="Deactivate Path Category?"
-        message={`Are you sure you want to deactivate "${category.name}"? This category will be hidden from public discovery pages and filter options. Any assigned Path services will remain active and intact.`}
-        confirmLabel="Deactivate Category"
-        cancelLabel="Keep Active"
+        open={deleteOpen}
+        title={`Move "${category.name}" to Trash?`}
+        message={`Are you sure you want to delete "${category.name}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Path services still reference this category.`}
+        confirmLabel="Move to Trash"
+        cancelLabel="Cancel"
         variant="danger"
         loading={actionLoading}
-        onConfirm={handleDeactivate}
-        onCancel={() => setDeactivateOpen(false)}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteOpen(false)}
       />
     </div>
   );

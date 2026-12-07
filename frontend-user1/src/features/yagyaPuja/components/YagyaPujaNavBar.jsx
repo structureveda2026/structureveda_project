@@ -1,5 +1,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -13,6 +14,9 @@ import {
   X,
 } from "lucide-react";
 
+import { logoutUser } from "../../auth/authSlice";
+import { selectWishlistCount } from "../../wishlist/wishlistSlice";
+import { useToast } from "../../../components/ui/toastContext";
 import pujaCatalogueService from "../../../services/pujaCatalogueService";
 import yagyaCatalogueService from "../../../services/yagyaCatalogueService";
 import japaCatalogueService from "../../../services/japaCatalogueService";
@@ -106,13 +110,22 @@ const NAV_TEXT =
 const YagyaPujaNavBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { showToast } = useToast();
+
+  const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const wishlistCount = useSelector(selectWishlistCount);
+  const displayName = user?.fullName || user?.name || user?.email || "Account";
+  const currentReturnPath = `${location.pathname}${location.search}${location.hash}`;
 
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const navContainerRef = useRef(null);
+  const accountDropdownRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
   const loadedRef = useRef(new Set());
 
@@ -310,12 +323,20 @@ const YagyaPujaNavBar = () => {
     setIsMobileMenuOpen(false);
   };
 
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
+    setIsAccountDropdownOpen(false);
+    setIsMobileMenuOpen(false);
+    showToast("You have been logged out.");
+  };
+
   /* =========================================================
      ROUTE CHANGE HANDLING
   ========================================================= */
 
   useEffect(() => {
     setOpenDropdown(null);
+    setIsAccountDropdownOpen(false);
     setIsMobileMenuOpen(false);
     setMobileExpanded(null);
   }, [location.pathname]);
@@ -332,11 +353,18 @@ const YagyaPujaNavBar = () => {
       ) {
         setOpenDropdown(null);
       }
+      if (
+        accountDropdownRef.current &&
+        !accountDropdownRef.current.contains(event.target)
+      ) {
+        setIsAccountDropdownOpen(false);
+      }
     };
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setOpenDropdown(null);
+        setIsAccountDropdownOpen(false);
         setIsMobileMenuOpen(false);
       }
     };
@@ -509,27 +537,101 @@ const YagyaPujaNavBar = () => {
             {/* WISHLIST */}
 
             <Link
-              to="/wishlist"
-              aria-label="Wishlist"
-              className="grid h-[46px] w-[46px] place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+              to="/yagya-puja/wishlist"
+              aria-label={wishlistCount > 0 ? `Wishlist (${wishlistCount} saved)` : "Wishlist"}
+              className="relative grid h-[46px] w-[46px] place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
             >
               <Heart size={20} strokeWidth={2} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#FCA312] px-1 text-[10px] font-bold leading-none text-[#2B241D] shadow-xs ring-2 ring-[#FFFCF7]">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
             </Link>
 
-            {/* LOGIN */}
+            {/* ACCOUNT OR LOGIN */}
 
-            <Link
-              to="/login"
-              className="group flex h-[46px] items-center gap-2 rounded-full border border-[#EBDCC2] bg-white px-4 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
-            >
-              <UserRound
-                size={19}
-                strokeWidth={2}
-                className="transition-colors group-hover:text-[#B36A18]"
-              />
+            {isAuthenticated ? (
+              <div className="relative" ref={accountDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsAccountDropdownOpen((prev) => !prev)}
+                  aria-expanded={isAccountDropdownOpen}
+                  aria-haspopup="true"
+                  className="flex h-[46px] items-center gap-2 whitespace-nowrap rounded-full border border-[#EBDCC2] bg-white px-3.5 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18] cursor-pointer"
+                >
+                  <div className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f5ce6f] to-[#d99426] text-[#1c1308]">
+                    <UserRound size={13} strokeWidth={2.2} />
+                  </div>
+                  <span className="max-w-[130px] truncate">{displayName}</span>
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform duration-200 ${
+                      isAccountDropdownOpen ? "rotate-180 text-[#B36A18]" : "text-[#8A7C6B]"
+                    }`}
+                  />
+                </button>
 
-              <span>Login</span>
-            </Link>
+                {isAccountDropdownOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-[230px]">
+                    <div className="overflow-hidden rounded-2xl border border-[#ebd2a0] bg-[#fffdf9] shadow-[0_16px_40px_rgba(80,60,30,0.14)]">
+                      <div className="border-b border-[#ebdcc2] bg-gradient-to-r from-[#fbf3e4] to-[#faf0db] px-4 py-3">
+                        <p className="truncate text-[13px] font-bold text-[#241c15]">
+                          {displayName}
+                        </p>
+                        {user?.email && (
+                          <p className="mt-0.5 truncate text-[11px] text-[#75695c]">
+                            {user.email}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="p-1.5">
+                        <Link
+                          to="/yagya-puja/wishlist"
+                          onClick={() => setIsAccountDropdownOpen(false)}
+                          className="group flex items-center justify-between rounded-xl px-3.5 py-2 text-[13px] font-medium text-[#241c15] transition-colors hover:bg-[#faf4e6] hover:text-[#b36a18]"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Heart size={14} className="text-[#B77920]" />
+                            <span>My Wishlist</span>
+                          </span>
+                          {wishlistCount > 0 && (
+                            <span className="rounded-full bg-[#FDE7B0] px-2 py-0.5 text-[11px] font-bold text-[#8A4B08]">
+                              {wishlistCount}
+                            </span>
+                          )}
+                        </Link>
+                      </div>
+
+                      <div className="border-t border-[#ebdcc2] p-1.5">
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="w-full rounded-xl px-3.5 py-2 text-left text-[13px] font-medium text-[#241c15] transition-colors hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                        >
+                          Logout
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                state={{ from: currentReturnPath }}
+                className="group flex h-[46px] items-center gap-2 rounded-full border border-[#EBDCC2] bg-white px-4 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+              >
+                <UserRound
+                  size={19}
+                  strokeWidth={2}
+                  className="transition-colors group-hover:text-[#B36A18]"
+                />
+
+                <span>Login</span>
+              </Link>
+            )}
           </div>
 
           {/* MOBILE RIGHT ACTIONS */}
@@ -537,20 +639,40 @@ const YagyaPujaNavBar = () => {
           <div className="flex md:hidden items-center gap-2">
 
             <Link
-              to="/wishlist"
-              aria-label="Wishlist"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
+              to="/yagya-puja/wishlist"
+              aria-label={wishlistCount > 0 ? `Wishlist (${wishlistCount} saved)` : "Wishlist"}
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
             >
               <Heart size={18} />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FCA312] px-1 text-[9.5px] font-bold leading-none text-[#2B241D] ring-2 ring-[#FFFCF7]">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
             </Link>
 
-            <Link
-              to="/login"
-              aria-label="Login"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
-            >
-              <UserRound size={18} />
-            </Link>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label={`Account: ${displayName}`}
+                className="flex h-10 max-w-[115px] items-center gap-1.5 rounded-full border border-[#EBDCC2] bg-white px-2.5 text-[12px] font-semibold text-[#2C2217]"
+              >
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#f5ce6f] to-[#d99426] text-[#1c1308]">
+                  <UserRound size={12} strokeWidth={2.2} />
+                </span>
+                <span className="truncate">{displayName}</span>
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                state={{ from: currentReturnPath }}
+                aria-label="Login"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
+              >
+                <UserRound size={18} />
+              </Link>
+            )}
 
             <button
               type="button"
@@ -898,25 +1020,48 @@ const YagyaPujaNavBar = () => {
 
           {/* MOBILE QUICK LINKS */}
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3 space-y-2.5">
 
             <Link
-              to="/wishlist"
+              to="/yagya-puja/wishlist"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center justify-center gap-2 rounded-lg border border-[#EBDCC2] bg-white px-3 py-3 text-[12px] font-semibold text-[#30251C]"
             >
               <Heart size={15} />
-              Wishlist
+              <span>Wishlist{wishlistCount > 0 ? ` (${wishlistCount})` : ""}</span>
             </Link>
 
-            <Link
-              to="/login"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-lg border border-[#EBDCC2] bg-white px-3 py-3 text-[12px] font-semibold text-[#30251C]"
-            >
-              <UserRound size={15} />
-              Login
-            </Link>
+            {isAuthenticated ? (
+              <div className="space-y-2 rounded-xl border border-[#ebd6ab] bg-[#fbf4e5] p-3">
+                <div>
+                  <p className="truncate text-[13px] font-bold text-[#241c15]">
+                    {displayName}
+                  </p>
+                  {user?.email && (
+                    <p className="mt-0.5 truncate text-[11px] text-[#75695c]">
+                      {user.email}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-700 transition cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                state={{ from: currentReturnPath }}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 rounded-lg border border-[#EBDCC2] bg-white px-3 py-3 text-[12px] font-semibold text-[#30251C]"
+              >
+                <UserRound size={15} />
+                Login
+              </Link>
+            )}
           </div>
         </div>
       )}

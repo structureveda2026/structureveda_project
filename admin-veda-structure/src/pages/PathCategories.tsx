@@ -4,12 +4,12 @@ import {
   Plus,
   Eye,
   Edit,
-  Power,
-  CheckCircle2,
+  Trash2,
   RefreshCw,
   FolderTree,
   AlertCircle,
   LogIn,
+  X,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import SearchBar from "@/components/SearchBar";
@@ -18,6 +18,7 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import PathCategoryIcon from "@/components/PathCategoryIcon";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import pathCategoryAdminService, {
   AdminPathCategory,
@@ -43,10 +44,41 @@ export default function PathCategories() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
 
-  // Deactivation state
-  const [deactivateTarget, setDeactivateTarget] =
+  // Delete & Trash state
+  const [deleteTarget, setDeleteTarget] =
     useState<AdminPathCategory | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [deleteBlockError, setDeleteBlockError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
+
+  const mapCategoryToTrashItem = (cat: AdminPathCategory): TrashTableItem => ({
+    id: cat.id,
+    name: cat.name,
+    slug: cat.slug,
+    typeLabel: "Path Category",
+    infoText: `Order #${cat.displayOrder}${cat.description ? ` • ${cat.description.slice(0, 60)}` : ""}`,
+    isActive: cat.isActive,
+    deletedAt: cat.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await pathCategoryAdminService.getCategoriesWithMeta({
+        trash: true,
+      });
+      setTrashItems((res.data || []).map(mapCategoryToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: unknown) {
+      toast.error((err as Error)?.message || "Failed to load Path category trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -55,11 +87,12 @@ export default function PathCategories() {
     setIsForbiddenError(false);
 
     try {
-      const data = await pathCategoryAdminService.getCategories({
+      const res = await pathCategoryAdminService.getCategoriesWithMeta({
         search,
         isActive: status,
       });
-      setCategories(data);
+      setCategories(res.data || []);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: unknown) {
       const errorObj = err as { status?: number; message?: string };
       const status = errorObj?.status;
@@ -86,40 +119,62 @@ export default function PathCategories() {
     return () => clearTimeout(timer);
   }, [loadCategories]);
 
-  // Handle Deactivate Confirm
-  const handleDeactivateConfirm = async () => {
-    if (!deactivateTarget) return;
+  // Handle Delete Confirm (move to Trash if no child services reference it)
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
     setActionLoading(true);
+    setDeleteBlockError(null);
     try {
-      await pathCategoryAdminService.deleteCategory(deactivateTarget.id);
-      toast.success(
-        `Category "${deactivateTarget.name}" deactivated successfully.`
-      );
-      setDeactivateTarget(null);
+      await pathCategoryAdminService.deleteCategory(deleteTarget.id);
+      toast.success(`Category "${deleteTarget.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadCategories();
     } catch (err: unknown) {
       const msg =
         (err as Error)?.message ||
-        `Failed to deactivate "${deactivateTarget.name}".`;
+        `Failed to move "${deleteTarget.name}" to Trash.`;
+      setDeleteBlockError(msg);
       toast.error(msg);
     } finally {
       setActionLoading(false);
     }
   };
 
-  // Handle Reactivate Directly
-  const handleReactivate = async (cat: AdminPathCategory) => {
-    setActionLoading(true);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
     try {
-      await pathCategoryAdminService.updateCategory(cat.id, { isActive: true });
-      toast.success(`Category "${cat.name}" reactivated successfully.`);
-      await loadCategories();
+      const res = await pathCategoryAdminService.restoreCategory(item.id);
+      toast.success(res.message || `Category "${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadCategories()]);
     } catch (err: unknown) {
-      const msg =
-        (err as Error)?.message || `Failed to reactivate "${cat.name}".`;
+      const msg = (err as Error)?.message || "Failed to restore Path category.";
+      setTrashError(msg);
       toast.error(msg);
-    } finally {
-      setActionLoading(false);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await pathCategoryAdminService.permanentDeleteCategory(item.id);
+      toast.success(res.message || `Category "${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadCategories()]);
+    } catch (err: unknown) {
+      const msg = (err as Error)?.message || "Unable to permanently delete Path category.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    setDeleteBlockError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
+    } else {
+      setViewMode("active");
+      loadCategories();
     }
   };
 
@@ -129,15 +184,70 @@ export default function PathCategories() {
         title="Path Categories"
         subtitle="Manage Liturgical Categories for Vedic Scripture & Parayan Recitations, deity classifications, display order, and public visibility."
         actions={
-          <Link
-            to="/admin/path/categories/new"
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Add Category
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <Link
+              to="/admin/path/categories/new"
+              className="btn-primary flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Category
+            </Link>
+          </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Path Categories"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadCategories();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
+          {deleteBlockError && (
+            <div
+              role="alert"
+              className="card p-4 border-red-200 bg-red-50 text-red-800 flex items-start justify-between gap-3"
+            >
+              <div className="flex items-start gap-2.5 text-sm">
+                <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+                <span>{deleteBlockError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteBlockError(null)}
+                className="p-1 text-red-500 hover:text-red-700 rounded cursor-pointer"
+                aria-label="Dismiss error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
       {/* Filter and Search Controls */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -313,26 +423,15 @@ export default function PathCategories() {
                         >
                           <Edit className="w-4 h-4" />
                         </Link>
-                        {cat.isActive ? (
-                          <button
-                            type="button"
-                            onClick={() => setDeactivateTarget(cat)}
-                            className="p-1.5 rounded-md text-charcoal-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                            title="Deactivate Category"
-                          >
-                            <Power className="w-4 h-4" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleReactivate(cat)}
-                            disabled={actionLoading}
-                            className="p-1.5 rounded-md text-charcoal-400 hover:text-green-600 hover:bg-green-50 transition cursor-pointer"
-                            title="Reactivate Category"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(cat)}
+                          disabled={actionLoading}
+                          className="p-1.5 rounded-md text-charcoal-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                          title="Delete Category (Move to Trash)"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -342,18 +441,20 @@ export default function PathCategories() {
           </div>
         )}
       </div>
+        </>
+      )}
 
-      {/* Confirmation Dialog for Soft Deactivation */}
+      {/* Confirmation Dialog for Move to Trash */}
       <ConfirmDialog
-        open={Boolean(deactivateTarget)}
-        title="Deactivate Path Category?"
-        message={`Are you sure you want to deactivate "${deactivateTarget?.name}"? It will be hidden from customer category discovery and filter dropdowns. Existing Path recitations assigned to this category will remain completely intact.`}
-        confirmLabel="Deactivate Category"
-        cancelLabel="Keep Active"
+        open={Boolean(deleteTarget)}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ""}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Path services still reference this category.`}
+        confirmLabel="Move to Trash"
+        cancelLabel="Cancel"
         variant="danger"
         loading={actionLoading}
-        onConfirm={handleDeactivateConfirm}
-        onCancel={() => setDeactivateTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

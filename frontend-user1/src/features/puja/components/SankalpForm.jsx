@@ -29,10 +29,10 @@ const createAdditionalMember = (index) => ({
 });
 
 const INPUT_CLASS =
-  "w-full h-11 rounded-xl border border-[#dfccb0] bg-white px-3.5 text-[14px] text-[#2b241d] placeholder:text-[#a69888] outline-none transition focus:border-[#d4872b] focus:ring-2 focus:ring-[#eab12c]/25 disabled:bg-[#f7f2ea] disabled:text-[#8b7d6e]";
+  "w-full h-11 rounded-xl border border-veda-border bg-veda-surface px-3.5 text-[14px] text-veda-text placeholder:text-veda-muted/70 outline-none transition focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/25 disabled:bg-veda-surface-tint disabled:text-veda-muted";
 
 const LABEL_CLASS =
-  "block text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5c4e3f] mb-1.5";
+  "block text-[12px] font-semibold uppercase tracking-[0.06em] text-veda-muted mb-1.5";
 
 const SankalpForm = ({
   selectedPackage,
@@ -171,48 +171,48 @@ const SankalpForm = ({
     const paymentStatus = bookingResult.paymentStatus || "Pending";
 
     return (
-      <section className="bg-[#fffaf0] px-5 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[680px] rounded-[24px] border border-[#e3cba4] bg-[#fffdfa] p-7 sm:p-10 shadow-[0_12px_36px_rgba(62,40,14,0.06)]">
+      <section className="bg-veda-surface-tint px-5 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-[680px] rounded-[24px] border border-veda-border bg-veda-surface p-7 sm:p-10 shadow-[0_12px_36px_rgba(62,40,14,0.06)]">
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#eef7ee] text-[#2e7d32]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-success/10 text-veda-success">
               <CheckCircle2 size={30} />
             </div>
-            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.26em] text-[#b36c1e]">
+            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.26em] text-veda-warning">
               SANKALP RECORDED
             </p>
-            <h1 className="mt-1.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[32px]">
+            <h1 className="mt-1.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[32px]">
               Sankalp Booking Recorded
             </h1>
-            <p className="mt-2 text-[14px] leading-relaxed text-[#685c4f]">
+            <p className="mt-2 text-[14px] leading-relaxed text-veda-muted">
               Your devotee details for{" "}
-              <strong className="text-[#2b241d]">{ceremonyTitle}</strong> have
+              <strong className="text-veda-text">{ceremonyTitle}</strong> have
               been recorded. Payment verification is currently{" "}
-              <strong className="text-[#9e5312]">{paymentStatus}</strong>.
+              <strong className="text-veda-warning">{paymentStatus}</strong>.
             </p>
           </div>
 
-          <div className="mt-7 space-y-3 rounded-2xl border border-[#ead8b8] bg-[#fffaf0] p-5 text-[13.5px]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe1ca] pb-2.5">
-              <span className="text-[#75695c]">Booking Reference</span>
-              <span className="font-mono font-bold text-[#2b241d]">
+          <div className="mt-7 space-y-3 rounded-2xl border border-veda-border bg-veda-surface-tint p-5 text-[13.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-veda-border pb-2.5">
+              <span className="text-veda-muted">Booking Reference</span>
+              <span className="font-mono font-bold text-veda-text">
                 {bookingRef}
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe1ca] pb-2.5">
-              <span className="text-[#75695c]">Selected Package</span>
-              <span className="font-semibold text-[#2b241d]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-veda-border pb-2.5">
+              <span className="text-veda-muted">Selected Package</span>
+              <span className="font-semibold text-veda-text">
                 {selectedPackage.name} ({selectedPackage.formattedPrice})
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe1ca] pb-2.5">
-              <span className="text-[#75695c]">Devotees</span>
-              <span className="font-semibold text-[#2b241d]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-veda-border pb-2.5">
+              <span className="text-veda-muted">Devotees</span>
+              <span className="font-semibold text-veda-text">
                 {members.map((m) => m.fullName.trim()).join(", ")}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[#75695c]">Payment Status</span>
-              <span className="inline-flex items-center rounded-full border border-[#f0c78b] bg-[#fef4e3] px-3 py-0.5 text-[12px] font-bold text-[#9e5312]">
+              <span className="text-veda-muted">Payment Status</span>
+              <span className="inline-flex items-center rounded-full border border-veda-border bg-veda-surface px-3 py-0.5 text-[12px] font-bold text-veda-warning">
                 Payment Status: {paymentStatus}
               </span>
             </div>
@@ -223,7 +223,7 @@ const SankalpForm = ({
               <button
                 type="button"
                 onClick={onChangePackage}
-                className="rounded-full border border-[#d6b8a0] bg-white px-6 py-2.5 text-[13px] font-bold text-[#2b241d] transition hover:border-[#d4872b] cursor-pointer"
+                className="rounded-full border border-veda-border bg-veda-surface px-6 py-2.5 text-[13px] font-bold text-veda-text transition hover:border-veda-primary cursor-pointer"
               >
                 Back to Ceremony
               </button>
@@ -231,7 +231,7 @@ const SankalpForm = ({
             <button
               type="button"
               onClick={handleBookAnother}
-              className="rounded-full bg-[#eab12c] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] transition hover:bg-[#dda018] cursor-pointer"
+              className="rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary-hover cursor-pointer"
             >
               Book Another Sankalp
             </button>
@@ -244,26 +244,26 @@ const SankalpForm = ({
   return (
     <section
       id="sankalp-details"
-      className="bg-[#fffaf0] px-4 py-8 sm:px-8 sm:py-10 lg:px-10"
+      className="bg-veda-surface-tint px-4 py-8 sm:px-8 sm:py-10 lg:px-10"
     >
       <div className="mx-auto max-w-[1160px]">
         {/* Page Heading */}
         <div className="mb-7 sm:mb-8">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-veda-warning">
             SACRED SANKALP CHECKOUT
           </p>
-          <h1 className="mt-1.5 font-serif text-[28px] font-semibold leading-tight text-[#2b241d] sm:text-[34px]">
+          <h1 className="mt-1.5 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[34px]">
             Complete Your Puja Booking
           </h1>
-          <p className="mt-1.5 text-[14px] text-[#685c4f]">
+          <p className="mt-1.5 text-[14px] text-veda-muted">
             Enter devotee details below for{" "}
-            <span className="font-semibold text-[#2b241d]">{ceremonyTitle}</span>.
+            <span className="font-semibold text-veda-text">{ceremonyTitle}</span>.
           </p>
         </div>
 
         {/* Closed Ceremony Guard */}
         {!isBookingOpen && (
-          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#e8b4a8] bg-[#fff5f3] p-4 text-[13.5px] text-[#8c2f1d]">
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-veda-error/30 bg-veda-error/5 p-4 text-[13.5px] text-veda-error">
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-bold">Bookings Currently Closed</p>
@@ -282,13 +282,13 @@ const SankalpForm = ({
           {/* LEFT COLUMN (~67%): Compact Single-Page Form Sections */}
           <div className="space-y-5 lg:col-span-8">
             {/* 1. Primary Devotee */}
-            <div className="rounded-[22px] border border-[#ead8b8] bg-[#fffdfa] p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
-              <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#f2e5d1] pb-3.5">
+            <div className="rounded-[22px] border border-veda-border bg-veda-surface p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
+              <div className="mb-5 flex items-center justify-between gap-3 border-b border-veda-border pb-3.5">
                 <div>
-                  <h2 className="font-serif text-[21px] font-semibold text-[#2b241d]">
+                  <h2 className="font-serif text-[21px] font-semibold text-veda-text">
                     1. Primary Devotee
                   </h2>
-                  <p className="mt-0.5 text-[12.5px] text-[#75695c]">
+                  <p className="mt-0.5 text-[12.5px] text-veda-muted">
                     Main participant for Sankalp chanting and WhatsApp updates.
                   </p>
                 </div>
@@ -369,13 +369,13 @@ const SankalpForm = ({
 
             {/* 2. Additional Devotees (Only when package supports multiple devotees) */}
             {maxDevotees > 1 && (
-              <div className="rounded-[22px] border border-[#ead8b8] bg-[#fffdfa] p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#f2e5d1] pb-3.5">
+              <div className="rounded-[22px] border border-veda-border bg-veda-surface p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-veda-border pb-3.5">
                   <div>
-                    <h2 className="font-serif text-[21px] font-semibold text-[#2b241d]">
+                    <h2 className="font-serif text-[21px] font-semibold text-veda-text">
                       2. Additional Devotees
                     </h2>
-                    <p className="mt-0.5 text-[12.5px] text-[#75695c]">
+                    <p className="mt-0.5 text-[12.5px] text-veda-muted">
                       Add up to {maxDevotees - 1} additional family{" "}
                       {maxDevotees - 1 === 1 ? "member" : "members"} included in{" "}
                       {selectedPackage.name}.
@@ -383,14 +383,14 @@ const SankalpForm = ({
                   </div>
 
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-full border border-[#f0dac0] bg-[#faeedb] px-3 py-1 text-[11.5px] font-bold text-[#8f4a13]">
+                    <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11.5px] font-bold text-veda-warning">
                       {members.length} / {maxDevotees} Devotees
                     </span>
                     {members.length < maxDevotees && isBookingOpen && (
                       <button
                         type="button"
                         onClick={handleAddDevotee}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#d4872b] bg-[#fffaf0] px-3.5 py-1.5 text-[12px] font-bold text-[#9e5312] transition hover:bg-[#faeedb] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-veda-primary bg-veda-surface-tint px-3.5 py-1.5 text-[12px] font-bold text-veda-warning transition hover:bg-veda-secondary/20 cursor-pointer"
                       >
                         <Plus size={14} />
                         <span>Add Devotee</span>
@@ -400,9 +400,9 @@ const SankalpForm = ({
                 </div>
 
                 {members.length === 1 ? (
-                  <p className="rounded-xl border border-dashed border-[#e5d2b3] bg-[#fffaf0] px-4 py-3 text-[13px] text-[#685c4f]">
+                  <p className="rounded-xl border border-dashed border-veda-border bg-veda-surface-tint px-4 py-3 text-[13px] text-veda-muted">
                     No additional devotees added yet. Click{" "}
-                    <strong className="text-[#9e5312]">Add Devotee</strong> above
+                    <strong className="text-veda-warning">Add Devotee</strong> above
                     if you wish to include family members in this Sankalp.
                   </p>
                 ) : (
@@ -412,17 +412,17 @@ const SankalpForm = ({
                       return (
                         <div
                           key={member.id}
-                          className="rounded-xl border border-[#ead8b8] bg-[#fffaf0] p-4"
+                          className="rounded-xl border border-veda-border bg-veda-surface-tint p-4"
                         >
                           <div className="mb-3 flex items-center justify-between">
-                            <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#9e5312]">
+                            <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-veda-warning">
                               Additional Devotee #{memberIndex}
                             </span>
                             {isBookingOpen && (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveDevotee(memberIndex)}
-                                className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#a63d2b] hover:underline cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[12px] font-semibold text-veda-error hover:underline cursor-pointer"
                               >
                                 <Trash2 size={13} />
                                 <span>Remove</span>
@@ -489,14 +489,14 @@ const SankalpForm = ({
             )}
 
             {/* 3. Location & Sankalp */}
-            <div className="rounded-[22px] border border-[#ead8b8] bg-[#fffdfa] p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
-              <div className="mb-5 border-b border-[#f2e5d1] pb-3.5">
-                <h2 className="font-serif text-[21px] font-semibold text-[#2b241d]">
+            <div className="rounded-[22px] border border-veda-border bg-veda-surface p-5 sm:p-7 shadow-[0_8px_28px_rgba(80,60,30,0.04)]">
+              <div className="mb-5 border-b border-veda-border pb-3.5">
+                <h2 className="font-serif text-[21px] font-semibold text-veda-text">
                   {maxDevotees > 1
                     ? "3. Location & Sankalp"
                     : "2. Location & Sankalp"}
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-[#75695c]">
+                <p className="mt-0.5 text-[12.5px] text-veda-muted">
                   Used by the Acharya during Sankalp recitation.
                 </p>
               </div>
@@ -560,7 +560,7 @@ const SankalpForm = ({
                         sankalpPurpose: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#dfccb0] bg-white px-3.5 py-2.5 text-[14px] text-[#2b241d] placeholder:text-[#a69888] outline-none transition focus:border-[#d4872b] focus:ring-2 focus:ring-[#eab12c]/25 disabled:bg-[#f7f2ea]"
+                    className="w-full rounded-xl border border-veda-border bg-veda-surface px-3.5 py-2.5 text-[14px] text-veda-text placeholder:text-veda-muted/70 outline-none transition focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/25 disabled:bg-veda-surface-tint disabled:text-veda-muted"
                   />
                 </div>
               </div>
@@ -569,7 +569,7 @@ const SankalpForm = ({
             {formError && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700"
+                className="flex items-start gap-2.5 rounded-xl border border-veda-error/30 bg-veda-error/5 px-4 py-3 text-[13px] font-medium text-veda-error"
               >
                 <AlertCircle size={17} className="mt-0.5 shrink-0" />
                 <span>{formError}</span>
@@ -579,9 +579,9 @@ const SankalpForm = ({
 
           {/* RIGHT COLUMN (~33%): Sticky Booking Summary Card */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[22px] border border-[#ead8b8] bg-[#fffdfa] shadow-[0_10px_32px_rgba(80,60,30,0.06)]">
+            <div className="overflow-hidden rounded-[22px] border border-veda-border bg-veda-surface shadow-[0_10px_32px_rgba(80,60,30,0.06)]">
               {ceremonyImage && (
-                <div className="relative h-44 w-full overflow-hidden border-b border-[#ead8b8] bg-[#f8edd8]">
+                <div className="relative h-44 w-full overflow-hidden border-b border-veda-border bg-veda-surface-tint">
                   <img
                     src={ceremonyImage}
                     alt={ceremonyTitle}
@@ -593,22 +593,22 @@ const SankalpForm = ({
               <div className="p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#b36c1e]">
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-veda-warning">
                       BOOKING SUMMARY
                     </p>
-                    <h3 className="mt-1 font-serif text-[20px] font-bold leading-snug text-[#2b241d]">
+                    <h3 className="mt-1 font-serif text-[20px] font-bold leading-snug text-veda-text">
                       {ceremonyTitle}
                     </h3>
                   </div>
                 </div>
 
                 {/* Selected Package */}
-                <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[#efe1ca] bg-[#fffaf0] px-3.5 py-2.5">
+                <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-veda-border bg-veda-surface-tint px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8b7a67]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-veda-muted">
                       Selected Package
                     </p>
-                    <p className="truncate text-[14px] font-bold text-[#2b241d]">
+                    <p className="truncate text-[14px] font-bold text-veda-text">
                       {selectedPackage.name}
                     </p>
                   </div>
@@ -616,7 +616,7 @@ const SankalpForm = ({
                     <button
                       type="button"
                       onClick={onChangePackage}
-                      className="shrink-0 text-[12px] font-bold text-[#b36c1e] underline underline-offset-2 hover:text-[#2b241d] cursor-pointer"
+                      className="shrink-0 text-[12px] font-bold text-veda-warning underline underline-offset-2 hover:text-veda-text cursor-pointer"
                     >
                       Change
                     </button>
@@ -624,17 +624,17 @@ const SankalpForm = ({
                 </div>
 
                 {/* Ceremony Meta */}
-                <div className="mt-4 space-y-2.5 border-b border-[#f0e2cd] pb-4 text-[13px] text-[#5e5143]">
+                <div className="mt-4 space-y-2.5 border-b border-veda-border pb-4 text-[13px] text-veda-muted">
                   <div className="flex items-center gap-2.5">
-                    <Calendar size={15} className="shrink-0 text-[#c77722]" />
+                    <Calendar size={15} className="shrink-0 text-veda-primary" />
                     <span>{puja?.formattedDate || "Upcoming Ceremony"}</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <MapPin size={15} className="mt-0.5 shrink-0 text-[#c77722]" />
+                    <MapPin size={15} className="mt-0.5 shrink-0 text-veda-primary" />
                     <span>{ceremonyLocation}</span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <Users size={15} className="shrink-0 text-[#c77722]" />
+                    <Users size={15} className="shrink-0 text-veda-primary" />
                     <span>
                       {maxDevotees === 1
                         ? "1 Devotee Included"
@@ -646,19 +646,19 @@ const SankalpForm = ({
                 {/* Actual Package Inclusions */}
                 {Array.isArray(selectedPackage.includes) &&
                   selectedPackage.includes.length > 0 && (
-                    <div className="mt-4 border-b border-[#f0e2cd] pb-4">
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8b7a67]">
+                    <div className="mt-4 border-b border-veda-border pb-4">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-veda-muted">
                         Package Inclusions
                       </p>
                       <ul className="space-y-1.5">
                         {selectedPackage.includes.map((inc, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2 text-[12.5px] text-[#4a3d31]"
+                            className="flex items-start gap-2 text-[12.5px] text-veda-text"
                           >
                             <CheckCircle2
                               size={14}
-                              className="mt-0.5 shrink-0 text-[#d4872b]"
+                              className="mt-0.5 shrink-0 text-veda-primary"
                             />
                             <span>{inc}</span>
                           </li>
@@ -669,10 +669,10 @@ const SankalpForm = ({
 
                 {/* Total Payable */}
                 <div className="mt-4 flex items-baseline justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#5e5143]">
+                  <span className="text-[13.5px] font-semibold text-veda-muted">
                     Total Payable Amount
                   </span>
-                  <span className="font-serif text-[26px] font-bold text-[#2b241d]">
+                  <span className="font-serif text-[26px] font-bold text-veda-text">
                     {selectedPackage.formattedPrice}
                   </span>
                 </div>
@@ -681,7 +681,7 @@ const SankalpForm = ({
                 <button
                   type="submit"
                   disabled={submitting || !isBookingOpen}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-6 py-3.5 text-[14.5px] font-bold text-[#1c1308] shadow-[0_10px_24px_rgba(234,177,44,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-veda-primary px-6 py-3.5 text-[14.5px] font-bold text-veda-text shadow-[0_10px_24px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -695,8 +695,8 @@ const SankalpForm = ({
                   )}
                 </button>
 
-                <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[11.5px] text-[#75695c]">
-                  <ShieldCheck size={14} className="text-[#c77722]" />
+                <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[11.5px] text-veda-muted">
+                  <ShieldCheck size={14} className="text-veda-primary" />
                   <span>Authentic Kashi Vedic Sankalp</span>
                 </div>
               </div>

@@ -124,9 +124,9 @@ const HomaAllCatalogueListing = () => {
   }, []);
 
   return (
-    <div id="all-homa-categories" className="min-h-screen bg-[#fffaf0] text-[#2b241d]">
+    <div id="all-homa-categories" className="min-h-screen bg-veda-background text-veda-text">
       {/* ── FULL-WIDTH EDITORIAL HOMA HERO BANNER ── */}
-      <header className="group relative w-full overflow-hidden border-y border-[#ebdcc4] bg-[#140c06]">
+      <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
         {/* Authentic Background Ritual Imagery */}
         <div className="absolute inset-0 z-0">
           <img
@@ -155,7 +155,7 @@ const HomaAllCatalogueListing = () => {
           {/* Warm Ambient Radial Glow Behind Right-Side Text */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[#eab12c]/10 blur-[130px]"
+            className="pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-veda-primary/10 blur-[130px]"
           />
         </div>
 
@@ -178,21 +178,21 @@ const HomaAllCatalogueListing = () => {
               Homa / Havan
             </Link>
             <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <span className="font-semibold text-[#f5ce6f]">All Homa Categories</span>
+            <span className="font-semibold text-veda-secondary">All Homa Categories</span>
           </nav>
 
           {/* Middle/Right: Hero Content Block */}
           <div className="my-auto flex w-full justify-end pt-8 pb-6">
             <div className="w-full max-w-[580px] text-left lg:max-w-[620px]">
               {/* Eyebrow */}
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#eab12c]/35 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f] shadow-xs backdrop-blur-md">
-                <Sparkles size={12} className="text-[#eab12c]" />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-secondary/35 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
+                <Sparkles size={12} className="text-veda-primary" />
                 <span>SACRED TRADITIONS DIRECTORY</span>
               </div>
 
               {/* H1 */}
-              <h1 className="font-serif text-[34px] font-bold tracking-tight text-[#fffdfa] sm:text-[44px] lg:text-[52px] xl:text-[58px] leading-[1.14]">
-                All Vedic <span className="text-[#f5ce6f]">Homa</span> Categories
+              <h1 className="font-serif text-[34px] font-bold tracking-tight text-white sm:text-[44px] lg:text-[52px] xl:text-[58px] leading-[1.14]">
+                All Vedic <span className="text-veda-secondary">Homa</span> Categories
               </h1>
 
               {/* Description */}
@@ -203,11 +203,11 @@ const HomaAllCatalogueListing = () => {
               {/* Tradition Indicators */}
               <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#d9c9b5]">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#eab12c]" />
+                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
                   <span>Canonical Homa Traditions</span>
                 </div>
                 <div className="hidden sm:flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#eab12c]" />
+                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
                   <span>Strict Kalpa &amp; Agama Shastra Vidhi</span>
                 </div>
               </div>
@@ -223,19 +223,19 @@ const HomaAllCatalogueListing = () => {
       <section className="mx-auto max-w-[1240px] px-4 pt-16 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:px-8">
         {/* Section Header */}
         <div className="mb-10 text-center sm:mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#eed7b6] bg-[#fbf5ea] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
-            <Sparkles size={11} className="text-[#c77722]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
+            <Sparkles size={11} className="text-veda-primary" />
             <span>EXPLORE BY TRADITION</span>
           </div>
-          <h2 className="mt-3 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
             Discover Your Homa Tradition
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-[#75695c] sm:text-[16px]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
             Explore sacred Agni fire rituals and Havan ceremonies arranged by deity, astrological remediation, and Shastric purpose.
           </p>
-          <div className="mt-4 text-[13px] font-medium text-[#8c7e6e]">
+          <div className="mt-4 text-[13px] font-medium text-veda-muted">
             Showing all{" "}
-            <strong className="font-bold text-[#2b241d]">
+            <strong className="font-bold text-veda-text">
               {loading ? "..." : categories.length}
             </strong>{" "}
             Active Homa Categories
@@ -248,25 +248,25 @@ const HomaAllCatalogueListing = () => {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="shadow-xs flex flex-col overflow-hidden rounded-[20px] border border-[#e8d9bc] bg-[#fffdfa] animate-pulse"
+                className="shadow-xs flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface animate-pulse"
               >
-                <div className="w-full aspect-[16/10] bg-[#ebdcc4]/60" />
+                <div className="w-full aspect-[16/10] bg-veda-surface-tint" />
                 <div className="p-5 space-y-3">
-                  <div className="mx-auto h-5 w-3/4 rounded bg-[#ebdcc4]/70" />
-                  <div className="mx-auto h-3.5 w-1/2 rounded bg-[#ebdcc4]/40" />
+                  <div className="mx-auto h-5 w-3/4 rounded bg-veda-border/70" />
+                  <div className="mx-auto h-3.5 w-1/2 rounded bg-veda-border/40" />
                 </div>
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="shadow-xs rounded-[28px] border border-[#f0c8a8] bg-[#fffbf7] p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fce8dc] text-[#c74422]">
+          <div className="shadow-xs rounded-[28px] border border-veda-error/30 bg-veda-surface-tint p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
               <RefreshCw size={24} />
             </div>
-            <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+            <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
               Unable to load Categories
             </h3>
-            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
               {error}
             </p>
             <button
@@ -276,7 +276,7 @@ const HomaAllCatalogueListing = () => {
                 setLoading(true);
                 setReloadTrigger((prev) => prev + 1);
               }}
-              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-sm transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <RefreshCw size={14} />
               <span>Retry</span>
@@ -289,14 +289,14 @@ const HomaAllCatalogueListing = () => {
             ))}
           </div>
         ) : (
-          <div className="shadow-xs rounded-[28px] border border-[#ead8b8] bg-[#fffdf9] p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722]">
+          <div className="shadow-xs rounded-[28px] border border-veda-border bg-veda-surface-tint p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface border border-veda-border text-veda-warning">
               <Sparkles size={24} />
             </div>
-            <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+            <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
               No Homa Categories Found
             </h3>
-            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
               Please check back shortly as active Vedic traditions are being consecrated.
             </p>
           </div>
@@ -304,17 +304,17 @@ const HomaAllCatalogueListing = () => {
       </section>
 
       {/* ── SECTION 2: RECOMMENDED HOMA CEREMONIES ── */}
-      <section className="border-t border-[#ebdcc4] bg-[#fbf6ed] py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-veda-surface-tint py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#eed7b6] bg-[#f5ede0] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
-              <Sparkles size={11} className="text-[#c77722]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
+              <Sparkles size={11} className="text-veda-primary" />
               <span>SACRED HAVANS</span>
             </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
               Recommended Homa Ceremonies
             </h2>
-            <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-[#75695c] sm:text-[16px]">
+            <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
               Explore sacred Agni ceremonies including Ganapati Homa, Maha Mrityunjaya Homa, Navagraha Homa, and Vastu Shanti.
             </p>
           </div>
@@ -324,13 +324,13 @@ const HomaAllCatalogueListing = () => {
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="flex flex-col overflow-hidden rounded-[20px] border border-[#e8d9bc] bg-[#fffdfa] shadow-xs animate-pulse"
+                  className="flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-xs animate-pulse"
                 >
-                  <div className="w-full aspect-[4/3] bg-[#ebdcc4]/60" />
+                  <div className="w-full aspect-[4/3] bg-veda-surface-tint" />
                   <div className="p-5 space-y-3">
-                    <div className="h-5 w-3/4 rounded bg-[#ebdcc4]/70" />
-                    <div className="h-3.5 w-full rounded bg-[#ebdcc4]/40" />
-                    <div className="h-3.5 w-4/5 rounded bg-[#ebdcc4]/40" />
+                    <div className="h-5 w-3/4 rounded bg-veda-border/70" />
+                    <div className="h-3.5 w-full rounded bg-veda-border/40" />
+                    <div className="h-3.5 w-4/5 rounded bg-veda-border/40" />
                   </div>
                 </div>
               ))}
@@ -347,7 +347,7 @@ const HomaAllCatalogueListing = () => {
           <div className="mt-12 text-center">
             <Link
               to="/yagya-puja/homa"
-              className="group inline-flex items-center gap-2 rounded-full border border-[#c77722] bg-[#c77722] px-8 py-3.5 text-[14px] font-bold text-[#fffdfa] shadow-sm transition-all duration-300 hover:bg-[#b06318] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]"
+              className="group inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-sm transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Explore All Homa</span>
               <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -357,7 +357,7 @@ const HomaAllCatalogueListing = () => {
       </section>
 
       {/* ── SECTION 3: NEED GUIDANCE? (CINEMATIC IMAGE CTA BANNER) ── */}
-      <section className="relative w-full overflow-hidden border-y border-[#ebdcc4] bg-[#1a110a] py-20 sm:py-24 lg:py-28 min-h-[440px] sm:min-h-[480px] lg:min-h-[500px] flex items-center justify-center">
+      <section className="relative w-full overflow-hidden border-y border-veda-border bg-[#1a110a] py-20 sm:py-24 lg:py-28 min-h-[440px] sm:min-h-[480px] lg:min-h-[500px] flex items-center justify-center">
         {/* Background Ritual Imagery */}
         <div className="absolute inset-0 z-0">
           <img
@@ -386,18 +386,18 @@ const HomaAllCatalogueListing = () => {
           {/* Ambient Warm Golden Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[500px] rounded-full bg-[#eab12c]/12 blur-[130px]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[500px] rounded-full bg-veda-primary/15 blur-[130px]"
           />
         </div>
 
         {/* Centered Content */}
-        <div className="relative z-10 mx-auto max-w-[820px] px-4 sm:px-6 lg:px-8 text-center text-[#fffdfa]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#eab12c]/40 bg-[#1c1208]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f] shadow-xs backdrop-blur-md">
-            <MessageSquare size={12} className="text-[#eab12c]" />
+        <div className="relative z-10 mx-auto max-w-[820px] px-4 sm:px-6 lg:px-8 text-center text-white">
+          <div className="inline-flex items-center gap-2 rounded-full border border-veda-secondary/40 bg-[#1c1208]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
+            <MessageSquare size={12} className="text-veda-primary" />
             <span>NEED GUIDANCE?</span>
           </div>
 
-          <h2 className="mt-5 font-serif text-[30px] font-bold leading-tight text-[#fffdfa] sm:text-[38px] lg:text-[44px]">
+          <h2 className="mt-5 font-serif text-[30px] font-bold leading-tight text-white sm:text-[38px] lg:text-[44px]">
             Not Sure Which Homa Fire Ritual Is Right for You?
           </h2>
 
@@ -408,7 +408,7 @@ const HomaAllCatalogueListing = () => {
           <div className="mt-8 flex justify-center">
             <Link
               to="/book-consultation"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-[#f5ce6f] bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1a1208] shadow-[0_4px_18px_rgba(234,177,44,0.35)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f]"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-md transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Talk to an Astrologer</span>
               <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -418,17 +418,17 @@ const HomaAllCatalogueListing = () => {
       </section>
 
       {/* ── SECTION 4: FREQUENTLY ASKED QUESTIONS ── */}
-      <section className="border-t border-[#ebdcc4] bg-[#fbf6ed] py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-veda-background py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#eed7b6] bg-[#f5ede0] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
-              <Sparkles size={11} className="text-[#c77722]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
+              <Sparkles size={11} className="text-veda-primary" />
               <span>FREQUENTLY ASKED QUESTIONS</span>
             </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[34px] lg:text-[38px]">
+            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
               Frequently Asked Questions
             </h2>
-            <p className="mx-auto mt-2.5 max-w-[560px] text-[14.5px] leading-relaxed text-[#75695c] sm:text-[15.5px]">
+            <p className="mx-auto mt-2.5 max-w-[560px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
               Answers to commonly asked questions about booking and participating in sacred Vedic Homa ceremonies.
             </p>
           </div>
@@ -439,24 +439,24 @@ const HomaAllCatalogueListing = () => {
               return (
                 <div
                   key={idx}
-                  className="overflow-hidden rounded-[16px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-colors hover:border-[#dfc8a5]"
+                  className="overflow-hidden rounded-[16px] border border-veda-border bg-veda-surface shadow-2xs transition-colors hover:border-veda-primary"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left font-serif text-[15.5px] font-bold text-[#2b241d] transition-colors hover:text-[#c77722] sm:p-5 sm:text-[16.5px]"
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left font-serif text-[15.5px] font-bold text-veda-text transition-colors hover:text-veda-primary-hover sm:p-5 sm:text-[16.5px]"
                     aria-expanded={isOpen}
                   >
                     <span className="leading-snug">{item.q}</span>
                     <ChevronDown
                       size={18}
-                      className={`shrink-0 text-[#b36c1e] transition-transform duration-300 ${
+                      className={`shrink-0 text-veda-warning transition-transform duration-300 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[#f2e6d5] px-4 pt-3 pb-4 text-[13.5px] leading-relaxed text-[#685c4f] sm:px-5 sm:pb-5">
+                    <div className="border-t border-veda-border px-4 pt-3 pb-4 text-[13.5px] leading-relaxed text-veda-muted sm:px-5 sm:pb-5">
                       {item.a}
                     </div>
                   )}
@@ -468,9 +468,9 @@ const HomaAllCatalogueListing = () => {
       </section>
 
       {/* ── SECTION 5: VEDIC TRUST ANCHOR NOTE ── */}
-      <div className="border-t border-[#ebdcc4] bg-[#fffaf0] py-12">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 text-center text-[13px] text-[#8c7e6e]">
-          <BookOpen size={16} className="text-[#c77722]" />
+      <div className="border-t border-veda-border bg-veda-surface-tint py-12">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 text-center text-[13px] text-veda-muted">
+          <BookOpen size={16} className="text-veda-warning" />
           <span>Every Homa is performed strictly per Vedic Kalpa &amp; Agama Shastras in Kashi.</span>
         </div>
       </div>

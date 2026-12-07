@@ -5,6 +5,7 @@ import {
   Eye,
   Edit,
   Power,
+  Trash2,
   RefreshCw,
   Sparkles,
   Layers,
@@ -20,6 +21,7 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import Pagination from "@/components/Pagination";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import pujaServiceCatalogueService, {
   AdminPujaServiceListingItem,
@@ -76,9 +78,14 @@ export default function PujaServices() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Deactivation state
-  const [deactivateTarget, setDeactivateTarget] = useState<AdminPujaServiceListingItem | null>(null);
-  const [deactivating, setDeactivating] = useState(false);
+  // Delete & Trash state
+  const [deleteTarget, setDeleteTarget] = useState<AdminPujaServiceListingItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
 
   // Load dynamic purposes on mount
   useEffect(() => {
@@ -92,6 +99,34 @@ export default function PujaServices() {
     };
     fetchPurposes();
   }, []);
+
+  const mapServiceToTrashItem = (s: AdminPujaServiceListingItem): TrashTableItem => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    typeLabel: "Regular Puja Service",
+    infoText: `${s.category?.name || s.purpose?.name || "Uncategorized"} • ${
+      s.formattedPrice || `₹${s.startingPrice.toLocaleString("en-IN")}`
+    }`,
+    isActive: s.isActive,
+    deletedAt: s.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await pujaServiceCatalogueService.getPujaServices({
+        trash: true,
+        limit: 100,
+      });
+      setTrashItems((res.data || []).map(mapServiceToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to load Puja trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   const loadServices = useCallback(async () => {
     setLoading(true);
@@ -114,6 +149,7 @@ export default function PujaServices() {
       setServices(res.data || []);
       setTotalCount(res.total || 0);
       setTotalPages(res.totalPages || 1);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: any) {
       const msg = err?.message || "Failed to load Puja services from the server.";
       if (
@@ -150,34 +186,55 @@ export default function PujaServices() {
   const hasActiveFilters =
     search || purposeSlug || mode || status !== "" || featured !== "" || sortBy !== "created-newest";
 
-  const handleDeactivateConfirm = async () => {
-    if (!deactivateTarget) return;
-    setDeactivating(true);
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await pujaServiceCatalogueService.deletePujaService(deactivateTarget.id);
-      toast.success(`"${deactivateTarget.name}" deactivated successfully.`);
-      setDeactivateTarget(null);
+      await pujaServiceCatalogueService.deletePujaService(deleteTarget.id);
+      toast.success(`"${deleteTarget.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadServices();
     } catch (err: any) {
-      toast.error(err?.message || "Unable to deactivate Puja service.");
+      toast.error(err?.message || "Unable to move Puja service to Trash.");
     } finally {
-      setDeactivating(false);
+      setDeleting(false);
     }
   };
 
-  const handleToggleActivate = async (service: AdminPujaServiceListingItem) => {
-    if (service.isActive) {
-      // Prompt deactivation confirm
-      setDeactivateTarget(service);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await pujaServiceCatalogueService.restorePujaService(item.id);
+      toast.success(res.message || `"${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: any) {
+      const msg = err?.message || "Failed to restore Puja service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await pujaServiceCatalogueService.permanentDeletePujaService(item.id);
+      toast.success(res.message || `"${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: any) {
+      const msg = err?.message || "Unable to permanently delete Puja service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
     } else {
-      // Direct reactivate via update
-      try {
-        await pujaServiceCatalogueService.updatePujaService(service.id, { isActive: true });
-        toast.success(`"${service.name}" activated successfully.`);
-        await loadServices();
-      } catch (err: any) {
-        toast.error(err?.message || "Unable to activate Puja service.");
-      }
+      setViewMode("active");
+      loadServices();
     }
   };
 
@@ -192,15 +249,51 @@ export default function PujaServices() {
         title="Puja Service Catalogue"
         subtitle="Manage reusable Vedic rituals, spiritual purposes, pricing tiers, durations and public catalogue visibility."
         actions={
-          <Link
-            to="/admin/puja-services/new"
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Create Puja Service
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <Link
+              to="/admin/puja-services/new"
+              className="btn-primary flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Create Puja Service
+            </Link>
+          </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Puja Services"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadServices();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
 
       {/* Admin Authorization Notice */}
       {isAdminAccessError && (
@@ -520,14 +613,7 @@ export default function PujaServices() {
 
                       {/* Status */}
                       <td className="px-5 py-3.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActivate(s)}
-                          title={s.isActive ? "Click to deactivate" : "Click to activate"}
-                          className="focus:outline-none"
-                        >
-                          <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
-                        </button>
+                        <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
                       </td>
 
                       {/* Actions */}
@@ -548,15 +634,12 @@ export default function PujaServices() {
                             <Edit className="w-4 h-4" />
                           </Link>
                           <button
-                            onClick={() => handleToggleActivate(s)}
-                            className={`p-1.5 rounded-lg transition ${
-                              s.isActive
-                                ? "text-charcoal-400 hover:bg-red-50 hover:text-red-600"
-                                : "text-charcoal-400 hover:bg-green-50 hover:text-green-600"
-                            }`}
-                            title={s.isActive ? "Deactivate (Soft Delete)" : "Reactivate Service"}
+                            type="button"
+                            onClick={() => setDeleteTarget(s)}
+                            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                            title="Delete (Move to Trash)"
                           >
-                            <Power className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -578,15 +661,19 @@ export default function PujaServices() {
         </div>
       </div>
 
-      {/* Confirm Soft Deactivation Modal */}
+        </>
+      )}
+
+      {/* Confirm Soft Delete (Move to Trash) Modal */}
       <ConfirmDialog
-        isOpen={!!deactivateTarget}
-        onClose={() => setDeactivateTarget(null)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Puja Service"
-        message={`Are you sure you want to deactivate "${deactivateTarget?.name}"? It will be safely hidden from the public website while preserving all data in the admin dashboard.`}
-        confirmText={deactivating ? "Deactivating..." : "Deactivate Service"}
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ""}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

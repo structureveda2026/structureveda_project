@@ -1,6 +1,13 @@
 import { Op } from "sequelize";
 import { HomaCategory, HomaService } from "../models/index.js";
 import { serializeAdminHomaCategory } from "../serializers/homaService.serializer.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteCategoryRecord,
+  restoreCategoryRecord,
+  permanentDeleteCategoryRecord,
+} from "../services/ritualDelete.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -21,17 +28,22 @@ export const sanitizeSlug = (str) => {
  */
 export const getAdminHomaCategories = async (req, res) => {
   try {
-    const { isActive, status, search } = req.query;
+    const { isActive, status, search, trash } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const where = {};
 
-    const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
-    if (typeof activeParam !== "undefined" && activeParam !== "") {
-      const trimmedActive = String(activeParam).trim().toLowerCase();
-      if (trimmedActive === "true" || trimmedActive === "active") {
-        where.isActive = true;
-      } else if (trimmedActive === "false" || trimmedActive === "inactive") {
-        where.isActive = false;
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else {
+      const activeParam = typeof isActive !== "undefined" && isActive !== "" ? isActive : status;
+      if (typeof activeParam !== "undefined" && activeParam !== "") {
+        const trimmedActive = String(activeParam).trim().toLowerCase();
+        if (trimmedActive === "true" || trimmedActive === "active") {
+          where.isActive = true;
+        } else if (trimmedActive === "false" || trimmedActive === "inactive") {
+          where.isActive = false;
+        }
       }
     }
 
@@ -44,19 +56,26 @@ export const getAdminHomaCategories = async (req, res) => {
       ];
     }
 
-    const categories = await HomaCategory.findAll({
-      where,
-      order: [
-        ["displayOrder", "ASC"],
-        ["name", "ASC"],
-      ],
-    });
+    const [categories, trashCount] = await Promise.all([
+      HomaCategory.findAll({
+        where,
+        paranoid: !isTrashView,
+        order: isTrashView
+          ? [["deleted_at", "DESC"]]
+          : [
+              ["displayOrder", "ASC"],
+              ["name", "ASC"],
+            ],
+      }),
+      countTrashedRecords(HomaCategory),
+    ]);
 
     const serialized = categories.map(serializeAdminHomaCategory);
 
     return res.status(200).json({
       success: true,
       count: serialized.length,
+      trashCount,
       data: serialized,
     });
   } catch (error) {
@@ -131,11 +150,14 @@ export const createAdminHomaCategory = async (req, res) => {
     const trimmedName = String(name).trim();
     const existingName = await HomaCategory.findOne({
       where: { name: { [Op.iLike]: trimmedName } },
+      paranoid: false,
     });
     if (existingName) {
       return res.status(409).json({
         success: false,
-        message: "A category with this name already exists.",
+        message: existingName.deletedAt
+          ? "A category with this name exists in Trash. Restore it or choose a different name."
+          : "A category with this name already exists.",
       });
     }
 
@@ -149,11 +171,11 @@ export const createAdminHomaCategory = async (req, res) => {
       });
     }
 
-    const existingSlug = await HomaCategory.findOne({ where: { slug: formattedSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(HomaCategory, formattedSlug, null, "Homa category");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: "A category with this slug already exists.",
+        message: slugConflict,
       });
     }
 
@@ -243,11 +265,14 @@ export const updateAdminHomaCategory = async (req, res) => {
             name: { [Op.iLike]: trimmedName },
             id: { [Op.ne]: id },
           },
+          paranoid: false,
         });
         if (existingName) {
           return res.status(409).json({
             success: false,
-            message: "A category with this name already exists.",
+            message: existingName.deletedAt
+              ? "A category with this name exists in Trash. Restore it or choose a different name."
+              : "A category with this name already exists.",
           });
         }
       }
@@ -264,16 +289,11 @@ export const updateAdminHomaCategory = async (req, res) => {
       }
 
       if (formattedSlug !== category.slug) {
-        const existingSlug = await HomaCategory.findOne({
-          where: {
-            slug: formattedSlug,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (existingSlug) {
+        const slugConflict = await checkSlugUniqueness(HomaCategory, formattedSlug, id, "Homa category");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: "A category with this slug already exists.",
+            message: slugConflict,
           });
         }
       }
@@ -325,45 +345,72 @@ export const updateAdminHomaCategory = async (req, res) => {
 
 /**
  * DELETE /api/admin/homa-categories/:id
- * Admin deactivation (soft delete) of a category
+ * Soft delete a Homa category (moves to Trash) if no Homa services reference it
  */
 export const deleteAdminHomaCategory = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid category ID format. Must be a valid UUID.",
-      });
-    }
-
-    const category = await HomaCategory.findByPk(id);
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: "Homa category not found",
-      });
-    }
-
-    // Soft delete: Deactivate category so historical relationships and existing services are never broken
-    await category.update({ isActive: false });
-
-    return res.status(200).json({
-      success: true,
-      message: "Homa category deactivated successfully",
-      data: {
-        id: category.id,
-        slug: category.slug,
-        name: category.name,
-        isActive: false,
-      },
+    const result = await softDeleteCategoryRecord({
+      CategoryModel: HomaCategory,
+      ServiceModel: HomaService,
+      id: req.params.id,
+      label: "Homa category",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete homa category error:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to deactivate Homa category",
+      message: "Unable to delete Homa category",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/homa-categories/:id/restore
+ * Restore a soft-deleted Homa category from Trash
+ */
+export const restoreAdminHomaCategory = async (req, res) => {
+  try {
+    const result = await restoreCategoryRecord({
+      CategoryModel: HomaCategory,
+      id: req.params.id,
+      label: "Homa category",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Homa category '${result.category.name}' restored successfully`,
+      data: serializeAdminHomaCategory(result.category),
+    });
+  } catch (error) {
+    console.error("Admin restore homa category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to restore Homa category",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/homa-categories/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminHomaCategory = async (req, res) => {
+  try {
+    const result = await permanentDeleteCategoryRecord({
+      CategoryModel: HomaCategory,
+      ServiceModel: HomaService,
+      id: req.params.id,
+      label: "Homa category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete homa category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to permanently delete Homa category",
     });
   }
 };
@@ -374,4 +421,6 @@ export default {
   createAdminHomaCategory,
   updateAdminHomaCategory,
   deleteAdminHomaCategory,
+  restoreAdminHomaCategory,
+  permanentDeleteAdminHomaCategory,
 };

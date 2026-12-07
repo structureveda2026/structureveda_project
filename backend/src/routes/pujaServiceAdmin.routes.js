@@ -5,6 +5,8 @@ import {
   createAdminPujaService,
   updateAdminPujaService,
   deleteAdminPujaService,
+  restoreAdminPujaService,
+  permanentDeleteAdminPujaService,
 } from "../controllers/pujaServiceAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminPujaService);
 
 // DELETE /api/admin/puja-services/:id
 router.delete("/:id", deleteAdminPujaService);
+
+// POST /api/admin/puja-services/:id/restore
+router.post("/:id/restore", restoreAdminPujaService);
+
+// DELETE /api/admin/puja-services/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminPujaService);
 
 export default router;

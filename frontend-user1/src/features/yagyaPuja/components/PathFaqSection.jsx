@@ -48,18 +48,18 @@ const PathFaqSection = () => {
   };
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffdfa] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[920px]">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
-            <HelpCircle size={14} className="text-[#c77722]" />
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
+            <HelpCircle size={14} className="text-veda-primary-hover" />
             <span>CLARITY & SHASTRA</span>
           </div>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             Frequently Asked Questions
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             Essential guidelines regarding scripture formats, Pandit allocations, scheduling, and Kashi ritual coordination.
           </p>
         </div>
@@ -74,7 +74,7 @@ const PathFaqSection = () => {
             return (
               <div
                 key={faq.q}
-                className="overflow-hidden rounded-[20px] border border-[#e8d5bc] bg-[#fffaf2] shadow-xs transition duration-200 hover:border-[#c77722]"
+                className="overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface-tint shadow-xs transition duration-200 hover:border-veda-primary"
               >
                 <button
                   type="button"
@@ -82,12 +82,12 @@ const PathFaqSection = () => {
                   aria-expanded={isOpen}
                   aria-controls={faqId}
                   onClick={() => toggleFaq(index)}
-                  className="flex w-full items-center justify-between gap-4 p-5 text-left text-[16px] font-semibold text-[#2b241d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 p-5 text-left text-[16px] font-semibold text-veda-text focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                 >
                   <span className="font-serif">{faq.q}</span>
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f4e6d1] text-[#8e5a1e] transition-transform duration-300 ${
-                      isOpen ? "rotate-180 bg-[#c77722] text-white" : ""
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
+                      isOpen ? "rotate-180 bg-veda-primary text-veda-text" : "bg-veda-surface text-veda-warning border border-veda-border"
                     }`}
                   >
                     <ChevronDown size={17} />
@@ -99,7 +99,7 @@ const PathFaqSection = () => {
                     id={faqId}
                     role="region"
                     aria-labelledby={btnId}
-                    className="border-t border-[#f0dfca] bg-[#fffdfa] px-5 py-4 text-[14px] leading-relaxed text-[#685c4f]"
+                    className="border-t border-veda-border bg-veda-surface px-5 py-4 text-[14px] leading-relaxed text-veda-muted"
                   >
                     {faq.a}
                   </div>

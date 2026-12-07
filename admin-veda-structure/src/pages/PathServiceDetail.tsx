@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   Edit,
   ArrowLeft,
-  Power,
+  Trash2,
   Sparkles,
   Users,
   MapPin,
@@ -79,8 +79,8 @@ export default function PathServiceDetail() {
   const [error, setError] = useState("");
   const [isAuthError, setIsAuthError] = useState(false);
   const [isNotFound, setIsNotFound] = useState(false);
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
-  const [toggling, setToggling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchService = useCallback(() => {
     if (!id) {
@@ -118,38 +118,19 @@ export default function PathServiceDetail() {
     fetchService();
   }, [fetchService]);
 
-  const handleToggleStatus = async () => {
+  const handleDeleteConfirm = async () => {
     if (!service || !id) return;
-    if (service.isActive) {
-      setDeactivateOpen(true);
-      return;
-    }
-    setToggling(true);
-    try {
-      await pathServiceCatalogueService.updatePathService(id, { isActive: true });
-      setService((prev) => (prev ? { ...prev, isActive: true } : prev));
-      toast.success(`"${service.name}" activated successfully.`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Unable to activate service.";
-      toast.error(msg);
-    } finally {
-      setToggling(false);
-    }
-  };
-
-  const handleDeactivateConfirm = async () => {
-    if (!service || !id) return;
-    setToggling(true);
+    setDeleting(true);
     try {
       await pathServiceCatalogueService.deletePathService(id);
-      setService((prev) => (prev ? { ...prev, isActive: false } : prev));
-      toast.success(`"${service.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
+      toast.success(`"${service.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/path-services");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Unable to deactivate service.";
+      const msg = err instanceof Error ? err.message : "Unable to move Path service to Trash.";
       toast.error(msg);
     } finally {
-      setToggling(false);
+      setDeleting(false);
     }
   };
 
@@ -229,14 +210,12 @@ export default function PathServiceDetail() {
           </Link>
           <button
             type="button"
-            disabled={toggling}
-            onClick={handleToggleStatus}
-            className={`btn-secondary text-sm flex items-center gap-1.5 ${
-              service.isActive ? "hover:text-red-600 hover:border-red-300" : "hover:text-green-600"
-            }`}
+            disabled={deleting}
+            onClick={() => setDeleteOpen(true)}
+            className="btn-secondary text-sm flex items-center gap-1.5 text-red-600 hover:border-red-300 cursor-pointer"
           >
-            <Power className="w-4 h-4" />
-            {service.isActive ? "Deactivate" : "Activate"}
+            <Trash2 className="w-4 h-4" />
+            Delete
           </button>
         </div>
       </div>
@@ -604,16 +583,17 @@ export default function PathServiceDetail() {
         )}
       </SectionCard>
 
-      {/* Confirm Deactivation Dialog */}
+      {/* Confirm Delete (Move to Trash) Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        title="Deactivate Path Service?"
-        message={`Are you sure you want to deactivate "${service.name}"? It will immediately be hidden from the public Path catalogue. Existing bookings remain intact.`}
-        confirmText={toggling ? "Deactivating..." : "Deactivate Service"}
+        isOpen={deleteOpen}
+        title={`Move "${service.name}" to Trash?`}
+        message={`Are you sure you want to delete "${service.name}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         cancelText="Cancel"
         danger={true}
-        onConfirm={handleDeactivateConfirm}
-        onClose={() => setDeactivateOpen(false)}
+        loading={deleting}
+        onConfirm={handleDeleteConfirm}
+        onClose={() => setDeleteOpen(false)}
       />
     </div>
   );

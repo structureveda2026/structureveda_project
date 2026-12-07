@@ -3,11 +3,42 @@
 @import "tailwindcss";
 
 :root {
+  /* Client-approved brand colors */
   --veda-primary: #FCA312;
-  --veda-background: #ffff;
   --veda-secondary: #FDC05D;
-  --veda-text: #171717;
-  --veda-muted: #6f665b;
+  --veda-background: #FFFFFF;
+
+  /* Supporting neutral colors */
+  --veda-surface: #FFFFFF;
+  --veda-surface-tint: #FFF8EB;
+  --veda-text: #2B241D;
+  --veda-muted: #685C4F;
+  --veda-border: #EAD8B8;
+
+  /* Interactive states */
+  --veda-primary-hover: #E9950B;
+  --veda-focus: #FCA312;
+
+  /* Semantic status colors */
+  --veda-success: #2E7D32;
+  --veda-error: #DC2626;
+  --veda-warning: #B45309;
+}
+
+@theme inline {
+  --color-veda-primary: var(--veda-primary);
+  --color-veda-secondary: var(--veda-secondary);
+  --color-veda-background: var(--veda-background);
+  --color-veda-surface: var(--veda-surface);
+  --color-veda-surface-tint: var(--veda-surface-tint);
+  --color-veda-text: var(--veda-text);
+  --color-veda-muted: var(--veda-muted);
+  --color-veda-border: var(--veda-border);
+  --color-veda-primary-hover: var(--veda-primary-hover);
+  --color-veda-focus: var(--veda-focus);
+  --color-veda-success: var(--veda-success);
+  --color-veda-error: var(--veda-error);
+  --color-veda-warning: var(--veda-warning);
 }
 
 
@@ -385,4 +416,85 @@ h6 {
   margin: 1rem 0;
   font-style: italic;
   color: #5e5143;
+}
+
+/* Regular Puja, Yagya, Japa, Path & Homa scoped rich-text overrides using centralized semantic tokens */
+.veda-puja-scope .veda-rich-text,
+.veda-yagya-scope .veda-rich-text,
+.veda-japa-scope .veda-rich-text,
+.veda-path-scope .veda-rich-text,
+.veda-homa-scope .veda-rich-text {
+  color: var(--veda-muted);
+}
+
+.veda-puja-scope .veda-rich-text h1,
+.veda-puja-scope .veda-rich-text h2,
+.veda-puja-scope .veda-rich-text h3,
+.veda-puja-scope .veda-rich-text h4,
+.veda-puja-scope .veda-rich-text strong,
+.veda-puja-scope .veda-rich-text b,
+.veda-yagya-scope .veda-rich-text h1,
+.veda-yagya-scope .veda-rich-text h2,
+.veda-yagya-scope .veda-rich-text h3,
+.veda-yagya-scope .veda-rich-text h4,
+.veda-yagya-scope .veda-rich-text strong,
+.veda-yagya-scope .veda-rich-text b,
+.veda-japa-scope .veda-rich-text h1,
+.veda-japa-scope .veda-rich-text h2,
+.veda-japa-scope .veda-rich-text h3,
+.veda-japa-scope .veda-rich-text h4,
+.veda-japa-scope .veda-rich-text strong,
+.veda-japa-scope .veda-rich-text b,
+.veda-path-scope .veda-rich-text h1,
+.veda-path-scope .veda-rich-text h2,
+.veda-path-scope .veda-rich-text h3,
+.veda-path-scope .veda-rich-text h4,
+.veda-path-scope .veda-rich-text strong,
+.veda-path-scope .veda-rich-text b,
+.veda-homa-scope .veda-rich-text h1,
+.veda-homa-scope .veda-rich-text h2,
+.veda-homa-scope .veda-rich-text h3,
+.veda-homa-scope .veda-rich-text h4,
+.veda-homa-scope .veda-rich-text strong,
+.veda-homa-scope .veda-rich-text b {
+  color: var(--veda-text);
+}
+
+.veda-puja-scope .veda-rich-text a,
+.veda-yagya-scope .veda-rich-text a,
+.veda-japa-scope .veda-rich-text a,
+.veda-path-scope .veda-rich-text a,
+.veda-homa-scope .veda-rich-text a {
+  color: var(--veda-primary-hover);
+}
+
+.veda-puja-scope .veda-rich-text a:hover,
+.veda-yagya-scope .veda-rich-text a:hover,
+.veda-japa-scope .veda-rich-text a:hover,
+.veda-path-scope .veda-rich-text a:hover,
+.veda-homa-scope .veda-rich-text a:hover {
+  color: var(--veda-primary);
+}
+
+.veda-puja-scope .veda-rich-text blockquote,
+.veda-yagya-scope .veda-rich-text blockquote,
+.veda-japa-scope .veda-rich-text blockquote,
+.veda-path-scope .veda-rich-text blockquote,
+.veda-homa-scope .veda-rich-text blockquote {
+  border-left-color: var(--veda-primary);
+  color: var(--veda-muted);
+}
+
+/* Scope guard preserving existing palette when shared booking UI renders Special Puja */
+.veda-legacy-puja-booking {
+  --veda-primary: #D99A20;
+  --veda-primary-hover: #B7791F;
+  --veda-secondary: #E6A935;
+  --veda-background: #FFFAF0;
+  --veda-surface: #FFFFFF;
+  --veda-surface-tint: #FFF5E5;
+  --veda-text: #29231B;
+  --veda-muted: #766D60;
+  --veda-border: #EAD8B8;
+  --veda-focus: #D99A20;
 }

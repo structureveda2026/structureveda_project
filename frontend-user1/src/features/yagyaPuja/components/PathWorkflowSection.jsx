@@ -53,17 +53,17 @@ const PathWorkflowSection = () => {
   ];
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#faf4e6] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1280px]">
         {/* Header */}
         <div className="mx-auto max-w-[760px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             SYSTEMATIC STEPS
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             From Scripture to Completion
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             An intuitive 8-step journey bringing mathematical rigor, authentic scholar coordination, and sacred sanctity to your scripture recitation.
           </p>
         </div>
@@ -75,23 +75,23 @@ const PathWorkflowSection = () => {
             return (
               <div
                 key={step.num}
-                className="flex flex-col justify-between rounded-[20px] border border-[#e4d1b8] bg-[#fffdfa] p-5 shadow-[0_4px_16px_rgba(80,50,20,0.03)] transition hover:border-[#c77722]"
+                className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-5 shadow-[0_4px_16px_rgba(80,50,20,0.03)] transition hover:border-veda-primary"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-serif text-[18px] font-bold text-[#b36c1e]">
+                    <span className="font-serif text-[18px] font-bold text-veda-warning">
                       {step.num}
                     </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f4e6d1] text-[#9c5a17]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-veda-warning">
                       <Icon size={16} />
                     </div>
                   </div>
 
-                  <h3 className="mt-3.5 font-serif text-[17px] font-bold text-[#2b241d]">
+                  <h3 className="mt-3.5 font-serif text-[17px] font-bold text-veda-text">
                     {step.title}
                   </h3>
 
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#685c4f]">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-veda-muted">
                     {step.desc}
                   </p>
                 </div>

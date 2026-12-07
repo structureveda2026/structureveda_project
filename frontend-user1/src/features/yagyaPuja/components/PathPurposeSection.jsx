@@ -12,17 +12,17 @@ const iconMap = {
 
 const PathPurposeSection = ({ selectedPurpose, onSelectPurpose }) => {
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#faf4e6] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1280px]">
         {/* Header */}
         <div className="mx-auto max-w-[760px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             PURPOSE & INTENTION
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             Find a Path According to Your Purpose
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             In the Vedic tradition, each sacred scripture is selected with reverence to support personal devotion, family tranquility, or auspicious milestones.
           </p>
         </div>
@@ -39,8 +39,8 @@ const PathPurposeSection = ({ selectedPurpose, onSelectPurpose }) => {
                 onClick={() => onSelectPurpose && onSelectPurpose(isSelected ? "All" : cat.id)}
                 className={`group relative flex cursor-pointer flex-col justify-between rounded-[22px] border p-6 transition-all duration-300 ${
                   isSelected
-                    ? "border-[#c77722] bg-[#fffdf9] shadow-[0_10px_30px_rgba(199,119,34,0.15)] ring-1 ring-[#c77722]"
-                    : "border-[#e6d3ba] bg-[#fffaf1] shadow-[0_4px_16px_rgba(80,50,20,0.03)] hover:-translate-y-1 hover:border-[#c77722] hover:bg-[#fffdfa] hover:shadow-[0_8px_24px_rgba(199,119,34,0.1)]"
+                    ? "border-veda-primary bg-veda-surface shadow-[0_10px_30px_rgba(252,163,18,0.16)] ring-2 ring-veda-focus"
+                    : "border-veda-border bg-veda-surface shadow-[0_4px_16px_rgba(80,50,20,0.03)] hover:-translate-y-1 hover:border-veda-primary hover:bg-veda-surface hover:shadow-[0_8px_24px_rgba(252,163,18,0.12)]"
                 }`}
               >
                 <div>
@@ -48,28 +48,28 @@ const PathPurposeSection = ({ selectedPurpose, onSelectPurpose }) => {
                     <div
                       className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
                         isSelected
-                          ? "bg-[#c77722] text-white"
-                          : "bg-[#f4e6d1] text-[#9c5a17] group-hover:bg-[#c77722] group-hover:text-white"
+                          ? "bg-veda-primary text-veda-text"
+                          : "bg-veda-surface-tint text-veda-warning group-hover:bg-veda-primary group-hover:text-veda-text"
                       }`}
                     >
                       <Icon size={20} />
                     </div>
 
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#a8641b]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-veda-warning">
                       PURPOSE
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-serif text-[19px] font-bold text-[#2b241d] group-hover:text-[#a8641b]">
+                  <h3 className="mt-4 font-serif text-[19px] font-bold text-veda-text group-hover:text-veda-primary-hover">
                     {cat.title}
                   </h3>
 
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#685c4f]">
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-veda-muted">
                     {cat.description}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center gap-1.5 text-[12px] font-semibold text-[#a8641b]">
+                <div className="mt-5 flex items-center gap-1.5 text-[12px] font-semibold text-veda-warning group-hover:text-veda-primary-hover">
                   <span>Filter Recitations</span>
                   <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
                 </div>

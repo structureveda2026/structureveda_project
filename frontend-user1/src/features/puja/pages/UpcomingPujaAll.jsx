@@ -49,25 +49,25 @@ const UpcomingPujaAll = () => {
   }, [pujas]);
 
   return (
-    <div className="min-h-screen bg-[#fffaf0] pb-24 text-[#2b241d]">
+    <div className="min-h-screen bg-veda-surface-tint pb-24 text-veda-text">
       <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8 xl:px-10">
         
         {/* ── Breadcrumb Navigation (Positioned Above Hero) ── */}
-        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[12px] font-medium text-[#7d6f5f]">
-          <Link to="/" className="transition-colors hover:text-[#2b241d]">
+        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[12px] font-medium text-veda-muted">
+          <Link to="/" className="transition-colors hover:text-veda-text">
             Home
           </Link>
-          <ChevronRight size={12} className="text-[#bba891]" />
-          <Link to="/yagya-puja/puja/upcoming" className="transition-colors hover:text-[#2b241d]">
+          <ChevronRight size={12} className="text-veda-border" />
+          <Link to="/yagya-puja/puja/upcoming" className="transition-colors hover:text-veda-text">
             Upcoming Puja
           </Link>
-          <ChevronRight size={12} className="text-[#bba891]" />
-          <span className="font-semibold text-[#b36c1e]">All Upcoming Ceremonies</span>
+          <ChevronRight size={12} className="text-veda-border" />
+          <span className="font-semibold text-veda-warning">All Upcoming Ceremonies</span>
         </nav>
 
         {/* ── Image-Led Hero Banner ── */}
         <header
-          className="group relative mb-10 min-h-[300px] sm:min-h-[320px] lg:min-h-[340px] overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#ebdcc4]/40 bg-[#1c1209] shadow-[0_8px_30px_rgba(20,12,6,0.12)]"
+          className="group relative mb-10 min-h-[300px] sm:min-h-[320px] lg:min-h-[340px] overflow-hidden rounded-[24px] sm:rounded-[28px] border border-veda-border/40 bg-[#1c1209] shadow-[0_8px_30px_rgba(20,12,6,0.12)]"
         >
           {/* Authentic Background Ritual Imagery */}
           <div className="absolute inset-0 z-0">
@@ -94,15 +94,15 @@ const UpcomingPujaAll = () => {
             
             {/* Top Row: Eyebrow + Secondary Back Action */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f]">
-                <Sparkles size={12} className="text-[#eab12c]" />
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary">
+                <Sparkles size={12} className="text-veda-primary" />
                 <span>UPCOMING CEREMONIES</span>
               </div>
 
               <Link
                 to="/yagya-puja/puja/upcoming"
                 aria-label="Back to Upcoming Puja page"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-[12px] font-medium text-[#eedcc5] backdrop-blur-[4px] transition-all duration-200 hover:border-[#eab12c] hover:bg-black/40 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-[12px] font-medium text-[#eedcc5] backdrop-blur-[4px] transition-all duration-200 hover:border-veda-primary hover:bg-black/40 hover:text-white"
               >
                 <ArrowLeft size={13} />
                 <span>Back to Upcoming Puja</span>
@@ -120,8 +120,8 @@ const UpcomingPujaAll = () => {
             </div>
 
             {/* Bottom: Dynamic Ceremony Count Metadata */}
-            <div className="flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#f5ce6f]">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+            <div className="flex items-center justify-center gap-2 text-[12.5px] font-semibold text-veda-secondary">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-veda-primary" />
               <span>{allUpcomingPujas.length} Scheduled Ceremonies</span>
             </div>
 
@@ -134,29 +134,29 @@ const UpcomingPujaAll = () => {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#fffdfa] p-6 shadow-xs animate-pulse"
+                className="overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface p-6 shadow-xs animate-pulse"
               >
-                <div className="h-[200px] w-full rounded-2xl bg-[#ebdcc4]/40 mb-4" />
-                <div className="h-4 w-1/3 bg-[#ebdcc4]/40 rounded mb-2" />
-                <div className="h-6 w-3/4 bg-[#ebdcc4]/50 rounded mb-2" />
-                <div className="h-4 w-1/2 bg-[#ebdcc4]/40 rounded" />
+                <div className="h-[200px] w-full rounded-2xl bg-veda-border/40 mb-4" />
+                <div className="h-4 w-1/3 bg-veda-border/40 rounded mb-2" />
+                <div className="h-6 w-3/4 bg-veda-border/50 rounded mb-2" />
+                <div className="h-4 w-1/2 bg-veda-border/40 rounded" />
               </div>
             ))}
           </div>
         ) : error ? (
           /* ── Error State ── */
-          <div className="rounded-[28px] border border-[#ebdcc4] bg-[#fffdfa] p-12 text-center shadow-xs">
-            <AlertCircle size={36} className="mx-auto text-[#c77722] mb-3" />
-            <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
+          <div className="rounded-[28px] border border-veda-error/30 bg-veda-surface p-12 text-center shadow-xs">
+            <AlertCircle size={36} className="mx-auto text-veda-error mb-3" />
+            <h3 className="font-serif text-[22px] font-bold text-veda-text">
               {error}
             </h3>
-            <p className="mt-2 text-[14px] text-[#75695c]">
+            <p className="mt-2 text-[14px] text-veda-muted">
               Please check your connection and try again.
             </p>
             <button
               type="button"
               onClick={loadPujas}
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018] cursor-pointer"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.3)] transition-all hover:bg-veda-primary-hover cursor-pointer"
             >
               Try Again
             </button>
@@ -170,16 +170,16 @@ const UpcomingPujaAll = () => {
           </div>
         ) : (
           /* ── Empty State ── */
-          <div className="rounded-[28px] border border-[#ebdcc4] bg-[#fffdfa] p-12 text-center shadow-xs">
-            <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
+          <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+            <h3 className="font-serif text-[22px] font-bold text-veda-text">
               No upcoming ceremonies currently scheduled
             </h3>
-            <p className="mt-2 text-[14px] text-[#75695c]">
+            <p className="mt-2 text-[14px] text-veda-muted">
               Please check back soon for newly consecrated Vedic rituals.
             </p>
             <Link
               to="/yagya-puja/puja/upcoming"
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018]"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.3)] transition-all hover:bg-veda-primary-hover"
             >
               Return to Upcoming Puja
             </Link>

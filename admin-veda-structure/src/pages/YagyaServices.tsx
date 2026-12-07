@@ -4,7 +4,7 @@ import {
   Plus,
   Eye,
   Edit,
-  Power,
+  Trash2,
   RefreshCw,
   Sparkles,
   X,
@@ -20,6 +20,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import Pagination from "@/components/Pagination";
 import YagyaCategoryIcon from "@/components/YagyaCategoryIcon";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import yagyaCategoryAdminService, {
   AdminYagyaCategory,
@@ -81,9 +82,42 @@ export default function YagyaServices() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Deactivation
-  const [deactivateTarget, setDeactivateTarget] = useState<AdminYagyaServiceListingItem | null>(null);
-  const [deactivating, setDeactivating] = useState(false);
+  // Delete & Trash
+  const [deleteTarget, setDeleteTarget] = useState<AdminYagyaServiceListingItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
+
+  const mapServiceToTrashItem = (s: AdminYagyaServiceListingItem): TrashTableItem => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    typeLabel: "Yagya Service",
+    infoText: `${s.category?.name || s.purpose || "Uncategorized"} • ${
+      s.formattedPrice || `₹${s.startingPrice.toLocaleString("en-IN")}`
+    }`,
+    isActive: s.isActive,
+    deletedAt: s.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await yagyaServiceCatalogueService.getYagyaServices({
+        trash: true,
+        limit: 100,
+      });
+      setTrashItems((res.data || []).map(mapServiceToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: unknown) {
+      toast.error((err as Error)?.message || "Failed to load Yagya trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   // Sync category state if URL parameter changes externally
   useEffect(() => {
@@ -134,6 +168,7 @@ export default function YagyaServices() {
       setServices(res.data || []);
       setTotalCount(res.total || 0);
       setTotalPages(res.totalPages || 1);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: unknown) {
       const msg = (err as Error)?.message || "Failed to load Yagya services.";
       if (
@@ -188,32 +223,55 @@ export default function YagyaServices() {
   const hasActiveFilters =
     search || categorySlug || purposeSlug || mode || status !== "" || featured !== "" || sortBy !== "created-newest";
 
-  const handleDeactivateConfirm = async () => {
-    if (!deactivateTarget) return;
-    setDeactivating(true);
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await yagyaServiceCatalogueService.deleteYagyaService(deactivateTarget.id);
-      toast.success(`"${deactivateTarget.name}" deactivated successfully.`);
-      setDeactivateTarget(null);
+      await yagyaServiceCatalogueService.deleteYagyaService(deleteTarget.id);
+      toast.success(`"${deleteTarget.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadServices();
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Unable to deactivate Yagya service.");
+      toast.error((err as Error)?.message || "Unable to move Yagya service to Trash.");
     } finally {
-      setDeactivating(false);
+      setDeleting(false);
     }
   };
 
-  const handleToggleActivate = async (service: AdminYagyaServiceListingItem) => {
-    if (service.isActive) {
-      setDeactivateTarget(service);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await yagyaServiceCatalogueService.restoreYagyaService(item.id);
+      toast.success(res.message || `"${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = (err as Error)?.message || "Failed to restore Yagya service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await yagyaServiceCatalogueService.permanentDeleteYagyaService(item.id);
+      toast.success(res.message || `"${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = (err as Error)?.message || "Unable to permanently delete Yagya service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
     } else {
-      try {
-        await yagyaServiceCatalogueService.updateYagyaService(service.id, { isActive: true });
-        toast.success(`"${service.name}" activated successfully.`);
-        await loadServices();
-      } catch (err: unknown) {
-        toast.error((err as Error)?.message || "Unable to activate Yagya service.");
-      }
+      setViewMode("active");
+      loadServices();
     }
   };
 
@@ -252,12 +310,48 @@ export default function YagyaServices() {
         title="Yagya Service Catalogue"
         subtitle="Manage Vedic Yagya rituals, durations, pricing tiers, pandit requirements, and public catalogue visibility."
         actions={
-          <Link to="/admin/yagya-services/new" className="btn-primary flex items-center gap-2">
-            <Plus className="w-4 h-4" />
-            Create Yagya Service
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <Link to="/admin/yagya-services/new" className="btn-primary flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Create Yagya Service
+            </Link>
+          </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Yagya Services"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadServices();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -509,14 +603,7 @@ export default function YagyaServices() {
 
                     {/* Status */}
                     <td className="px-5 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleActivate(s)}
-                        title={s.isActive ? "Click to deactivate" : "Click to activate"}
-                        className="focus:outline-none"
-                      >
-                        <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
-                      </button>
+                      <StatusBadge status={s.isActive ? "Active" : "Inactive"} />
                     </td>
 
                     {/* Actions */}
@@ -537,15 +624,12 @@ export default function YagyaServices() {
                           <Edit className="w-4 h-4" />
                         </Link>
                         <button
-                          onClick={() => handleToggleActivate(s)}
-                          className={`p-1.5 rounded-lg transition ${
-                            s.isActive
-                              ? "text-charcoal-400 hover:bg-red-50 hover:text-red-600"
-                              : "text-charcoal-400 hover:bg-green-50 hover:text-green-600"
-                          }`}
-                          title={s.isActive ? "Deactivate Service" : "Activate Service"}
+                          type="button"
+                          onClick={() => setDeleteTarget(s)}
+                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                          title="Delete Service (Move to Trash)"
                         >
-                          <Power className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -568,15 +652,19 @@ export default function YagyaServices() {
         )}
       </div>
 
-      {/* Deactivate Confirm Dialog */}
+        </>
+      )}
+
+      {/* Delete Confirm Dialog */}
       <ConfirmDialog
-        isOpen={!!deactivateTarget}
-        onClose={() => setDeactivateTarget(null)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Yagya Service"
-        message={`Are you sure you want to deactivate "${deactivateTarget?.name}"? It will be safely hidden from the public website while preserving all data in the admin dashboard.`}
-        confirmText={deactivating ? "Deactivating..." : "Deactivate Service"}
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ""}"? It will be moved to Trash and immediately hidden from the public website while preserving all existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

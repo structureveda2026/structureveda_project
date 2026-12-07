@@ -1,6 +1,13 @@
 import { Op } from "sequelize";
 import { JapaCategory, JapaService } from "../models/index.js";
 import { serializeAdminJapaCategory } from "../serializers/japaService.serializer.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteCategoryRecord,
+  restoreCategoryRecord,
+  permanentDeleteCategoryRecord,
+} from "../services/ritualDelete.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -21,11 +28,14 @@ export const sanitizeSlug = (str) => {
  */
 export const getAdminJapaCategories = async (req, res) => {
   try {
-    const { isActive, search } = req.query;
+    const { isActive, search, trash } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const where = {};
 
-    if (typeof isActive !== "undefined" && isActive !== "") {
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else if (typeof isActive !== "undefined" && isActive !== "") {
       const trimmedActive = String(isActive).trim().toLowerCase();
       if (trimmedActive === "true" || trimmedActive === "false") {
         where.isActive = trimmedActive === "true";
@@ -41,19 +51,26 @@ export const getAdminJapaCategories = async (req, res) => {
       ];
     }
 
-    const categories = await JapaCategory.findAll({
-      where,
-      order: [
-        ["displayOrder", "ASC"],
-        ["name", "ASC"],
-      ],
-    });
+    const [categories, trashCount] = await Promise.all([
+      JapaCategory.findAll({
+        where,
+        paranoid: !isTrashView,
+        order: isTrashView
+          ? [["deleted_at", "DESC"]]
+          : [
+              ["displayOrder", "ASC"],
+              ["name", "ASC"],
+            ],
+      }),
+      countTrashedRecords(JapaCategory),
+    ]);
 
     const serialized = categories.map(serializeAdminJapaCategory);
 
     return res.status(200).json({
       success: true,
       count: serialized.length,
+      trashCount,
       data: serialized,
     });
   } catch (error) {
@@ -135,11 +152,11 @@ export const createAdminJapaCategory = async (req, res) => {
       });
     }
 
-    const existingSlug = await JapaCategory.findOne({ where: { slug: formattedSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(JapaCategory, formattedSlug, null, "Japa category");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: "A category with this slug already exists.",
+        message: slugConflict,
       });
     }
 
@@ -235,16 +252,11 @@ export const updateAdminJapaCategory = async (req, res) => {
       }
 
       if (formattedSlug !== category.slug) {
-        const existingSlug = await JapaCategory.findOne({
-          where: {
-            slug: formattedSlug,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (existingSlug) {
+        const slugConflict = await checkSlugUniqueness(JapaCategory, formattedSlug, id, "Japa category");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: "A category with this slug already exists.",
+            message: slugConflict,
           });
         }
         updateFields.slug = formattedSlug;
@@ -296,45 +308,72 @@ export const updateAdminJapaCategory = async (req, res) => {
 
 /**
  * DELETE /api/admin/japa-categories/:id
- * Admin deactivation (soft delete) of a category
+ * Soft delete (moves to Trash) if no Japa services depend on this category
  */
 export const deleteAdminJapaCategory = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid category ID format. Must be a valid UUID.",
-      });
-    }
-
-    const category = await JapaCategory.findByPk(id);
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: "Japa category not found",
-      });
-    }
-
-    // Soft delete: Deactivate category so historical relationships and existing services are never broken
-    await category.update({ isActive: false });
-
-    return res.status(200).json({
-      success: true,
-      message: "Japa category deactivated successfully",
-      data: {
-        id: category.id,
-        slug: category.slug,
-        name: category.name,
-        isActive: false,
-      },
+    const result = await softDeleteCategoryRecord({
+      CategoryModel: JapaCategory,
+      ServiceModel: JapaService,
+      id: req.params.id,
+      label: "Japa category",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete japa category error:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to deactivate Japa category",
+      message: "Unable to delete Japa category",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/japa-categories/:id/restore
+ * Restore a soft-deleted Japa category from Trash
+ */
+export const restoreAdminJapaCategory = async (req, res) => {
+  try {
+    const result = await restoreCategoryRecord({
+      CategoryModel: JapaCategory,
+      id: req.params.id,
+      label: "Japa category",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Japa category '${result.category.name}' restored successfully`,
+      data: serializeAdminJapaCategory(result.category),
+    });
+  } catch (error) {
+    console.error("Admin restore japa category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to restore Japa category",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/japa-categories/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminJapaCategory = async (req, res) => {
+  try {
+    const result = await permanentDeleteCategoryRecord({
+      CategoryModel: JapaCategory,
+      ServiceModel: JapaService,
+      id: req.params.id,
+      label: "Japa category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete japa category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to permanently delete Japa category",
     });
   }
 };

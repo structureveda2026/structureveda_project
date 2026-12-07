@@ -5,6 +5,8 @@ import {
   createAdminHomaCategory,
   updateAdminHomaCategory,
   deleteAdminHomaCategory,
+  restoreAdminHomaCategory,
+  permanentDeleteAdminHomaCategory,
 } from "../controllers/homaCategoryAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminHomaCategory);
 
 // DELETE /api/admin/homa-categories/:id
 router.delete("/:id", deleteAdminHomaCategory);
+
+// POST /api/admin/homa-categories/:id/restore
+router.post("/:id/restore", restoreAdminHomaCategory);
+
+// DELETE /api/admin/homa-categories/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminHomaCategory);
 
 export default router;
