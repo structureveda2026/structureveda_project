@@ -21,18 +21,23 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Backend to Hostinger VPS
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Validate deployment files
         run: |
+          set -euo pipefail
           test -f backend/package.json
           test -f backend/package-lock.json
           test -f scripts/deploy-backend.sh
+          bash -n scripts/deploy-backend.sh
 
       - name: Configure SSH
         env:
@@ -43,6 +48,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          : "${VPS_HOST:?VPS_HOST secret is missing}"
+          : "${VPS_PORT:?VPS_SSH_PORT secret is missing}"
+          : "${VPS_SSH_KEY:?VPS_SSH_KEY secret is missing}"
+          : "${VPS_KNOWN_HOSTS:?VPS_KNOWN_HOSTS secret is missing}"
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -52,8 +62,9 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-          ssh-keygen -F "[$VPS_HOST]:$VPS_PORT" -f ~/.ssh/known_hosts
-      
+          ssh-keygen -F "[$VPS_HOST]:$VPS_PORT" \
+            -f ~/.ssh/known_hosts
+
       - name: Deploy backend to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -61,6 +72,10 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
+
+          : "${VPS_HOST:?VPS_HOST secret is missing}"
+          : "${VPS_USER:?VPS_USER secret is missing}"
+          : "${VPS_PORT:?VPS_SSH_PORT secret is missing}"
 
           ssh \
             -i ~/.ssh/veda_deploy \
@@ -72,5 +87,22 @@ jobs:
             -o HostKeyAlias="[$VPS_HOST]:$VPS_PORT" \
             -o ConnectTimeout=15 \
             "$VPS_USER@$VPS_HOST" \
-            "cd /var/www/veda-structure && git fetch origin main && git merge --ff-only origin/main && bash scripts/deploy-backend.sh"
+            'bash -s' <<'REMOTE'
+          set -Eeuo pipefail
 
+          cd /var/www/veda-structure
+
+          echo "Fetching latest main..."
+          git fetch origin main
+
+          TMP_SCRIPT="$(mktemp /tmp/deploy-backend.XXXXXX.sh)"
+          trap 'rm -f "$TMP_SCRIPT"' EXIT
+
+          echo "Loading deployment script from origin/main..."
+          git show origin/main:scripts/deploy-backend.sh > "$TMP_SCRIPT"
+
+          bash -n "$TMP_SCRIPT"
+
+          echo "Starting backend deployment..."
+          bash "$TMP_SCRIPT"
+          REMOTE
