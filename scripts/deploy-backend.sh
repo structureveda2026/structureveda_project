@@ -1,367 +1,421 @@
+
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
 
-PROJECT_DIR="/var/www/veda-structure"
-BACKEND_DIR="$PROJECT_DIR/backend"
-NODE_BIN="/home/deploy/.nvm/versions/node/v24.21.0/bin"
-LOCAL_HEALTH_URL="http://127.0.0.1:5000/api/health"
-PUBLIC_HEALTH_URL="https://api.vedastructure.com/api/health"
+PROJECT_DIR="${PROJECT_DIR:-/var/www/veda-structure}"
+BACKEND_DIR="${BACKEND_DIR:-$PROJECT_DIR/backend}"
+NODE_BIN="${NODE_BIN:-/home/deploy/.nvm/versions/node/v24.21.0/bin}"
 
-# Explicit Git ref tracking the last known successfully deployed backend commit.
+LOCAL_HEALTH_URL="${LOCAL_HEALTH_URL:-http://127.0.0.1:5000/api/health}"
+PUBLIC_HEALTH_URL="${PUBLIC_HEALTH_URL:-https://api.vedastructure.com/api/health}"
+
+DEPLOY_LOCK_FILE="${DEPLOY_LOCK_FILE:-/tmp/veda-backend-deploy.lock}"
 DEPLOYED_REF="refs/deploy/veda-backend-current"
 
-# Health-check polling configuration: bounded by an overall wall-clock deadline.
-HEALTH_CHECK_MAX_ATTEMPTS=12
-HEALTH_CHECK_INTERVAL_SECONDS=5
-HEALTH_CHECK_TIMEOUT_SECONDS=60
-HEALTH_CHECK_CURL_MAX_TIME=10
+HEALTH_CHECK_MAX_ATTEMPTS="${HEALTH_CHECK_MAX_ATTEMPTS:-12}"
+HEALTH_CHECK_INTERVAL_SECONDS="${HEALTH_CHECK_INTERVAL_SECONDS:-5}"
+HEALTH_CHECK_CURL_MAX_TIME="${HEALTH_CHECK_CURL_MAX_TIME:-10}"
+POST_RESTART_WAIT_SECONDS="${POST_RESTART_WAIT_SECONDS:-5}"
 
-# Ensure Node.js, npm and PM2 are available in non-interactive SSH sessions.
 export PATH="$NODE_BIN:$PATH"
 
-# Track any temporary response file for cleanup on unexpected exit/signals.
 ACTIVE_TEMP_FILE=""
-cleanup_temp_file() {
-  if [ -n "${ACTIVE_TEMP_FILE:-}" ] && [ -f "$ACTIVE_TEMP_FILE" ]; then
+
+cleanup() {
+  if [[ -n "$ACTIVE_TEMP_FILE" && -f "$ACTIVE_TEMP_FILE" ]]; then
     rm -f "$ACTIVE_TEMP_FILE"
-    ACTIVE_TEMP_FILE=""
   fi
 }
-trap cleanup_temp_file EXIT
 
-# 1. Prevent overlapping deployments on the VPS using flock.
-exec 9>/tmp/veda-backend-deploy.lock
-flock -n 9 || {
-  echo "Another deployment is already running."
+trap cleanup EXIT
+
+# -------------------------------------------------------------------
+# Deployment lock
+# -------------------------------------------------------------------
+
+exec 9>"$DEPLOY_LOCK_FILE"
+
+if ! flock -n 9; then
+  echo "ERROR: Another deployment is already running."
   exit 1
+fi
+
+# -------------------------------------------------------------------
+# Git safety
+# -------------------------------------------------------------------
+
+ensure_clean_tracked_tree() {
+  if ! git -C "$PROJECT_DIR" diff --quiet ||
+     ! git -C "$PROJECT_DIR" diff --cached --quiet; then
+    echo "ERROR: Tracked local changes detected."
+    git -C "$PROJECT_DIR" status --short -uno
+    return 1
+  fi
 }
 
-# -----------------------------------------------------------------------------
-# Reusable Health Check Functions
-# -----------------------------------------------------------------------------
+# -------------------------------------------------------------------
+# PM2 deployment identity
+# -------------------------------------------------------------------
+
+get_pm2_deploy_commit() {
+  pm2 jlist | node -e '
+    let input = "";
+
+    process.stdin.on("data", chunk => input += chunk);
+
+    process.stdin.on("end", () => {
+      try {
+        const processes = JSON.parse(input);
+        const app = processes.find(p => p.name === "veda-backend");
+
+        if (!app || !app.pm2_env) {
+          process.exit(1);
+        }
+
+        const commit =
+          app.pm2_env.VEDA_DEPLOY_COMMIT ||
+          app.pm2_env.env?.VEDA_DEPLOY_COMMIT ||
+          "";
+
+        process.stdout.write(commit);
+      } catch {
+        process.exit(1);
+      }
+    });
+  '
+}
+
+is_pm2_online() {
+  pm2 jlist | node -e '
+    let input = "";
+
+    process.stdin.on("data", chunk => input += chunk);
+
+    process.stdin.on("end", () => {
+      try {
+        const processes = JSON.parse(input);
+        const app = processes.find(p => p.name === "veda-backend");
+
+        process.exit(
+          app?.pm2_env?.status === "online" ? 0 : 1
+        );
+      } catch {
+        process.exit(1);
+      }
+    });
+  '
+}
+
+# -------------------------------------------------------------------
+# Health checks
+# -------------------------------------------------------------------
 
 check_endpoint() {
   local url="$1"
-  local max_attempts="$HEALTH_CHECK_MAX_ATTEMPTS"
-  local interval="$HEALTH_CHECK_INTERVAL_SECONDS"
-  local timeout_seconds="$HEALTH_CHECK_TIMEOUT_SECONDS"
   local attempt=1
 
-  local start_ts
-  start_ts="$(date +%s)"
-  local deadline=$((start_ts + timeout_seconds))
-
-  echo "Verifying health endpoint: $url (max ${max_attempts} attempts, overall deadline ${timeout_seconds}s)..."
-
-  while [ "$attempt" -le "$max_attempts" ]; do
-    local now
-    now="$(date +%s)"
-    if [ "$now" -ge "$deadline" ] && [ "$attempt" -gt 1 ]; then
-      echo "ERROR: Overall health-check deadline (${timeout_seconds}s) reached for $url."
-      return 1
-    fi
-
-    local remaining=$((deadline - now))
-    local curl_timeout="$HEALTH_CHECK_CURL_MAX_TIME"
-    if [ "$remaining" -gt 0 ] && [ "$remaining" -lt "$curl_timeout" ]; then
-      curl_timeout="$remaining"
-    elif [ "$remaining" -le 0 ]; then
-      curl_timeout=1
-    fi
-
+  while [[ "$attempt" -le "$HEALTH_CHECK_MAX_ATTEMPTS" ]]; do
     local response_file
     response_file="$(mktemp)"
     ACTIVE_TEMP_FILE="$response_file"
 
-    local curl_exit=0
     local http_code=""
-    http_code="$(curl -sS -o "$response_file" -w "%{http_code}" --max-time "$curl_timeout" "$url" 2>/dev/null)" || curl_exit=$?
+    local curl_exit=0
 
-    if [ "$curl_exit" -ne 0 ]; then
-      echo "Attempt $attempt/$max_attempts: curl transport error (exit $curl_exit, HTTP ${http_code:-none}) for $url."
-    elif [ "$http_code" = "200" ]; then
-      # Validate JSON payload: must be valid JSON containing "success": true
-      if node -e '
-        const fs = require("fs");
-        try {
-          const raw = fs.readFileSync(process.argv[1], "utf8");
-          const data = JSON.parse(raw);
-          if (data && data.success === true) {
-            process.exit(0);
-          }
-          process.exit(1);
-        } catch {
-          process.exit(1);
-        }
-      ' "$response_file" 2>/dev/null; then
-        rm -f "$response_file"
-        ACTIVE_TEMP_FILE=""
-        echo "SUCCESS: Health check PASSED for $url on attempt $attempt (HTTP 200, success: true)."
-        return 0
-      else
-        echo "Attempt $attempt/$max_attempts: $url returned HTTP 200, but JSON validation failed (expected valid JSON with '\"success\":true')."
-      fi
-    else
-      echo "Attempt $attempt/$max_attempts: $url returned HTTP $http_code (expected 200)."
+    http_code="$(
+      curl -sS \
+        -o "$response_file" \
+        -w "%{http_code}" \
+        --max-time "$HEALTH_CHECK_CURL_MAX_TIME" \
+        "$url" 2>/dev/null
+    )" || curl_exit=$?
+
+    if [[ "$curl_exit" -eq 0 && "$http_code" == "200" ]] &&
+       node -e '
+         const fs = require("fs");
+
+         try {
+           const data = JSON.parse(
+             fs.readFileSync(process.argv[1], "utf8")
+           );
+
+           process.exit(data?.success === true ? 0 : 1);
+         } catch {
+           process.exit(1);
+         }
+       ' "$response_file"; then
+
+      rm -f "$response_file"
+      ACTIVE_TEMP_FILE=""
+
+      echo "Health check passed: $url"
+      return 0
     fi
+
+    echo "Health check attempt $attempt failed: $url"
 
     rm -f "$response_file"
     ACTIVE_TEMP_FILE=""
 
-    now="$(date +%s)"
-    if [ "$now" -ge "$deadline" ]; then
-      echo "ERROR: Overall health-check deadline (${timeout_seconds}s) reached for $url."
-      return 1
-    fi
-
-    if [ "$attempt" -lt "$max_attempts" ]; then
-      remaining=$((deadline - now))
-      local sleep_duration="$interval"
-      if [ "$remaining" -lt "$sleep_duration" ]; then
-        sleep_duration="$remaining"
-      fi
-      if [ "$sleep_duration" -gt 0 ]; then
-        sleep "$sleep_duration"
-      fi
+    if [[ "$attempt" -lt "$HEALTH_CHECK_MAX_ATTEMPTS" ]]; then
+      sleep "$HEALTH_CHECK_INTERVAL_SECONDS"
     fi
 
     attempt=$((attempt + 1))
   done
 
-  echo "ERROR: Health check FAILED for $url after $max_attempts attempts."
+  echo "ERROR: Health check failed: $url"
   return 1
 }
 
 verify_health() {
-  echo "--------------------------------------"
-  echo "Running health checks on endpoints..."
-  echo "--------------------------------------"
-
-  if ! check_endpoint "$LOCAL_HEALTH_URL"; then
-    echo "ERROR: Local health verification failed ($LOCAL_HEALTH_URL)."
-    return 1
-  fi
-
-  if ! check_endpoint "$PUBLIC_HEALTH_URL"; then
-    echo "ERROR: Public health verification failed ($PUBLIC_HEALTH_URL)."
-    return 1
-  fi
-
-  echo "--------------------------------------"
-  echo "All health checks passed successfully."
-  echo "--------------------------------------"
-  return 0
+  check_endpoint "$LOCAL_HEALTH_URL" &&
+    check_endpoint "$PUBLIC_HEALTH_URL"
 }
 
-# -----------------------------------------------------------------------------
-# Automatic Code Rollback Function
-# Note: Migrations are never automatically undone. If a migration succeeded
-# prior to a code rollback, the database schema remains at the newer version;
-# all migrations must therefore remain backward-compatible with the previous
-# release.
-# -----------------------------------------------------------------------------
+# -------------------------------------------------------------------
+# Restart a specific commit and record its identity in PM2
+# -------------------------------------------------------------------
+
+restart_backend() {
+  local commit="$1"
+
+  echo "Restarting veda-backend for commit $commit"
+
+  export VEDA_DEPLOY_COMMIT="$commit"
+
+  pm2 restart veda-backend --update-env
+
+  sleep "$POST_RESTART_WAIT_SECONDS"
+
+  is_pm2_online || {
+    echo "ERROR: PM2 process is not online."
+    return 1
+  }
+
+  local running_commit
+  running_commit="$(get_pm2_deploy_commit)" || return 1
+
+  if [[ "$running_commit" != "$commit" ]]; then
+    echo "ERROR: PM2 deployment identity mismatch."
+    echo "Expected: $commit"
+    echo "Actual:   ${running_commit:-missing}"
+    return 1
+  fi
+
+  verify_health
+}
+
+# -------------------------------------------------------------------
+# Rollback
+# -------------------------------------------------------------------
 
 rollback() {
-  echo "============================================================"
-  echo "ALERT: Deployment verification failed."
-  echo "Initiating automatic code rollback to verified commit: ${PREVIOUS_COMMIT:-UNSET}"
-  echo "============================================================"
+  echo "=================================================="
+  echo "DEPLOYMENT FAILED. Starting automatic rollback."
+  echo "=================================================="
 
-  if [ -z "${PREVIOUS_COMMIT:-}" ] || ! git -C "$PROJECT_DIR" rev-parse --verify --quiet "${PREVIOUS_COMMIT}^{commit}" >/dev/null 2>&1; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'verify previous commit reference'."
-    echo "PREVIOUS_COMMIT ('${PREVIOUS_COMMIT:-}') is missing or invalid. Immediate manual intervention on the VPS is required."
+  if [[ "${HAS_VERIFIED_PREVIOUS:-false}" != "true" ||
+        -z "${PREVIOUS_COMMIT:-}" ]]; then
+    echo "No verified previous deployment is available."
+    echo "Automatic rollback is not safe."
     exit 1
   fi
 
-  if ! cd "$PROJECT_DIR"; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'change directory to $PROJECT_DIR'."
-    echo "Immediate manual intervention on the VPS is required."
+  cd "$PROJECT_DIR"
+
+  if ! ensure_clean_tracked_tree; then
+    echo "CRITICAL: Local changes prevent safe rollback."
     exit 1
   fi
 
-  echo "Restoring previous Git commit ($PREVIOUS_COMMIT)..."
+  echo "Restoring previous commit: $PREVIOUS_COMMIT"
+
   if ! git checkout -B main "$PREVIOUS_COMMIT"; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'git checkout -B main $PREVIOUS_COMMIT'."
-    echo "Immediate manual intervention on the VPS is required."
+    echo "CRITICAL: Git rollback failed."
     exit 1
   fi
 
-  if ! git reset --hard "$PREVIOUS_COMMIT"; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'git reset --hard $PREVIOUS_COMMIT'."
-    echo "Immediate manual intervention on the VPS is required."
-    exit 1
-  fi
+  cd "$BACKEND_DIR"
 
-  if ! cd "$BACKEND_DIR"; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'change directory to $BACKEND_DIR'."
-    echo "Immediate manual intervention on the VPS is required."
-    exit 1
-  fi
-
-  echo "Re-installing dependencies for previous version..."
   if ! npm ci --include=dev; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'npm ci --include=dev' for commit $PREVIOUS_COMMIT."
-    echo "Immediate manual intervention on the VPS is required."
+    echo "CRITICAL: Dependency installation failed during rollback."
     exit 1
   fi
 
-  echo "Restarting PM2 backend with previous version..."
-  if ! pm2 restart veda-backend; then
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'pm2 restart veda-backend' for commit $PREVIOUS_COMMIT."
-    echo "Immediate manual intervention on the VPS is required."
+  if ! restart_backend "$PREVIOUS_COMMIT"; then
+    echo "CRITICAL: Previous backend could not be restored."
     exit 1
   fi
 
-  echo "Waiting for rolled-back backend to initialize..."
-  sleep 5
-
-  echo "Verifying health of restored previous version..."
-  if verify_health; then
-    if ! git -C "$PROJECT_DIR" update-ref "$DEPLOYED_REF" "$PREVIOUS_COMMIT"; then
-      echo "WARNING: Rollback succeeded and is healthy, but failed to update $DEPLOYED_REF."
-    fi
-    echo "============================================================"
-    echo "ROLLBACK SUCCESS: Previous version ($PREVIOUS_COMMIT) was"
-    echo "successfully restored and verified healthy (local & public)."
-    echo "The new deployment failed and was safely rolled back."
-    echo "============================================================"
-  else
-    echo "============================================================"
-    echo "ROLLBACK FAILURE CRITICAL: Failed during step 'restored-version health verification' for commit $PREVIOUS_COMMIT."
-    echo "Immediate manual inspection of the VPS is required."
-    echo "============================================================"
+  if ! git -C "$PROJECT_DIR" update-ref \
+    "$DEPLOYED_REF" "$PREVIOUS_COMMIT"; then
+    echo "CRITICAL: Could not update deployment reference."
+    exit 1
   fi
 
-  # Always exit with non-zero status after rollback so GitHub Actions reports failure.
+  echo "ROLLBACK SUCCESSFUL: $PREVIOUS_COMMIT restored."
+  echo "GitHub Actions will report deployment failure."
   exit 1
 }
 
-# -----------------------------------------------------------------------------
-# Main Deployment Workflow
-# -----------------------------------------------------------------------------
+# -------------------------------------------------------------------
+# Main deployment
+# -------------------------------------------------------------------
 
-echo "======================================"
+echo "=========================================="
 echo "Starting Veda backend deployment"
-echo "======================================"
+echo "=========================================="
 
 cd "$PROJECT_DIR"
 
-# 2. Check for tracked Git modifications before deployment. Do not overwrite local tracked changes.
-echo "Checking for local tracked Git modifications..."
-if ! git diff --quiet || ! git diff --cached --quiet; then
-  echo "ERROR: Local tracked Git modifications detected in $PROJECT_DIR."
-  echo "Aborting deployment to avoid overwriting local changes."
-  git status --short -uno
+ensure_clean_tracked_tree || {
+  echo "Aborting deployment because the VPS has tracked changes."
   exit 1
-fi
+}
 
-# 3. Fetch origin/main and reliably establish the previously deployed commit SHA.
 CURRENT_HEAD="$(git rev-parse HEAD)"
 
-echo "Fetching latest main from origin..."
+echo "Fetching latest main..."
 git fetch origin main
 
 REMOTE_TARGET="$(git rev-parse origin/main)"
 
 PREVIOUS_COMMIT=""
-if [ "$CURRENT_HEAD" != "$REMOTE_TARGET" ]; then
-  # Normal case: working tree has not been fast-forwarded yet, so CURRENT_HEAD is the deployed version.
-  PREVIOUS_COMMIT="$CURRENT_HEAD"
-elif git rev-parse --verify --quiet "${DEPLOYED_REF}^{commit}" >/dev/null 2>&1; then
-  # Outer CI already fast-forwarded HEAD to origin/main before running this script.
-  # Use the explicit deployment ref written by the previous successful deployment.
-  CANDIDATE_PREVIOUS="$(git rev-parse "${DEPLOYED_REF}^{commit}")"
-  if git merge-base --is-ancestor "$CANDIDATE_PREVIOUS" "$REMOTE_TARGET"; then
-    PREVIOUS_COMMIT="$CANDIDATE_PREVIOUS"
-    echo "Notice: Working tree already at target commit; using verified $DEPLOYED_REF: $PREVIOUS_COMMIT"
-  else
-    echo "ERROR: Explicit deployment ref $DEPLOYED_REF ($CANDIDATE_PREVIOUS) is not an ancestor of origin/main ($REMOTE_TARGET)."
-    echo "Cannot reliably establish rollback target. Aborting deployment."
+HAS_VERIFIED_PREVIOUS=false
+
+# Prefer the explicit reference from a previously successful deployment.
+if git rev-parse --verify --quiet "${DEPLOYED_REF}^{commit}" >/dev/null 2>&1; then
+
+  PREVIOUS_COMMIT="$(git rev-parse "${DEPLOYED_REF}^{commit}")"
+
+  if ! git merge-base --is-ancestor \
+    "$PREVIOUS_COMMIT" "$REMOTE_TARGET"; then
+    echo "ERROR: Recorded deployment commit is not an ancestor of origin/main."
     exit 1
   fi
+
+  RUNNING_COMMIT="$(get_pm2_deploy_commit)" || {
+    echo "ERROR: Cannot identify the running PM2 deployment."
+    exit 1
+  }
+
+  if [[ "$RUNNING_COMMIT" != "$PREVIOUS_COMMIT" ]]; then
+    echo "ERROR: PM2 running commit does not match deployment reference."
+    echo "Recorded: $PREVIOUS_COMMIT"
+    echo "Running:  $RUNNING_COMMIT"
+    exit 1
+  fi
+
+  if ! is_pm2_online || ! verify_health; then
+    echo "ERROR: Previously recorded deployment is not healthy."
+    echo "Manual VPS inspection is required."
+    exit 1
+  fi
+
+  HAS_VERIFIED_PREVIOUS=true
+
+  echo "Verified previous deployment: $PREVIOUS_COMMIT"
+
 else
-  echo "ERROR: Working tree HEAD already matches origin/main ($REMOTE_TARGET) and explicit deployment ref ($DEPLOYED_REF) is not initialized."
-  echo "Cannot reliably establish the previously deployed commit for safe rollback."
-  echo "To initialize once on the VPS after verifying the running commit, run:"
-  echo "  git -C $PROJECT_DIR update-ref $DEPLOYED_REF <verified-previous-commit-sha>"
-  exit 1
+
+  echo "No deployment reference exists yet."
+
+  # Bootstrap only from an explicitly recorded PM2 commit.
+  RUNNING_COMMIT="$(get_pm2_deploy_commit 2>/dev/null || true)"
+
+  if [[ -n "$RUNNING_COMMIT" ]] &&
+     git -C "$PROJECT_DIR" cat-file -e \
+       "${RUNNING_COMMIT}^{commit}" 2>/dev/null &&
+     git -C "$PROJECT_DIR" merge-base --is-ancestor \
+       "$RUNNING_COMMIT" "$REMOTE_TARGET" &&
+     is_pm2_online &&
+     verify_health; then
+
+    PREVIOUS_COMMIT="$RUNNING_COMMIT"
+    HAS_VERIFIED_PREVIOUS=true
+
+    echo "Verified running PM2 commit: $PREVIOUS_COMMIT"
+  else
+    echo "No reliable rollback target exists."
+    echo "First deployment will proceed without automatic rollback."
+  fi
 fi
 
-echo "Verified previous deployed commit: $PREVIOUS_COMMIT"
+# -------------------------------------------------------------------
+# Update source code
+# -------------------------------------------------------------------
 
-# 4. Update using fast-forward-only.
-echo "Updating repository (fast-forward only)..."
+echo "Updating repository using fast-forward only..."
+
 if ! git merge --ff-only origin/main; then
-  echo "ERROR: Fast-forward merge from origin/main failed."
-  echo "Aborting deployment."
+  echo "ERROR: Fast-forward update failed."
   exit 1
 fi
 
 TARGET_COMMIT="$(git rev-parse HEAD)"
-echo "Target deployment commit: $TARGET_COMMIT"
 
-# 5. Run npm ci --include=dev in backend.
+echo "Target commit: $TARGET_COMMIT"
+
 cd "$BACKEND_DIR"
 
-echo "Installing production and migration dependencies..."
-npm ci --include=dev
+# -------------------------------------------------------------------
+# Install dependencies
+# -------------------------------------------------------------------
 
-# 6. Run pending database migrations (never attempt automatic migration undo).
-echo "Running pending database migrations..."
-if ! npm run migrate; then
-  echo "============================================================"
-  echo "ERROR: Database migration failed. Stopping deployment."
-  echo "Automatic database migration undo is disabled for safety."
-  echo "The database has NOT been automatically restored."
-  echo "Code has NOT been rolled back automatically to avoid schema mismatch."
-  echo "Manual database inspection on the VPS is required."
-  echo "============================================================"
+echo "Installing backend dependencies..."
+
+if ! npm ci --include=dev; then
+  echo "ERROR: Dependency installation failed."
+
+  if [[ "$HAS_VERIFIED_PREVIOUS" == "true" ]]; then
+    rollback
+  fi
+
   exit 1
 fi
 
-# 7. Restart veda-backend using pm2 restart veda-backend with explicit failure handling.
-echo "Restarting PM2 backend..."
-if ! pm2 restart veda-backend; then
-  echo "ERROR: Initial 'pm2 restart veda-backend' failed for commit $TARGET_COMMIT."
-  rollback
+# -------------------------------------------------------------------
+# Database migrations
+# -------------------------------------------------------------------
+
+echo "Running database migrations..."
+
+if ! npm run migrate; then
+  echo "ERROR: Database migration failed."
+  echo "Automatic code rollback is intentionally disabled here."
+  echo "Database migration status must be inspected manually."
+  exit 1
 fi
 
-# 8. Wait for the application to start.
-echo "Waiting for backend process to initialize..."
-sleep 5
+# IMPORTANT:
+# Migrations are forward-only. Any code rollback after successful
+# migrations requires backward-compatible database changes.
 
-# Informational PM2 status check
-echo "Checking PM2 process status..."
-pm2 jlist | node -e '
-let input = "";
-process.stdin.on("data", chunk => input += chunk);
-process.stdin.on("end", () => {
-  try {
-    const processes = JSON.parse(input);
-    const app = processes.find(p => p.name === "veda-backend");
+# -------------------------------------------------------------------
+# Restart and verify
+# -------------------------------------------------------------------
 
-    if (!app || app.pm2_env.status !== "online") {
-      console.warn("WARNING: veda-backend is not reported online yet in PM2.");
-    } else {
-      console.log("SUCCESS: veda-backend is online in PM2.");
-    }
-  } catch (error) {
-    console.warn("Could not parse PM2 status JSON:", error.message);
-  }
-});
-' || true
+if ! restart_backend "$TARGET_COMMIT"; then
+  echo "ERROR: New backend failed verification."
 
-# 9-12. Verify both local and public health endpoints with retries.
-# 13. If either health check fails after restart, trigger automatic code rollback.
-if ! verify_health; then
-  rollback
+  if [[ "$HAS_VERIFIED_PREVIOUS" == "true" ]]; then
+    rollback
+  fi
+
+  echo "No verified previous deployment exists for rollback."
+  exit 1
 fi
 
-# Record successful deployment commit in explicit Git ref for future rollbacks.
-git -C "$PROJECT_DIR" update-ref "$DEPLOYED_REF" "$TARGET_COMMIT"
+# -------------------------------------------------------------------
+# Mark successful deployment
+# -------------------------------------------------------------------
 
-echo "======================================"
+git -C "$PROJECT_DIR" update-ref \
+  "$DEPLOYED_REF" "$TARGET_COMMIT"
+
+echo "=========================================="
 echo "Veda backend deployment successful"
 echo "Commit: $TARGET_COMMIT"
-echo "======================================"
+echo "=========================================="
