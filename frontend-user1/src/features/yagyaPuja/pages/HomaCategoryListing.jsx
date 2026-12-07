@@ -326,7 +326,7 @@ const HomaCategoryListing = () => {
     const parts = name.split(/(Homa)/i);
     return parts.map((part, i) =>
       part.toLowerCase() === "homa" ? (
-        <span key={i} className="text-[#f5ce6f]">{part}</span>
+        <span key={i} className="text-veda-secondary">{part}</span>
       ) : (
         part
       )
@@ -336,21 +336,21 @@ const HomaCategoryListing = () => {
   // 1. STATE: Category Not Found (404 or inactive)
   if (!categoryLoading && categoryNotFound) {
     return (
-      <main className="min-h-screen bg-[#fffcf7] px-5 py-24 sm:px-8 lg:px-12">
+      <main className="min-h-screen bg-veda-background px-5 py-24 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[640px] text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fcedd2] text-[#c77722]">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-veda-warning">
             <FolderX size={38} />
           </div>
-          <h1 className="mt-6 font-serif text-[32px] font-bold text-[#2b241d] sm:text-[38px]">
+          <h1 className="mt-6 font-serif text-[32px] font-bold text-veda-text sm:text-[38px]">
             Homa Category Not Found
           </h1>
-          <p className="mx-auto mt-3 max-w-[480px] text-[15px] leading-relaxed text-[#685c4f]">
+          <p className="mx-auto mt-3 max-w-[480px] text-[15px] leading-relaxed text-veda-muted">
             The requested Homa fire ritual category does not exist or is currently inactive. You can explore all canonical Vedic Homas in our main catalogue.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               to="/yagya-puja/homa"
-              className="inline-flex items-center gap-2 rounded-full bg-[#c77722] px-6 py-3 text-[14px] font-bold text-white shadow-md transition hover:bg-[#a96017] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-3 text-[14px] font-bold text-veda-text shadow-md transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Browse All Homa & Havan</span>
               <ArrowRight size={16} />
@@ -364,19 +364,19 @@ const HomaCategoryListing = () => {
   // 2. STATE: Category API Error
   if (!categoryLoading && categoryError) {
     return (
-      <main className="min-h-screen bg-[#fffcf7] px-5 py-24 sm:px-8 lg:px-12">
+      <main className="min-h-screen bg-veda-background px-5 py-24 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[600px] text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fcedd2] text-[#c77722]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
             <RefreshCw size={28} />
           </div>
-          <h1 className="mt-5 font-serif text-[28px] font-bold text-[#2b241d]">
+          <h1 className="mt-5 font-serif text-[28px] font-bold text-veda-text">
             Unable to Load Homa Category
           </h1>
-          <p className="mt-2 text-[14.5px] text-[#685c4f]">{categoryError}</p>
+          <p className="mt-2 text-[14.5px] text-veda-muted">{categoryError}</p>
           <button
             type="button"
             onClick={() => setReloadTrigger((prev) => prev + 1)}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#c77722] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition hover:bg-[#a96017] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-veda-primary px-5 py-2.5 text-[13.5px] font-semibold text-veda-text shadow-xs transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
           >
             <RefreshCw size={14} />
             <span>Retry Loading</span>
@@ -410,37 +410,37 @@ const HomaCategoryListing = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffcf7] text-[#2b241d]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* ── BREADCRUMB NAVIGATION ── */}
       <nav
         aria-label="Breadcrumb"
-        className="border-b border-[#ebdcc4] bg-[#fdf9f2] px-5 py-3.5 sm:px-8 lg:px-12"
+        className="border-b border-veda-border bg-veda-surface-tint px-5 py-3.5 sm:px-8 lg:px-12"
       >
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-[#786a5b]">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-veda-muted">
           <Link
             to="/"
-            className="transition hover:text-[#c77722] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#c77722]"
+            className="transition hover:text-veda-warning focus:outline-none focus-visible:ring-1 focus-visible:ring-veda-focus"
           >
             Home
           </Link>
-          <BreadcrumbChevron size={12} className="text-[#a89988]" />
+          <BreadcrumbChevron size={12} className="text-veda-muted/60" />
           <Link
             to="/yagya-puja"
-            className="transition hover:text-[#c77722] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#c77722]"
+            className="transition hover:text-veda-warning focus:outline-none focus-visible:ring-1 focus-visible:ring-veda-focus"
           >
             Yagya & Puja
           </Link>
-          <BreadcrumbChevron size={12} className="text-[#a89988]" />
+          <BreadcrumbChevron size={12} className="text-veda-muted/60" />
           <Link
             to="/yagya-puja/homa"
-            className="transition hover:text-[#c77722] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#c77722]"
+            className="transition hover:text-veda-warning focus:outline-none focus-visible:ring-1 focus-visible:ring-veda-focus"
           >
             Homa / Havan
           </Link>
-          <BreadcrumbChevron size={12} className="text-[#a89988]" />
+          <BreadcrumbChevron size={12} className="text-veda-muted/60" />
           <span
             aria-current="page"
-            className="font-semibold text-[#b36c1e] truncate max-w-[200px] sm:max-w-none"
+            className="font-semibold text-veda-warning truncate max-w-[200px] sm:max-w-none"
           >
             {categoryLoading ? "Loading..." : category?.name}
           </span>
@@ -463,8 +463,8 @@ const HomaCategoryListing = () => {
         <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
           <div className="max-w-[760px]">
             {/* Eyebrow Tag */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#f5ce6f]/30 bg-black/40 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-[#f5ce6f] backdrop-blur-md">
-              <Flame size={12} className="text-[#f5ce6f]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-veda-secondary/35 bg-black/40 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-veda-secondary backdrop-blur-md">
+              <Flame size={12} className="text-veda-primary" />
               <span>Vedic Fire Sacrament Tradition</span>
             </div>
 
@@ -491,7 +491,7 @@ const HomaCategoryListing = () => {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#category-catalogue"
-                className="inline-flex items-center gap-2 rounded-full bg-[#c77722] px-6 py-3 text-[14px] font-bold text-white shadow-lg transition hover:bg-[#e0892c] hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f]"
+                className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-3 text-[14px] font-bold text-veda-text shadow-lg transition hover:bg-veda-primary-hover hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 <span>Explore {category?.name || "Homa"} Rituals</span>
                 <ArrowRight size={16} />
@@ -508,19 +508,19 @@ const HomaCategoryListing = () => {
       >
         <div className="mx-auto max-w-[1280px]">
           {/* Section Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#ebdcc4] pb-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-veda-border pb-6 sm:flex-row sm:items-end">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#b36c1e]">
-                <Sparkles size={12} className="text-[#c77722]" />
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-veda-warning">
+                <Sparkles size={12} className="text-veda-primary" />
                 <span>Available Fire Ceremonies</span>
               </div>
-              <h2 className="mt-1 font-serif text-[26px] font-bold text-[#2b241d] sm:text-[32px]">
+              <h2 className="mt-1 font-serif text-[26px] font-bold text-veda-text sm:text-[32px]">
                 {category?.name || "Category"} Services
               </h2>
             </div>
-            <div className="text-[13px] text-[#786a5b]">
+            <div className="text-[13px] text-veda-muted">
               Showing{" "}
-              <strong className="text-[15px] font-bold text-[#2b241d]">
+              <strong className="text-[15px] font-bold text-veda-text">
                 {servicesLoading ? "..." : totalCount}
               </strong>{" "}
               Consecrated Rituals
@@ -528,13 +528,13 @@ const HomaCategoryListing = () => {
           </div>
 
           {/* ── SEARCH & FILTER CONTROLS BAR ── */}
-          <div className="mt-8 rounded-[24px] border border-[#e6d3ba] bg-[#fffaf1] p-5 shadow-xs">
+          <div className="mt-8 rounded-[24px] border border-veda-border bg-veda-surface-tint p-5 shadow-xs">
             <div className="grid gap-4 md:grid-cols-12 md:items-center">
               {/* Search Bar */}
               <form onSubmit={handleSearchSubmit} className="relative md:col-span-4">
                 <Search
                   size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8c7e6c]"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-veda-muted"
                 />
                 <input
                   type="text"
@@ -547,7 +547,7 @@ const HomaCategoryListing = () => {
                   }}
                   placeholder="Search inside this category..."
                   aria-label="Search within this category"
-                  className="w-full rounded-full border border-[#d6b8a0] bg-white py-2.5 pl-10 pr-10 text-[13px] text-[#2b241d] placeholder-[#8c7e6c] transition focus:border-[#c77722] focus:outline-none"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface py-2.5 pl-10 pr-10 text-[13px] text-veda-text placeholder:text-veda-muted transition focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus"
                 />
                 {searchInput && (
                   <button
@@ -557,7 +557,7 @@ const HomaCategoryListing = () => {
                       updateParams({ search: "", page: 1 });
                     }}
                     aria-label="Clear search query"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8c7e6c] hover:text-[#2b241d] cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-veda-muted hover:text-veda-text cursor-pointer"
                   >
                     <X size={14} />
                   </button>
@@ -569,7 +569,7 @@ const HomaCategoryListing = () => {
                 <select
                   value={currentPurpose}
                   onChange={(e) => updateParams({ purpose: e.target.value, page: 1 })}
-                  className="w-full rounded-full border border-[#d6b8a0] bg-white px-4 py-2.5 text-[13px] font-medium text-[#2b241d] transition focus:border-[#c77722] focus:outline-none"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface px-4 py-2.5 text-[13px] font-medium text-veda-text transition focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus"
                 >
                   <option value="All">All Purposes</option>
                   {purposes.map((p) => (
@@ -585,7 +585,7 @@ const HomaCategoryListing = () => {
                 <select
                   value={currentHavanCount}
                   onChange={(e) => updateParams({ havanCount: e.target.value, page: 1 })}
-                  className="w-full rounded-full border border-[#d6b8a0] bg-white px-3 py-2.5 text-[13px] font-medium text-[#2b241d] transition focus:border-[#c77722] focus:outline-none"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface px-3 py-2.5 text-[13px] font-medium text-veda-text transition focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus"
                 >
                   {HAVAN_COUNT_OPTIONS.map((opt) => (
                     <option key={opt.label} value={opt.value}>
@@ -600,7 +600,7 @@ const HomaCategoryListing = () => {
                 <select
                   value={currentDays}
                   onChange={(e) => updateParams({ days: e.target.value, page: 1 })}
-                  className="w-full rounded-full border border-[#d6b8a0] bg-white px-3 py-2.5 text-[13px] font-medium text-[#2b241d] transition focus:border-[#c77722] focus:outline-none"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface px-3 py-2.5 text-[13px] font-medium text-veda-text transition focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus"
                 >
                   {DAYS_OPTIONS.map((opt) => (
                     <option key={opt.label} value={opt.value}>
@@ -615,7 +615,7 @@ const HomaCategoryListing = () => {
                 <select
                   value={currentSort}
                   onChange={(e) => updateParams({ sortBy: e.target.value, page: 1 })}
-                  className="w-full rounded-full border border-[#d6b8a0] bg-white px-2 py-2.5 text-[13px] font-medium text-[#2b241d] transition focus:border-[#c77722] focus:outline-none text-center"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface px-2 py-2.5 text-[13px] font-medium text-veda-text transition focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus text-center"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -627,9 +627,9 @@ const HomaCategoryListing = () => {
             </div>
 
             {/* Quick Pills & Clear Actions */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#ebdcc4] pt-3 text-[12px]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-veda-border pt-3 text-[12px]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[#8a725b]">Mode:</span>
+                <span className="font-semibold text-veda-muted">Mode:</span>
                 {MODE_OPTIONS.map((m) => (
                   <button
                     key={m.label}
@@ -637,8 +637,8 @@ const HomaCategoryListing = () => {
                     onClick={() => updateParams({ mode: m.value, page: 1 })}
                     className={`rounded-full px-3 py-1 font-medium transition cursor-pointer ${
                       currentMode === String(m.value)
-                        ? "bg-[#2b241d] text-[#f7ecd5]"
-                        : "bg-white text-[#5c4e3f] hover:bg-[#f2e2cb]"
+                        ? "bg-veda-text text-veda-surface-tint"
+                        : "bg-veda-surface border border-veda-border text-veda-muted hover:text-veda-text"
                     }`}
                   >
                     {m.label}
@@ -648,13 +648,13 @@ const HomaCategoryListing = () => {
 
               {activeFilterCount > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-[#8a725b]">
+                  <span className="font-medium text-veda-muted">
                     {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active
                   </span>
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#d6b8a0] bg-white px-3 py-1 font-semibold text-[#a9442a] hover:bg-[#fff0eb] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-veda-error/30 bg-veda-surface px-3 py-1 font-semibold text-veda-error hover:bg-veda-error/5 cursor-pointer"
                   >
                     <X size={12} />
                     <span>Clear Filters</span>
@@ -672,28 +672,28 @@ const HomaCategoryListing = () => {
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div
                     key={n}
-                    className="flex flex-col overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-white p-5 animate-pulse"
+                    className="flex flex-col overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface p-5 animate-pulse"
                   >
-                    <div className="h-[200px] w-full rounded-[16px] bg-[#f0e3ce]" />
-                    <div className="mt-4 h-6 w-3/4 rounded bg-[#f0e3ce]" />
-                    <div className="mt-2 h-4 w-full rounded bg-[#f5ecdd]" />
-                    <div className="mt-4 flex items-center justify-between border-t border-[#f5ecdd] pt-4">
-                      <div className="h-6 w-24 rounded bg-[#f0e3ce]" />
-                      <div className="h-8 w-24 rounded-full bg-[#f0e3ce]" />
+                    <div className="h-[200px] w-full rounded-[16px] bg-veda-surface-tint" />
+                    <div className="mt-4 h-6 w-3/4 rounded bg-veda-border/60" />
+                    <div className="mt-2 h-4 w-full rounded bg-veda-border/40" />
+                    <div className="mt-4 flex items-center justify-between border-t border-veda-border pt-4">
+                      <div className="h-6 w-24 rounded bg-veda-border/60" />
+                      <div className="h-8 w-24 rounded-full bg-veda-border/60" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : servicesError ? (
               /* Services Error State */
-              <div className="rounded-[24px] border border-[#f0c8ba] bg-[#fff5f2] p-12 text-center">
-                <p className="font-serif text-[18px] font-semibold text-[#8a2f1c]">
+              <div className="rounded-[24px] border border-veda-error/30 bg-veda-error/5 p-12 text-center">
+                <p className="font-serif text-[18px] font-semibold text-veda-error">
                   {servicesError}
                 </p>
                 <button
                   type="button"
                   onClick={() => setReloadTrigger((prev) => prev + 1)}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#c77722] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-xs hover:bg-[#a96017] cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-veda-primary px-5 py-2.5 text-[13.5px] font-semibold text-veda-text shadow-xs hover:bg-veda-primary-hover cursor-pointer"
                 >
                   <RefreshCw size={14} />
                   <span>Retry Rituals</span>
@@ -701,16 +701,16 @@ const HomaCategoryListing = () => {
               </div>
             ) : services.length === 0 ? (
               /* Empty State (Zero results for category or filters) */
-              <div className="rounded-[24px] border border-[#e6d3ba] bg-[#fffdf9] p-14 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fcedd2] text-[#c77722]">
+              <div className="rounded-[24px] border border-veda-border bg-veda-surface-tint p-14 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface border border-veda-border text-veda-warning">
                   <FolderX size={30} />
                 </div>
-                <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+                <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                   {activeFilterCount > 0
                     ? "No Rituals Match Your Filters"
                     : `No Rituals Available in ${category?.name || "This Category"}`}
                 </h3>
-                <p className="mx-auto mt-2 max-w-[460px] text-[14px] leading-relaxed text-[#685c4f]">
+                <p className="mx-auto mt-2 max-w-[460px] text-[14px] leading-relaxed text-veda-muted">
                   {activeFilterCount > 0
                     ? "Try adjusting or clearing your search and filters to view rituals under this category."
                     : "No specific Homa ceremonies are currently assigned to this category. You can explore all available Vedic fire rituals."}
@@ -720,14 +720,14 @@ const HomaCategoryListing = () => {
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="rounded-full bg-[#c77722] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-xs hover:bg-[#a96017] cursor-pointer"
+                      className="rounded-full bg-veda-primary px-5 py-2.5 text-[13.5px] font-bold text-veda-text shadow-xs hover:bg-veda-primary-hover cursor-pointer"
                     >
                       Clear All Filters
                     </button>
                   ) : null}
                   <Link
                     to="/yagya-puja/homa"
-                    className="rounded-full border border-[#d6b8a0] bg-white px-5 py-2.5 text-[13.5px] font-bold text-[#5c4e3f] shadow-xs hover:border-[#c77722] hover:text-[#c77722]"
+                    className="rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13.5px] font-bold text-veda-text shadow-xs hover:border-veda-primary hover:bg-veda-surface-tint"
                   >
                     Browse All Homa & Havan
                   </Link>
@@ -756,8 +756,8 @@ const HomaCategoryListing = () => {
                 aria-label="Previous Page"
                 className={`flex h-10 w-10 items-center justify-center rounded-full border transition cursor-pointer ${
                   currentPage <= 1
-                    ? "border-[#e0d4c2] text-[#c2b5a5] cursor-not-allowed opacity-50"
-                    : "border-[#d6b8a0] bg-white text-[#2b241d] hover:border-[#c77722] hover:text-[#c77722]"
+                    ? "border-veda-border text-veda-muted cursor-not-allowed opacity-50"
+                    : "border-veda-border bg-veda-surface text-veda-text hover:border-veda-primary hover:text-veda-primary-hover"
                 }`}
               >
                 <ChevronLeft size={16} />
@@ -771,8 +771,8 @@ const HomaCategoryListing = () => {
                   aria-current={pg === currentPage ? "page" : undefined}
                   className={`flex h-10 w-10 items-center justify-center rounded-full text-[13.5px] font-bold transition cursor-pointer ${
                     pg === currentPage
-                      ? "bg-[#c77722] text-white shadow-xs"
-                      : "border border-[#d6b8a0] bg-white text-[#5c4e3f] hover:border-[#c77722] hover:text-[#c77722]"
+                      ? "bg-veda-primary text-veda-text shadow-xs"
+                      : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
                   }`}
                 >
                   {pg}
@@ -786,8 +786,8 @@ const HomaCategoryListing = () => {
                 aria-label="Next Page"
                 className={`flex h-10 w-10 items-center justify-center rounded-full border transition cursor-pointer ${
                   currentPage >= totalPages
-                    ? "border-[#e0d4c2] text-[#c2b5a5] cursor-not-allowed opacity-50"
-                    : "border-[#d6b8a0] bg-white text-[#2b241d] hover:border-[#c77722] hover:text-[#c77722]"
+                    ? "border-veda-border text-veda-muted cursor-not-allowed opacity-50"
+                    : "border-veda-border bg-veda-surface text-veda-text hover:border-veda-primary hover:text-veda-primary-hover"
                 }`}
               >
                 <ChevronRight size={16} />
@@ -797,7 +797,7 @@ const HomaCategoryListing = () => {
         </div>
       </section>
 
-          </div>
+    </div>
   );
 };
 

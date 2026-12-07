@@ -335,24 +335,24 @@ const PathCategoryListing = () => {
   // ── 404 / NOT FOUND STATE ──
   if (!categoryLoading && categoryNotFound) {
     return (
-      <div className="min-h-screen bg-[#faf4e6] text-[#2b241d] px-5 py-24 sm:px-8 lg:px-12">
+      <div className="min-h-screen bg-veda-background text-veda-text px-5 py-24 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-lg text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#f2e2cb] text-[#b36c1e]">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
             <FolderX size={40} aria-hidden="true" />
           </div>
-          <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             Recitation Tradition Notice
           </span>
-          <h1 className="mt-2 font-serif text-[30px] font-semibold text-[#2b241d] sm:text-[36px]">
+          <h1 className="mt-2 font-serif text-[30px] font-semibold text-veda-text sm:text-[36px]">
             Path Category Not Found
           </h1>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-[#685c4f]">
+          <p className="mt-3 text-[14.5px] leading-relaxed text-veda-muted">
             The requested scripture recitation category does not exist, has been retired, or the address may be mistyped.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               to="/yagya-puja/path"
-              className="inline-flex items-center gap-2 rounded-full bg-[#c77722] px-6 py-3 text-[13.5px] font-bold text-white shadow-sm transition hover:bg-[#b06519] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-3 text-[13.5px] font-bold text-veda-text shadow-sm transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
             >
               <span>Return to Path Catalogue</span>
               <ArrowRight size={15} aria-hidden="true" />
@@ -366,19 +366,19 @@ const PathCategoryListing = () => {
   // ── CATEGORY API ERROR STATE ──
   if (!categoryLoading && categoryError) {
     return (
-      <main className="min-h-screen bg-[#faf4e6] text-[#2b241d] px-5 py-24 sm:px-8 lg:px-12">
+      <main className="min-h-screen bg-veda-background text-veda-text px-5 py-24 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[600px] text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#fcedd2] text-[#c77722]">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
             <RefreshCw size={28} />
           </div>
-          <h1 className="mt-5 font-serif text-[28px] font-bold text-[#2b241d]">
+          <h1 className="mt-5 font-serif text-[28px] font-bold text-veda-text">
             Unable to Load Path Category
           </h1>
-          <p className="mt-2 text-[14.5px] text-[#685c4f]">{categoryError}</p>
+          <p className="mt-2 text-[14.5px] text-veda-muted">{categoryError}</p>
           <button
             type="button"
             onClick={() => setReloadTrigger((prev) => prev + 1)}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#c77722] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition hover:bg-[#a96017] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722] cursor-pointer"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-veda-primary px-5 py-2.5 text-[13.5px] font-bold text-veda-text shadow-xs transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
           >
             <RefreshCw size={14} />
             <span>Retry Loading</span>
@@ -389,48 +389,48 @@ const PathCategoryListing = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf4e6] text-[#2b241d]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* ── 1. BREADCRUMBS ── */}
       <nav
         aria-label="Breadcrumb"
-        className="border-b border-[#ebdcc4] bg-[#fffcf7] px-5 py-3.5 sm:px-8 lg:px-12"
+        className="border-b border-veda-border bg-veda-surface px-5 py-3.5 sm:px-8 lg:px-12"
       >
         <div className="mx-auto max-w-[1280px]">
-          <ol className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#786b5e]">
+          <ol className="flex flex-wrap items-center gap-2 text-[12.5px] text-veda-muted">
             <li>
               <Link
                 to="/"
-                className="transition hover:text-[#c77722] focus:outline-none focus-visible:underline"
+                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
               >
                 Home
               </Link>
             </li>
             <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-[#c77722]/60" />
+              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
             </li>
             <li>
               <Link
                 to="/yagya-puja"
-                className="transition hover:text-[#c77722] focus:outline-none focus-visible:underline"
+                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
               >
                 Yagya & Puja
               </Link>
             </li>
             <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-[#c77722]/60" />
+              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
             </li>
             <li>
               <Link
                 to="/yagya-puja/path"
-                className="transition hover:text-[#c77722] focus:outline-none focus-visible:underline"
+                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
               >
                 Path Recitations
               </Link>
             </li>
             <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-[#c77722]/60" />
+              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
             </li>
-            <li className="font-semibold text-[#2b241d]" aria-current="page">
+            <li className="font-semibold text-veda-text" aria-current="page">
               {categoryLoading ? "Loading..." : category?.name || "Category"}
             </li>
           </ol>
@@ -438,28 +438,28 @@ const PathCategoryListing = () => {
       </nav>
 
       {/* ── 2. HERO / CATEGORY BANNER ── */}
-      <header className="relative border-b border-[#ebdcc4] bg-[#fffdf9] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+      <header className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mx-auto grid max-w-[1280px] gap-8 lg:grid-cols-12 lg:items-center">
           {/* Left Column: Heading, Description, Badges */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 border-b border-[#c77722]/40 pb-1">
-              <Sparkles size={12} aria-hidden="true" className="text-[#c77722]" />
-              <span className="font-sans text-[10.5px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+            <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1">
+              <Sparkles size={12} aria-hidden="true" className="text-veda-primary-hover" />
+              <span className="font-sans text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-warning">
                 Scripture & Parayan Tradition
               </span>
             </div>
 
-            <h1 className="mt-3 font-serif text-[32px] font-bold text-[#2b241d] sm:text-[42px] lg:text-[46px]">
+            <h1 className="mt-3 font-serif text-[32px] font-bold text-veda-text sm:text-[42px] lg:text-[46px]">
               {categoryLoading ? (
-                <span className="inline-block h-10 w-3/4 animate-pulse rounded-lg bg-[#ebdcc4]/60" />
+                <span className="inline-block h-10 w-3/4 animate-pulse rounded-lg bg-veda-border/60" />
               ) : (
                 category?.name
               )}
             </h1>
 
-            <p className="mt-3.5 max-w-[620px] text-[15px] leading-relaxed text-[#685c4f] sm:text-[16px]">
+            <p className="mt-3.5 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
               {categoryLoading ? (
-                <span className="inline-block h-16 w-full animate-pulse rounded-lg bg-[#ebdcc4]/40" />
+                <span className="inline-block h-16 w-full animate-pulse rounded-lg bg-veda-border/40" />
               ) : (
                 category?.description ||
                 "Vedic scriptural recitation, sacred chanting, and holy Parayans performed with authentic Vidhi."
@@ -468,17 +468,17 @@ const PathCategoryListing = () => {
 
             {/* Badges / Meta row */}
             <div className="mt-6 flex flex-wrap items-center gap-3 text-[12.5px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e6d3ba] bg-[#fffaf1] px-3.5 py-1 font-semibold text-[#b36c1e]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-semibold text-veda-warning">
                 <BookOpen size={13} aria-hidden="true" />
                 <span>
                   {servicesLoading ? "..." : totalCount}{" "}
                   {totalCount === 1 ? "Recitation Service" : "Recitation Services"}
                 </span>
               </span>
-              <span className="rounded-full border border-[#e6d3ba] bg-[#fffaf1] px-3.5 py-1 font-medium text-[#7a6a57]">
+              <span className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-medium text-veda-muted">
                 Authentic Vedic Pandits
               </span>
-              <span className="rounded-full border border-[#e6d3ba] bg-[#fffaf1] px-3.5 py-1 font-medium text-[#7a6a57]">
+              <span className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-medium text-veda-muted">
                 Kashi & Remote Sankalpa
               </span>
             </div>
@@ -486,7 +486,7 @@ const PathCategoryListing = () => {
 
           {/* Right Column: Category Featured Image Banner */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#241a12] shadow-md">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[24px] border border-veda-border bg-[#241a12] shadow-md">
               <img
                 src={categoryImageSrc}
                 alt={category?.name || "Path Category"}
@@ -495,7 +495,7 @@ const PathCategoryListing = () => {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#f5ce6f]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-veda-secondary">
                   Sacred Category
                 </span>
                 <p className="font-serif text-[18px] font-semibold leading-snug">
@@ -510,18 +510,18 @@ const PathCategoryListing = () => {
       {/* ── 3. SEARCH & SECONDARY FILTERS BAR ── */}
       <section
         id="category-services-grid"
-        className="border-b border-[#ebdcc4] bg-[#fffdf9] px-5 py-12 sm:px-8 sm:py-16 lg:px-12"
+        className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12"
       >
         <div className="mx-auto max-w-[1280px]">
           {/* Filter Container */}
-          <div className="rounded-[24px] border border-[#e6d3ba] bg-[#fffaf1] p-5 shadow-2xs sm:p-6">
+          <div className="rounded-[24px] border border-veda-border bg-veda-surface p-5 shadow-2xs sm:p-6">
             <div className="grid gap-4 md:grid-cols-12 md:items-center">
               {/* Search Bar */}
               <form onSubmit={handleSearchSubmit} className="relative md:col-span-5">
                 <Search
                   size={16}
                   aria-hidden="true"
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8c7e6c]"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-veda-muted"
                 />
                 <input
                   type="text"
@@ -534,7 +534,7 @@ const PathCategoryListing = () => {
                       updateParams({ search: searchInput.trim(), page: 1 });
                     }
                   }}
-                  className="w-full rounded-full border border-[#d8c3a5] bg-white py-2.5 pl-10 pr-10 text-[13.5px] text-[#2b241d] placeholder:text-[#9e8f7e] focus:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/30"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint py-2.5 pl-10 pr-10 text-[13.5px] text-veda-text placeholder:text-veda-muted/70 focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25"
                 />
                 {searchInput && (
                   <button
@@ -544,7 +544,7 @@ const PathCategoryListing = () => {
                       updateParams({ search: "", page: 1 });
                     }}
                     aria-label="Clear search query"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8c7e6c] hover:text-[#2b241d] cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-veda-muted hover:text-veda-text cursor-pointer"
                   >
                     <X size={14} />
                   </button>
@@ -557,7 +557,7 @@ const PathCategoryListing = () => {
                   value={currentPurpose}
                   onChange={(e) => updateParams({ purpose: e.target.value, page: 1 })}
                   aria-label="Filter by purpose"
-                  className="w-full rounded-full border border-[#d8c3a5] bg-white px-4 py-2.5 text-[13px] font-medium text-[#2b241d] focus:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/30 cursor-pointer"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
                 >
                   <option value="All">All Purposes</option>
                   {purposes.map((p) => (
@@ -574,7 +574,7 @@ const PathCategoryListing = () => {
                   value={currentFormat}
                   onChange={(e) => updateParams({ format: e.target.value, page: 1 })}
                   aria-label="Filter by recitation format"
-                  className="w-full rounded-full border border-[#d8c3a5] bg-white px-4 py-2.5 text-[13px] font-medium text-[#2b241d] focus:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/30 cursor-pointer"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
                 >
                   {FORMAT_OPTIONS.map((fmt) => (
                     <option key={fmt.value} value={fmt.value}>
@@ -590,7 +590,7 @@ const PathCategoryListing = () => {
                   value={currentSort}
                   onChange={(e) => updateParams({ sortBy: e.target.value, page: 1 })}
                   aria-label="Sort recitations"
-                  className="w-full rounded-full border border-[#d8c3a5] bg-white px-4 py-2.5 text-[13px] font-medium text-[#2b241d] focus:border-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c77722]/30 cursor-pointer"
+                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -602,34 +602,34 @@ const PathCategoryListing = () => {
             </div>
 
             {/* Quick Pills Row: Days, Mode, Reset */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#ebdcc4]/60 pt-3.5 text-[12.5px]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-veda-border pt-3.5 text-[12.5px]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[#8a725b]">Duration:</span>
+                <span className="font-semibold text-veda-warning">Duration:</span>
                 {DAYS_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => updateParams({ days: opt.value, page: 1 })}
-                    className={`rounded-full px-3 py-1 font-medium transition cursor-pointer ${
+                    className={`rounded-full border px-3 py-1 font-semibold transition cursor-pointer ${
                       String(currentDays) === String(opt.value)
-                        ? "bg-[#2b241d] text-[#f7ecd5]"
-                        : "bg-white text-[#5c4e3f] hover:bg-[#f2e2cb]"
+                        ? "border-veda-primary-hover bg-veda-primary text-veda-text"
+                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
                     }`}
                   >
                     {opt.label}
                   </button>
                 ))}
 
-                <span className="ml-2 font-semibold text-[#8a725b]">Mode:</span>
+                <span className="ml-2 font-semibold text-veda-warning">Mode:</span>
                 {MODE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => updateParams({ mode: opt.value, page: 1 })}
-                    className={`rounded-full px-3 py-1 font-medium transition cursor-pointer ${
+                    className={`rounded-full border px-3 py-1 font-semibold transition cursor-pointer ${
                       currentMode === opt.value
-                        ? "bg-[#2b241d] text-[#f7ecd5]"
-                        : "bg-white text-[#5c4e3f] hover:bg-[#f2e2cb]"
+                        ? "border-veda-primary-hover bg-veda-primary text-veda-text"
+                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
                     }`}
                   >
                     {opt.label}
@@ -641,7 +641,7 @@ const PathCategoryListing = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1 font-bold text-[#b36c1e] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
                 >
                   <X size={13} aria-hidden="true" />
                   <span>Reset Filters ({activeFilterCount})</span>
@@ -651,22 +651,22 @@ const PathCategoryListing = () => {
           </div>
 
           {/* ── Status Bar ── */}
-          <div className="mt-8 flex items-center justify-between text-[13px] text-[#786b5e]">
+          <div className="mt-8 flex items-center justify-between text-[13px] text-veda-muted">
             <span>
               Showing{" "}
-              <strong className="font-bold text-[14.5px] text-[#2b241d]">
+              <strong className="font-bold text-[14.5px] text-veda-text">
                 {servicesLoading ? "..." : services.length}
               </strong>{" "}
               of{" "}
-              <strong className="font-bold text-[14.5px] text-[#2b241d]">
+              <strong className="font-bold text-[14.5px] text-veda-text">
                 {totalCount}
               </strong>{" "}
-              Recitations in <span className="text-[#c77722]">{category?.name}</span>
+              Recitations in <span className="font-semibold text-veda-warning">{category?.name}</span>
             </span>
 
             <Link
               to="/yagya-puja/path"
-              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#b36c1e] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
             >
               <span>View All Path Categories</span>
               <ArrowRight size={13} aria-hidden="true" />
@@ -676,14 +676,14 @@ const PathCategoryListing = () => {
           {/* ── 4. SERVICE GRID / STATES ── */}
           {/* Error State */}
           {servicesError && (
-            <div className="my-10 rounded-2xl border border-[#e8d5be] bg-[#fffaf2] p-8 text-center">
-              <p className="text-[14.5px] font-medium text-[#7a3b2e]">
+            <div className="my-10 rounded-2xl border border-veda-error/30 bg-veda-surface p-8 text-center">
+              <p className="text-[14.5px] font-medium text-veda-error">
                 {servicesError}
               </p>
               <button
                 type="button"
                 onClick={() => setReloadTrigger((prev) => prev + 1)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#c77722] bg-white px-4 py-2 text-[13px] font-semibold text-[#b36c1e] shadow-xs transition hover:bg-[#fff7ed] cursor-pointer"
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-4 py-2 text-[13px] font-semibold text-veda-text shadow-xs transition hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer"
               >
                 <RefreshCw size={13} aria-hidden="true" />
                 <span>Retry Loading</span>
@@ -697,13 +697,13 @@ const PathCategoryListing = () => {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="flex flex-col overflow-hidden rounded-[24px] border border-[#e6caa0]/60 bg-[#fffdf9] animate-pulse"
+                  className="flex flex-col overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface animate-pulse"
                 >
-                  <div className="h-[220px] w-full bg-[#ebdcc4]/60" />
+                  <div className="h-[220px] w-full bg-veda-border/60" />
                   <div className="p-6 space-y-3">
-                    <div className="h-5 w-3/4 rounded bg-[#ebdcc4]/70" />
-                    <div className="h-4 w-full rounded bg-[#ebdcc4]/40" />
-                    <div className="h-4 w-1/2 rounded bg-[#ebdcc4]/40" />
+                    <div className="h-5 w-3/4 rounded bg-veda-border/70" />
+                    <div className="h-4 w-full rounded bg-veda-border/40" />
+                    <div className="h-4 w-1/2 rounded bg-veda-border/40" />
                   </div>
                 </div>
               ))}
@@ -712,16 +712,16 @@ const PathCategoryListing = () => {
 
           {/* Empty State */}
           {!servicesLoading && !servicesError && services.length === 0 && (
-            <div className="my-12 rounded-[24px] border border-[#ebdcc4] bg-[#fffcf7] p-10 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f2e2cb] text-[#b36c1e]">
+            <div className="my-12 rounded-[24px] border border-veda-border bg-veda-surface p-10 text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
                 <FolderX size={32} aria-hidden="true" />
               </div>
-              <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="font-serif text-[22px] font-bold text-veda-text">
                 {activeFilterCount > 0
                   ? "No Rituals Match Your Filters"
                   : `No Rituals Available in ${category?.name || "this Category"}`}
               </h3>
-              <p className="mx-auto mt-2 max-w-md text-[14px] text-[#685c4f]">
+              <p className="mx-auto mt-2 max-w-md text-[14px] text-veda-muted">
                 {activeFilterCount > 0
                   ? "Try adjusting or clearing your search and filters to view recitations under this category."
                   : "No specific Path recitations are currently assigned to this category. You can explore all available Vedic recitations."}
@@ -731,14 +731,14 @@ const PathCategoryListing = () => {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="rounded-full bg-[#2b241d] px-5 py-2.5 text-[13px] font-semibold text-[#f7ecd5] transition hover:bg-[#40352b] cursor-pointer"
+                    className="rounded-full bg-veda-primary px-5 py-2.5 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary-hover cursor-pointer"
                   >
                     Clear Applied Filters
                   </button>
                 )}
                 <Link
                   to="/yagya-puja/path"
-                  className="rounded-full border border-[#c77722] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#b36c1e] transition hover:bg-[#fff7ed] cursor-pointer"
+                  className="rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-bold text-veda-text transition hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer"
                 >
                   Explore All Categories
                 </Link>
@@ -765,13 +765,13 @@ const PathCategoryListing = () => {
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(currentPage - 1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d8c3a5] bg-white text-[#2b241d] transition disabled:opacity-40 hover:bg-[#f2e2cb] cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-text transition disabled:opacity-40 hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer disabled:cursor-not-allowed"
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} aria-hidden="true" />
               </button>
 
-              <span className="px-3 text-[13px] font-semibold text-[#5c4e3f]">
+              <span className="px-3 text-[13px] font-semibold text-veda-muted">
                 Page {currentPage} of {totalPages}
               </span>
 
@@ -779,7 +779,7 @@ const PathCategoryListing = () => {
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d8c3a5] bg-white text-[#2b241d] transition disabled:opacity-40 hover:bg-[#f2e2cb] cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-text transition disabled:opacity-40 hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer disabled:cursor-not-allowed"
                 aria-label="Next page"
               >
                 <ChevronRight size={16} aria-hidden="true" />

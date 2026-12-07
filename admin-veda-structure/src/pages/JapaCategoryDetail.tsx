@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Edit,
-  Power,
+  Trash2,
   CheckCircle2,
   Calendar,
   Sparkles,
@@ -27,6 +27,7 @@ import japaServiceCatalogueService, {
 
 export default function JapaCategoryDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const [category, setCategory] = useState<AdminJapaCategory | null>(null);
@@ -34,7 +35,7 @@ export default function JapaCategoryDetail() {
   const [loading, setLoading] = useState(true);
   const [servicesLoading, setServicesLoading] = useState(false);
   const [error, setError] = useState("");
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -72,35 +73,16 @@ export default function JapaCategoryDetail() {
     fetchCategory();
   }, [id]);
 
-  const handleDeactivate = async () => {
+  const handleDelete = async () => {
     if (!category) return;
     setActionLoading(true);
     try {
       await japaCategoryAdminService.deleteCategory(category.id);
-      toast.success(`Category "${category.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
-      // Refresh detail
-      const updated = await japaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
+      toast.success(`Category "${category.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/japa/categories");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to deactivate Japa category.");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleReactivate = async () => {
-    if (!category) return;
-    setActionLoading(true);
-    try {
-      await japaCategoryAdminService.updateCategory(category.id, {
-        isActive: true,
-      });
-      toast.success(`Category "${category.name}" reactivated successfully.`);
-      const updated = await japaCategoryAdminService.getCategoryById(category.id);
-      setCategory(updated);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Failed to reactivate Japa category.");
+      toast.error((err as Error)?.message || "Failed to move Japa category to Trash.");
     } finally {
       setActionLoading(false);
     }
@@ -161,25 +143,15 @@ export default function JapaCategoryDetail() {
               <span>Edit Category</span>
             </Link>
 
-            {category.isActive ? (
-              <button
-                onClick={() => setDeactivateOpen(true)}
-                className="btn-danger flex items-center gap-1.5 cursor-pointer"
-                disabled={actionLoading}
-              >
-                <Power className="w-4 h-4" />
-                <span>Deactivate</span>
-              </button>
-            ) : (
-              <button
-                onClick={handleReactivate}
-                className="btn-primary flex items-center gap-1.5 cursor-pointer bg-green-600 hover:bg-green-700"
-                disabled={actionLoading}
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Activate Category</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              className="btn-danger flex items-center gap-1.5 cursor-pointer"
+              disabled={actionLoading}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete</span>
+            </button>
           </div>
         }
       />
@@ -410,15 +382,16 @@ export default function JapaCategoryDetail() {
         </div>
       </div>
 
-      {/* Safety Deactivate Confirmation Dialog */}
+      {/* Delete (Move to Trash) Confirmation Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivate}
-        title="Deactivate Japa Category"
-        message={`Are you sure you want to deactivate "${category.name}"? This category will be hidden from customer-facing discovery, but all associated Japa service records will remain intact.`}
-        confirmText="Deactivate Category"
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title={`Move "${category.name}" to Trash?`}
+        message={`Are you sure you want to delete "${category.name}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Japa services still reference this category.`}
+        confirmText="Move to Trash"
         danger={true}
+        loading={actionLoading}
       />
     </div>
   );

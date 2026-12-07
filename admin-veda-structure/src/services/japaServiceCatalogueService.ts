@@ -66,6 +66,7 @@ export interface AdminJapaServiceListingItem {
   isFeatured: boolean;
   isActive: boolean;
   bannerImage: string | null;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +75,7 @@ export interface AdminJapaServiceListingResponse {
   success: boolean;
   count: number;
   total: number;
+  trashCount?: number;
   page: number;
   limit: number;
   totalPages: number;
@@ -164,6 +166,7 @@ export interface JapaServiceFilters {
   category?: string;
   isActive?: string | boolean;
   isFeatured?: string | boolean;
+  trash?: boolean;
   sortBy?: JapaSortBy;
   page?: number;
   limit?: number;
@@ -218,6 +221,7 @@ export const getJapaServices = async (
     query.append("isActive", String(filters.isActive));
   if (typeof filters.isFeatured !== "undefined" && filters.isFeatured !== "")
     query.append("isFeatured", String(filters.isFeatured));
+  if (filters.trash === true) query.append("trash", "true");
   if (filters.sortBy && filters.sortBy.trim()) query.append("sortBy", filters.sortBy.trim());
   if (filters.page) query.append("page", String(filters.page));
   if (filters.limit) query.append("limit", String(filters.limit));
@@ -248,9 +252,31 @@ export const updateJapaService = async (
 
 export const deleteJapaService = async (
   id: string,
-): Promise<{ success: boolean; message: string }> => {
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+}> => {
   const response = await api.delete(`/admin/japa-services/${id}`);
-  return response as { success: boolean; message: string };
+  return response as {
+    success: boolean;
+    message: string;
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+};
+
+export const restoreJapaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; data: AdminJapaServiceListingItem }> => {
+  const response = await api.post(`/admin/japa-services/${id}/restore`, {});
+  return response as { success: boolean; message: string; data: AdminJapaServiceListingItem };
+};
+
+export const permanentDeleteJapaService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = await api.delete(`/admin/japa-services/${id}/permanent`);
+  return response as { success: boolean; message: string; dependencies?: Record<string, unknown> };
 };
 
 export const getJapaPurposes = async (): Promise<JapaPurpose[]> => {
@@ -274,6 +300,8 @@ export default {
   createJapaService,
   updateJapaService,
   deleteJapaService,
+  restoreJapaService,
+  permanentDeleteJapaService,
   getJapaPurposes,
   getCategories,
 };

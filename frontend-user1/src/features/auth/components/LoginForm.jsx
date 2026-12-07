@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 
 import { clearAuthError, loginUser } from "../authSlice";
+import { resolveAuthRedirect } from "../authRedirect";
 import AuthHeader from "./AuthHeader";
 import { useToast } from "../../../components/ui/toastContext";
 
@@ -29,6 +30,8 @@ const fieldClass = `
 const LoginForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget = resolveAuthRedirect(location);
 
   const { isLoading, error } = useSelector((state) => state.auth);
   const { showToast } = useToast();
@@ -61,7 +64,7 @@ const LoginForm = () => {
 
     if (loginUser.fulfilled.match(result)) {
       showToast("Logged in successfully.");
-      navigate("/", { replace: true });
+      navigate(redirectTarget, { replace: true });
     }
   };
 

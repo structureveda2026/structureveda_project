@@ -114,8 +114,8 @@ const getStatusBadge = (status) => {
       };
     case "Coming Soon":
       return {
-        bg: "bg-[#1f190e]/92 border-[#d4a359]/40 text-[#f5d590]",
-        dot: "bg-[#eab12c]",
+        bg: "bg-[#1f190e]/92 border-veda-secondary/40 text-veda-secondary",
+        dot: "bg-veda-primary",
         label: "Coming Soon",
       };
     case "Booking Open":
@@ -278,41 +278,41 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
     >
       {/* ── Section Header ── */}
       <div className="mb-8 space-y-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-          <CalendarIcon size={12} className="text-[#c77722]" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-warning">
+          <CalendarIcon size={12} className="text-veda-primary" />
           <span>Vedic Calendar View</span>
         </div>
-        <h2 className="font-serif text-[28px] font-bold text-[#2b241d] sm:text-[34px]">
+        <h2 className="font-serif text-[28px] font-bold text-veda-text sm:text-[34px]">
           Upcoming Puja Calendar
         </h2>
-        <p className="max-w-[720px] text-[14.5px] leading-relaxed text-[#6b5d4e]">
+        <p className="max-w-[720px] text-[14.5px] leading-relaxed text-veda-muted">
           Explore upcoming sacred ceremonies by date and discover the Puja scheduled in Kashi.
         </p>
       </div>
 
       {/* ── Main Calendar Container (3-Column Layout on Desktop) ── */}
-      <div className="rounded-[24px] border border-[#ebdcc4] bg-[#fbf6ec]/60 p-4 sm:p-5 lg:p-6 shadow-xs">
+      <div className="rounded-[24px] border border-veda-border bg-veda-surface p-4 sm:p-5 lg:p-6 shadow-xs">
         <div className="grid gap-5 lg:grid-cols-12 lg:gap-5 xl:gap-6 items-stretch">
           
           {/* =========================================================
               PANEL 1: MONTH-WISE INTERACTIVE CALENDAR GRID (4 cols)
           ========================================================== */}
-          <div className="flex flex-col justify-between rounded-[20px] border border-[#ebdcc4] bg-[#fffdfa] p-4 sm:p-5 shadow-2xs lg:col-span-4 h-full">
+          <div className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-2xs lg:col-span-4 h-full">
             <div>
               {/* 1. Month Navigation Header */}
-              <div className="mb-4 flex items-center justify-between border-b border-[#f0e2cd] pb-3">
+              <div className="mb-4 flex items-center justify-between border-b border-veda-border pb-3">
                 <button
                   type="button"
                   onClick={handlePrevMonth}
                   aria-label="Previous month"
-                  className="inline-flex items-center gap-1 rounded-[8px] border border-[#ebdcc4] bg-[#fffaf0] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#423629] shadow-2xs transition-all duration-200 hover:border-[#c77722] hover:bg-[#fffdfa] hover:text-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-[8px] border border-veda-border bg-veda-surface-tint px-2.5 py-1.5 text-[11.5px] font-semibold text-veda-text shadow-2xs transition-all duration-200 hover:border-veda-primary hover:bg-veda-surface hover:text-veda-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                 >
                   <ChevronLeft size={14} />
                   <span>Prev</span>
                 </button>
 
                 <div className="text-center">
-                  <span className="font-serif text-[17px] sm:text-[18px] font-bold tracking-wide text-[#2b241d]">
+                  <span className="font-serif text-[17px] sm:text-[18px] font-bold tracking-wide text-veda-text">
                     {MONTH_NAMES[monthIndex]} {year}
                   </span>
                 </div>
@@ -321,7 +321,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                   type="button"
                   onClick={handleNextMonth}
                   aria-label="Next month"
-                  className="inline-flex items-center gap-1 rounded-[8px] border border-[#ebdcc4] bg-[#fffaf0] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#423629] shadow-2xs transition-all duration-200 hover:border-[#c77722] hover:bg-[#fffdfa] hover:text-[#c77722] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-[8px] border border-veda-border bg-veda-surface-tint px-2.5 py-1.5 text-[11.5px] font-semibold text-veda-text shadow-2xs transition-all duration-200 hover:border-veda-primary hover:bg-veda-surface hover:text-veda-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight size={14} />
@@ -329,7 +329,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
               </div>
 
               {/* 2. Days of Week Header */}
-              <div className="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-[#8a7a68] pb-2">
+              <div className="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-veda-muted pb-2">
                 {WEEKDAYS.map((day) => (
                   <div key={day} className="py-0.5">
                     {day}
@@ -364,12 +364,12 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                         hasEvents ? ` - ${cell.eventCount} ceremony scheduled` : ""
                       }`}
                       aria-selected={isSelected}
-                      className={`relative flex h-8 sm:h-9 flex-col items-center justify-center rounded-[8px] text-[12px] sm:text-[12.5px] font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer ${
+                      className={`relative flex h-8 sm:h-9 flex-col items-center justify-center rounded-[8px] text-[12px] sm:text-[12.5px] font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer ${
                         isSelected
-                          ? "bg-[#2b241d] text-[#f5ce6f] shadow-xs scale-[1.03]"
+                          ? "bg-veda-text text-veda-secondary shadow-xs scale-[1.03]"
                           : hasEvents
-                          ? "border border-[#eab12c]/80 bg-[#fff8eb] text-[#2b241d] hover:border-[#c77722] hover:bg-[#fff3db]"
-                          : "border border-transparent text-[#685c4f] hover:border-[#ebdcc4] hover:bg-[#fffaf0]"
+                          ? "border border-veda-primary/80 bg-veda-surface-tint text-veda-text hover:border-veda-primary hover:bg-veda-secondary/25"
+                          : "border border-transparent text-veda-muted hover:border-veda-border hover:bg-veda-surface-tint"
                       }`}
                     >
                       <span>{cell.day}</span>
@@ -378,7 +378,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                       {hasEvents && (
                         <span
                           className={`h-1.5 w-1.5 rounded-full mt-0.5 ${
-                            isSelected ? "bg-[#eab12c]" : "bg-[#c77722]"
+                            isSelected ? "bg-veda-primary" : "bg-veda-warning"
                           }`}
                         />
                       )}
@@ -389,13 +389,13 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
             </div>
 
             {/* 4. Calendar Legend */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-4 border-t border-[#f0e2cd]/80 pt-3 text-[11.5px] text-[#75695c]">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-4 border-t border-veda-border/80 pt-3 text-[11.5px] text-veda-muted">
               <div className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#c77722]" />
+                <span className="h-2 w-2 rounded-full bg-veda-warning" />
                 <span>Ceremony Scheduled</span>
               </div>
               <div className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#2b241d]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-veda-text" />
                 <span>Selected Date</span>
               </div>
             </div>
@@ -405,15 +405,15 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
           {/* =========================================================
               PANEL 2: SELECTED DATE CEREMONY DETAILS (4 cols)
           ========================================================== */}
-          <div className="flex flex-col justify-between rounded-[20px] border border-[#ebdcc4] bg-[#fffdfa] p-4 sm:p-5 shadow-2xs lg:col-span-4 h-full">
+          <div className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-2xs lg:col-span-4 h-full">
             <div>
               {/* Panel Top Heading */}
-              <div className="flex items-center justify-between border-b border-[#ebdcc4] pb-3 mb-3.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
+              <div className="flex items-center justify-between border-b border-veda-border pb-3 mb-3.5">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
                   Ceremonies for Date
                 </span>
                 {formattedSelectedDate && (
-                  <span className="text-[12px] font-bold text-[#2b241d]">
+                  <span className="text-[12px] font-bold text-veda-text">
                     {formattedSelectedDate}
                   </span>
                 )}
@@ -430,7 +430,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                     return (
                       <div
                         key={event.id}
-                        className="overflow-hidden rounded-[14px] border border-[#ebdcc4] bg-[#fffdfa] shadow-xs transition-all duration-200 hover:border-[#d4872b]"
+                        className="overflow-hidden rounded-[14px] border border-veda-border bg-veda-surface shadow-xs transition-all duration-200 hover:border-veda-primary"
                       >
                         {/* Ceremony Photo with Category & Status Overlay */}
                         <div className="relative h-36 sm:h-40 w-full overflow-hidden bg-[#241a12]">
@@ -462,7 +462,7 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                           {/* Location chip overlay at bottom */}
                           <div className="absolute bottom-2 left-2.5 z-10">
                             <div className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#f5eedf]">
-                              <MapPin size={11} className="text-[#eab12c]" />
+                              <MapPin size={11} className="text-veda-primary" />
                               <span className="truncate max-w-[200px]">{event.location}</span>
                             </div>
                           </div>
@@ -471,53 +471,53 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                         {/* Content Area */}
                         <div className="p-3.5 sm:p-4">
                           {/* Date & Occasion */}
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-[#75695c]">
-                            <span className="font-semibold text-[#b36c1e]">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-veda-muted">
+                            <span className="font-semibold text-veda-warning">
                               {formattedSelectedDate || event.formattedDate}
                             </span>
                             {event.occasion && (
                               <>
-                                <span className="text-[#d9c9b4]" aria-hidden="true">•</span>
-                                <span className="text-[#5c4e3f]">{event.occasion}</span>
+                                <span className="text-veda-border" aria-hidden="true">•</span>
+                                <span className="text-veda-muted">{event.occasion}</span>
                               </>
                             )}
                           </div>
 
                           {/* Ceremony Title */}
-                          <h4 className="mt-1 font-serif text-[16px] sm:text-[17px] font-bold leading-snug text-[#2b241d] transition-colors hover:text-[#c77722] line-clamp-2">
+                          <h4 className="mt-1 font-serif text-[16px] sm:text-[17px] font-bold leading-snug text-veda-text transition-colors hover:text-veda-warning line-clamp-2">
                             <Link to={`/yagya-puja/puja/upcoming/${event.slug}`}>{event.name}</Link>
                           </h4>
 
                           {/* Muhurat / Timing */}
                           {muhuratTime && (
-                            <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] text-[#8a7a68]">
-                              <Clock size={11} className="text-[#c77722] shrink-0" />
+                            <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] text-veda-muted">
+                              <Clock size={11} className="text-veda-primary shrink-0" />
                               <span>{muhuratTime}</span>
                             </div>
                           )}
 
                           {/* Purpose */}
                           {event.purpose && (
-                            <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-[#5c4e3f]">
-                              <Sparkles size={11} className="text-[#d4872b] shrink-0" />
+                            <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-veda-muted">
+                              <Sparkles size={11} className="text-veda-primary shrink-0" />
                               <span className="line-clamp-1">{event.purpose}</span>
                             </div>
                           )}
 
                           {/* Bottom Row: Starting Price + Compact View Puja CTA */}
-                          <div className="mt-3 flex items-center justify-between border-t border-[#f0e2cd] pt-2.5">
+                          <div className="mt-3 flex items-center justify-between border-t border-veda-border pt-2.5">
                             <div>
-                              <span className="block text-[9px] font-bold uppercase tracking-wider text-[#8a7a68]">
+                              <span className="block text-[9px] font-bold uppercase tracking-wider text-veda-muted">
                                 Starts From
                               </span>
-                              <span className="font-serif text-[17px] font-bold text-[#2b241d]">
+                              <span className="font-serif text-[17px] font-bold text-veda-text">
                                 {event.formattedPrice || `₹${event.price}`}
                               </span>
                             </div>
 
                             <Link
                               to={`/yagya-puja/puja/upcoming/${event.slug}`}
-                              className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#eab12c] px-3.5 py-1.5 text-[12px] font-bold text-[#1c1308] shadow-2xs transition-all duration-200 hover:bg-[#dda018] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+                              className="inline-flex items-center gap-1.5 rounded-[8px] bg-veda-primary px-3.5 py-1.5 text-[12px] font-bold text-veda-text shadow-2xs transition-all duration-200 hover:bg-veda-primary-hover hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                             >
                               <span>View Puja</span>
                               <ArrowRight size={12} />
@@ -530,13 +530,13 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
                 ) : (
                   /* Empty State for Date */
                   <div className="flex flex-col items-center justify-center py-8 px-3 text-center">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ebdcc4] bg-[#fffaf0] text-[#b36c1e]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint text-veda-warning">
                       <CalendarIcon size={16} />
                     </div>
-                    <h4 className="mt-2.5 font-serif text-[15px] font-bold text-[#2b241d]">
+                    <h4 className="mt-2.5 font-serif text-[15px] font-bold text-veda-text">
                       No rituals scheduled on this date
                     </h4>
-                    <p className="mt-1 text-[12px] text-[#75695c] max-w-[220px]">
+                    <p className="mt-1 text-[12px] text-veda-muted max-w-[220px]">
                       Select a highlighted date with a gold indicator to explore upcoming ceremonies.
                     </p>
                   </div>
@@ -545,8 +545,8 @@ const UpcomingPujaCalendar = ({ selectedPurpose, onSelectPurpose, pujas = null }
             </div>
 
             {/* Bottom Quick Help Note */}
-            <div className="mt-4 border-t border-[#ebdcc4] pt-3 text-[11.5px] text-[#75695c] flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-[#c77722] shrink-0" />
+            <div className="mt-4 border-t border-veda-border pt-3 text-[11.5px] text-veda-muted flex items-center gap-1.5">
+              <CheckCircle2 size={13} className="text-veda-primary shrink-0" />
               <span>All dates reflect authentic Shastric Muhurats in Kashi.</span>
             </div>
 

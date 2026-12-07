@@ -48,6 +48,7 @@ import sitemapRoutes from "./routes/sitemap.routes.js";
 import seoPreviewRoutes from "./routes/seoPreview.routes.js";
 import heroBannerRoutes from "./routes/heroBanner.routes.js";
 import heroBannerAdminRoutes from "./routes/heroBannerAdmin.routes.js";
+import wishlistRoutes from "./routes/wishlist.routes.js";
 
 // Library Module routes (Blogs, Vedas, Mantras & Suktas)
 import {
@@ -105,6 +106,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/consultations", consultationRoutes);
 app.use("/api/astrologers", astrologerRoutes);
 app.use("/api/admin/astrologers", astrologerAdminRoutes);

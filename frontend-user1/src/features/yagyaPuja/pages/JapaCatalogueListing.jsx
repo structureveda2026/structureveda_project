@@ -96,7 +96,7 @@ const JapaCatalogueListing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffcf6] text-[#30251c]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* 1. HERO (Full-Width Background Image Hero) */}
       <JapaHero
         searchQuery={searchInput}

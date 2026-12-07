@@ -25,9 +25,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const requestUrl = error.config?.url || "";
+    const isAuthAttempt =
+      requestUrl.includes("/auth/login") || requestUrl.includes("/auth/signup");
+
+    if (error.response?.status === 401 && !isAuthAttempt) {
+      const hadToken = Boolean(localStorage.getItem("accessToken"));
       localStorage.removeItem("accessToken");
       localStorage.removeItem("user");
+      if (hadToken && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("veda:auth-expired"));
+      }
     }
 
     return Promise.reject(error);

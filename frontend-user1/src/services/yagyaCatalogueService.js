@@ -22,10 +22,35 @@ const SLUG_IMAGE_MAP = {
 };
 
 /**
+ * Resolves whether an asset path is an unresolvable legacy relative /assets/ seed path
+ * vs a valid external URL, Vite dev/hashed asset, or public /images/ file.
+ */
+export const isUnresolvableAsset = (url) => {
+  if (!url || typeof url !== "string") return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return false;
+  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return false;
+  if (trimmed.startsWith("/images/")) return false;
+  if (trimmed.startsWith("/src/") || trimmed.startsWith("/@fs/")) return false;
+
+  if (trimmed.startsWith("/assets/")) {
+    return !/-[A-Za-z0-9_-]{8}\.[a-zA-Z0-9]+$/.test(trimmed);
+  }
+
+  return !trimmed.startsWith("/");
+};
+
+/**
  * Resolves a reliable image for a Yagya service
  */
 export const getYagyaFallbackImage = (slug) => {
   return SLUG_IMAGE_MAP[slug] || defaultYagyaImg;
+};
+
+const resolveYagyaAssetUrl = (candidate, fallback) => {
+  return !isUnresolvableAsset(candidate) ? candidate : fallback;
 };
 
 export const formatModeLabel = (mode) => {
@@ -44,7 +69,12 @@ export const mapApiYagyaServiceToUi = (item) => {
   if (!item) return null;
 
   const fallbackImg = getYagyaFallbackImage(item.slug);
-  const primaryImage = item.bannerImage || item.image || fallbackImg;
+  const rawPrimary = !isUnresolvableAsset(item.bannerImage)
+    ? item.bannerImage
+    : !isUnresolvableAsset(item.image)
+      ? item.image
+      : null;
+  const primaryImage = resolveYagyaAssetUrl(rawPrimary, fallbackImg);
 
   const formattedPrice =
     item.formattedPrice && !item.formattedPrice.includes("?")
@@ -99,9 +129,16 @@ export const mapApiYagyaServiceDetailToUi = (item) => {
   if (!item) return null;
 
   const base = mapApiYagyaServiceToUi(item);
-  const fallbackImg = getYagyaFallbackImage(item.slug);
-  const primaryImage = item.bannerImage || item.image || fallbackImg;
-  const images = Array.isArray(item.galleryImages) && item.galleryImages.length > 0 ? [primaryImage, ...item.galleryImages.filter(g => g !== primaryImage)] : [primaryImage, defaultYagyaImg, samagriImg];
+  const primaryImage = base.image;
+  const validGallery = Array.isArray(item.galleryImages)
+    ? item.galleryImages.filter((g) => !isUnresolvableAsset(g) && g !== primaryImage)
+    : [];
+  const images =
+    validGallery.length > 0
+      ? [primaryImage, ...validGallery]
+      : [primaryImage, defaultYagyaImg, samagriImg].filter(
+          (img, index, arr) => img && arr.indexOf(img) === index
+        );
 
   const normalizedWhyPerform = Array.isArray(item.whyPerform)
     ? item.whyPerform.map((b) => (typeof b === "string" ? { title: b, description: "" } : b))

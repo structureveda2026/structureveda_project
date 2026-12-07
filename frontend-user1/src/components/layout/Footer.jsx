@@ -100,12 +100,12 @@ const FooterLinkColumn = ({ title, links, ariaLabel }) => {
   return (
     <div className="min-w-0">
 
-      <h3 className="mb-4 flex h-6 items-center gap-2 font-serif text-[15px] font-extrabold uppercase tracking-[0.13em] text-white sm:text-[16px]">
-        <span className="text-white">✦</span>
-        {title}
+      <h3 className="mb-4 flex items-center gap-2 border-b border-veda-border/75 pb-2.5 font-serif text-[14.5px] font-bold uppercase tracking-[0.14em] text-[#8A4B08] sm:text-[15px]">
+        <span className="text-[#B77920]" aria-hidden="true">✦</span>
+        <span>{title}</span>
       </h3>
 
-      <nav aria-label={ariaLabel} className="flex flex-col gap-1">
+      <nav aria-label={ariaLabel} className="flex flex-col gap-1.5">
 
         {links.map((link) => {
           const IconComponent = link.icon;
@@ -114,20 +114,20 @@ const FooterLinkColumn = ({ title, links, ariaLabel }) => {
             <Link
               key={link.label}
               to={link.path}
-              className="group flex min-h-[46px] items-center gap-3 rounded-lg px-1.5 py-1 transition-all duration-200 hover:translate-x-1"
+              className="group flex min-h-[40px] items-center gap-3 rounded-xl px-1.5 py-1.5 transition-all duration-200 hover:translate-x-1 hover:bg-[#FDF3DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
 
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#EAD8BC] bg-[#F8F1E6]/60 text-[#B77920] transition-all duration-200 group-hover:border-[#B77920] group-hover:bg-[#FDC05D] group-hover:text-[#94580E]">
-                <IconComponent size={16} strokeWidth={1.9} />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-veda-border bg-[#FDE7B0] text-[#B77920] transition-all duration-200 group-hover:border-veda-primary group-hover:bg-veda-primary group-hover:text-veda-text">
+                <IconComponent size={15} strokeWidth={1.9} />
               </span>
 
-              <span className="min-w-0 text-[13px] font-medium leading-snug text-[#30251C] transition-colors duration-200 group-hover:text-[#874204]">
+              <span className="min-w-0 text-[13.5px] font-medium leading-snug text-veda-text transition-colors duration-200 group-hover:text-[#B77920]">
                 {link.label}
               </span>
 
               <ChevronRight
                 size={13}
-                className="ml-auto shrink-0 text-[#874204] opacity-0 -translate-x-1 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+                className="ml-auto shrink-0 text-[#B77920] opacity-0 -translate-x-1 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
               />
 
             </Link>
@@ -145,26 +145,26 @@ const FooterLinkColumn = ({ title, links, ariaLabel }) => {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#EAD8BC] bg-[#FDC05D] font-sans text-[#30251C]">
+    <footer className="overflow-x-hidden border-t border-veda-border bg-veda-surface-tint font-sans text-veda-text">
 
       {/* MAIN FOOTER CONTENT */}
       <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-12">
 
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+        <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 xl:gap-10">
 
           {/* =====================================================
               COLUMN 1: BRAND & CONTACT
           ====================================================== */}
 
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
 
             {/* Brand Identity */}
             <Link
               to="/"
-              className="group flex w-fit items-center gap-3.5"
+              className="group flex w-fit items-center gap-3.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
 
-              <div className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full border border-white/70 bg-white/25 shadow-sm transition-transform duration-300 group-hover:scale-105">
+              <div className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full border border-veda-border bg-veda-surface shadow-xs transition-all duration-300 group-hover:scale-105 group-hover:border-[#B77920]">
                 <img
                   src={vedaLogo}
                   alt="Veda Structure Emblem"
@@ -174,11 +174,11 @@ export default function Footer() {
 
               <div className="min-w-0">
 
-                <span className="block font-serif text-[22px] font-bold leading-tight tracking-tight text-[#24170A] transition-colors group-hover:text-[#874204] sm:text-[24px]">
+                <span className="block font-serif text-[22px] font-bold leading-tight tracking-tight text-veda-text transition-colors group-hover:text-[#B77920] sm:text-[24px]">
                   VEDA STRUCTURE
                 </span>
 
-                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-[#874204]">
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.25em] text-[#8A4B08]">
                   WISDOM, WORLDWIDE
                 </span>
 
@@ -188,62 +188,62 @@ export default function Footer() {
             {/* Brand Description */}
             <div className="mt-5 max-w-[380px]">
 
-              <p className="font-serif text-[15px] font-medium leading-relaxed text-[#4C3A29]">
+              <p className="font-serif text-[15px] font-medium leading-relaxed text-veda-muted">
                 Preserving the timeless wisdom of Sanatan Dharma through
                 authentic Vedic rituals, sacred ceremonies and traditional
                 Shastric learning.
               </p>
 
-              <div className="mt-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#874204]">
-                <span className="h-px w-7 bg-[#B77920]/60" />
-                Rooted in Tradition
+              <div className="mt-3.5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#8A4B08]">
+                <span className="h-px w-8 bg-[#B77920]/45" aria-hidden="true" />
+                <span>Rooted in Tradition</span>
               </div>
 
             </div>
 
             {/* Contact Information Card */}
-            <div className="mt-5 max-w-[390px] rounded-2xl border border-white/45 bg-[#F8F1E6]/55 p-4 shadow-sm">
+            <div className="mt-5 w-full max-w-[390px] rounded-2xl border border-veda-border bg-[#FDF3DF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(43,36,29,0.03)]">
 
-              <p className="mb-3 font-serif text-[14px] font-bold text-[#4C3A29]">
+              <p className="mb-3.5 font-serif text-[14.5px] font-bold text-veda-text">
                 Connect With Veda Structure
               </p>
 
               {/* Address */}
               <div className="flex items-start gap-3">
 
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDC05D] text-[#B77920]">
-                  <MapPin size={16} />
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-veda-border bg-[#FDE7B0] text-[#B77920]">
+                  <MapPin size={15} />
                 </span>
 
                 <div className="min-w-0 pt-0.5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#874204]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8A4B08]">
                     Spiritual Sanctum
                   </p>
 
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#4C3A29]">
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-veda-muted">
                     Kashi (Varanasi), Uttar Pradesh, India
                   </p>
                 </div>
 
               </div>
 
-              <div className="my-3 border-t border-[#B77920]/20" />
+              <div className="my-3.5 border-t border-veda-border" />
 
               {/* Email */}
               <div className="flex items-center gap-3">
 
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDC05D] text-[#B77920]">
-                  <Mail size={16} />
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-veda-border bg-[#FDE7B0] text-[#B77920]">
+                  <Mail size={15} />
                 </span>
 
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#874204]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8A4B08]">
                     Email Support
                   </p>
 
                   <a
                     href="mailto:support@vedastructure.com"
-                    className="mt-1 block break-all text-[12px] font-semibold text-[#4C3A29] underline decoration-[#B77920]/50 underline-offset-2 transition-colors hover:text-[#874204]"
+                    className="mt-1 block break-all text-[12.5px] font-semibold text-veda-text underline decoration-[#B77920]/50 underline-offset-2 transition-colors hover:text-[#B77920]"
                   >
                     support@vedastructure.com
                   </a>
@@ -256,9 +256,9 @@ export default function Footer() {
             {/* Social Media */}
             <div className="mt-5">
 
-              <p className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#874204]">
-                <span className="text-[#B77920]">✦</span>
-                Follow Our Journey
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.17em] text-[#8A4B08]">
+                <span className="text-[#B77920]" aria-hidden="true">✦</span>
+                <span>Follow Our Journey</span>
               </p>
 
               <div className="flex items-center gap-2.5">
@@ -270,7 +270,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={soc.ariaLabel}
-                    className="grid h-10 w-10 place-items-center rounded-xl border border-[#EAD8BC] bg-[#F8F1E6]/70 text-[#4C3A29] shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#B77920] hover:bg-[#FDC05D] hover:text-[#874204] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B77920]/50"
+                    className="grid h-10 w-10 place-items-center rounded-xl border border-veda-border bg-[#FDF3DF] text-veda-text shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-veda-primary hover:bg-veda-primary hover:text-veda-text hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     {soc.svg}
                   </a>
@@ -286,7 +286,7 @@ export default function Footer() {
               COLUMN 2: SACRED RITUALS
           ====================================================== */}
 
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
 
             <FooterLinkColumn
               title="Sacred Rituals"
@@ -300,7 +300,7 @@ export default function Footer() {
               COLUMN 3: WISDOM
           ====================================================== */}
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
 
             <FooterLinkColumn
               title="Wisdom"
@@ -314,7 +314,7 @@ export default function Footer() {
               COLUMN 4: TRUST & POLICIES
           ====================================================== */}
 
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
 
             <FooterLinkColumn
               title="Trust & Policies"
@@ -332,15 +332,15 @@ export default function Footer() {
           COPYRIGHT BAR
       ========================================================== */}
 
-      <div className="border-t border-[#EAD8BC] bg-[#F8F1E6]/70 px-5 py-4 sm:px-8 lg:px-10">
+      <div className="border-t border-veda-border bg-[#F5E6CC] px-5 py-4 sm:px-8 lg:px-10">
 
         <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
 
-          <p className="text-[12px] text-[#78634E]">
+          <p className="text-[12px] text-veda-muted">
             © 2026 Veda Structure. All rights reserved.
           </p>
 
-          <p className="font-serif text-[12px] font-semibold text-[#874204]">
+          <p className="font-serif text-[12px] font-semibold text-[#8A4B08]">
             Sanatan Dharma Sanctuary · Varanasi (Kashi), India
           </p>
 

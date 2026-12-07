@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 const YagyaFaqSection = () => {
-  const [openIndex, setOpenIndex] = useState(0);
+  const [openIndices, setOpenIndices] = useState([0]);
 
   const faqs = [
     {
@@ -53,54 +53,70 @@ const YagyaFaqSection = () => {
   ];
 
   const toggleAccordion = (idx) => {
-    setOpenIndex(openIndex === idx ? -1 : idx);
+    setOpenIndices((prev) =>
+      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx]
+    );
   };
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-      <div className="mx-auto max-w-[960px]">
+    <section className="border-b border-veda-border bg-[#fffff] px-5 py-5 sm:px-8 sm:py-10 lg:px-12 lg:py-5">
+      <div className="mx-auto max-w-[1200px]">
         {/* Section Header */}
-        <div className="text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
-            COMMON QUESTIONS
-          </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+        <div className="mx-auto max-w-[660px] text-center">
+
+          <h2
+            className="mt-3.5 font-serif text-[30px] font-semibold leading-[1.14] text-veda-text sm:text-[38px] lg:text-[42px]"
+            style={{ fontFamily: '"Cormorant Garamond", serif' }}
+          >
             Frequently Asked Questions
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mt-3 text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             Clear, honest answers regarding multi-day Yagya ceremonies, scheduling, duration, and Pandit requirements.
           </p>
         </div>
 
-        {/* Accordion List */}
-        <div className="mt-10 space-y-3.5">
+        {/* Two-Column Desktop / Single-Column Mobile Accordion Grid */}
+        <div className="mt-10 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:gap-5">
           {faqs.map((faq, idx) => {
-            const isOpen = openIndex === idx;
+            const isOpen = openIndices.includes(idx);
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-[18px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-all duration-300"
+                className={`overflow-hidden rounded-2xl border transition-all duration-300 ${isOpen
+                  ? "border-[#C9A45C] bg-veda-surface shadow-[0_8px_24px_rgba(43,36,29,0.06)]"
+                  : "border-veda-border bg-veda-surface/95 shadow-2xs hover:border-[#C9A45C]/80 hover:shadow-[0_4px_16px_rgba(43,36,29,0.04)]"
+                  }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleAccordion(idx)}
-                  className="flex w-full items-center justify-between p-5 text-left transition hover:bg-[#fcf8f0] sm:px-6 sm:py-5 cursor-pointer"
+                  className={`flex min-h-[72px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 sm:px-6 ${isOpen ? "bg-[#FDF6E9]/70" : "hover:bg-veda-surface-tint/60"
+                    } cursor-pointer`}
                   aria-expanded={isOpen}
                 >
-                  <span className="font-serif text-[17.5px] font-bold text-[#2b241d]">
+                  <span
+                    className="font-serif text-[18px] font-semibold leading-snug text-veda-text sm:text-[18.5px]"
+                    style={{ fontFamily: '"Cormorant Garamond", serif' }}
+                  >
                     {faq.question}
                   </span>
-                  <ChevronDown
-                    size={19}
-                    className={`ml-4 shrink-0 text-[#b36c1e] transition-transform duration-300 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isOpen
+                      ? "border-veda-primary/50 bg-[#FDE7B0]/60 text-[#8A4B08]"
+                      : "border-veda-border bg-veda-surface-tint text-[#9A6310]"
+                      }`}
+                  >
+                    <ChevronDown
+                      size={17}
+                      className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""
+                        }`}
+                    />
+                  </span>
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[#f2e6d5] px-5 pb-5 pt-3.5 sm:px-6">
-                    <p className="text-[14px] leading-relaxed text-[#685c4f]">
+                  <div className="border-t border-veda-border/70 bg-veda-surface px-5 pb-5 pt-4 sm:px-6">
+                    <p className="text-[14px] leading-[1.68] text-veda-muted">
                       {faq.answer}
                     </p>
                   </div>

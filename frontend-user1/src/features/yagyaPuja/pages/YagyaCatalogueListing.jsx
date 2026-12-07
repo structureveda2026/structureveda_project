@@ -211,14 +211,20 @@ const YagyaCatalogueListing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffaf0]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* 1. HERO SECTION */}
       <YagyaServiceListingHero />
 
-      {/* 2. WHAT IS A YAGYA? */}
+      {/* 2. DYNAMIC CATEGORY DISCOVERY SECTION */}
+      <YagyaCategoryDiscovery limit={6} showViewAll={true} />
+
+      {/* 3. WHAT IS A YAGYA? */}
       <YagyaConceptSection />
 
-      {/* 3. WHY CHOOSE A MULTI-DAY YAGYA? (PURPOSE CARDS) */}
+      {/* 4. POPULAR YAGYA (MAX 6 PREVIEW CARDS) */}
+      <YagyaPopularSection />
+
+      {/* 5. WHY CHOOSE A MULTI-DAY YAGYA? (PURPOSE CARDS) */}
       <YagyaPurposeSection
         selectedPurpose={currentPurpose}
         onSelectPurpose={(purposeTitle) => {
@@ -228,36 +234,30 @@ const YagyaCatalogueListing = () => {
         }}
       />
 
-      {/* 4. DYNAMIC CATEGORY DISCOVERY SECTION */}
-      <YagyaCategoryDiscovery limit={6} showViewAll={true} />
-
       {/* 5. EXPLORE VEDIC YAGYA (API-FIRST PRIMARY CATALOGUE WITH SERVER PAGINATION) */}
-      <section
+      {/* <section
         id="yagya-catalogue"
-        className="border-b border-[#ebdcc4] bg-[#fffaf0] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 xl:px-10"
+        className="border-b border-veda-border bg-veda-surface-tint px-4 py-14 sm:px-6 sm:py-20 lg:px-8 xl:px-10"
       >
         <div className="mx-auto max-w-[1400px]">
-          {/* Section Header */}
           <div className="text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
               PRIMARY CATALOGUE
             </p>
-            <h2 className="mt-2.5 font-serif text-[30px] font-semibold text-[#2b241d] sm:text-[38px] lg:text-[42px]">
+            <h2 className="mt-2.5 font-serif text-[30px] font-semibold text-veda-text sm:text-[38px] lg:text-[42px]">
               Explore Vedic Yagya
             </h2>
-            <p className="mx-auto mt-2.5 max-w-[640px] text-[15px] leading-relaxed text-[#685c4f]">
+            <p className="mx-auto mt-2.5 max-w-[640px] text-[15px] leading-relaxed text-veda-muted">
               Choose a multi-day Yagya according to your Sankalpa and ritual requirement.
             </p>
           </div>
 
-          {/* Filters Row */}
           <div className="mt-10 mb-8 space-y-4">
             <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-              {/* Search Bar */}
               <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-[420px]">
                 <Search
                   size={16}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7c6b]"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-veda-muted"
                 />
                 <input
                   type="text"
@@ -269,7 +269,7 @@ const YagyaCatalogueListing = () => {
                     }
                   }}
                   placeholder="Search by deity, mantra, or intention..."
-                  className="h-[44px] w-full rounded-full border border-[#e5d8c0] bg-white pl-11 pr-10 text-[13.5px] text-[#2b241d] shadow-2xs outline-none transition placeholder:text-[#a89d91] hover:border-[#c77722]/50 focus:border-[#c77722] focus:ring-2 focus:ring-[#c77722]/10"
+                  className="h-[44px] w-full rounded-full border border-veda-border bg-veda-surface pl-11 pr-10 text-[13.5px] text-veda-text shadow-2xs outline-none transition placeholder:text-veda-muted/70 hover:border-veda-primary/60 focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/15"
                 />
                 {searchInput && (
                   <button
@@ -278,23 +278,21 @@ const YagyaCatalogueListing = () => {
                       setSearchInput("");
                       updateParams({ search: "", page: 1 });
                     }}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#8a7c6b] hover:bg-[#f4e8d1]"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-veda-muted hover:bg-veda-surface-tint"
                   >
                     <X size={14} />
                   </button>
                 )}
               </form>
 
-              {/* Category Filter Pills (Dynamic from API) */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                 <button
                   type="button"
                   onClick={() => updateParams({ category: "All", page: 1 })}
-                  className={`rounded-full px-4 py-2 text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                    currentCategory === "All" || currentCategory === "All Categories"
-                      ? "bg-[#eab12c] text-[#1c1308] shadow-xs"
-                      : "border border-[#e5d8c0] bg-white text-[#5c4f42] hover:border-[#c77722]"
-                  }`}
+                  className={`rounded-full px-4 py-2 text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${currentCategory === "All" || currentCategory === "All Categories"
+                    ? "bg-veda-primary text-veda-text shadow-xs"
+                    : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
+                    }`}
                 >
                   All Categories
                 </button>
@@ -305,11 +303,10 @@ const YagyaCatalogueListing = () => {
                       key={cat.id || cat.slug}
                       type="button"
                       onClick={() => updateParams({ category: cat.slug, page: 1 })}
-                      className={`rounded-full px-4 py-2 text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? "bg-[#eab12c] text-[#1c1308] shadow-xs"
-                          : "border border-[#e5d8c0] bg-white text-[#5c4f42] hover:border-[#c77722]"
-                      }`}
+                      className={`rounded-full px-4 py-2 text-[12.5px] font-semibold transition cursor-pointer whitespace-nowrap ${isSelected
+                        ? "bg-veda-primary text-veda-text shadow-xs"
+                        : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
+                        }`}
                     >
                       {cat.name}
                     </button>
@@ -317,12 +314,11 @@ const YagyaCatalogueListing = () => {
                 })}
               </div>
 
-              {/* Sort Selector */}
               <div>
                 <select
                   value={currentSort}
                   onChange={(e) => updateParams({ sortBy: e.target.value, page: 1 })}
-                  className="h-[44px] rounded-full border border-[#e5d8c0] bg-white px-4 text-[13px] font-medium text-[#2b241d] outline-none transition focus:border-[#c77722]"
+                  className="h-[44px] rounded-full border border-veda-border bg-veda-surface px-4 text-[13px] font-medium text-veda-text outline-none transition focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/15"
                 >
                   {SORT_FILTER_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -333,9 +329,8 @@ const YagyaCatalogueListing = () => {
               </div>
             </div>
 
-            {/* Duration Selector Strip */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#f0e3ce]">
-              <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[#b36c1e]">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-veda-border/70">
+              <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-veda-warning">
                 <SlidersHorizontal size={13} />
                 Duration:
               </span>
@@ -344,11 +339,10 @@ const YagyaCatalogueListing = () => {
                   key={opt.label}
                   type="button"
                   onClick={() => updateParams({ duration: opt.value, page: 1 })}
-                  className={`rounded-full px-3 py-1 text-[12px] font-medium transition cursor-pointer ${
-                    String(currentDuration) === String(opt.value)
-                      ? "bg-[#2b241d] text-[#f7ecd5] shadow-xs"
-                      : "border border-[#d6b8a0] bg-[#fffaf0] text-[#5c4f42] hover:border-[#c77722]"
-                  }`}
+                  className={`rounded-full px-3 py-1 text-[12px] font-medium transition cursor-pointer ${String(currentDuration) === String(opt.value)
+                    ? "bg-veda-text text-veda-surface shadow-xs"
+                    : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -358,7 +352,7 @@ const YagyaCatalogueListing = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="ml-auto text-[12px] font-semibold text-[#c77722] hover:underline cursor-pointer"
+                  className="ml-auto text-[12px] font-semibold text-veda-primary-hover hover:underline cursor-pointer"
                 >
                   Clear all filters ({activeFilterCount})
                 </button>
@@ -366,68 +360,64 @@ const YagyaCatalogueListing = () => {
             </div>
           </div>
 
-          {/* Results Counter & Pagination Info */}
-          <div className="mb-6 flex flex-col gap-2 text-[13.5px] text-[#75695c] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-6 flex flex-col gap-2 text-[13.5px] text-veda-muted sm:flex-row sm:items-center sm:justify-between">
             <span>
               Showing{" "}
-              <strong className="text-[#2b241d]">
+              <strong className="text-veda-text">
                 {loading
                   ? "..."
                   : totalServices > 0
-                  ? `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
+                    ? `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
                       currentPage * PAGE_SIZE,
                       totalServices
                     )}`
-                  : "0"}
+                    : "0"}
               </strong>{" "}
-              of <strong className="text-[#2b241d]">{totalServices}</strong> Multi-Day Vedic Yagya Ceremonies
+              of <strong className="text-veda-text">{totalServices}</strong> Multi-Day Vedic Yagya Ceremonies
               {currentCategory !== "All" && currentCategory !== "All Categories" && (
-                <span className="ml-2 font-medium text-[#b36c1e]">
+                <span className="ml-2 font-medium text-veda-warning">
                   in {categories.find((c) => c.slug === currentCategory)?.name || currentCategory}
                 </span>
               )}
             </span>
 
             {totalPages > 1 && (
-              <span className="text-[12.5px] font-medium text-[#8a7c6b]">
+              <span className="text-[12.5px] font-medium text-veda-muted">
                 Page {currentPage} of {totalPages}
               </span>
             )}
           </div>
 
-          {/* Catalogue Body States */}
           {loading ? (
-            /* Loading Skeleton */
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="flex flex-col overflow-hidden rounded-[24px] border border-[#e6caa0]/60 bg-[#fffdfa] animate-pulse"
+                  className="flex flex-col overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface animate-pulse"
                 >
-                  <div className="h-[230px] w-full bg-[#ebdcc4]/60" />
+                  <div className="h-[230px] w-full bg-veda-surface-tint" />
                   <div className="p-6 space-y-4">
-                    <div className="h-4 w-1/3 rounded bg-[#ebdcc4]/60" />
-                    <div className="h-6 w-3/4 rounded bg-[#ebdcc4]/80" />
-                    <div className="h-4 w-full rounded bg-[#ebdcc4]/40" />
-                    <div className="h-4 w-4/5 rounded bg-[#ebdcc4]/40" />
-                    <div className="pt-4 border-t border-[#f0e2cd] flex justify-between items-center">
-                      <div className="h-6 w-20 rounded bg-[#ebdcc4]/60" />
-                      <div className="h-9 w-28 rounded-full bg-[#ebdcc4]/70" />
+                    <div className="h-4 w-1/3 rounded bg-veda-border/60" />
+                    <div className="h-6 w-3/4 rounded bg-veda-border/80" />
+                    <div className="h-4 w-full rounded bg-veda-surface-tint" />
+                    <div className="h-4 w-4/5 rounded bg-veda-surface-tint" />
+                    <div className="pt-4 border-t border-veda-border/60 flex justify-between items-center">
+                      <div className="h-6 w-20 rounded bg-veda-border/60" />
+                      <div className="h-9 w-28 rounded-full bg-veda-border/70" />
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            /* Error State */
-            <div className="rounded-[28px] border border-[#ead8b8] bg-[#fffdf9] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fceddd] text-[#c77722]">
+            <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
                 <FolderX size={26} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 Unable to Load Yagya Catalogue
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 {error}
               </p>
               <div className="mt-6 flex justify-center gap-3">
@@ -437,7 +427,7 @@ const YagyaCatalogueListing = () => {
                     setLoading(true);
                     setRetryTrigger((r) => r + 1);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#eab12c] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-xs hover:bg-[#dda018] cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-xs hover:bg-veda-primary-hover cursor-pointer"
                 >
                   <RefreshCw size={14} />
                   <span>Retry</span>
@@ -445,14 +435,13 @@ const YagyaCatalogueListing = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="rounded-full border border-[#ebdcc4] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4f42] hover:border-[#c77722] cursor-pointer"
+                  className="rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-muted hover:border-veda-primary hover:text-veda-text cursor-pointer"
                 >
                   Clear Filters
                 </button>
               </div>
             </div>
           ) : services.length > 0 ? (
-            /* Services Grid */
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7 items-stretch">
                 {services.map((yagya) => (
@@ -460,31 +449,28 @@ const YagyaCatalogueListing = () => {
                 ))}
               </div>
 
-              {/* Server-Side Pagination Bar */}
               {totalPages > 1 && (
-                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#ebdcc4] pt-8 sm:flex-row">
+                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-veda-border pt-8 sm:flex-row">
                   <button
                     type="button"
                     disabled={currentPage <= 1}
                     onClick={() => handlePageChange(currentPage - 1)}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#e5d8c0] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4f42] shadow-2xs transition hover:border-[#c77722] disabled:opacity-40 disabled:hover:border-[#e5d8c0] cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-muted shadow-2xs transition hover:border-veda-primary hover:text-veda-text disabled:opacity-40 disabled:hover:border-veda-border cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ChevronLeft size={16} />
                     <span>Previous</span>
                   </button>
 
-                  {/* Page Numbers */}
                   <div className="flex items-center gap-1.5">
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
                       <button
                         key={pg}
                         type="button"
                         onClick={() => handlePageChange(pg)}
-                        className={`h-9 w-9 rounded-full text-[13px] font-bold transition cursor-pointer ${
-                          pg === currentPage
-                            ? "bg-[#eab12c] text-[#1c1308] shadow-xs"
-                            : "border border-[#e5d8c0] bg-white text-[#5c4f42] hover:border-[#c77722]"
-                        }`}
+                        className={`h-9 w-9 rounded-full text-[13px] font-bold transition cursor-pointer ${pg === currentPage
+                          ? "bg-veda-primary text-veda-text shadow-xs"
+                          : "border border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary hover:text-veda-text"
+                          }`}
                       >
                         {pg}
                       </button>
@@ -495,7 +481,7 @@ const YagyaCatalogueListing = () => {
                     type="button"
                     disabled={currentPage >= totalPages}
                     onClick={() => handlePageChange(currentPage + 1)}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#e5d8c0] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5c4f42] shadow-2xs transition hover:border-[#c77722] disabled:opacity-40 disabled:hover:border-[#e5d8c0] cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-semibold text-veda-muted shadow-2xs transition hover:border-veda-primary hover:text-veda-text disabled:opacity-40 disabled:hover:border-veda-border cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Next</span>
                     <ChevronRight size={16} />
@@ -504,22 +490,21 @@ const YagyaCatalogueListing = () => {
               )}
             </>
           ) : (
-            /* Empty State */
-            <div className="rounded-[28px] border border-[#ead8b8] bg-[#fffdf9] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbf5e8] text-[#c77722]">
+            <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary-hover">
                 <FolderX size={26} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 No Yagya Ceremonies Found
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 We could not find any Vedic Yagya matching your selected filters. Try broadening your criteria or reset filters to browse the complete catalogue.
               </p>
               <div className="mt-6 flex justify-center">
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="rounded-full bg-[#eab12c] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-xs hover:bg-[#dda018] cursor-pointer"
+                  className="rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-xs hover:bg-veda-primary-hover cursor-pointer"
                 >
                   Clear all filters
                 </button>
@@ -527,40 +512,41 @@ const YagyaCatalogueListing = () => {
             </div>
           )}
         </div>
-      </section>
+      </section> */}
 
       {/* 6. DURATION DETAILS */}
-      <YagyaDurationSection />
+      {/* <YagyaDurationSection /> */}
 
       {/* 7. DAILY TIMELINE */}
       <YagyaDailyTimelineSection />
 
       {/* 8. PANDIT TEAM */}
-      <YagyaPanditTeamSection />
+      {/* <YagyaPanditTeamSection /> */}
 
-      {/* 9. SAMAGRI */}
+      {/* 8. SAMAGRI */}
       <YagyaSamagriSection />
 
       {/* 10. CONFIGURATION PREVIEW */}
-      <YagyaConfigurationPreview />
+      {/* <YagyaConfigurationPreview /> */}
 
       {/* 11. WORKFLOW */}
-      <YagyaWorkflowSection />
+      {/* <YagyaWorkflowSection /> */}
 
       {/* 12. KASHI SECTION */}
-      <YagyaKashiSection />
+      {/* <YagyaKashiSection /> */}
 
       {/* 13. KASHI MULTI-DAY PLANNING */}
-      <YagyaKashiMultiDayPlanning />
+      {/* <YagyaKashiMultiDayPlanning /> */}
 
-      {/* 14. ARRANGEMENT MODES */}
+      {/* 9. ARRANGEMENT MODES */}
       <YagyaArrangementModes />
+
+
 
       {/* 15. WHY VEDA STRUCTURE */}
       <YagyaWhyVedaStructure />
 
-      {/* 16. POPULAR YAGYA (MAX 6 PREVIEW CARDS) */}
-      <YagyaPopularSection />
+
 
       {/* 17. FAQ */}
       <YagyaFaqSection />

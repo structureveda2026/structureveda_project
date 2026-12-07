@@ -1,65 +1,151 @@
-import { Users, Sliders, Calendar, CheckCircle2, ArrowRight } from "lucide-react";
+
+import {
+  Users,
+  Sliders,
+  Calendar,
+  CheckCircle2,
+  ArrowRight,
+} from "lucide-react";
 
 const YagyaPanditTeamSection = () => {
   const steps = [
-    { label: "Selected Yagya", desc: "Core ritual specifications & deity vidhi" },
-    { label: "Duration", desc: "Multi-day commitment (3, 5, 7, 9, or 11 days)" },
-    { label: "Ritual Configuration", desc: "Target mantra count & ahuti volume" },
-    { label: "Pandit Requirement", desc: "Calculated minimum & recommended priests" },
-    { label: "Availability", desc: "Priest team scheduling verification" },
-    { label: "Booking Confirmation", desc: "Dedicated ceremony assignment" },
+    {
+      label: "Selected Yagya",
+      desc: "Core ritual specifications and deity vidhi",
+      icon: CheckCircle2,
+    },
+    {
+      label: "Duration",
+      desc: "Multi-day commitment of 3, 5, 7, 9 or 11 days",
+      icon: Calendar,
+    },
+    {
+      label: "Ritual Configuration",
+      desc: "Target mantra count and ahuti volume",
+      icon: Sliders,
+    },
+    {
+      label: "Pandit Requirement",
+      desc: "Minimum and recommended priest requirements",
+      icon: Users,
+    },
+    {
+      label: "Availability",
+      desc: "Priest team scheduling and verification",
+      icon: Calendar,
+    },
+    {
+      label: "Booking Confirmation",
+      desc: "Dedicated ceremony team assignment",
+      icon: CheckCircle2,
+    },
   ];
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffcf7] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
       <div className="mx-auto max-w-[1280px]">
-        {/* Section Header */}
-        <div className="text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+
+        {/* Section Heading */}
+        <div className="mx-auto max-w-[850px] text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             PRIESTHOOD ALLOCATION
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
-            The Required Pandit Team Is Calculated for Your Yagya
+
+          <h2 className="mt-3 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+            The Required Pandit Team Is{" "}
+            <span className="text-veda-primary-hover">
+              Calculated
+            </span>{" "}
+            for Your Yagya
           </h2>
-          <p className="mx-auto mt-3.5 max-w-[700px] text-[15px] leading-relaxed text-[#5e5143] sm:text-[16px]">
-            The number of Pandits required depends on the selected Yagya, duration and configured ritual requirements.
+
+          <p className="mx-auto mt-4 max-w-[680px] text-[14px] leading-relaxed text-veda-muted sm:text-[16px]">
+            The number of Pandits required depends on the selected Yagya,
+            duration and configured ritual requirements.
           </p>
         </div>
 
-        {/* Visual Calculation Flow */}
-        <div className="mt-12 rounded-[24px] border border-[#ead8b8] bg-[#fffdfa] p-8 shadow-2xs sm:p-10">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {steps.map((item, idx) => (
-              <div
-                key={item.label}
-                className="relative flex flex-col justify-between rounded-xl border border-[#ebdcc4] bg-[#fbf6ec]/60 p-4 text-center"
-              >
-                <div>
-                  <span className="inline-block rounded-full bg-[#f8edd8] px-2.5 py-0.5 text-[10.5px] font-bold text-[#b36c1e]">
-                    Step {idx + 1}
-                  </span>
-                  <h4 className="mt-2 font-serif text-[15.5px] font-bold text-[#2b241d]">
-                    {item.label}
-                  </h4>
-                  <p className="mt-1 text-[12px] text-[#6b5d4e]">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Process Flow */}
+        <div className="mt-12 lg:mt-14">
 
-          {/* Model Clarity Note */}
-          <div className="mt-8 rounded-xl border border-[#ebdcc4] bg-[#fffaf0] p-5 text-center">
-            <p className="text-[13.5px] leading-relaxed text-[#685c4f]">
-              <strong>Structured Capacity Model:</strong> Rather than arbitrary rules, our architecture calculates priest requirements based on 
-              <span className="font-semibold text-[#2b241d]"> minimum pandits</span>, 
-              <span className="font-semibold text-[#2b241d]"> recommended acharyas</span>, 
-              <span className="font-semibold text-[#2b241d]"> specific Veda skillsets</span>, and 
-              <span className="font-semibold text-[#2b241d]"> daily ritual hours</span>.
-            </p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {steps.map((item, idx) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.label}
+                  className="group relative flex min-h-[205px] flex-col rounded-2xl border border-veda-border bg-veda-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:shadow-[0_8px_24px_rgba(252,163,18,0.09)]"
+                >
+                  {/* Step Number and Icon */}
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-8 min-w-8 items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint px-2 text-[11px] font-bold text-veda-warning">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-veda-surface-tint text-veda-primary-hover transition-colors duration-300 group-hover:bg-veda-primary group-hover:text-veda-text">
+                      <Icon size={19} strokeWidth={1.8} />
+                    </div>
+                  </div>
+
+                  {/* Step Content */}
+                  <div className="mt-5">
+                    <h3 className="font-serif text-[16px] font-semibold leading-snug text-veda-text">
+                      {item.label}
+                    </h3>
+
+                    <p className="mt-2 text-[12.5px] leading-[1.7] text-veda-muted">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  {/* Bottom Accent */}
+                  <div className="mt-auto flex items-center gap-1.5 pt-5">
+                    <span className="h-1 w-7 rounded-full bg-veda-primary transition-all duration-300 group-hover:w-11" />
+                    <span className="h-1 w-1 rounded-full bg-veda-border" />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+
+        {/* Structured Capacity Model */}
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-veda-border bg-veda-surface-tint/60 px-5 py-5 sm:flex-row sm:items-center sm:gap-5 sm:px-7">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-veda-surface text-veda-primary-hover">
+              <Users size={18} />
+            </div>
+
+            <h3 className="text-[13px] font-bold text-veda-text">
+              Structured Capacity Model
+            </h3>
+          </div>
+
+          <div className="hidden h-9 w-px shrink-0 bg-veda-border sm:block" />
+
+          <p className="text-[12.5px] leading-relaxed text-veda-muted sm:text-[13px]">
+            Rather than arbitrary rules, priest requirements are calculated
+            based on{" "}
+            <span className="font-semibold text-veda-text">
+              minimum Pandits
+            </span>
+            ,{" "}
+            <span className="font-semibold text-veda-text">
+              recommended Acharyas
+            </span>
+            ,{" "}
+            <span className="font-semibold text-veda-text">
+              specific Veda skillsets
+            </span>{" "}
+            and{" "}
+            <span className="font-semibold text-veda-text">
+              daily ritual hours
+            </span>
+            .
+          </p>
+        </div>
+
       </div>
     </section>
   );

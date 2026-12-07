@@ -49,7 +49,7 @@ const JapaHero = ({
   };
 
   return (
-    <section className="group relative w-full overflow-hidden border-b border-[#ead8bc] bg-[#140c06]">
+    <section className="group relative w-full overflow-hidden border-b border-veda-border bg-[#140c06]">
       {/* ── FULL-WIDTH BACKGROUND IMAGE ── */}
       <div className="absolute inset-0 z-0">
         <HeroResponsiveImage
@@ -94,7 +94,7 @@ const JapaHero = ({
         {/* Subtle Ambient Radial Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[#eab12c]/10 blur-[130px]"
+          className="pointer-events-none absolute -left-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-veda-primary/12 blur-[130px]"
         />
       </div>
 
@@ -106,8 +106,8 @@ const JapaHero = ({
             <>
               {/* Eyebrow */}
               {hero.subheading && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#f5ce6f]/35 bg-[#1f150b]/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f] shadow-xs backdrop-blur-md">
-                  <Sparkles size={12} className="text-[#f5ce6f]" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-[#1f150b]/85 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
+                  <Sparkles size={12} className="text-veda-primary" />
                   <span>{hero.subheading}</span>
                 </div>
               )}
@@ -116,14 +116,14 @@ const JapaHero = ({
               {hero.isDynamic ? (
                 <h1
                   className={`mt-4 font-serif text-[34px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.14] tracking-tight ${
-                    isLightOverlay ? "text-[#2b241d]" : "text-[#fffdfa]"
+                    isLightOverlay ? "text-veda-text" : "text-veda-surface"
                   }`}
                 >
                   {hero.heading}
                 </h1>
               ) : (
-                <h1 className="mt-4 font-serif text-[34px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.14] tracking-tight text-[#fffdfa]">
-                  Begin Your Sacred <span className="text-[#f5ce6f]">Mantra Japa</span> With Sankalpa
+                <h1 className="mt-4 font-serif text-[34px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.14] tracking-tight text-veda-surface">
+                  Begin Your Sacred <span className="text-veda-secondary">Mantra Japa</span> With Sankalpa
                 </h1>
               )}
 
@@ -131,7 +131,7 @@ const JapaHero = ({
               {hero.description && (
                 <p
                   className={`mt-4 max-w-[620px] text-[15px] sm:text-[16.5px] leading-relaxed ${
-                    isLightOverlay ? "text-[#4a3d30]" : "text-[#ede1d1]"
+                    isLightOverlay ? "text-veda-muted" : "text-white/90"
                   }`}
                 >
                   {hero.description}
@@ -142,8 +142,8 @@ const JapaHero = ({
 
           {/* Live Search Bar (Preserved regardless of showTextContent) */}
           <form onSubmit={handleSubmit} className="mt-7 max-w-[580px]">
-            <div className="relative flex items-center rounded-2xl border border-[#f5ce6f]/30 bg-[#1e140a]/90 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition-all focus-within:border-[#f5ce6f] focus-within:shadow-[0_12px_28px_rgba(245,206,111,0.20)]">
-              <div className="pl-3.5 text-[#d4c5b2]">
+            <div className="relative flex items-center rounded-2xl border border-veda-primary/35 bg-[#1e140a]/90 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition-all focus-within:border-veda-focus focus-within:shadow-[0_12px_28px_rgba(252,163,18,0.20)]">
+              <div className="pl-3.5 text-white/75">
                 <Search size={18} />
               </div>
               <input
@@ -151,11 +151,11 @@ const JapaHero = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
                 placeholder="Search Mantra Japa (e.g. Mahamrityunjaya, Gayatri, Navagraha)..."
-                className="w-full bg-transparent px-3 py-2 text-[14px] text-[#fffdfa] placeholder-[#b8a794] focus:outline-none"
+                className="w-full bg-transparent px-3 py-2 text-[14px] text-veda-surface placeholder-white/60 focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-xl bg-[#b77920] px-5 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-[#8f5211] hover:shadow-[0_4px_14px_rgba(183,121,32,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f] cursor-pointer"
+                className="shrink-0 rounded-xl bg-veda-primary px-5 py-2.5 text-[13px] font-bold text-veda-text transition-all hover:bg-veda-primary-hover hover:shadow-[0_4px_14px_rgba(252,163,18,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
               >
                 Search
               </button>
@@ -171,7 +171,7 @@ const JapaHero = ({
                   defaultHref={JAPA_HERO_DEFAULTS.primaryCTALink}
                   onFallbackClick={onExploreClick}
                   isDynamic={hero.isDynamic}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#b77920] px-7 py-3.5 text-[13.5px] font-bold text-white shadow-[0_4px_16px_rgba(183,121,32,0.30)] transition-all hover:bg-[#8f5211] hover:shadow-[0_8px_24px_rgba(183,121,32,0.40)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f] cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3.5 text-[13.5px] font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.30)] transition-all hover:bg-veda-primary-hover hover:shadow-[0_8px_24px_rgba(252,163,18,0.40)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                 >
                   <span>{hero.primaryCTAText}</span>
                   <ArrowRight size={15} />
@@ -184,9 +184,9 @@ const JapaHero = ({
                   defaultHref={JAPA_HERO_DEFAULTS.secondaryCTALink}
                   onFallbackClick={onExpertClick}
                   isDynamic={hero.isDynamic}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#f5ce6f]/40 bg-[#1e140a]/80 px-6 py-3.5 text-[13.5px] font-bold text-[#fce8c8] backdrop-blur-md transition-all hover:border-[#f5ce6f] hover:bg-[#2c1d0e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f] cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#1e140a]/80 px-6 py-3.5 text-[13.5px] font-bold text-veda-surface backdrop-blur-md transition-all hover:border-veda-primary hover:bg-[#2c1d0e] hover:text-veda-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
                 >
-                  <MessageSquare size={14} className="text-[#f5ce6f]" />
+                  <MessageSquare size={14} className="text-veda-primary" />
                   <span>{hero.secondaryCTAText}</span>
                 </HeroCtaAction>
               )}
@@ -197,19 +197,19 @@ const JapaHero = ({
           {hero.showTextContent && (
             <div
               className={`mt-8 flex flex-wrap items-center gap-y-2.5 gap-x-6 text-[13px] font-medium ${
-                isLightOverlay ? "text-[#473a2e]" : "text-[#d9c9b5]"
+                isLightOverlay ? "text-veda-muted" : "text-white/80"
               }`}
             >
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#f5ce6f] shrink-0" />
+                <CheckCircle2 size={15} className="text-veda-primary shrink-0" />
                 <span>Anushthan Counts (11k - 1.25L)</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#f5ce6f] shrink-0" />
+                <CheckCircle2 size={15} className="text-veda-primary shrink-0" />
                 <span>Synchronized Purohit Team</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#f5ce6f] shrink-0" />
+                <CheckCircle2 size={15} className="text-veda-primary shrink-0" />
                 <span>Personalized Gotra Sankalpa</span>
               </div>
             </div>

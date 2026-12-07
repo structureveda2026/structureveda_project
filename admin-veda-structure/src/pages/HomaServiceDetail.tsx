@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   Edit,
   ArrowLeft,
-  Power,
+  Trash2,
   Sparkles,
   Clock,
   Users,
@@ -93,8 +93,8 @@ export default function HomaServiceDetail() {
   const [error, setError] = useState("");
   const [isAuthError, setIsAuthError] = useState(false);
   const [isNotFound, setIsNotFound] = useState(false);
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
-  const [toggling, setToggling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchService = useCallback(() => {
     if (!id) {
@@ -132,38 +132,19 @@ export default function HomaServiceDetail() {
     fetchService();
   }, [fetchService]);
 
-  const handleToggleStatus = async () => {
+  const handleDeleteConfirm = async () => {
     if (!service || !id) return;
-    if (service.isActive) {
-      setDeactivateOpen(true);
-      return;
-    }
-    setToggling(true);
-    try {
-      await homaServiceCatalogueService.updateHomaService(id, { isActive: true });
-      setService((prev) => (prev ? { ...prev, isActive: true } : prev));
-      toast.success(`"${service.name}" activated successfully.`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Unable to activate service.";
-      toast.error(msg);
-    } finally {
-      setToggling(false);
-    }
-  };
-
-  const handleDeactivateConfirm = async () => {
-    if (!service || !id) return;
-    setToggling(true);
+    setDeleting(true);
     try {
       await homaServiceCatalogueService.deleteHomaService(id);
-      setService((prev) => (prev ? { ...prev, isActive: false } : prev));
-      toast.success(`"${service.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
+      toast.success(`"${service.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/homa-services");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Unable to deactivate service.";
+      const msg = err instanceof Error ? err.message : "Unable to move Homa service to Trash.";
       toast.error(msg);
     } finally {
-      setToggling(false);
+      setDeleting(false);
     }
   };
 
@@ -331,20 +312,12 @@ export default function HomaServiceDetail() {
 
             <button
               type="button"
-              onClick={handleToggleStatus}
-              disabled={toggling}
-              className={`btn-secondary text-xs px-3.5 py-2 flex items-center gap-1.5 ${
-                service.isActive
-                  ? "text-red-600 hover:border-red-300"
-                  : "text-green-600 hover:border-green-300"
-              }`}
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleting}
+              className="btn-secondary text-xs px-3.5 py-2 flex items-center gap-1.5 text-red-600 hover:border-red-300 cursor-pointer"
             >
-              <Power className="w-4 h-4" />
-              {toggling
-                ? "Saving..."
-                : service.isActive
-                ? "Deactivate"
-                : "Activate"}
+              <Trash2 className="w-4 h-4" />
+              Delete
             </button>
 
             <Link
@@ -862,15 +835,16 @@ export default function HomaServiceDetail() {
         </div>
       </div>
 
-      {/* Deactivate Confirm Dialog */}
+      {/* Delete Confirm Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Homa Service"
-        message={`Are you sure you want to deactivate "${service.name}"? This will hide the Homa service from the public catalogue while preserving historical booking records.`}
-        confirmText={toggling ? "Deactivating..." : "Deactivate Service"}
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${service.name}" to Trash?`}
+        message={`Are you sure you want to delete "${service.name}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

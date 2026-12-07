@@ -75,6 +75,7 @@ export const serializeAdminHomaCategory = (category) => {
     iconName: category.iconName || "Flame",
     displayOrder: category.displayOrder,
     isActive: Boolean(category.isActive),
+    deletedAt: category.deletedAt || category.deleted_at || null,
     createdAt: category.createdAt || category.created_at,
     updatedAt: category.updatedAt || category.updated_at,
   };
@@ -201,6 +202,7 @@ export const serializeAdminHomaServiceListing = (service) => {
     isFeatured: Boolean(service.isFeatured),
     isActive: Boolean(service.isActive),
     bannerImage: service.bannerImage || null,
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };
@@ -271,6 +273,7 @@ export const serializeAdminHomaServiceDetail = (service) => {
     sankalpaFields: service.sankalpaFields || {},
     seo: service.seo || {},
     faqs: normalizeFaqs(service.faqs),
+    deletedAt: service.deletedAt || service.deleted_at || null,
     createdAt: service.createdAt || service.created_at,
     updatedAt: service.updatedAt || service.updated_at,
   };

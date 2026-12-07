@@ -5,6 +5,8 @@ import {
   createAdminPathService,
   updateAdminPathService,
   deleteAdminPathService,
+  restoreAdminPathService,
+  permanentDeleteAdminPathService,
 } from "../controllers/pathServiceAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminPathService);
 
 // DELETE /api/admin/path-services/:id
 router.delete("/:id", deleteAdminPathService);
+
+// POST /api/admin/path-services/:id/restore
+router.post("/:id/restore", restoreAdminPathService);
+
+// DELETE /api/admin/path-services/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminPathService);
 
 export default router;

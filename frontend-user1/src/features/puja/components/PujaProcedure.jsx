@@ -38,19 +38,19 @@ const PujaProcedure = ({ steps = [] }) => {
   return (
     <section
       id="puja-process"
-      className="border-b border-[#ead8b8] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
+      className="border-b border-veda-border bg-veda-surface px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
     >
       <div className="mx-auto max-w-[1200px]">
         <div className="mx-auto mb-10 max-w-[680px] text-center sm:mb-12">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#b7791f]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-veda-warning">
             SACRED RITUAL SEQUENCE
           </p>
-          <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-[#2b241d] sm:text-[38px]">
+          <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-veda-text sm:text-[38px]">
             How the Puja is Performed
           </h2>
           <div className="mt-4 flex items-center justify-center gap-2">
-            <span className="h-[2px] w-12 rounded-full bg-[#d99a20]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b7791f]" />
+            <span className="h-[2px] w-12 rounded-full bg-veda-primary" />
+            <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
           </div>
         </div>
 
@@ -62,32 +62,32 @@ const PujaProcedure = ({ steps = [] }) => {
             return (
               <div
                 key={idx}
-                className="flex flex-col justify-between rounded-[22px] border border-[#ead8b8] bg-white p-6 shadow-[0_8px_22px_rgba(80,60,30,0.05)] transition hover:-translate-y-0.5 hover:border-[#d99a20]"
+                className="flex flex-col justify-between rounded-[22px] border border-veda-border bg-veda-surface-tint p-6 shadow-[0_8px_22px_rgba(80,60,30,0.05)] transition hover:-translate-y-0.5 hover:border-veda-primary"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-serif text-[26px] font-bold text-[#b7791f]">
+                    <span className="font-serif text-[26px] font-bold text-veda-warning">
                       {stepNum}
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ead8b8] bg-[#fffaf0] text-[#b7791f]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-veda-border bg-veda-surface text-veda-primary">
                       <Icon size={18} strokeWidth={1.8} />
                     </div>
                   </div>
 
                   {step.title && (
-                    <h3 className="mt-4 font-serif text-[19px] font-semibold leading-snug text-[#2b241d]">
+                    <h3 className="mt-4 font-serif text-[19px] font-semibold leading-snug text-veda-text">
                       {step.title}
                     </h3>
                   )}
 
                   {step.description && (
-                    <p className="mt-2 text-[14px] leading-relaxed text-[#6b5d4d]">
+                    <p className="mt-2 text-[14px] leading-relaxed text-veda-muted">
                       {step.description}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-5 border-t border-[#f0e2cd] pt-3 text-[11px] font-bold uppercase tracking-wider text-[#8a7863]">
+                <div className="mt-5 border-t border-veda-border pt-3 text-[11px] font-bold uppercase tracking-wider text-veda-muted">
                   Step {stepNum} of {totalLabel}
                 </div>
               </div>

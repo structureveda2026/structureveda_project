@@ -55,17 +55,17 @@ const YagyaWorkflowSection = () => {
   ];
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1320px]">
         {/* Section Header */}
         <div className="text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             HOW YAGYA BOOKING WORKS
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             From Sankalpa to Completion
           </h2>
-          <p className="mx-auto mt-3 max-w-[680px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[680px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             A transparent 7-stage progression designed for extensive multi-day Vedic ritual coordination.
           </p>
         </div>
@@ -77,23 +77,23 @@ const YagyaWorkflowSection = () => {
             return (
               <div
                 key={item.step}
-                className="relative flex flex-col justify-between rounded-[20px] border border-[#ebdcc4] bg-[#fffdfa] p-5 shadow-2xs transition-all duration-300 hover:border-[#c77722] hover:shadow-[0_8px_24px_rgba(199,119,34,0.08)]"
+                className="relative flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-5 shadow-2xs transition-all duration-300 hover:border-veda-primary hover:shadow-[0_8px_24px_rgba(252,163,18,0.10)]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-serif text-[18px] font-bold text-[#c77722]">
+                    <span className="font-serif text-[18px] font-bold text-veda-warning">
                       {item.step}
                     </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8edd8] text-[#c77722]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-veda-surface-tint text-veda-primary-hover">
                       <Icon size={18} />
                     </div>
                   </div>
 
-                  <h3 className="mt-4 font-serif text-[16.5px] font-bold text-[#2b241d]">
+                  <h3 className="mt-4 font-serif text-[16.5px] font-bold text-veda-text">
                     {item.title}
                   </h3>
 
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-[#685c4f]">
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-veda-muted">
                     {item.description}
                   </p>
                 </div>

@@ -4,12 +4,12 @@ import {
   Plus,
   Eye,
   Edit,
-  Power,
-  CheckCircle2,
+  Trash2,
   RefreshCw,
   FolderTree,
   AlertCircle,
   LogIn,
+  X,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import SearchBar from "@/components/SearchBar";
@@ -18,6 +18,7 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import JapaCategoryIcon from "@/components/JapaCategoryIcon";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import japaCategoryAdminService, {
   AdminJapaCategory,
@@ -43,10 +44,41 @@ export default function JapaCategories() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
 
-  // Deactivation state
-  const [deactivateTarget, setDeactivateTarget] =
+  // Delete & Trash state
+  const [deleteTarget, setDeleteTarget] =
     useState<AdminJapaCategory | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [deleteBlockError, setDeleteBlockError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
+
+  const mapCategoryToTrashItem = (cat: AdminJapaCategory): TrashTableItem => ({
+    id: cat.id,
+    name: cat.name,
+    slug: cat.slug,
+    typeLabel: "Japa Category",
+    infoText: `Order #${cat.displayOrder}${cat.description ? ` • ${cat.description.slice(0, 60)}` : ""}`,
+    isActive: cat.isActive,
+    deletedAt: cat.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await japaCategoryAdminService.getCategoriesWithMeta({
+        trash: true,
+      });
+      setTrashItems((res.data || []).map(mapCategoryToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: unknown) {
+      toast.error((err as Error)?.message || "Failed to load Japa category trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -55,11 +87,12 @@ export default function JapaCategories() {
     setIsForbiddenError(false);
 
     try {
-      const data = await japaCategoryAdminService.getCategories({
+      const res = await japaCategoryAdminService.getCategoriesWithMeta({
         search,
         isActive: status,
       });
-      setCategories(data);
+      setCategories(res.data || []);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: unknown) {
       const errorObj = err as { status?: number; message?: string };
       const status = errorObj?.status;
@@ -86,39 +119,60 @@ export default function JapaCategories() {
     return () => clearTimeout(timer);
   }, [loadCategories]);
 
-  // Handle Deactivate Confirm
-  const handleDeactivateConfirm = async () => {
-    if (!deactivateTarget) return;
+  // Handle Delete Confirm (move to Trash if no child services reference it)
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
     setActionLoading(true);
+    setDeleteBlockError(null);
     try {
-      await japaCategoryAdminService.deleteCategory(deactivateTarget.id);
-      toast.success(
-        `Category "${deactivateTarget.name}" deactivated successfully.`
-      );
-      setDeactivateTarget(null);
+      await japaCategoryAdminService.deleteCategory(deleteTarget.id);
+      toast.success(`Category "${deleteTarget.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadCategories();
     } catch (err: unknown) {
-      const msg = (err as Error)?.message || "Failed to deactivate Japa category.";
+      const msg = (err as Error)?.message || "Failed to move Japa category to Trash.";
+      setDeleteBlockError(msg);
       toast.error(msg);
     } finally {
       setActionLoading(false);
     }
   };
 
-  // Handle Reactivate
-  const handleReactivate = async (category: AdminJapaCategory) => {
-    setActionLoading(true);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
     try {
-      await japaCategoryAdminService.updateCategory(category.id, {
-        isActive: true,
-      });
-      toast.success(`Category "${category.name}" reactivated successfully.`);
-      await loadCategories();
+      const res = await japaCategoryAdminService.restoreCategory(item.id);
+      toast.success(res.message || `Category "${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadCategories()]);
     } catch (err: unknown) {
-      const msg = (err as Error)?.message || "Failed to reactivate Japa category.";
+      const msg = (err as Error)?.message || "Failed to restore Japa category.";
+      setTrashError(msg);
       toast.error(msg);
-    } finally {
-      setActionLoading(false);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await japaCategoryAdminService.permanentDeleteCategory(item.id);
+      toast.success(res.message || `Category "${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadCategories()]);
+    } catch (err: unknown) {
+      const msg = (err as Error)?.message || "Unable to permanently delete Japa category.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    setDeleteBlockError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
+    } else {
+      setViewMode("active");
+      loadCategories();
     }
   };
 
@@ -137,13 +191,29 @@ export default function JapaCategories() {
         actions={
           <div className="flex items-center gap-3">
             <button
-              onClick={() => loadCategories()}
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => (viewMode === "trash" ? loadTrash() : loadCategories())}
               className="btn-secondary flex items-center gap-1.5 cursor-pointer"
               title="Refresh list"
-              disabled={loading}
+              disabled={loading || trashLoading}
             >
               <RefreshCw
-                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+                className={`w-4 h-4 ${loading || trashLoading ? "animate-spin" : ""}`}
               />
               <span className="hidden sm:inline">Refresh</span>
             </button>
@@ -157,6 +227,42 @@ export default function JapaCategories() {
           </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Japa Categories"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadCategories();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
+          {deleteBlockError && (
+            <div
+              role="alert"
+              className="card p-4 border-red-200 bg-red-50 text-red-800 flex items-start justify-between gap-3"
+            >
+              <div className="flex items-start gap-2.5 text-sm">
+                <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+                <span>{deleteBlockError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteBlockError(null)}
+                className="p-1 text-red-500 hover:text-red-700 rounded cursor-pointer"
+                aria-label="Dismiss error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
       {/* Filters Bar */}
       <div className="card p-4">
@@ -355,25 +461,15 @@ export default function JapaCategories() {
                         >
                           <Edit className="w-4 h-4" />
                         </Link>
-                        {cat.isActive ? (
-                          <button
-                            onClick={() => setDeactivateTarget(cat)}
-                            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-500 transition cursor-pointer"
-                            title="Deactivate Category"
-                            disabled={actionLoading}
-                          >
-                            <Power className="w-4 h-4" />
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => handleReactivate(cat)}
-                            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-green-50 hover:text-green-600 transition cursor-pointer"
-                            title="Activate Category"
-                            disabled={actionLoading}
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(cat)}
+                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                          title="Delete Category (Move to Trash)"
+                          disabled={actionLoading}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -383,16 +479,19 @@ export default function JapaCategories() {
           </div>
         )}
       </div>
+        </>
+      )}
 
-      {/* Safety Deactivate Confirmation Dialog */}
+      {/* Confirm Delete (Move to Trash) Dialog */}
       <ConfirmDialog
-        isOpen={!!deactivateTarget}
-        onClose={() => setDeactivateTarget(null)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Japa Category"
-        message={`Deactivate this Japa category (${deactivateTarget?.name})? Deactivating this category will not delete its Japa services. The category will simply become inactive.`}
-        confirmText="Deactivate Category"
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete category "${deleteTarget?.name || ""}"? It will be moved to Trash and hidden from the public website. Deletion will be blocked if any Japa services still reference this category.`}
+        confirmText="Move to Trash"
         danger={true}
+        loading={actionLoading}
       />
     </div>
   );

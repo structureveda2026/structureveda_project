@@ -40,19 +40,19 @@ const PujaWhatsIncluded = ({ items = [] }) => {
   return (
     <section
       id="whats-included"
-      className="border-b border-[#ead8b8] bg-[#f8edd8] px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
+      className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20"
     >
       <div className="mx-auto max-w-[1320px]">
         <div className="mx-auto mb-10 max-w-[680px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#b7791f]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-veda-warning">
             RITUAL DELIVERABLES
           </p>
-          <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-[#2b241d] sm:text-[38px]">
+          <h2 className="mt-2 font-serif text-[30px] font-semibold leading-tight text-veda-text sm:text-[38px]">
             What&apos;s Included
           </h2>
           <div className="mt-4 flex items-center justify-center gap-2">
-            <span className="h-[2px] w-12 rounded-full bg-[#d99a20]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b7791f]" />
+            <span className="h-[2px] w-12 rounded-full bg-veda-primary" />
+            <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
           </div>
         </div>
 
@@ -62,12 +62,12 @@ const PujaWhatsIncluded = ({ items = [] }) => {
             return (
               <div
                 key={idx}
-                className="flex h-full items-start gap-3.5 rounded-2xl border border-[#ead8b8] bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(80,60,30,0.04)] transition hover:border-[#d99a20]"
+                className="flex h-full items-start gap-3.5 rounded-2xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-[0_6px_18px_rgba(80,60,30,0.04)] transition hover:border-veda-primary"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ead8b8] bg-[#fffaf0] text-[#b7791f]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-veda-border bg-veda-surface-tint text-veda-primary">
                   <Icon size={18} strokeWidth={1.8} />
                 </div>
-                <p className="pt-0.5 text-[14.5px] font-medium leading-relaxed text-[#2b241d]">
+                <p className="pt-0.5 text-[14.5px] font-medium leading-relaxed text-veda-text">
                   {item}
                 </p>
               </div>

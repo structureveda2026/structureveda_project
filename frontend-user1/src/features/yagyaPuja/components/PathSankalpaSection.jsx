@@ -41,17 +41,17 @@ const PathSankalpaSection = () => {
   ];
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#faf4e6] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1280px]">
         {/* Header */}
         <div className="mx-auto max-w-[760px] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
             INTENTION CONSECRATION
           </p>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             Begin Your Path With a Sankalpa
           </h2>
-          <p className="mx-auto mt-3 max-w-[640px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             A Path may be undertaken with a personal, family or specific spiritual intention. During booking, the applicable Sankalpa details can be provided according to the selected service.
           </p>
         </div>
@@ -63,23 +63,23 @@ const PathSankalpaSection = () => {
             return (
               <div
                 key={field.label}
-                className="flex flex-col justify-between rounded-[20px] border border-[#e4d1b8] bg-[#fffdfa] p-5 shadow-[0_4px_16px_rgba(80,50,20,0.03)]"
+                className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-5 shadow-[0_4px_16px_rgba(80,50,20,0.03)]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f4e6d1] text-[#9c5a17]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-veda-surface-tint border border-veda-border text-veda-warning">
                       <Icon size={18} />
                     </div>
-                    <span className="rounded-full bg-[#f8eedf] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#8c591c]">
+                    <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-semibold text-veda-warning">
                       {field.status}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-serif text-[18px] font-bold text-[#2b241d]">
+                  <h3 className="mt-4 font-serif text-[18px] font-bold text-veda-text">
                     {field.label}
                   </h3>
 
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#685c4f]">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-veda-muted">
                     {field.desc}
                   </p>
                 </div>
@@ -89,9 +89,9 @@ const PathSankalpaSection = () => {
         </div>
 
         {/* Shastric Rule Clarification */}
-        <div className="mx-auto mt-10 max-w-[820px] rounded-2xl border border-[#d8b584] bg-[#fffaf0] p-4 text-center text-[13px] text-[#705c48]">
+        <div className="mx-auto mt-10 max-w-[820px] rounded-2xl border border-veda-border bg-veda-surface p-4 text-center text-[13px] text-veda-muted">
           <p>
-            <strong>Configurable Field Architecture:</strong> Not every Path requires every field. Each individual service configures flags such as `gotraRequired` or `nakshatraRequired`. The future booking form will dynamically adapt to ask only what is Shastrically necessary.
+            <strong className="text-veda-text">Configurable Field Architecture:</strong> Not every Path requires every field. Each individual service configures flags such as `gotraRequired` or `nakshatraRequired`. The future booking form will dynamically adapt to ask only what is Shastrically necessary.
           </p>
         </div>
       </div>

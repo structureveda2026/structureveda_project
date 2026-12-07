@@ -54,7 +54,7 @@ const PujaListing = () => {
   }, [pujas]);
 
   return (
-    <div className="min-h-screen bg-[#fffaf0] pb-24">
+    <div className="min-h-screen bg-veda-surface-tint text-veda-text pb-24">
       {/* =========================================================
           SECTION 1: HERO (KASHI EDITORIAL SPLIT)
       ========================================================== */}
@@ -75,10 +75,10 @@ const PujaListing = () => {
           id="upcoming-ceremonies"
           className="mx-auto mb-9 max-w-[700px] text-center sm:mb-10"
         >
-          <h2 className="font-serif text-[28px] font-bold leading-tight text-[#30251C] sm:text-[42px] lg:text-[46px]">
+          <h2 className="font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[42px] lg:text-[46px]">
             All Upcoming Pujas
           </h2>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-[#A47A3C] sm:text-[16.5px]">
+          <p className="mt-2.5 text-[15px] leading-relaxed text-veda-warning sm:text-[16.5px]">
             Explore upcoming sacred ceremonies and reserve your participation.
           </p>
         </div>
@@ -89,29 +89,29 @@ const PujaListing = () => {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#fffdfa] p-6 shadow-xs animate-pulse"
+                className="overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface p-6 shadow-xs animate-pulse"
               >
-                <div className="h-[200px] w-full rounded-2xl bg-[#ebdcc4]/40 mb-4" />
-                <div className="h-4 w-1/3 bg-[#ebdcc4]/40 rounded mb-2" />
-                <div className="h-6 w-3/4 bg-[#ebdcc4]/50 rounded mb-2" />
-                <div className="h-4 w-1/2 bg-[#ebdcc4]/40 rounded" />
+                <div className="h-[200px] w-full rounded-2xl bg-veda-border/40 mb-4" />
+                <div className="h-4 w-1/3 bg-veda-border/40 rounded mb-2" />
+                <div className="h-6 w-3/4 bg-veda-border/50 rounded mb-2" />
+                <div className="h-4 w-1/2 bg-veda-border/40 rounded" />
               </div>
             ))}
           </div>
         ) : error ? (
           /* Error State */
-          <div className="rounded-[28px] border border-[#ebdcc4] bg-[#fffdfa] p-12 text-center shadow-xs">
-            <AlertCircle size={36} className="mx-auto text-[#c77722] mb-3" />
-            <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
+          <div className="rounded-[28px] border border-veda-error/30 bg-veda-surface p-12 text-center shadow-xs">
+            <AlertCircle size={36} className="mx-auto text-veda-error mb-3" />
+            <h3 className="font-serif text-[22px] font-bold text-veda-text">
               {error}
             </h3>
-            <p className="mt-2 text-[14px] text-[#75695c]">
+            <p className="mt-2 text-[14px] text-veda-muted">
               Please check your connection and try again.
             </p>
             <button
               type="button"
               onClick={loadPujas}
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#eab12c] px-7 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.3)] transition-all hover:bg-[#dda018] cursor-pointer"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-veda-primary px-7 py-3 text-[13.5px] font-bold text-veda-text shadow-md transition-all hover:bg-veda-primary-hover cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               Try Again
             </button>
@@ -129,7 +129,7 @@ const PujaListing = () => {
               <div className="mt-10 flex justify-center">
                 <Link
                   to="/yagya-puja/puja/upcoming/all"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#ffea9f]/60 bg-gradient-to-r from-[#eab12c] via-[#f0bb3b] to-[#dca522] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_8px_24px_rgba(234,177,44,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full border border-veda-secondary/60 bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                 >
                   <span>View All Upcoming Pujas</span>
                   <ArrowRight
@@ -142,11 +142,11 @@ const PujaListing = () => {
           </>
         ) : (
           /* Graceful Empty State */
-          <div className="rounded-[28px] border border-[#ebdcc4] bg-[#fffdfa] p-12 text-center shadow-xs">
-            <h3 className="font-serif text-[22px] font-bold text-[#2b241d]">
+          <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+            <h3 className="font-serif text-[22px] font-bold text-veda-text">
               No upcoming Pujas available right now
             </h3>
-            <p className="mt-2 text-[14px] text-[#75695c]">
+            <p className="mt-2 text-[14px] text-veda-muted">
               New sacred ceremonies will appear here as soon as they are scheduled.
             </p>
           </div>

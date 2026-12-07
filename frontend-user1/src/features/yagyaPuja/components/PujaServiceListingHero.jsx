@@ -51,7 +51,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
   };
 
   return (
-    <section className="relative flex min-h-[520px] items-center overflow-hidden border-b border-[#ebdcc4] px-5 py-9 sm:min-h-[540px] sm:px-8 sm:py-11 lg:min-h-[560px] lg:px-12 lg:py-12">
+    <section className="relative flex min-h-[520px] items-center overflow-hidden border-b border-veda-border px-5 py-9 sm:min-h-[540px] sm:px-8 sm:py-11 lg:min-h-[560px] lg:px-12 lg:py-12">
 
       {/* Layer 1: Full-Bleed Kashi / Priest Background Image */}
       {hero.isDynamic && hero.hasCustomImage ? (
@@ -85,14 +85,14 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
       ) : (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#fffaf0]/92 via-[#fffaf0]/82 via-[36%] via-[#fffaf0]/32 via-[56%] to-transparent to-[76%] max-lg:bg-gradient-to-b max-lg:from-[#fffaf0]/95 max-lg:via-[#fffaf0]/85 max-lg:to-[#fffaf0]/40"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-veda-background/95 via-veda-background/85 via-[36%] via-veda-background/35 via-[56%] to-transparent to-[76%] max-lg:bg-gradient-to-b max-lg:from-veda-background/95 max-lg:via-veda-background/88 max-lg:to-veda-background/45"
         />
       )}
 
       {/* Layer 3: Subtle Golden Atmospheric Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/3 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full bg-[#eab12c]/6 blur-[130px]"
+        className="pointer-events-none absolute left-1/3 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full bg-veda-primary/8 blur-[130px]"
       />
 
       {/* Main Editorial Content */}
@@ -106,12 +106,12 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
               <>
                 {/* Editorial Eyebrow */}
                 {hero.subheading && (
-                  <div className="inline-flex items-center gap-2 text-[#b36c1e]">
-                    <span className="text-[12px] text-[#c77722]">✦</span>
+                  <div className="inline-flex items-center gap-2 text-veda-primary-hover">
+                    <span className="text-[12px] text-veda-primary">✦</span>
 
                     <span
                       className={`font-sans text-[11px] font-bold uppercase tracking-[0.24em] ${
-                        useDarkText ? "text-[#8e4f0d]" : "text-[#f5ce6f]"
+                        useDarkText ? "text-veda-primary-hover" : "text-veda-secondary"
                       }`}
                     >
                       {hero.subheading}
@@ -119,7 +119,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
 
                     <span
                       aria-hidden="true"
-                      className="h-px w-12 bg-[#c77722]/35 sm:w-16"
+                      className="h-px w-12 bg-veda-primary/40 sm:w-16"
                     />
                   </div>
                 )}
@@ -128,26 +128,26 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                 {hero.isDynamic ? (
                   <h1
                     className={`mt-3.5 max-w-[540px] font-serif text-[36px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[40px] lg:text-[50px] xl:text-[54px] ${
-                      useDarkText ? "text-[#2b241d]" : "text-[#fffdfa]"
+                      useDarkText ? "text-veda-text" : "text-veda-surface"
                     }`}
                   >
                     {hero.heading}
                   </h1>
                 ) : (
                   <h1 className="mt-3.5 max-w-[540px] font-serif text-[36px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[40px] lg:text-[50px] xl:text-[54px]">
-                    <span className="text-[#2b241d]">Vedic Puja,</span>
+                    <span className="text-veda-text">Vedic Puja,</span>
 
                     <br className="hidden sm:inline" />
 
-                    <span className="text-[#b36c1e]"> Performed With </span>
+                    <span className="text-veda-primary-hover"> Performed With </span>
 
-                    <span className="text-[#2b241d]">Purpose</span>
+                    <span className="text-veda-text">Purpose</span>
                   </h1>
                 )}
 
                 {/* Subtitle */}
                 {!hero.isDynamic && (
-                  <p className="mt-3.5 max-w-[580px] font-serif text-[17px] font-medium leading-relaxed text-[#45372a] sm:text-[18.5px]">
+                  <p className="mt-3.5 max-w-[580px] font-serif text-[17px] font-medium leading-relaxed text-veda-text/90 sm:text-[18.5px]">
                     Traditional Vedic rituals, thoughtfully arranged around your
                     Sankalpa.
                   </p>
@@ -157,7 +157,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                 {hero.description && (
                   <p
                     className={`mt-3 max-w-[560px] font-sans text-[14px] leading-relaxed sm:text-[15px] ${
-                      useDarkText ? "text-[#65584a]" : "text-[#ede1d1]"
+                      useDarkText ? "text-veda-muted" : "text-white/90"
                     }`}
                   >
                     {hero.isDynamic
@@ -169,36 +169,36 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                 {/* Trust Points */}
                 <div
                   className={`mt-5 flex flex-wrap items-center gap-3 text-[12.5px] font-medium sm:gap-4 ${
-                    useDarkText ? "text-[#473a2e]" : "text-[#d9c9b5]"
+                    useDarkText ? "text-veda-text/85" : "text-white/80"
                   }`}
                 >
 
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck size={15} className="text-[#b36c1e]" />
+                    <ShieldCheck size={15} className="text-veda-primary" />
                     <span>Prescribed Shastric Vidhi</span>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="hidden text-[#d5c3aa] sm:inline"
+                    className="hidden text-veda-border sm:inline"
                   >
                     •
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <Award size={15} className="text-[#b36c1e]" />
+                    <Award size={15} className="text-veda-primary" />
                     <span>Learned Vedic Acharyas</span>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="hidden text-[#d5c3aa] sm:inline"
+                    className="hidden text-veda-border sm:inline"
                   >
                     •
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <Sparkles size={15} className="text-[#b36c1e]" />
+                    <Sparkles size={15} className="text-veda-primary" />
                     <span>Personal Sankalpa</span>
                   </div>
 
@@ -216,7 +216,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                     defaultHref={PUJA_HERO_DEFAULTS.primaryCTALink}
                     onFallbackClick={handleScrollToCatalogue}
                     isDynamic={hero.isDynamic}
-                    className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#eab12c] px-7 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_18px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.4)] active:scale-[0.98]"
+                    className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-veda-primary px-7 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_18px_rgba(252,163,18,0.3)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_24px_rgba(252,163,18,0.42)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <span>{hero.primaryCTAText}</span>
 
@@ -232,11 +232,11 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                     href={hero.secondaryCTALink}
                     defaultHref={PUJA_HERO_DEFAULTS.secondaryCTALink}
                     isDynamic={hero.isDynamic}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#dcc5a7] bg-[#fffaf0]/85 px-6 py-3.5 text-[13.5px] font-semibold text-[#2b241d] shadow-2xs transition-all duration-300 hover:border-[#b36c1e] hover:bg-[#fffdfa] hover:text-[#b36c1e]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-veda-border bg-veda-surface/90 px-6 py-3.5 text-[13.5px] font-semibold text-veda-text shadow-2xs transition-all duration-300 hover:border-veda-primary hover:bg-veda-surface-tint hover:text-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <MessageSquareQuote
                       size={15}
-                      className="text-[#b36c1e]"
+                      className="text-veda-primary"
                     />
 
                     <span>{hero.secondaryCTAText}</span>

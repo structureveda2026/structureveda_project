@@ -62,42 +62,42 @@ const PujaArrangementModes = ({ onFilterMode }) => {
   };
 
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffcf7] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <section className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
       <div className="mx-auto max-w-[1360px]">
 
         {/* ── Section Header ── */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 border-b border-[#c77722]/40 pb-1.5">
-            <Sparkles size={11} className="text-[#c77722]" />
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
+          <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1.5">
+            <Sparkles size={11} className="text-veda-primary" />
+            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-veda-primary-hover">
               Arrangement Modes
             </span>
           </div>
 
           <h2 className="mt-5 font-serif leading-[1.15]">
-            <span className="block text-[24px] font-semibold text-[#2b241d] sm:text-[30px] lg:text-[36px]">
+            <span className="block text-[24px] font-semibold text-veda-text sm:text-[30px] lg:text-[36px]">
               Puja For You, Your Family or
             </span>
-            <span className="block text-[32px] font-bold text-[#c77722] sm:text-[40px] lg:text-[44px]">
+            <span className="block text-[32px] font-bold text-veda-primary sm:text-[40px] lg:text-[44px]">
               From Anywhere
               <span
                 aria-hidden="true"
-                className="mx-auto mt-1 block h-[2px] w-10 rounded-full bg-[#c77722]/50 sm:w-14"
+                className="mx-auto mt-1 block h-[2px] w-10 rounded-full bg-veda-primary/50 sm:w-14"
               />
             </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-[640px] text-[14.5px] leading-[1.75] text-[#5c4e3f] sm:text-[15.5px]">
+          <p className="mx-auto mt-5 max-w-[640px] text-[14.5px] leading-[1.75] text-veda-muted sm:text-[15.5px]">
             Tailor your ritual arrangement according to who participates and your physical presence.
           </p>
 
           <div
             aria-hidden="true"
-            className="mx-auto mt-6 flex items-center justify-center gap-3 text-[#c77722]/70"
+            className="mx-auto mt-6 flex items-center justify-center gap-3 text-veda-primary/70"
           >
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
             <span className="text-[13px]">✦</span>
-            <span className="h-px w-10 bg-[#c77722]/35 sm:w-14" />
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
           </div>
         </div>
 
@@ -108,7 +108,7 @@ const PujaArrangementModes = ({ onFilterMode }) => {
             return (
               <div
                 key={mode.key}
-                className="group flex h-full flex-col justify-between overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#fffdfa] shadow-[0_4px_16px_rgba(60,40,15,0.05)] transition-all duration-300 hover:border-[#c77722] hover:shadow-[0_12px_32px_rgba(199,119,34,0.12)]"
+                className="group flex h-full flex-col justify-between overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface shadow-[0_4px_16px_rgba(43,36,29,0.05)] transition-all duration-300 hover:border-veda-primary hover:shadow-[0_12px_32px_rgba(252,163,18,0.14)]"
               >
                 <div>
                   {/* Image Frame (Equal Height Across All 3 Cards) */}
@@ -124,13 +124,13 @@ const PujaArrangementModes = ({ onFilterMode }) => {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1109]/85 via-[#1a1109]/20 to-transparent" />
 
                     {/* Upper-Left Subtle Icon Badge */}
-                    <div className="absolute top-3.5 left-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#1a1109]/60 text-[#f5ce6f] shadow-xs backdrop-blur-xs">
+                    <div className="absolute top-3.5 left-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#1a1109]/60 text-veda-secondary shadow-xs backdrop-blur-xs">
                       <Icon size={17} />
                     </div>
 
                     {/* Lower-Left Category Pill */}
                     <div className="absolute bottom-3.5 left-4">
-                      <span className="inline-flex items-center rounded-full border border-[#eab12c]/35 bg-[#1a1109]/75 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5ce6f] backdrop-blur-xs">
+                      <span className="inline-flex items-center rounded-full border border-veda-primary/35 bg-[#1a1109]/75 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-veda-secondary backdrop-blur-xs">
                         {mode.badgeLabel}
                       </span>
                     </div>
@@ -138,23 +138,23 @@ const PujaArrangementModes = ({ onFilterMode }) => {
 
                   {/* Editorial Content Area */}
                   <div className="p-6 sm:p-7">
-                    <h3 className="font-serif text-[22px] font-bold text-[#2b241d] transition-colors duration-250 group-hover:text-[#b36c1e]">
+                    <h3 className="font-serif text-[22px] font-bold text-veda-text transition-colors duration-250 group-hover:text-veda-primary-hover">
                       {mode.title}
                     </h3>
 
-                    <p className="mt-1.5 text-[13px] font-semibold text-[#b36c1e]">
+                    <p className="mt-1.5 text-[13px] font-semibold text-veda-primary-hover">
                       {mode.highlight}
                     </p>
 
-                    <p className="mt-2.5 text-[13px] leading-[1.65] text-[#685c4f]">
+                    <p className="mt-2.5 text-[13px] leading-[1.65] text-veda-muted">
                       {mode.description}
                     </p>
 
                     {/* Supporting Points */}
-                    <div className="mt-5 space-y-2 text-[12px] text-[#756653]">
+                    <div className="mt-5 space-y-2 text-[12px] text-veda-muted">
                       {mode.points.map((point) => (
                         <div key={point} className="flex items-center gap-2">
-                          <ShieldCheck size={14} className="shrink-0 text-[#b36c1e]" />
+                          <ShieldCheck size={14} className="shrink-0 text-veda-primary" />
                           <span>{point}</span>
                         </div>
                       ))}
@@ -164,11 +164,11 @@ const PujaArrangementModes = ({ onFilterMode }) => {
 
                 {/* Bottom-Aligned CTA (Consistent Styling Across All 3 Cards) */}
                 <div className="p-6 pt-0 sm:p-7 sm:pt-0">
-                  <div className="border-t border-[#f0e2cd] pt-4">
+                  <div className="border-t border-veda-border/60 pt-4">
                     <button
                       type="button"
                       onClick={() => handleCtaClick(mode.key)}
-                      className="group/btn inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#d6b8a0] bg-[#fffdfa] py-3 text-[13px] font-bold text-[#2b241d] shadow-2xs transition-all duration-300 hover:border-[#eab12c] hover:bg-[#eab12c] hover:text-[#1c1308] cursor-pointer"
+                      className="group/btn inline-flex w-full items-center justify-center gap-2 rounded-full border border-veda-border bg-veda-surface py-3 text-[13px] font-bold text-veda-text shadow-2xs transition-all duration-300 hover:border-veda-primary hover:bg-veda-primary hover:text-veda-text cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                     >
                       <span>{mode.ctaText}</span>
                       <ArrowRight

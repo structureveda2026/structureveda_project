@@ -115,14 +115,14 @@ const UpcomingSpecialEvents = ({ pujas = null }) => {
     >
       {/* ── Section Header ── */}
       <div className="mb-8 space-y-2 sm:mb-10">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-          <Sparkles size={12} className="text-[#c77722]" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-warning">
+          <Sparkles size={12} className="text-veda-primary" />
           <span>FESTIVAL &amp; SPECIAL EVENTS</span>
         </div>
-        <h2 className="font-serif text-[26px] font-bold leading-tight text-[#2b241d] sm:text-[32px]">
+        <h2 className="font-serif text-[26px] font-bold leading-tight text-veda-text sm:text-[32px]">
           Upcoming Special Events
         </h2>
-        <p className="max-w-[720px] text-[14px] leading-relaxed text-[#6b5d4e] sm:text-[14.5px]">
+        <p className="max-w-[720px] text-[14px] leading-relaxed text-veda-muted sm:text-[14.5px]">
           Explore major annual Vedic festivals and special occasions in Kashi.
         </p>
       </div>
@@ -134,7 +134,7 @@ const UpcomingSpecialEvents = ({ pujas = null }) => {
             key={event.id}
             to={event.targetRoute}
             aria-label={`Explore ${event.title} special Puja`}
-            className="group flex flex-col overflow-hidden rounded-[16px] border border-[#ebdcc4] bg-[#fffdfa] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c77722] hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+            className="group flex flex-col overflow-hidden rounded-[16px] border border-veda-border bg-veda-surface shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-veda-primary hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
           >
             {/* Image Area */}
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#241a12]">
@@ -149,11 +149,11 @@ const UpcomingSpecialEvents = ({ pujas = null }) => {
 
             {/* Card Content */}
             <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
-              <h3 className="font-serif text-[14px] sm:text-[15px] font-bold leading-snug text-[#2b241d] transition-colors duration-200 group-hover:text-[#c77722] line-clamp-1">
+              <h3 className="font-serif text-[14px] sm:text-[15px] font-bold leading-snug text-veda-text transition-colors duration-200 group-hover:text-veda-warning line-clamp-1">
                 {event.title}
               </h3>
 
-              <div className="mt-2.5 flex items-center gap-1 text-[11.5px] sm:text-[12px] font-semibold text-[#b36c1e] transition-colors duration-200 group-hover:text-[#945210]">
+              <div className="mt-2.5 flex items-center gap-1 text-[11.5px] sm:text-[12px] font-semibold text-veda-warning transition-colors duration-200 group-hover:text-veda-text">
                 <span>Explore special Puja</span>
                 <ArrowRight
                   size={12}

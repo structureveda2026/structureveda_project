@@ -59,24 +59,24 @@ const UpcomingPujaKashiSpecial = () => {
       aria-label="Kashi Special Ritual Traditions"
       className="mt-12 mb-10 sm:mt-16 sm:mb-14"
     >
-      <div className="rounded-[20px] sm:rounded-[24px] border border-[#ebdcc4] bg-[#fbf5e8] p-6 sm:p-7 lg:p-8 xl:p-9 shadow-xs">
+      <div className="rounded-[20px] sm:rounded-[24px] border border-veda-border bg-veda-surface p-6 sm:p-7 lg:p-8 xl:p-9 shadow-xs">
         <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-6 xl:gap-8">
           
           {/* ── Left Column: Editorial Text & Primary CTA (5 cols on desktop) ── */}
           <div className="flex flex-col justify-center lg:col-span-5 space-y-3 sm:space-y-3.5">
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-              <Sparkles size={12} className="text-[#c77722]" />
+            <div className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.25em] text-veda-warning">
+              <Sparkles size={12} className="text-veda-primary" />
               <span>KASHI SPECIAL</span>
             </div>
 
             {/* Required Heading */}
-            <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[34px] font-bold leading-tight text-[#2b241d]">
+            <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[34px] font-bold leading-tight text-veda-text">
               Experience the Sacred Rituals of Kashi
             </h2>
 
             {/* Required Supporting Statement */}
-            <p className="font-serif text-[14.5px] sm:text-[15.5px] italic leading-relaxed text-[#8d5b24]">
+            <p className="font-serif text-[14.5px] sm:text-[15.5px] italic leading-relaxed text-veda-warning">
               &ldquo;Kashi is not simply a location. It is a living spiritual tradition.&rdquo;
             </p>
 
@@ -85,7 +85,7 @@ const UpcomingPujaKashiSpecial = () => {
               <Link
                 to="/yagya-puja/kashi"
                 aria-label="Explore Puja in Kashi and sacred ritual services"
-                className="group inline-flex items-center justify-center gap-2 rounded-[8px] bg-[#eab12c] px-5 py-2.5 text-[13px] font-bold text-[#1c1308] shadow-2xs transition-all duration-200 hover:bg-[#dda018] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+                className="group inline-flex items-center justify-center gap-2 rounded-[8px] bg-veda-primary px-5 py-2.5 text-[13px] font-bold text-veda-text shadow-2xs transition-all duration-200 hover:bg-veda-primary-hover hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 <span>Explore Puja in Kashi</span>
                 <ArrowRight
@@ -104,10 +104,10 @@ const UpcomingPujaKashiSpecial = () => {
                   key={item.id}
                   to={item.route}
                   aria-label={`Explore ${item.name} rituals in Kashi`}
-                  className="group flex flex-col items-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] rounded-xl p-1 transition-all w-full max-w-[100px] lg:max-w-none"
+                  className="group flex flex-col items-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus rounded-xl p-1 transition-all w-full max-w-[100px] lg:max-w-none"
                 >
                   {/* Circular Image Thumbnail */}
-                  <div className="relative h-18 w-18 sm:h-20 sm:w-20 lg:h-[72px] lg:w-[72px] xl:h-[78px] xl:w-[78px] shrink-0 overflow-hidden rounded-full border-2 border-[#ebdcc4] bg-[#241a12] shadow-xs transition-all duration-300 group-hover:border-[#c77722] group-hover:shadow-sm">
+                  <div className="relative h-18 w-18 sm:h-20 sm:w-20 lg:h-[72px] lg:w-[72px] xl:h-[78px] xl:w-[78px] shrink-0 overflow-hidden rounded-full border-2 border-veda-border bg-[#241a12] shadow-xs transition-all duration-300 group-hover:border-veda-primary group-hover:shadow-sm">
                     <img
                       src={item.image}
                       alt=""
@@ -119,7 +119,7 @@ const UpcomingPujaKashiSpecial = () => {
 
                   {/* Label - controlled height for uniform vertical baseline */}
                   <div className="mt-2 flex h-[34px] sm:h-[36px] items-center justify-center w-full px-0.5">
-                    <span className="font-serif text-[12px] sm:text-[12.5px] lg:text-[11.5px] xl:text-[12.5px] font-bold leading-tight text-[#2b241d] transition-colors duration-200 group-hover:text-[#c77722] text-center line-clamp-2">
+                    <span className="font-serif text-[12px] sm:text-[12.5px] lg:text-[11.5px] xl:text-[12.5px] font-bold leading-tight text-veda-text transition-colors duration-200 group-hover:text-veda-warning text-center line-clamp-2">
                       {item.name}
                     </span>
                   </div>

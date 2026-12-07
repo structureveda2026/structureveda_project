@@ -93,6 +93,7 @@ export interface AdminPathServiceListingItem {
   isFeatured: boolean;
   isActive: boolean;
   bannerImage: string | null;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -101,6 +102,7 @@ export interface AdminPathServiceListingResponse {
   success: boolean;
   count: number;
   total: number;
+  trashCount?: number;
   page: number;
   limit: number;
   totalPages: number;
@@ -207,6 +209,7 @@ export interface PathServiceFilters {
   isActive?: string | boolean;
   featured?: "all" | "featured" | "not featured" | string;
   isFeatured?: string | boolean;
+  trash?: boolean;
   sortBy?: PathSortBy;
   page?: number;
   limit?: number;
@@ -277,6 +280,7 @@ export const getPathServices = async (
     query.append("isFeatured", String(filters.isFeatured));
   if (typeof filters.featured !== "undefined" && filters.featured !== "" && filters.featured !== "all")
     query.append("featured", String(filters.featured));
+  if (filters.trash === true) query.append("trash", "true");
   if (filters.sortBy && filters.sortBy.trim()) query.append("sortBy", filters.sortBy.trim());
   if (filters.page) query.append("page", String(filters.page));
   if (filters.limit) query.append("limit", String(filters.limit));
@@ -307,9 +311,31 @@ export const updatePathService = async (
 
 export const deletePathService = async (
   id: string,
-): Promise<{ success: boolean; message: string }> => {
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+}> => {
   const response = await api.delete(`/admin/path-services/${id}`);
-  return response as { success: boolean; message: string };
+  return response as {
+    success: boolean;
+    message: string;
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+};
+
+export const restorePathService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; data: AdminPathServiceListingItem }> => {
+  const response = await api.post(`/admin/path-services/${id}/restore`, {});
+  return response as { success: boolean; message: string; data: AdminPathServiceListingItem };
+};
+
+export const permanentDeletePathService = async (
+  id: string,
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = await api.delete(`/admin/path-services/${id}/permanent`);
+  return response as { success: boolean; message: string; dependencies?: Record<string, unknown> };
 };
 
 export const getPathPurposes = async (): Promise<PathPurpose[]> => {
@@ -333,6 +359,8 @@ export default {
   createPathService,
   updatePathService,
   deletePathService,
+  restorePathService,
+  permanentDeletePathService,
   getPathPurposes,
   getCategories,
 };

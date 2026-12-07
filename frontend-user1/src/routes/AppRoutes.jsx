@@ -17,6 +17,7 @@ import Login from "../features/auth/pages/Login";
 import Signup from "../features/auth/pages/Signup";
 
 import Favorites from "../pages/Favorites";
+import WishlistPage from "../features/wishlist/pages/WishlistPage";
 import NotFound from "../pages/NotFound";
 import LegalPolicyPage from "../pages/LegalPolicyPage";
 import ContactPage from "../pages/ContactPage";
@@ -139,6 +140,7 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/special-puja/category/:categorySlug" element={<SpecialPujaCategoryPage />} />
         <Route path="/yagya-puja/special-puja/samskar/:samskarSlug" element={<SpecialPujaServiceDetail />} />
         <Route path="/yagya-puja/special-puja/samskar/:slug/book" element={<RitualBookingWizard serviceType="PUJA" />} />
+        <Route path="/yagya-puja/wishlist" element={<WishlistPage />} />
       </Route>
 
       {/* =====================================================
@@ -183,9 +185,9 @@ const AppRoutes = () => {
         <Route path="/astrologers" element={<Astrologers />} />
         <Route path="/astrologers/:slug" element={<AstrologerDetails />} />
 
-        {/* Favorites */}
+        {/* Favorites & Wishlist */}
         <Route path="/favorites" element={<Favorites />} />
-        <Route path="/wishlist" element={<Favorites />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
 
         {/* =====================================================
             LEGAL, SUPPORT & KNOWLEDGE BASE (CANONICAL + REDIRECTS)

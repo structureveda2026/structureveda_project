@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   Edit,
   ArrowLeft,
-  Power,
+  Trash2,
   Sparkles,
   Users,
   DollarSign,
@@ -114,8 +114,8 @@ export default function JapaServiceDetail() {
 
   const [service, setService] = useState<AdminJapaServiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
-  const [toggling, setToggling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -133,38 +133,18 @@ export default function JapaServiceDetail() {
       .finally(() => setLoading(false));
   }, [id, navigate, toast]);
 
-  const handleToggleStatus = async () => {
+  const handleDeleteConfirm = async () => {
     if (!service || !id) return;
-    if (service.isActive) {
-      setDeactivateOpen(true);
-      return;
-    }
-    setToggling(true);
-    try {
-      await japaServiceCatalogueService.updateJapaService(id, {
-        isActive: true,
-      });
-      setService((prev) => (prev ? { ...prev, isActive: true } : prev));
-      toast.success(`"${service.name}" activated.`);
-    } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Unable to activate service.");
-    } finally {
-      setToggling(false);
-    }
-  };
-
-  const handleDeactivateConfirm = async () => {
-    if (!service || !id) return;
-    setToggling(true);
+    setDeleting(true);
     try {
       await japaServiceCatalogueService.deleteJapaService(id);
-      setService((prev) => (prev ? { ...prev, isActive: false } : prev));
-      toast.success(`"${service.name}" deactivated.`);
-      setDeactivateOpen(false);
+      toast.success(`"${service.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/japa-services");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Unable to deactivate service.");
+      toast.error((err as Error)?.message || "Unable to move Japa service to Trash.");
     } finally {
-      setToggling(false);
+      setDeleting(false);
     }
   };
 
@@ -213,20 +193,13 @@ export default function JapaServiceDetail() {
               <ArrowLeft className="w-4 h-4" /> Back
             </Link>
             <button
-              onClick={handleToggleStatus}
-              disabled={toggling}
-              className={`btn-secondary flex items-center gap-2 ${
-                service.isActive
-                  ? "text-red-600 hover:border-red-300"
-                  : "text-green-600 hover:border-green-300"
-              }`}
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleting}
+              className="btn-secondary flex items-center gap-2 text-red-600 hover:border-red-300 cursor-pointer"
             >
-              <Power className="w-4 h-4" />
-              {toggling
-                ? "Saving..."
-                : service.isActive
-                ? "Deactivate"
-                : "Activate"}
+              <Trash2 className="w-4 h-4" />
+              Delete
             </button>
             <Link
               to={`/admin/japa-services/${id}/edit`}
@@ -695,18 +668,13 @@ export default function JapaServiceDetail() {
               <Edit className="w-4 h-4" /> Edit Japa Service
             </Link>
             <button
-              onClick={handleToggleStatus}
-              disabled={toggling}
-              className={`w-full btn-secondary flex items-center justify-center gap-2 ${
-                service.isActive ? "text-red-600" : "text-green-600"
-              }`}
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleting}
+              className="w-full btn-secondary flex items-center justify-center gap-2 text-red-600 cursor-pointer"
             >
-              <Power className="w-4 h-4" />
-              {toggling
-                ? "Saving..."
-                : service.isActive
-                ? "Deactivate Service"
-                : "Activate Service"}
+              <Trash2 className="w-4 h-4" />
+              Delete Service
             </button>
             <Link
               to="/admin/japa-services"
@@ -718,15 +686,16 @@ export default function JapaServiceDetail() {
         </div>
       </div>
 
-      {/* Deactivate Confirm */}
+      {/* Delete Confirm */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivateConfirm}
-        title="Deactivate Japa Service"
-        message={`Are you sure you want to deactivate "${service.name}"? It will be hidden from the public catalogue while preserving all data.`}
-        confirmText={toggling ? "Deactivating..." : "Deactivate Service"}
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title={`Move "${service.name}" to Trash?`}
+        message={`Are you sure you want to delete "${service.name}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

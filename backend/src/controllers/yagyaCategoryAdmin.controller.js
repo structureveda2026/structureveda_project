@@ -1,6 +1,13 @@
 import { Op } from "sequelize";
 import { YagyaCategory, YagyaService } from "../models/index.js";
 import { serializeAdminYagyaCategory } from "../serializers/yagyaService.serializer.js";
+import {
+  checkSlugUniqueness,
+  countTrashedRecords,
+  softDeleteCategoryRecord,
+  restoreCategoryRecord,
+  permanentDeleteCategoryRecord,
+} from "../services/ritualDelete.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -21,11 +28,14 @@ export const sanitizeSlug = (str) => {
  */
 export const getAdminYagyaCategories = async (req, res) => {
   try {
-    const { isActive, search } = req.query;
+    const { isActive, search, trash } = req.query;
+    const isTrashView = String(trash || "").trim().toLowerCase() === "true";
 
     const where = {};
 
-    if (typeof isActive !== "undefined" && isActive !== "") {
+    if (isTrashView) {
+      where.deletedAt = { [Op.ne]: null };
+    } else if (typeof isActive !== "undefined" && isActive !== "") {
       const trimmedActive = String(isActive).trim().toLowerCase();
       if (trimmedActive === "true" || trimmedActive === "false") {
         where.isActive = trimmedActive === "true";
@@ -41,19 +51,26 @@ export const getAdminYagyaCategories = async (req, res) => {
       ];
     }
 
-    const categories = await YagyaCategory.findAll({
-      where,
-      order: [
-        ["displayOrder", "ASC"],
-        ["name", "ASC"],
-      ],
-    });
+    const [categories, trashCount] = await Promise.all([
+      YagyaCategory.findAll({
+        where,
+        paranoid: !isTrashView,
+        order: isTrashView
+          ? [["deleted_at", "DESC"]]
+          : [
+              ["displayOrder", "ASC"],
+              ["name", "ASC"],
+            ],
+      }),
+      countTrashedRecords(YagyaCategory),
+    ]);
 
     const serialized = categories.map(serializeAdminYagyaCategory);
 
     return res.status(200).json({
       success: true,
       count: serialized.length,
+      trashCount,
       data: serialized,
     });
   } catch (error) {
@@ -135,11 +152,11 @@ export const createAdminYagyaCategory = async (req, res) => {
       });
     }
 
-    const existingSlug = await YagyaCategory.findOne({ where: { slug: formattedSlug } });
-    if (existingSlug) {
+    const slugConflict = await checkSlugUniqueness(YagyaCategory, formattedSlug, null, "Yagya category");
+    if (slugConflict) {
       return res.status(409).json({
         success: false,
-        message: "A category with this slug already exists.",
+        message: slugConflict,
       });
     }
 
@@ -235,16 +252,11 @@ export const updateAdminYagyaCategory = async (req, res) => {
       }
 
       if (formattedSlug !== category.slug) {
-        const existingSlug = await YagyaCategory.findOne({
-          where: {
-            slug: formattedSlug,
-            id: { [Op.ne]: id },
-          },
-        });
-        if (existingSlug) {
+        const slugConflict = await checkSlugUniqueness(YagyaCategory, formattedSlug, id, "Yagya category");
+        if (slugConflict) {
           return res.status(409).json({
             success: false,
-            message: "A category with this slug already exists.",
+            message: slugConflict,
           });
         }
         updateFields.slug = formattedSlug;
@@ -296,45 +308,72 @@ export const updateAdminYagyaCategory = async (req, res) => {
 
 /**
  * DELETE /api/admin/yagya-categories/:id
- * Admin deactivation (soft delete) of a category
+ * Soft delete (moves to Trash) if no Yagya services depend on this category
  */
 export const deleteAdminYagyaCategory = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!isValidUUID(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid category ID format. Must be a valid UUID.",
-      });
-    }
-
-    const category = await YagyaCategory.findByPk(id);
-    if (!category) {
-      return res.status(404).json({
-        success: false,
-        message: "Yagya category not found",
-      });
-    }
-
-    // Soft delete: Deactivate category so historical relationships and existing services are never broken
-    await category.update({ isActive: false });
-
-    return res.status(200).json({
-      success: true,
-      message: "Yagya category deactivated successfully",
-      data: {
-        id: category.id,
-        slug: category.slug,
-        name: category.name,
-        isActive: false,
-      },
+    const result = await softDeleteCategoryRecord({
+      CategoryModel: YagyaCategory,
+      ServiceModel: YagyaService,
+      id: req.params.id,
+      label: "Yagya category",
     });
+    return res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Admin delete yagya category error:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to deactivate Yagya category",
+      message: "Unable to delete Yagya category",
+    });
+  }
+};
+
+/**
+ * POST /api/admin/yagya-categories/:id/restore
+ * Restore a soft-deleted Yagya category from Trash
+ */
+export const restoreAdminYagyaCategory = async (req, res) => {
+  try {
+    const result = await restoreCategoryRecord({
+      CategoryModel: YagyaCategory,
+      id: req.params.id,
+      label: "Yagya category",
+    });
+    if (result.status !== 200) {
+      return res.status(result.status).json(result.body);
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Yagya category '${result.category.name}' restored successfully`,
+      data: serializeAdminYagyaCategory(result.category),
+    });
+  } catch (error) {
+    console.error("Admin restore yagya category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to restore Yagya category",
+    });
+  }
+};
+
+/**
+ * DELETE /api/admin/yagya-categories/:id/permanent
+ * Restricted permanent deletion from Trash
+ */
+export const permanentDeleteAdminYagyaCategory = async (req, res) => {
+  try {
+    const result = await permanentDeleteCategoryRecord({
+      CategoryModel: YagyaCategory,
+      ServiceModel: YagyaService,
+      id: req.params.id,
+      label: "Yagya category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin permanent delete yagya category error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to permanently delete Yagya category",
     });
   }
 };

@@ -53,7 +53,7 @@ const PujaCategoryListing = () => {
     const parts = name.split(/(Puja)/i);
     return parts.map((part, i) =>
       part.toLowerCase() === "puja" ? (
-        <span key={i} className="text-[#f5ce6f]">{part}</span>
+        <span key={i} className="text-veda-secondary">{part}</span>
       ) : (
         part
       )
@@ -314,19 +314,19 @@ const PujaCategoryListing = () => {
   // 1. NOT FOUND STATE
   if (!categoryLoading && categoryNotFound) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#fffaf0] px-4 py-20 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fdf3e7] text-[#c77722] shadow-sm">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-veda-background px-4 py-20 text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary shadow-sm">
           <FolderX size={36} />
         </div>
-        <h1 className="mt-6 font-serif text-[28px] font-bold text-[#2b241d] sm:text-[34px]">
+        <h1 className="mt-6 font-serif text-[28px] font-bold text-veda-text sm:text-[34px]">
           Puja Category Not Found
         </h1>
-        <p className="mx-auto mt-3 max-w-[500px] text-[15px] leading-relaxed text-[#65584a]">
+        <p className="mx-auto mt-3 max-w-[500px] text-[15px] leading-relaxed text-veda-muted">
           The category you&apos;re looking for is unavailable or no longer active.
         </p>
         <Link
           to="/yagya-puja/puja"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
         >
           <span>View All Puja</span>
           <ArrowRight size={15} />
@@ -338,28 +338,28 @@ const PujaCategoryListing = () => {
   // 2. CATEGORY FETCH ERROR STATE
   if (!categoryLoading && categoryError) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#fffaf0] px-4 py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fce8dc] text-[#c74422] shadow-sm">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-veda-background px-4 py-20 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-veda-error/10 text-veda-error shadow-sm">
           <RefreshCw size={28} />
         </div>
-        <h1 className="mt-5 font-serif text-[26px] font-bold text-[#2b241d] sm:text-[32px]">
+        <h1 className="mt-5 font-serif text-[26px] font-bold text-veda-text sm:text-[32px]">
           Unable to Load Category
         </h1>
-        <p className="mx-auto mt-2.5 max-w-[460px] text-[14.5px] leading-relaxed text-[#75695c]">
+        <p className="mx-auto mt-2.5 max-w-[460px] text-[14.5px] leading-relaxed text-veda-muted">
           {categoryError} Please check your connection and try again.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
             onClick={() => setReloadTrigger((prev) => prev + 1)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
           >
             <RefreshCw size={14} />
             <span>Retry</span>
           </button>
           <Link
             to="/yagya-puja/puja"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#5c4e3f] transition hover:border-[#c77722] hover:text-[#c77722]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-muted transition hover:border-veda-primary hover:text-veda-primary-hover"
           >
             <span>View All Puja</span>
           </Link>
@@ -369,9 +369,9 @@ const PujaCategoryListing = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffaf0]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* ── 1. IMMERSIVE FULL-WIDTH EDITORIAL CATEGORY HERO ── */}
-      <header className="group relative w-full overflow-hidden border-y border-[#ebdcc4] bg-[#140c06]">
+      <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
         {/* Full-Bleed Background Imagery */}
         <div className="absolute inset-0 z-0">
           <img
@@ -404,7 +404,7 @@ const PujaCategoryListing = () => {
           {/* Warm Ambient Radial Glow Behind Content */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-[440px] w-[440px] rounded-full bg-[#eab12c]/12 blur-[130px]"
+            className="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-[440px] w-[440px] rounded-full bg-veda-primary/14 blur-[130px]"
           />
         </div>
 
@@ -413,21 +413,21 @@ const PujaCategoryListing = () => {
           {/* Top: Breadcrumb Navigation Layered Directly Inside Hero */}
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#e8ded1]/90 drop-shadow-xs"
+            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/85 drop-shadow-xs"
           >
             <Link to="/" className="transition-colors hover:text-white">
               Home
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
+            <BreadcrumbChevron size={12} className="text-white/60" />
             <Link to="/yagya-puja" className="transition-colors hover:text-white">
               Yagya &amp; Puja
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
+            <BreadcrumbChevron size={12} className="text-white/60" />
             <Link to="/yagya-puja/puja" className="transition-colors hover:text-white">
               Puja
             </Link>
-            <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <span className="font-semibold text-[#f5ce6f]">
+            <BreadcrumbChevron size={12} className="text-white/60" />
+            <span className="font-semibold text-veda-secondary">
               {categoryLoading ? "..." : category?.name}
             </span>
           </nav>
@@ -435,13 +435,13 @@ const PujaCategoryListing = () => {
           {/* Middle: Left-Aligned Editorial Category Content (~55-65% Width) */}
           <div className="my-auto max-w-[720px] pt-8 pb-6 text-left xl:max-w-[760px]">
             {/* Eyebrow Badge */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#eab12c]/35 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5ce6f] shadow-xs backdrop-blur-md">
-              <Sparkles size={12} className="text-[#eab12c]" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
+              <Sparkles size={12} className="text-veda-primary" />
               <span>VEDIC PUJA CATEGORY</span>
             </div>
 
             {/* Category Title Heading */}
-            <h1 className="font-serif text-[36px] font-bold tracking-tight text-[#fffdfa] sm:text-[48px] lg:text-[56px] xl:text-[62px] leading-[1.12]">
+            <h1 className="font-serif text-[36px] font-bold tracking-tight text-veda-surface sm:text-[48px] lg:text-[56px] xl:text-[62px] leading-[1.12]">
               {categoryLoading ? (
                 <span className="inline-block h-12 w-64 rounded bg-white/20 animate-pulse" />
               ) : (
@@ -450,7 +450,7 @@ const PujaCategoryListing = () => {
             </h1>
 
             {/* Dynamic Category Description */}
-            <p className="mt-4 max-w-[650px] text-[15.5px] leading-relaxed text-[#ede1d1] sm:text-[17px] sm:leading-relaxed">
+            <p className="mt-4 max-w-[650px] text-[15.5px] leading-relaxed text-white/90 sm:text-[17px] sm:leading-relaxed">
               {categoryLoading ? (
                 <span className="inline-block h-5 w-full max-w-xl rounded bg-white/15 animate-pulse" />
               ) : (
@@ -459,17 +459,17 @@ const PujaCategoryListing = () => {
             </p>
 
             {/* Sacred Context & Authenticity Indicators */}
-            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#d9c9b5]">
+            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-white/80">
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Sacred Vedic Tradition</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Experienced Acharyas</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#eab12c]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Kashi &amp; Beyond</span>
               </div>
             </div>
@@ -485,7 +485,7 @@ const PujaCategoryListing = () => {
                     el.scrollIntoView({ behavior: "smooth" });
                   }
                 }}
-                className="group inline-flex items-center gap-2.5 rounded-full border border-[#f5ce6f] bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_20px_rgba(234,177,44,0.35)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_26px_rgba(234,177,44,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5ce6f]"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-veda-secondary bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_20px_rgba(252,163,18,0.35)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_26px_rgba(252,163,18,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 <span>{dynamicCtaText}</span>
                 <ArrowRight
@@ -504,11 +504,11 @@ const PujaCategoryListing = () => {
       {/* ── 2. CATEGORY CATALOGUE SECTION (6 PER PAGE) ── */}
       <section
         id="category-catalogue"
-        className="border-b border-[#ebdcc4] bg-[#fdf8ef] px-4 py-14 sm:px-6 sm:py-18 lg:px-8 xl:px-10"
+        className="border-b border-veda-border bg-veda-surface-tint px-4 py-14 sm:px-6 sm:py-18 lg:px-8 xl:px-10"
       >
         <div className="mx-auto max-w-[1400px]">
           {/* Filter Area */}
-          <div className="mb-8 rounded-2xl border border-[#e8d9bc] bg-[#fffdf8] px-5 py-4 shadow-[0_2px_12px_rgba(80,55,20,0.05)] sm:px-6 sm:py-5">
+          <div className="mb-8 rounded-2xl border border-veda-border bg-veda-surface px-5 py-4 shadow-[0_2px_12px_rgba(43,36,29,0.05)] sm:px-6 sm:py-5">
             <PujaServiceFilters
               selectedPurpose={selectedPurpose}
               setSelectedPurpose={handlePurposeChange}
@@ -529,10 +529,10 @@ const PujaCategoryListing = () => {
           </div>
 
           {/* Counter Bar */}
-          <div className="mb-7 flex items-center justify-between text-[13px] text-[#75695c]">
+          <div className="mb-7 flex items-center justify-between text-[13px] text-veda-muted">
             <span>
               Showing{" "}
-              <strong className="font-bold text-[15px] text-[#2b241d]">
+              <strong className="font-bold text-[15px] text-veda-text">
                 {servicesLoading
                   ? "..."
                   : totalCount === 0
@@ -540,15 +540,15 @@ const PujaCategoryListing = () => {
                   : `${(currentPage - 1) * 6 + 1}–${Math.min(currentPage * 6, totalCount)}`}
               </strong>{" "}
               of{" "}
-              <strong className="font-bold text-[15px] text-[#2b241d]">
+              <strong className="font-bold text-[15px] text-veda-text">
                 {servicesLoading ? "..." : totalCount}
               </strong>{" "}
               Sacred Ceremonies in{" "}
-              <span className="font-semibold text-[#b36c1e]">
+              <span className="font-semibold text-veda-primary-hover">
                 {category?.name || "Category"}
               </span>
               {totalPages > 1 && (
-                <span className="ml-2 font-medium text-[#8c7e6e]">
+                <span className="ml-2 font-medium text-veda-muted/85">
                   (Page {currentPage} of {totalPages})
                 </span>
               )}
@@ -557,7 +557,7 @@ const PujaCategoryListing = () => {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="cursor-pointer text-[12.5px] font-semibold text-[#c77722] hover:underline"
+                className="cursor-pointer text-[12.5px] font-semibold text-veda-primary-hover hover:underline"
               >
                 Clear all filters ({activeFilterCount})
               </button>
@@ -571,28 +571,28 @@ const PujaCategoryListing = () => {
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="flex flex-col overflow-hidden rounded-[20px] border border-[#e8d9bc] bg-[#fffdfa] shadow-xs animate-pulse"
+                  className="flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-xs animate-pulse"
                 >
                   <div
-                    className="w-full bg-[#ebdcc4]/60"
+                    className="w-full bg-veda-border/60"
                     style={{ aspectRatio: "4/3" }}
                   />
                   <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-2">
-                        <div className="h-4 w-20 rounded-full bg-[#ebdcc4]/70" />
-                        <div className="h-4 w-24 rounded-full bg-[#ebdcc4]/50" />
+                        <div className="h-4 w-20 rounded-full bg-veda-border/70" />
+                        <div className="h-4 w-24 rounded-full bg-veda-border/50" />
                       </div>
-                      <div className="h-6 w-3/4 rounded-md bg-[#ebdcc4]/70" />
-                      <div className="h-3.5 w-full rounded bg-[#ebdcc4]/40" />
-                      <div className="h-3.5 w-4/5 rounded bg-[#ebdcc4]/40" />
+                      <div className="h-6 w-3/4 rounded-md bg-veda-border/70" />
+                      <div className="h-3.5 w-full rounded bg-veda-border/40" />
+                      <div className="h-3.5 w-4/5 rounded bg-veda-border/40" />
                     </div>
-                    <div className="flex items-end justify-between border-t border-[#f0e2cd] pt-4">
+                    <div className="flex items-end justify-between border-t border-veda-border/60 pt-4">
                       <div className="space-y-1">
-                        <div className="h-3 w-16 rounded bg-[#ebdcc4]/50" />
-                        <div className="h-5 w-20 rounded bg-[#ebdcc4]/70" />
+                        <div className="h-3 w-16 rounded bg-veda-border/50" />
+                        <div className="h-5 w-20 rounded bg-veda-border/70" />
                       </div>
-                      <div className="h-8 w-24 rounded-full bg-[#ebdcc4]/70" />
+                      <div className="h-8 w-24 rounded-full bg-veda-border/70" />
                     </div>
                   </div>
                 </div>
@@ -600,14 +600,14 @@ const PujaCategoryListing = () => {
             </div>
           ) : servicesError ? (
             /* Service Error State */
-            <div className="rounded-[28px] border border-[#f0c8a8] bg-[#fffbf7] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fce8dc] text-[#c74422]">
+            <div className="rounded-[28px] border border-veda-error/30 bg-veda-error/5 p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
                 <RefreshCw size={24} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 Unable to load Pujas
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 Please try again or view all available Puja rituals.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -617,14 +617,14 @@ const PujaCategoryListing = () => {
                     setServicesError(null);
                     setReloadTrigger((prev) => prev + 1);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                 >
                   <RefreshCw size={14} />
                   <span>Retry</span>
                 </button>
                 <Link
                   to="/yagya-puja/puja"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#ebdcc4] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#5c4e3f] transition hover:border-[#c77722] hover:text-[#c77722]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-muted transition hover:border-veda-primary hover:text-veda-primary-hover"
                 >
                   <span>View All Puja</span>
                 </Link>
@@ -643,10 +643,10 @@ const PujaCategoryListing = () => {
               </div>
 
               {/* Bottom Actions: Browse All Puja Categories (NO PAGINATION) */}
-              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-[#ebdcc4] pt-8 sm:flex-row">
+              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-veda-border pt-8 sm:flex-row">
                 <Link
                   to="/yagya-puja/puja/all"
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#c77722] bg-[#fffdfa] px-6 py-2.5 text-[13px] font-bold text-[#b36c1e] shadow-2xs transition-all duration-300 hover:border-[#eab12c] hover:bg-[#eab12c] hover:text-[#1c1308] hover:shadow-[0_4px_14px_rgba(234,177,44,0.25)]"
+                  className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-2xs transition-all duration-300 hover:bg-veda-primary hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)]"
                 >
                   <span>Browse All Puja Categories</span>
                   <ArrowRight
@@ -657,7 +657,7 @@ const PujaCategoryListing = () => {
 
                 <Link
                   to="/yagya-puja/puja"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7d6f5f] transition-colors hover:text-[#c77722]"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-veda-muted transition-colors hover:text-veda-primary-hover"
                 >
                   <span>View All Puja Overview</span>
                 </Link>
@@ -665,14 +665,14 @@ const PujaCategoryListing = () => {
             </>
           ) : (
             /* Category Empty State */
-            <div className="rounded-[28px] border border-[#ead8b8] bg-[#fffdf9] p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722]">
+            <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary">
                 <Sparkles size={24} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
                 No Puja services are currently available in this category.
               </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#75695c]">
+              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
                 {activeFilterCount > 0
                   ? "Try clearing your search or filters to see all rituals in this category."
                   : "We are currently curating more consecrated Pujas for this tradition. Explore all Puja categories in the meantime."}
@@ -682,14 +682,14 @@ const PujaCategoryListing = () => {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="cursor-pointer rounded-full bg-[#eab12c] px-7 py-3 text-[13px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition hover:bg-[#dda018]"
+                    className="cursor-pointer rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     Clear Filters
                   </button>
                 )}
                 <Link
                   to="/yagya-puja/puja/all"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#c77722] bg-[#fffdfa] px-6 py-3 text-[13px] font-bold text-[#b36c1e] transition hover:border-[#eab12c] hover:bg-[#eab12c] hover:text-[#1c1308]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-primary bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary"
                 >
                   <span>Browse All Puja Categories</span>
                   <ArrowRight size={14} />

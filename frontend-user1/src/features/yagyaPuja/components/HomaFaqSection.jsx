@@ -48,7 +48,7 @@ export default function HomaFaqSection() {
     return (
       <div
         key={idx}
-        className="bg-[#FFFDF9] rounded-xl border border-[#EAD8B8] overflow-hidden transition-all duration-200 shadow-2xs hover:border-[#B7791F]/70"
+        className="bg-veda-surface rounded-xl border border-veda-border overflow-hidden transition-all duration-200 shadow-2xs hover:border-veda-primary"
       >
         <button
           type="button"
@@ -56,16 +56,16 @@ export default function HomaFaqSection() {
           aria-expanded={isOpen}
           aria-controls={`faq-answer-${idx}`}
           id={`faq-question-${idx}`}
-          className="w-full text-left px-5 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3.5 hover:bg-[#FFFAF0]/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B7791F] cursor-pointer"
+          className="w-full text-left px-5 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3.5 hover:bg-veda-surface-tint/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
         >
-          <span className="font-serif font-semibold text-[14.5px] sm:text-[15.5px] text-[#29231B] leading-snug">
+          <span className="font-serif font-semibold text-[14.5px] sm:text-[15.5px] text-veda-text leading-snug">
             {faq.q}
           </span>
           <div
             className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0 border transition-transform duration-200 ${
               isOpen
-                ? "rotate-180 bg-[#B7791F] text-white border-[#B7791F]"
-                : "bg-[#FFFAF0] text-[#766D60] border-[#EAD8B8]"
+                ? "rotate-180 bg-veda-primary text-veda-text border-veda-primary"
+                : "bg-veda-surface-tint text-veda-muted border-veda-border"
             }`}
           >
             <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -77,7 +77,7 @@ export default function HomaFaqSection() {
             id={`faq-answer-${idx}`}
             role="region"
             aria-labelledby={`faq-question-${idx}`}
-            className="px-5 pb-4 pt-1 sm:px-5 sm:pb-4.5 text-[13px] sm:text-[13.5px] text-[#766D60] leading-relaxed border-t border-[#F2E6D5] bg-[#FFFDF9]"
+            className="px-5 pb-4 pt-1 sm:px-5 sm:pb-4.5 text-[13px] sm:text-[13.5px] text-veda-muted leading-relaxed border-t border-veda-border bg-veda-surface"
           >
             {faq.a}
           </div>
@@ -87,18 +87,18 @@ export default function HomaFaqSection() {
   };
 
   return (
-    <section className="py-16 sm:py-20 bg-[#FFFAF0] border-b border-[#EAD8B8]" id="faq">
+    <section className="py-16 sm:py-20 bg-veda-background border-b border-veda-border" id="faq">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Section Header */}
         <div className="text-center mb-12 sm:mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#EAD8B8] text-[10.5px] font-bold uppercase tracking-wider text-[#B7791F] mb-3 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-veda-surface-tint border border-veda-border text-[10.5px] font-bold uppercase tracking-wider text-veda-warning mb-3 shadow-2xs">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>COMMON INQUIRIES</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#29231B]">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-veda-text">
             Frequently Asked Questions
           </h2>
-          <p className="text-sm sm:text-[14.5px] text-[#766D60] mt-2 max-w-xl mx-auto">
+          <p className="text-sm sm:text-[14.5px] text-veda-muted mt-2 max-w-xl mx-auto">
             Clear answers regarding Vedic Havan configuration, Pandit requirements, and ritual logistics.
           </p>
         </div>

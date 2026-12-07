@@ -80,19 +80,19 @@ const PujaByPurpose = ({ selectedPurpose, onSelectPurpose }) => {
   };
 
   return (
-    <div className="flex flex-col justify-between rounded-[20px] border border-[#ebdcc4] bg-[#fffdfa] p-4 sm:p-5 shadow-2xs h-full">
+    <div className="flex flex-col justify-between rounded-[20px] border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-2xs h-full">
       <div>
         {/* Panel Header */}
-        <div className="flex items-center justify-between border-b border-[#ebdcc4] pb-3 mb-3.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b36c1e]">
-            <Sparkles size={12} className="text-[#c77722]" />
+        <div className="flex items-center justify-between border-b border-veda-border pb-3 mb-3.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
+            <Sparkles size={12} className="text-veda-primary" />
             <span>Puja by Purpose</span>
           </div>
           {selectedPurpose && selectedPurpose !== "All" && (
             <button
               type="button"
               onClick={() => handlePurposeClick("All")}
-              className="text-[11px] font-semibold text-[#c77722] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-veda-warning hover:underline cursor-pointer"
             >
               Reset
             </button>
@@ -100,10 +100,10 @@ const PujaByPurpose = ({ selectedPurpose, onSelectPurpose }) => {
         </div>
 
         <div className="mb-3.5">
-          <h3 className="font-serif text-[17px] sm:text-[18px] font-bold text-[#2b241d] leading-snug">
+          <h3 className="font-serif text-[17px] sm:text-[18px] font-bold text-veda-text leading-snug">
             Choose a Puja by Purpose
           </h3>
-          <p className="mt-0.5 text-[12px] text-[#75695c]">
+          <p className="mt-0.5 text-[12px] text-veda-muted">
             Select an intention to filter scheduled ceremonies.
           </p>
         </div>
@@ -119,15 +119,15 @@ const PujaByPurpose = ({ selectedPurpose, onSelectPurpose }) => {
                 type="button"
                 onClick={() => handlePurposeClick(category.filterKey)}
                 aria-label={`Filter by ${category.title}`}
-                className={`group flex items-center gap-2.5 rounded-[12px] border p-2 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] cursor-pointer ${
+                className={`group flex items-center gap-2.5 rounded-[12px] border p-2 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer ${
                   isSelected
-                    ? "border-[#c77722] bg-[#fff6e5] shadow-xs"
-                    : "border-[#ebdcc4] bg-[#fffdfa] hover:border-[#c77722] hover:bg-[#fff9ee] hover:shadow-2xs"
+                    ? "border-veda-primary bg-veda-surface-tint shadow-xs"
+                    : "border-veda-border bg-veda-surface hover:border-veda-primary hover:bg-veda-surface-tint hover:shadow-2xs"
                 }`}
               >
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full p-1 transition-colors ${
-                    isSelected ? "bg-[#f5e2bf]" : "bg-[#fbf5e8] group-hover:bg-[#f5e8d0]"
+                    isSelected ? "bg-veda-secondary/35" : "bg-veda-surface-tint group-hover:bg-veda-secondary/25"
                   }`}
                 >
                   <img
@@ -140,7 +140,7 @@ const PujaByPurpose = ({ selectedPurpose, onSelectPurpose }) => {
                 </div>
                 <span
                   className={`font-serif text-[12px] sm:text-[12.5px] font-bold leading-tight transition-colors line-clamp-2 ${
-                    isSelected ? "text-[#8e4f0d]" : "text-[#2b241d] group-hover:text-[#c77722]"
+                    isSelected ? "text-veda-warning" : "text-veda-text group-hover:text-veda-warning"
                   }`}
                 >
                   {category.title}
@@ -152,8 +152,8 @@ const PujaByPurpose = ({ selectedPurpose, onSelectPurpose }) => {
       </div>
 
       {/* Bottom Subtle Note */}
-      <div className="mt-4 border-t border-[#ebdcc4] pt-3 text-[11.5px] text-[#75695c] flex items-center gap-1.5">
-        <Sparkles size={12} className="text-[#c77722] shrink-0" />
+      <div className="mt-4 border-t border-veda-border pt-3 text-[11.5px] text-veda-muted flex items-center gap-1.5">
+        <Sparkles size={12} className="text-veda-primary shrink-0" />
         <span>Click any purpose to filter ceremonies</span>
       </div>
     </div>

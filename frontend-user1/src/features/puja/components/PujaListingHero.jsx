@@ -52,7 +52,7 @@ const PujaListingHero = ({ onExploreClick }) => {
   };
 
   return (
-    <section className="relative min-h-[420px] overflow-hidden border-b border-[#ebdcc4] bg-[#1c1209] lg:min-h-[520px]">
+    <section className="relative min-h-[420px] overflow-hidden border-b border-veda-border bg-[#1c1209] lg:min-h-[520px]">
       {/* =========================================================
           FULL-BLEED BACKGROUND PHOTOGRAPH
       ========================================================== */}
@@ -79,7 +79,7 @@ const PujaListingHero = ({ onExploreClick }) => {
           <>
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#fbf6ec] from-0% via-[#fbf6ec]/75 via-35% to-transparent to-60% sm:to-55%"
+              className="absolute inset-0 bg-gradient-to-r from-veda-surface-tint from-0% via-veda-surface-tint/75 via-35% to-transparent to-60% sm:to-55%"
             />
             <div
               aria-hidden="true"
@@ -102,21 +102,21 @@ const PujaListingHero = ({ onExploreClick }) => {
                 <nav
                   aria-label="Breadcrumb"
                   className={`mb-3 flex items-center gap-1 text-[11px] font-medium ${
-                    useDarkText ? "text-[#7d6f5f]" : "text-[#d9c9b5]"
+                    useDarkText ? "text-veda-muted" : "text-[#d9c9b5]"
                   }`}
                 >
-                  <Link to="/" className="transition-colors hover:text-[#2b241d]">
+                  <Link to="/" className="transition-colors hover:text-veda-text">
                     Home
                   </Link>
-                  <ChevronRight size={11} className="text-[#bba891]" />
-                  <span className="font-semibold text-[#b36c1e]">Upcoming Puja</span>
+                  <ChevronRight size={11} className="text-veda-muted/60" />
+                  <span className="font-semibold text-veda-warning">Upcoming Puja</span>
                 </nav>
 
                 {/* Eyebrow */}
                 {hero.subheading && (
-                  <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[#e7cfa8] bg-white/60 px-3 py-1 backdrop-blur-[2px]">
-                    <span className="text-[10px] text-[#c77722]">✦</span>
-                    <span className="font-sans text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#8e4f0d] sm:text-[11px]">
+                  <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-veda-border bg-veda-surface/75 px-3 py-1 backdrop-blur-[2px]">
+                    <span className="text-[10px] text-veda-primary">✦</span>
+                    <span className="font-sans text-[10.5px] font-bold uppercase tracking-[0.22em] text-veda-warning sm:text-[11px]">
                       {hero.subheading}
                     </span>
                   </div>
@@ -126,16 +126,16 @@ const PujaListingHero = ({ onExploreClick }) => {
                 {hero.isDynamic ? (
                   <h1
                     className={`font-serif text-[30px] font-bold leading-[1.15] tracking-[-0.02em] drop-shadow-sm sm:text-[38px] lg:text-[42px] xl:text-[46px] ${
-                      useDarkText ? "text-[#241d15]" : "text-[#fffdfa]"
+                      useDarkText ? "text-veda-text" : "text-white"
                     }`}
                   >
                     {hero.heading}
                   </h1>
                 ) : (
-                  <h1 className="font-serif text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-[#241d15] drop-shadow-sm sm:text-[38px] lg:text-[42px] xl:text-[46px]">
+                  <h1 className="font-serif text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-veda-text drop-shadow-sm sm:text-[38px] lg:text-[42px] xl:text-[46px]">
                     Authentic Vedic Rituals,
                     <br />
-                    <span className="text-[#b36c1e]">Performed with Purpose</span>
+                    <span className="text-veda-warning">Performed with Purpose</span>
                   </h1>
                 )}
 
@@ -143,7 +143,7 @@ const PujaListingHero = ({ onExploreClick }) => {
                 {hero.description && (
                   <p
                     className={`mt-3 max-w-[460px] text-[14px] leading-relaxed drop-shadow-sm sm:text-[15px] ${
-                      useDarkText ? "text-[#4a3d30]" : "text-[#ede1d1]"
+                      useDarkText ? "text-veda-muted" : "text-[#ede1d1]"
                     }`}
                   >
                     {hero.description}
@@ -161,7 +161,7 @@ const PujaListingHero = ({ onExploreClick }) => {
                     defaultHref={KASHI_HERO_DEFAULTS.primaryCTALink}
                     onFallbackClick={handleScrollToExplore}
                     isDynamic={hero.isDynamic}
-                    className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#eab12c] px-6 py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_6px_16px_-4px_rgba(234,177,44,0.55)] transition-all duration-200 hover:bg-[#dda018] hover:shadow-[0_8px_20px_-4px_rgba(234,177,44,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+                    className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-veda-primary px-6 py-3 text-[13.5px] font-bold text-veda-text shadow-md transition-all duration-200 hover:bg-veda-primary-hover hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <span>{hero.primaryCTAText}</span>
                     <ArrowRight
@@ -176,10 +176,10 @@ const PujaListingHero = ({ onExploreClick }) => {
                     href={hero.secondaryCTALink}
                     defaultHref={KASHI_HERO_DEFAULTS.secondaryCTALink}
                     isDynamic={hero.isDynamic}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#d6b8a0] bg-white/85 px-6 py-3 text-[13.5px] font-semibold text-[#2b241d] shadow-sm backdrop-blur-[2px] transition-all duration-200 hover:border-[#b36c1e] hover:bg-white hover:text-[#b36c1e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-veda-border bg-veda-surface/90 px-6 py-3 text-[13.5px] font-semibold text-veda-text shadow-sm backdrop-blur-[2px] transition-all duration-200 hover:border-veda-primary hover:bg-veda-surface hover:text-veda-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <span>{hero.secondaryCTAText}</span>
-                    <ChevronRight size={14} className="text-[#a89886]" />
+                    <ChevronRight size={14} className="text-veda-muted" />
                   </HeroCtaAction>
                 )}
               </div>
@@ -187,32 +187,32 @@ const PujaListingHero = ({ onExploreClick }) => {
 
             {/* Trust Row */}
             {hero.showTextContent && (
-              <div className="mt-7 border-t border-[#d6b8a0]/60 pt-4">
+              <div className="mt-7 border-t border-veda-border pt-4">
                 <div
                   className={`flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] font-medium ${
-                    useDarkText ? "text-[#3d3225]" : "text-[#d9c9b5]"
+                    useDarkText ? "text-veda-text" : "text-[#d9c9b5]"
                   }`}
                 >
                   <div className="inline-flex items-center gap-1.5">
-                    <MapPin size={13} className="shrink-0 text-[#c77722]" />
+                    <MapPin size={13} className="shrink-0 text-veda-primary" />
                     <span>Sacred Kashi</span>
                   </div>
-                  <span aria-hidden="true" className="hidden text-[#c9b394] sm:inline">•</span>
+                  <span aria-hidden="true" className="hidden text-veda-muted/50 sm:inline">•</span>
 
                   <div className="inline-flex items-center gap-1.5">
-                    <Award size={13} className="shrink-0 text-[#c77722]" />
+                    <Award size={13} className="shrink-0 text-veda-primary" />
                     <span>Vedic Acharyas</span>
                   </div>
-                  <span aria-hidden="true" className="hidden text-[#c9b394] sm:inline">•</span>
+                  <span aria-hidden="true" className="hidden text-veda-muted/50 sm:inline">•</span>
 
                   <div className="inline-flex items-center gap-1.5">
-                    <Sparkles size={13} className="shrink-0 text-[#c77722]" />
+                    <Sparkles size={13} className="shrink-0 text-veda-primary" />
                     <span>Personalized Sankalp</span>
                   </div>
-                  <span aria-hidden="true" className="hidden text-[#c9b394] sm:inline">•</span>
+                  <span aria-hidden="true" className="hidden text-veda-muted/50 sm:inline">•</span>
 
                   <div className="inline-flex items-center gap-1.5">
-                    <Globe size={13} className="shrink-0 text-[#c77722]" />
+                    <Globe size={13} className="shrink-0 text-veda-primary" />
                     <span>Online &amp; Offline</span>
                   </div>
                 </div>

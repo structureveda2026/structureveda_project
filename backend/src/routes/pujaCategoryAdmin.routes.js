@@ -5,6 +5,8 @@ import {
   createAdminPujaCategory,
   updateAdminPujaCategory,
   deleteAdminPujaCategory,
+  restoreAdminPujaCategory,
+  permanentDeleteAdminPujaCategory,
 } from "../controllers/pujaCategoryAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminPujaCategory);
 
 // DELETE /api/admin/puja-categories/:id
 router.delete("/:id", deleteAdminPujaCategory);
+
+// POST /api/admin/puja-categories/:id/restore
+router.post("/:id/restore", restoreAdminPujaCategory);
+
+// DELETE /api/admin/puja-categories/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminPujaCategory);
 
 export default router;

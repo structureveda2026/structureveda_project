@@ -3,6 +3,7 @@ import { Sparkles, ArrowRight, MapPin, Clock, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getFeaturedPujaServices } from "../data/pujaCatalogueData";
 import defaultPujaImg from "../../../assets/images/puja-kashi.jpg";
+import WishlistHeartButton from "../../wishlist/components/WishlistHeartButton";
 
 const PopularPujaCard = ({ service }) => {
   if (!service) return null;
@@ -38,6 +39,15 @@ const PopularPujaCard = ({ service }) => {
               </span>
             </div>
           )}
+
+          {/* Wishlist Heart */}
+          <WishlistHeartButton
+            itemType="puja"
+            itemId={service.id}
+            slug={service.slug}
+            name={service.name}
+            className="absolute right-3.5 top-3.5"
+          />
 
           {/* Location badge — subtle, bottom-right */}
           <div className="absolute bottom-3.5 right-3.5">

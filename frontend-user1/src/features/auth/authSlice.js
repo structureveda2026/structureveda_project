@@ -50,6 +50,19 @@ export const signupUser = createAsyncThunk(
   },
 );
 
+export const fetchCurrentUser = createAsyncThunk(
+  "auth/fetchCurrentUser",
+  async (_, thunkAPI) => {
+    try {
+      return await authService.getCurrentUser();
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "Session expired",
+      );
+    }
+  },
+);
+
 export const logoutUser = createAsyncThunk(
   "auth/logout",
   async (_, thunkAPI) => {
@@ -69,6 +82,15 @@ const authSlice = createSlice({
   reducers: {
     clearAuthError: (state) => {
       state.error = null;
+    },
+    forceLogout: (state) => {
+      state.user = null;
+      state.accessToken = null;
+      state.isAuthenticated = false;
+      state.isLoading = false;
+      state.error = null;
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
     },
   },
 
@@ -136,10 +158,28 @@ const authSlice = createSlice({
         state.accessToken = null;
         state.isAuthenticated = false;
         state.error = null;
+      })
+
+      // HYDRATE CURRENT USER
+      .addCase(fetchCurrentUser.fulfilled, (state, action) => {
+        const profile = action.payload?.data || action.payload?.user;
+        if (profile) {
+          state.user = profile;
+          state.isAuthenticated = true;
+          localStorage.setItem("user", JSON.stringify(profile));
+        }
+      })
+
+      .addCase(fetchCurrentUser.rejected, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("user");
       });
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, forceLogout } = authSlice.actions;
 
 export default authSlice.reducer;

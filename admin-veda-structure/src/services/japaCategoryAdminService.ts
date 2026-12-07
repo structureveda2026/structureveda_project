@@ -45,6 +45,7 @@ export interface AdminJapaCategory {
   iconName: string | null;
   displayOrder: number;
   isActive: boolean;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,20 +63,19 @@ export interface JapaCategoryPayload {
 export interface JapaCategoryFilters {
   search?: string;
   isActive?: string | boolean;
+  trash?: boolean;
 }
 
 export interface JapaCategoryListResponse {
   success: boolean;
   count: number;
+  trashCount?: number;
   data: AdminJapaCategory[];
 }
 
-/**
- * Fetch all Japa categories for admin view (both active & inactive).
- */
-export const getCategories = async (
+export const getCategoriesWithMeta = async (
   filters: JapaCategoryFilters = {}
-): Promise<AdminJapaCategory[]> => {
+): Promise<JapaCategoryListResponse> => {
   const query = new URLSearchParams();
   if (filters.search && filters.search.trim()) {
     query.append("search", filters.search.trim());
@@ -83,12 +83,25 @@ export const getCategories = async (
   if (typeof filters.isActive !== "undefined" && filters.isActive !== "") {
     query.append("isActive", String(filters.isActive));
   }
+  if (filters.trash === true) {
+    query.append("trash", "true");
+  }
 
   const queryString = query.toString() ? `?${query.toString()}` : "";
   const response = (await api.get(
     `/admin/japa-categories${queryString}`
   )) as JapaCategoryListResponse;
 
+  return response;
+};
+
+/**
+ * Fetch all Japa categories for admin view (both active & inactive).
+ */
+export const getCategories = async (
+  filters: JapaCategoryFilters = {}
+): Promise<AdminJapaCategory[]> => {
+  const response = await getCategoriesWithMeta(filters);
   return response.data || [];
 };
 
@@ -138,28 +151,52 @@ export const updateCategory = async (
 };
 
 /**
- * Soft deactivate a Japa category.
- * Existing Japa services will remain untouched.
+ * Soft delete (move to Trash) a Japa category if no child Japa services depend on it.
  */
 export const deleteCategory = async (
   id: string
 ): Promise<{
   success: boolean;
   message: string;
-  data: { id: string; slug: string; name: string; isActive: boolean };
+  data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
 }> => {
   const response = (await api.delete(`/admin/japa-categories/${id}`)) as {
     success: boolean;
     message: string;
-    data: { id: string; slug: string; name: string; isActive: boolean };
+    data?: { id: string; slug: string; name: string; isActive: boolean; deletedAt?: string | null };
+  };
+  return response;
+};
+
+export const restoreCategory = async (
+  id: string
+): Promise<{ success: boolean; message: string; data: AdminJapaCategory }> => {
+  const response = (await api.post(`/admin/japa-categories/${id}/restore`, {})) as {
+    success: boolean;
+    message: string;
+    data: AdminJapaCategory;
+  };
+  return response;
+};
+
+export const permanentDeleteCategory = async (
+  id: string
+): Promise<{ success: boolean; message: string; dependencies?: Record<string, unknown> }> => {
+  const response = (await api.delete(`/admin/japa-categories/${id}/permanent`)) as {
+    success: boolean;
+    message: string;
+    dependencies?: Record<string, unknown>;
   };
   return response;
 };
 
 export default {
   getCategories,
+  getCategoriesWithMeta,
   getCategoryById,
   createCategory,
   updateCategory,
   deleteCategory,
+  restoreCategory,
+  permanentDeleteCategory,
 };

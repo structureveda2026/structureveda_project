@@ -38,18 +38,18 @@ const JapaJourneySection = () => {
   ];
 
   return (
-    <section className="border-b border-[#ead8bc] bg-[#fffcf6] py-14 sm:py-20">
+    <section className="border-b border-veda-border bg-veda-background py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="text-center max-w-[700px] mx-auto">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8bc] bg-[#fbf6ed] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8a561c]">
-            <ScrollText size={12} className="text-[#b77920]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
+            <ScrollText size={12} className="text-veda-primary-hover" />
             <span>The Sacred Path</span>
           </div>
-          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-[#30251c]">
+          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-veda-text">
             How Your Japa Is Performed
           </h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-[#6b5845]">
+          <p className="mt-2 text-[14.5px] leading-relaxed text-veda-muted">
             A transparent four-milestone lifecycle ensuring rigorous Vedic authenticity from initial Sankalpa to final Prasad delivery.
           </p>
         </div>
@@ -61,31 +61,31 @@ const JapaJourneySection = () => {
             return (
               <div
                 key={idx}
-                className="group relative flex flex-col justify-between rounded-[22px] border border-[#ead8bc] bg-[#fffdfa] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#b77920] hover:shadow-[0_12px_24px_rgba(183,121,32,0.10)]"
+                className="group relative flex flex-col justify-between rounded-[22px] border border-veda-border bg-veda-surface p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:shadow-[0_12px_24px_rgba(252,163,18,0.12)]"
               >
                 <div>
                   {/* Step Number & Icon Header */}
                   <div className="flex items-center justify-between">
-                    <span className="font-serif text-[28px] font-bold text-[#e0cfbe] transition-colors group-hover:text-[#b77920]">
+                    <span className="font-serif text-[28px] font-bold text-veda-border transition-colors group-hover:text-veda-primary-hover">
                       {st.num}
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faf2e4] text-[#b77920] transition-colors group-hover:bg-[#b77920] group-hover:text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-veda-surface-tint text-veda-primary-hover transition-colors group-hover:bg-veda-primary group-hover:text-veda-text">
                       <Icon size={18} />
                     </div>
                   </div>
 
-                  <span className="mt-3 block text-[11px] font-bold uppercase tracking-wider text-[#8a725b]">
+                  <span className="mt-3 block text-[11px] font-bold uppercase tracking-wider text-veda-warning">
                     {st.subtitle}
                   </span>
-                  <h3 className="mt-1 font-serif text-[18px] font-bold text-[#30251c]">
+                  <h3 className="mt-1 font-serif text-[18px] font-bold text-veda-text">
                     {st.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#5c4d3c]">
+                  <p className="mt-2 text-[13px] leading-relaxed text-veda-muted">
                     {st.desc}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-[#f0e3ce] pt-3 flex items-center justify-between text-[11px] font-semibold text-[#8a561c]">
+                <div className="mt-5 border-t border-veda-border/70 pt-3 flex items-center justify-between text-[11px] font-semibold text-veda-warning">
                   <span>Step {st.num} of 04</span>
                   <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
                 </div>

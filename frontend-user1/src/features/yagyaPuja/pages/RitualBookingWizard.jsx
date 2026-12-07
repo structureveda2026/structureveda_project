@@ -59,6 +59,7 @@ const STEP_TITLES = [
  */
 const RitualBookingWizardContent = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     serviceType,
     currentStep,
@@ -77,18 +78,56 @@ const RitualBookingWizardContent = () => {
     isRecoveringPayment,
   } = useRitualBooking();
 
+  const isSpecialPujaRoute =
+    Boolean(location.state?.specialPujaContext) ||
+    location.pathname.includes("/special-puja");
+  const isRegularPujaRoute =
+    (serviceType === "PUJA" ||
+      (!serviceType &&
+        !["PATH", "YAGYA", "JAPA", "HOMA"].includes(serviceType))) &&
+    !isSpecialPujaRoute;
+  const useVedaTokensLoader =
+    isRegularPujaRoute ||
+    serviceType === "YAGYA" ||
+    serviceType === "JAPA" ||
+    serviceType === "PATH" ||
+    serviceType === "HOMA";
+
   // If active booking is recovering from reload/storage, show loading spinner
   if (isRecoveringPayment) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-[#fffaf0] py-16 px-4 text-center">
+      <div
+        className={`flex min-h-[65vh] items-center justify-center py-16 px-4 text-center ${
+          useVedaTokensLoader ? "bg-veda-background" : "bg-[#fffaf0]"
+        }`}
+      >
         <div className="space-y-4">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722] shadow-[0_4px_20px_rgba(212,135,43,0.18)]">
-            <RefreshCw size={28} className="animate-spin text-[#b36c1e]" />
+          <div
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+              useVedaTokensLoader
+                ? "bg-veda-surface-tint text-veda-primary shadow-[0_4px_20px_rgba(252,163,18,0.18)]"
+                : "bg-[#f8edd8] text-[#c77722] shadow-[0_4px_20px_rgba(212,135,43,0.18)]"
+            }`}
+          >
+            <RefreshCw
+              size={28}
+              className={`animate-spin ${
+                useVedaTokensLoader ? "text-veda-primary-hover" : "text-[#b36c1e]"
+              }`}
+            />
           </div>
-          <h3 className="font-serif text-[20px] font-semibold text-[#2b241d]">
+          <h3
+            className={`font-serif text-[20px] font-semibold ${
+              useVedaTokensLoader ? "text-veda-text" : "text-[#2b241d]"
+            }`}
+          >
             Checking for Active Ceremony Reservation...
           </h3>
-          <p className="text-[13.5px] text-[#75695c]">
+          <p
+            className={`text-[13.5px] ${
+              useVedaTokensLoader ? "text-veda-muted" : "text-[#75695c]"
+            }`}
+          >
             Synchronizing payment state with the authoritative Vedic registry.
           </p>
         </div>
@@ -909,18 +948,41 @@ const RitualBookingWizard = ({ serviceType = null }) => {
     };
   }, [slug, initialFromState, resolvedServiceType]);
 
+  const isSpecialPujaOuter =
+    Boolean(location.state?.specialPujaContext) ||
+    location.pathname.includes("/special-puja");
+  const useVedaTokensOuter = !isSpecialPujaOuter;
+
   // Loading State
   if (loading) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center p-6 text-center bg-[#fffaf0]">
+      <div
+        className={`flex min-h-[65vh] items-center justify-center p-6 text-center ${
+          useVedaTokensOuter ? "bg-veda-background" : "bg-[#fffaf0]"
+        }`}
+      >
         <div className="space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f8edd8] text-[#c77722] animate-spin">
+          <div
+            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full animate-spin ${
+              useVedaTokensOuter
+                ? "bg-veda-surface-tint text-veda-warning"
+                : "bg-[#f8edd8] text-[#c77722]"
+            }`}
+          >
             <Sparkles size={24} />
           </div>
-          <h3 className="font-serif text-[20px] font-semibold text-[#2b241d]">
+          <h3
+            className={`font-serif text-[20px] font-semibold ${
+              useVedaTokensOuter ? "text-veda-text" : "text-[#2b241d]"
+            }`}
+          >
             Preparing Sacred Ritual Wizard...
           </h3>
-          <p className="text-[13.5px] text-[#75695c]">
+          <p
+            className={`text-[13.5px] ${
+              useVedaTokensOuter ? "text-veda-muted" : "text-[#75695c]"
+            }`}
+          >
             Loading authoritative Vedic ceremony parameters.
           </p>
         </div>
@@ -931,22 +993,50 @@ const RitualBookingWizard = ({ serviceType = null }) => {
   // Error / 404 State
   if (error || !service) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center p-6 text-center bg-[#fffaf0]">
-        <div className="max-w-[460px] rounded-2xl border border-[#ead8b8] bg-[#fffdfa] p-8 shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+      <div
+        className={`flex min-h-[65vh] items-center justify-center p-6 text-center ${
+          useVedaTokensOuter ? "bg-veda-background" : "bg-[#fffaf0]"
+        }`}
+      >
+        <div
+          className={`max-w-[460px] rounded-2xl border p-8 shadow-sm ${
+            useVedaTokensOuter
+              ? "border-veda-border bg-veda-surface"
+              : "border-[#ead8b8] bg-[#fffdfa]"
+          }`}
+        >
+          <div
+            className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
+              useVedaTokensOuter
+                ? "bg-veda-error/10 text-veda-error"
+                : "bg-red-100 text-red-600"
+            }`}
+          >
             <AlertCircle size={24} />
           </div>
-          <h2 className="mt-4 font-serif text-[22px] font-bold text-[#2b241d]">
+          <h2
+            className={`mt-4 font-serif text-[22px] font-bold ${
+              useVedaTokensOuter ? "text-veda-text" : "text-[#2b241d]"
+            }`}
+          >
             Ceremony Not Found
           </h2>
-          <p className="mt-2 text-[14px] text-[#685c4f]">
+          <p
+            className={`mt-2 text-[14px] ${
+              useVedaTokensOuter ? "text-veda-muted" : "text-[#685c4f]"
+            }`}
+          >
             {error || "The selected Vedic ceremony could not be identified."}
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-full bg-[#eab12c] px-6 py-2.5 text-[13px] font-bold text-[#1c1308] hover:bg-[#dda018] cursor-pointer"
+              className={`rounded-full px-6 py-2.5 text-[13px] font-bold cursor-pointer transition ${
+                useVedaTokensOuter
+                  ? "bg-veda-primary text-veda-text hover:bg-veda-primary-hover"
+                  : "bg-[#eab12c] text-[#1c1308] hover:bg-[#dda018]"
+              }`}
             >
               Retry
             </button>
@@ -962,7 +1052,11 @@ const RitualBookingWizard = ({ serviceType = null }) => {
                   ? "/yagya-puja/yagya"
                   : "/yagya-puja/puja"
               }
-              className="rounded-full border border-[#ebdcc4] bg-white px-6 py-2.5 text-[13px] font-bold text-[#5c4e3f] hover:bg-[#faf4e8]"
+              className={`rounded-full border px-6 py-2.5 text-[13px] font-bold transition ${
+                useVedaTokensOuter
+                  ? "border-veda-border bg-veda-surface text-veda-text hover:border-veda-primary hover:bg-veda-surface-tint"
+                  : "border-[#ebdcc4] bg-white text-[#5c4e3f] hover:bg-[#faf4e8]"
+              }`}
             >
               Browse Catalogue
             </Link>

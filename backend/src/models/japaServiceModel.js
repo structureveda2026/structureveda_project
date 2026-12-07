@@ -185,12 +185,19 @@ const JapaService = sequelize.define(
       allowNull: true,
       defaultValue: [],
     },
+    deletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "deleted_at",
+    },
   },
   {
     tableName: "japa_services",
     timestamps: true,
+    paranoid: true,
     createdAt: "created_at",
     updatedAt: "updated_at",
+    deletedAt: "deletedAt",
   }
 );
 

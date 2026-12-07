@@ -61,11 +61,11 @@ const WhyBookWithVedaStructure = () => {
     >
       {/* ── Section Heading (Open, Centered, Editorial) ── */}
       <div className="mb-10 sm:mb-12 text-center space-y-2">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[#b36c1e]">
-          <ShieldCheck size={13} className="text-[#c77722]" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-warning">
+          <ShieldCheck size={13} className="text-veda-primary" />
           <span>TRUST &amp; AUTHENTICITY</span>
         </div>
-        <h2 className="font-serif text-[26px] font-bold text-[#2b241d] sm:text-[30px] lg:text-[32px]">
+        <h2 className="font-serif text-[26px] font-bold text-veda-text sm:text-[30px] lg:text-[32px]">
           Why Book With Veda Structure?
         </h2>
       </div>
@@ -77,7 +77,7 @@ const WhyBookWithVedaStructure = () => {
             <div
               key={benefit.id}
               className={`group flex flex-col items-center px-3 sm:px-4 lg:px-3.5 xl:px-4 transition-all duration-300 ${
-                idx < benefits.length - 1 ? "lg:border-r lg:border-[#ebdcc4]/70" : ""
+                idx < benefits.length - 1 ? "lg:border-r lg:border-veda-border/70" : ""
               }`}
             >
               {/* Image Icon - Directly on page background, no circular container or box */}
@@ -91,18 +91,18 @@ const WhyBookWithVedaStructure = () => {
               </div>
 
               {/* Title with serif styling & subtle warm hover */}
-              <h3 className="font-serif text-[14px] sm:text-[14.5px] lg:text-[15px] font-bold text-[#2b241d] leading-snug transition-colors duration-300 group-hover:text-[#c77722]">
+              <h3 className="font-serif text-[14px] sm:text-[14.5px] lg:text-[15px] font-bold text-veda-text leading-snug transition-colors duration-300 group-hover:text-veda-warning">
                 {benefit.title}
               </h3>
 
               {/* Small decorative gold accent line */}
               <div
                 aria-hidden="true"
-                className="my-2 h-[1.5px] w-4 bg-[#eab12c]/60 transition-all duration-300 ease-out group-hover:w-6 group-hover:bg-[#c77722] motion-reduce:transition-none"
+                className="my-2 h-[1.5px] w-4 bg-veda-primary/60 transition-all duration-300 ease-out group-hover:w-6 group-hover:bg-veda-primary motion-reduce:transition-none"
               />
 
               {/* Description */}
-              <p className="text-[11.5px] sm:text-[12px] leading-relaxed text-[#75695c] transition-colors duration-300 group-hover:text-[#423629] max-w-[170px]">
+              <p className="text-[11.5px] sm:text-[12px] leading-relaxed text-veda-muted transition-colors duration-300 group-hover:text-veda-text max-w-[170px]">
                 {benefit.description}
               </p>
             </div>

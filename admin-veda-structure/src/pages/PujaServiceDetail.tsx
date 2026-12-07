@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Edit,
-  Power,
+  Trash2,
   Sparkles,
   MapPin,
   Clock,
@@ -32,8 +32,8 @@ export default function PujaServiceDetail() {
   const [service, setService] = useState<AdminPujaServiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deactivateOpen, setDeactivateOpen] = useState(false);
-  const [deactivating, setDeactivating] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -52,32 +52,18 @@ export default function PujaServiceDetail() {
     loadDetail();
   }, [id]);
 
-  const handleDeactivate = async () => {
+  const handleDelete = async () => {
     if (!service) return;
-    setDeactivating(true);
+    setDeleting(true);
     try {
       await pujaServiceCatalogueService.deletePujaService(service.id);
-      toast.success(`"${service.name}" deactivated successfully.`);
-      setDeactivateOpen(false);
-      // Reload service
-      const updated = await pujaServiceCatalogueService.getPujaService(service.id);
-      setService(updated);
+      toast.success(`"${service.name}" moved to Trash.`);
+      setDeleteOpen(false);
+      navigate("/admin/puja-services");
     } catch (err: any) {
-      toast.error(err?.message || "Unable to deactivate Puja service.");
+      toast.error(err?.message || "Unable to move Puja service to Trash.");
     } finally {
-      setDeactivating(false);
-    }
-  };
-
-  const handleReactivate = async () => {
-    if (!service) return;
-    try {
-      await pujaServiceCatalogueService.updatePujaService(service.id, { isActive: true });
-      toast.success(`"${service.name}" reactivated successfully.`);
-      const updated = await pujaServiceCatalogueService.getPujaService(service.id);
-      setService(updated);
-    } catch (err: any) {
-      toast.error(err?.message || "Unable to reactivate Puja service.");
+      setDeleting(false);
     }
   };
 
@@ -139,23 +125,14 @@ export default function PujaServiceDetail() {
             Edit Service
           </Link>
 
-          {service.isActive ? (
-            <button
-              onClick={() => setDeactivateOpen(true)}
-              className="btn-secondary text-red-600 hover:bg-red-50 flex items-center gap-2 text-sm"
-            >
-              <Power className="w-4 h-4" />
-              Deactivate
-            </button>
-          ) : (
-            <button
-              onClick={handleReactivate}
-              className="btn-secondary text-green-600 hover:bg-green-50 flex items-center gap-2 text-sm"
-            >
-              <Power className="w-4 h-4" />
-              Reactivate
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setDeleteOpen(true)}
+            className="btn-secondary text-red-600 hover:bg-red-50 flex items-center gap-2 text-sm cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete
+          </button>
         </div>
       </div>
 
@@ -394,15 +371,16 @@ export default function PujaServiceDetail() {
         </div>
       </div>
 
-      {/* Confirm Deactivate Dialog */}
+      {/* Confirm Delete (Move to Trash) Dialog */}
       <ConfirmDialog
-        isOpen={deactivateOpen}
-        onClose={() => setDeactivateOpen(false)}
-        onConfirm={handleDeactivate}
-        title="Deactivate Puja Service"
-        message={`Are you sure you want to deactivate "${service.name}"? It will be hidden from the public catalogue while retaining all historical records.`}
-        confirmText={deactivating ? "Deactivating..." : "Deactivate Service"}
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title={`Move "${service.name}" to Trash?`}
+        message={`Are you sure you want to delete "${service.name}"? It will be moved to Trash and immediately hidden from the public website while preserving existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         danger
+        loading={deleting}
       />
     </div>
   );

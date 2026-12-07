@@ -4,7 +4,7 @@ import {
   Plus,
   Eye,
   Edit,
-  Power,
+  Trash2,
   RefreshCw,
   Sparkles,
   X,
@@ -25,6 +25,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import Pagination from "@/components/Pagination";
 import PathCategoryIcon from "@/components/PathCategoryIcon";
+import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import pathCategoryAdminService, {
   AdminPathCategory,
@@ -121,9 +122,42 @@ export default function PathServices() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Deactivation state
-  const [deactivateTarget, setDeactivateTarget] = useState<AdminPathServiceListingItem | null>(null);
-  const [deactivating, setDeactivating] = useState(false);
+  // Delete & Trash state
+  const [deleteTarget, setDeleteTarget] = useState<AdminPathServiceListingItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState<"active" | "trash">("active");
+  const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
+
+  const mapServiceToTrashItem = (s: AdminPathServiceListingItem): TrashTableItem => ({
+    id: s.id,
+    name: s.name,
+    slug: s.slug,
+    typeLabel: "Path Service",
+    infoText: `${s.category?.name || s.categoryName || s.purpose || "Uncategorized"} • ${
+      s.formattedPrice || `₹${s.startingPrice.toLocaleString("en-IN")}`
+    }`,
+    isActive: s.isActive,
+    deletedAt: s.deletedAt,
+  });
+
+  const loadTrash = useCallback(async () => {
+    setTrashLoading(true);
+    try {
+      const res = await pathServiceCatalogueService.getPathServices({
+        trash: true,
+        limit: 100,
+      });
+      setTrashItems((res.data || []).map(mapServiceToTrashItem));
+      setTrashCount(res.trashCount ?? (res.data || []).length);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to load Path trash.");
+    } finally {
+      setTrashLoading(false);
+    }
+  }, [toast]);
 
   // Sync category state if URL parameter changes externally
   useEffect(() => {
@@ -181,6 +215,7 @@ export default function PathServices() {
       setServices(res.data || []);
       setTotalCount(res.total || 0);
       setTotalPages(res.totalPages || 1);
+      setTrashCount(res.trashCount ?? 0);
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to load Path services.";
@@ -236,37 +271,58 @@ export default function PathServices() {
     featured !== "" ||
     sortBy !== "created-newest";
 
-  const handleDeactivateConfirm = async () => {
-    const target = deactivateTarget;
+  const handleDeleteConfirm = async () => {
+    const target = deleteTarget;
     if (!target) return;
-    setDeactivating(true);
+    setDeleting(true);
     try {
       await pathServiceCatalogueService.deletePathService(target.id);
-      toast.success(`"${target.name}" deactivated successfully.`);
-      setDeactivateTarget(null);
+      toast.success(`"${target.name}" moved to Trash.`);
+      setDeleteTarget(null);
       await loadServices();
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Unable to deactivate Path service.";
+        err instanceof Error ? err.message : "Unable to move Path service to Trash.";
       toast.error(msg);
     } finally {
-      setDeactivating(false);
+      setDeleting(false);
     }
   };
 
-  const handleToggleActivate = async (service: AdminPathServiceListingItem) => {
-    if (service.isActive) {
-      setDeactivateTarget(service);
+  const handleRestoreFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await pathServiceCatalogueService.restorePathService(item.id);
+      toast.success(res.message || `"${item.name}" restored successfully.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to restore Path service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handlePermanentDeleteFromTrash = async (item: TrashTableItem) => {
+    setTrashError(null);
+    try {
+      const res = await pathServiceCatalogueService.permanentDeletePathService(item.id);
+      toast.success(res.message || `"${item.name}" permanently deleted.`);
+      await Promise.all([loadTrash(), loadServices()]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unable to permanently delete Path service.";
+      setTrashError(msg);
+      toast.error(msg);
+    }
+  };
+
+  const handleToggleTrashView = () => {
+    setTrashError(null);
+    if (viewMode === "active") {
+      setViewMode("trash");
+      loadTrash();
     } else {
-      try {
-        await pathServiceCatalogueService.updatePathService(service.id, { isActive: true });
-        toast.success(`"${service.name}" activated successfully.`);
-        await loadServices();
-      } catch (err: unknown) {
-        const msg =
-          err instanceof Error ? err.message : "Unable to activate Path service.";
-        toast.error(msg);
-      }
+      setViewMode("active");
+      loadServices();
     }
   };
 
@@ -308,12 +364,48 @@ export default function PathServices() {
         title="Path / Recitation Services"
         subtitle="Manage Vedic Path & scripture recitations, recitation formats, duration schedules, pandit scholars, starting prices, and public catalogue visibility."
         actions={
-          <Link to="/admin/path-services/new" className="btn-primary flex items-center gap-2">
-            <Plus className="w-4 h-4" />
-            Create Path Service
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleTrashView}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                viewMode === "trash"
+                  ? "bg-amber-50 text-amber-900 border-amber-300"
+                  : "bg-white text-charcoal-700 border-charcoal-200 hover:bg-cream-50"
+              }`}
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>{viewMode === "trash" ? "Back to Catalogue" : "View Trash"}</span>
+              {trashCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                  {trashCount}
+                </span>
+              )}
+            </button>
+            <Link to="/admin/path-services/new" className="btn-primary flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Create Path Service
+            </Link>
+          </div>
         }
       />
+
+      {viewMode === "trash" ? (
+        <TrashTableView
+          items={trashItems}
+          loading={trashLoading}
+          entityPluralLabel="Path Services"
+          dependencyError={trashError}
+          onDismissError={() => setTrashError(null)}
+          onBackToCatalogue={() => {
+            setViewMode("active");
+            loadServices();
+          }}
+          onRestore={handleRestoreFromTrash}
+          onPermanentDelete={handlePermanentDeleteFromTrash}
+        />
+      ) : (
+        <>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -679,14 +771,7 @@ export default function PathServices() {
                     {/* 9. Visibility & Status */}
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActivate(item)}
-                          title={item.isActive ? "Click to deactivate" : "Click to activate"}
-                          className="focus:outline-none"
-                        >
-                          <StatusBadge status={item.isActive ? "Active" : "Inactive"} />
-                        </button>
+                        <StatusBadge status={item.isActive ? "Active" : "Inactive"} />
                         {item.isFeatured && (
                           <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
                             <Sparkles className="w-2.5 h-2.5 text-amber-500" />
@@ -715,15 +800,11 @@ export default function PathServices() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => handleToggleActivate(item)}
-                          className={`p-1.5 rounded-lg transition ${
-                            item.isActive
-                              ? "text-charcoal-400 hover:bg-red-50 hover:text-red-600"
-                              : "text-charcoal-400 hover:bg-green-50 hover:text-green-600"
-                          }`}
-                          title={item.isActive ? "Deactivate Service" : "Activate Service"}
+                          onClick={() => setDeleteTarget(item)}
+                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                          title="Delete Service (Move to Trash)"
                         >
-                          <Power className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -746,16 +827,20 @@ export default function PathServices() {
         )}
       </div>
 
-      {/* Confirm Deactivation Dialog */}
+        </>
+      )}
+
+      {/* Confirm Delete (Move to Trash) Dialog */}
       <ConfirmDialog
-        isOpen={Boolean(deactivateTarget)}
-        title="Deactivate Path Service?"
-        message={`Are you sure you want to deactivate "${deactivateTarget?.name}"? It will immediately be hidden from the public Path catalogue and public detail pages. Existing bookings remain intact.`}
-        confirmText={deactivating ? "Deactivating..." : "Deactivate Service"}
+        isOpen={Boolean(deleteTarget)}
+        title={`Move "${deleteTarget?.name || ""}" to Trash?`}
+        message={`Are you sure you want to delete "${deleteTarget?.name || ""}"? It will be moved to Trash and immediately hidden from the public website while preserving all existing database relationships and bookings.`}
+        confirmText={deleting ? "Moving to Trash..." : "Move to Trash"}
         cancelText="Cancel"
         danger={true}
-        onConfirm={handleDeactivateConfirm}
-        onClose={() => setDeactivateTarget(null)}
+        loading={deleting}
+        onConfirm={handleDeleteConfirm}
+        onClose={() => setDeleteTarget(null)}
       />
     </div>
   );

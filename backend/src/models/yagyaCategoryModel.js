@@ -51,12 +51,19 @@ const YagyaCategory = sequelize.define(
       defaultValue: true,
       field: "is_active",
     },
+    deletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "deleted_at",
+    },
   },
   {
     tableName: "yagya_categories",
     timestamps: true,
+    paranoid: true,
     createdAt: "created_at",
     updatedAt: "updated_at",
+    deletedAt: "deletedAt",
   }
 );
 

@@ -60,6 +60,13 @@ let sitemapCache = {
 };
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
+export function invalidateSitemapCache() {
+  sitemapCache = {
+    xml: null,
+    timestamp: 0,
+  };
+}
+
 /**
  * Generates sitemap XML from database records
  */

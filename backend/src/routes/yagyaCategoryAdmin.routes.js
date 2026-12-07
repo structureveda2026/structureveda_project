@@ -5,6 +5,8 @@ import {
   createAdminYagyaCategory,
   updateAdminYagyaCategory,
   deleteAdminYagyaCategory,
+  restoreAdminYagyaCategory,
+  permanentDeleteAdminYagyaCategory,
 } from "../controllers/yagyaCategoryAdmin.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -27,5 +29,11 @@ router.put("/:id", updateAdminYagyaCategory);
 
 // DELETE /api/admin/yagya-categories/:id
 router.delete("/:id", deleteAdminYagyaCategory);
+
+// POST /api/admin/yagya-categories/:id/restore
+router.post("/:id/restore", restoreAdminYagyaCategory);
+
+// DELETE /api/admin/yagya-categories/:id/permanent
+router.delete("/:id/permanent", permanentDeleteAdminYagyaCategory);
 
 export default router;

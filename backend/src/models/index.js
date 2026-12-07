@@ -31,6 +31,7 @@ import LibraryBranch from "./libraryBranchModel.js";
 import LibraryMantraStotra from "./libraryMantraStotraModel.js";
 import LibrarySection from "./librarySectionModel.js";
 import HeroBanner from "./heroBannerModel.js";
+import WishlistItem from "./wishlistItemModel.js";
 
 // Library Branch & Mantra-Stotra Associations
 if (!LibraryBranch.associations?.items) {
@@ -267,6 +268,18 @@ RitualBooking.belongsTo(User, {
   as: "user",
 });
 
+// Wishlist Associations
+User.hasMany(WishlistItem, {
+  foreignKey: "userId",
+  as: "wishlistItems",
+  onDelete: "CASCADE",
+});
+
+WishlistItem.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
 const db = {
   sequelize,
   User,
@@ -300,6 +313,7 @@ const db = {
   LibraryBranch,
   LibraryMantraStotra,
   HeroBanner,
+  WishlistItem,
 };
 
 export {
@@ -335,5 +349,6 @@ export {
   LibraryMantraStotra,
   LibrarySection,
   HeroBanner,
+  WishlistItem,
 };
 export default db;

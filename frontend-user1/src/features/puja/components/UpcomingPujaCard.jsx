@@ -32,8 +32,8 @@ const getStatusBadge = (status) => {
       };
     case "Coming Soon":
       return {
-        bg: "bg-[#1f190e]/92 border-[#d4a359]/40 text-[#f5d590]",
-        dot: "bg-[#eab12c]",
+        bg: "bg-[#1f190e]/92 border-veda-secondary/40 text-veda-secondary",
+        dot: "bg-veda-primary",
         label: "Coming Soon",
         isBookable: false,
       };
@@ -69,7 +69,7 @@ const UpcomingPujaCard = ({ puja }) => {
     <Link
       to={`/yagya-puja/puja/upcoming/${puja.slug}`}
       aria-label={`View details and book Sankalp for ${puja.name}`}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#ebdcc4] bg-[#fffdfa] text-inherit no-underline shadow-[0_8px_24px_rgba(43,36,29,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d4872b] hover:shadow-[0_16px_36px_rgba(212,135,43,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eab12c] focus-visible:ring-offset-2"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface text-inherit no-underline shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus focus-visible:ring-offset-2"
     >
       {/* =========================================================
           1. TOP IMAGE AREA & 2. BOOKING STATUS
@@ -108,25 +108,25 @@ const UpcomingPujaCard = ({ puja }) => {
       <div className="flex flex-1 flex-col justify-between p-6">
         <div className="space-y-3">
           {/* 4. Date & 5. Location */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium text-[#75695c]">
-            <div className="inline-flex items-center gap-1.5 font-semibold text-[#b36c1e]">
-              <Calendar size={13} className="text-[#c77722] shrink-0" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-medium text-veda-muted">
+            <div className="inline-flex items-center gap-1.5 font-semibold text-veda-warning">
+              <Calendar size={13} className="text-veda-primary shrink-0" />
               <span>{puja.formattedDate}</span>
             </div>
-            <span className="text-[#d9c9b4]" aria-hidden="true">•</span>
-            <div className="inline-flex items-center gap-1 text-[#5c4e3f]">
-              <MapPin size={12} className="text-[#c77722] shrink-0" />
+            <span className="text-veda-border" aria-hidden="true">•</span>
+            <div className="inline-flex items-center gap-1 text-veda-muted">
+              <MapPin size={12} className="text-veda-primary shrink-0" />
               <span className="truncate max-w-[180px]">{puja.location}</span>
             </div>
           </div>
 
           {/* 3. Puja / Event Name */}
-          <h3 className="font-serif text-[20px] font-bold leading-snug text-[#2b241d] transition-colors duration-200 group-hover:text-[#c77722] line-clamp-2">
+          <h3 className="font-serif text-[20px] font-bold leading-snug text-veda-text transition-colors duration-200 group-hover:text-veda-primary-hover line-clamp-2">
             {puja.name}
           </h3>
 
           {/* 6. Purpose */}
-          <p className="text-[13px] font-medium text-[#685c4f] line-clamp-1">
+          <p className="text-[13px] font-medium text-veda-muted line-clamp-1">
             {puja.purpose}
           </p>
         </div>
@@ -134,9 +134,9 @@ const UpcomingPujaCard = ({ puja }) => {
         {/* =========================================================
             7. PRIMARY ACTION CTA AFFORDANCE (PARENT LINK HANDLES CLICK)
         ========================================================== */}
-        <div className="mt-6 border-t border-[#f0e2cd] pt-4">
+        <div className="mt-6 border-t border-veda-border pt-4">
           {statusConfig.isBookable ? (
-            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#eab12c] py-3 text-[13.5px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(234,177,44,0.25)] transition-all duration-200 group-hover:bg-[#dda018] group-hover:shadow-[0_6px_20px_rgba(234,177,44,0.35)]">
+            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-veda-primary py-3 text-[13.5px] font-bold text-veda-text shadow-sm transition-all duration-200 group-hover:bg-veda-primary-hover group-hover:shadow-md">
               <span>Book Your Sankalp</span>
               <ArrowRight
                 size={14}
@@ -144,7 +144,7 @@ const UpcomingPujaCard = ({ puja }) => {
               />
             </span>
           ) : puja.bookingStatus === "Coming Soon" ? (
-            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#c77722] bg-[#fffdfa] py-3 text-[13.5px] font-bold text-[#9d5b12] shadow-2xs transition-colors duration-200 group-hover:bg-[#fbf4e8]">
+            <span className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-veda-primary bg-veda-surface py-3 text-[13.5px] font-bold text-veda-text shadow-2xs transition-colors duration-200 group-hover:bg-veda-surface-tint">
               <span>View Details</span>
               <ArrowRight
                 size={14}
@@ -152,7 +152,7 @@ const UpcomingPujaCard = ({ puja }) => {
               />
             </span>
           ) : (
-            <span className="inline-flex w-full items-center justify-center rounded-full bg-stone-200 py-3 text-[13.5px] font-bold text-stone-500">
+            <span className="inline-flex w-full items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint py-3 text-[13.5px] font-bold text-veda-muted">
               Booking Closed
             </span>
           )}

@@ -65,7 +65,7 @@ const PujaServiceFilters = ({
         <div className="relative w-full sm:flex-1 sm:max-w-[440px]">
           <Search
             size={15}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a89d91]"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-veda-muted/70"
           />
           <input
             type="text"
@@ -73,14 +73,14 @@ const PujaServiceFilters = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search Pujas, deities or purpose..."
             aria-label="Search Puja services"
-            className="h-[42px] w-full rounded-full border border-[#e0ceaf] bg-[#fffaf5] pl-10 pr-10 text-[13px] text-[#2b241d] outline-none transition placeholder:text-[#b0a494] hover:border-[#c77722]/50 focus:border-[#c77722] focus:ring-2 focus:ring-[#c77722]/10"
+            className="h-[42px] w-full rounded-full border border-veda-border bg-veda-surface pl-10 pr-10 text-[13px] text-veda-text outline-none transition placeholder:text-veda-muted/65 hover:border-veda-primary/60 focus:border-veda-focus focus:ring-2 focus:ring-veda-focus/20"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8a7c6b] hover:text-[#2b241d]"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-veda-muted hover:text-veda-text"
             >
               <X size={13} />
             </button>
@@ -95,8 +95,8 @@ const PujaServiceFilters = ({
             onClick={() => setIsFeaturedOnly(!isFeaturedOnly)}
             className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all ${
               isFeaturedOnly
-                ? "border-[#c77722] bg-[#eab12c] text-[#1c1308] shadow-xs"
-                : "border-[#e0ceaf] bg-[#fffaf5] text-[#5c4f42] hover:border-[#c77722]/60"
+                ? "border-veda-primary bg-veda-primary text-veda-text shadow-xs"
+                : "border-veda-border bg-veda-surface text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
             }`}
           >
             {isFeaturedOnly && <Check size={11} />}
@@ -104,12 +104,12 @@ const PujaServiceFilters = ({
           </button>
 
           {/* Sort Selector */}
-          <div className="flex items-center gap-1.5 rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-3 py-1.5">
-            <ArrowUpDown size={13} className="text-[#a89d91]" />
+          <div className="flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3 py-1.5">
+            <ArrowUpDown size={13} className="text-veda-muted/70" />
             <select
               value={selectedSort}
               onChange={(e) => setSelectedSort(e.target.value)}
-              className="bg-transparent text-[12px] font-medium text-[#2b241d] outline-none cursor-pointer"
+              className="bg-transparent text-[12px] font-medium text-veda-text outline-none cursor-pointer"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -124,12 +124,12 @@ const PujaServiceFilters = ({
             type="button"
             onClick={() => setIsMobileFilterOpen(true)}
             aria-label="Open filter drawer"
-            className="flex items-center gap-2 rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-3.5 py-1.5 text-[12px] font-semibold text-[#2b241d] hover:border-[#c77722]/60 lg:hidden"
+            className="flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5 text-[12px] font-semibold text-veda-text hover:border-veda-primary/60 lg:hidden"
           >
-            <Filter size={13} className="text-[#c77722]" />
+            <Filter size={13} className="text-veda-primary" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#eab12c] text-[10px] font-bold text-[#1c1308]">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-veda-primary text-[10px] font-bold text-veda-text">
                 {activeFilterCount}
               </span>
             )}
@@ -139,7 +139,7 @@ const PujaServiceFilters = ({
 
       {/* Desktop Detailed Filters */}
       <div className="hidden lg:flex flex-wrap items-center gap-3 pt-0.5">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b36c1e]">
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-veda-primary-hover">
           <SlidersHorizontal size={12} />
           Filter:
         </span>
@@ -149,7 +149,7 @@ const PujaServiceFilters = ({
           value={selectedPurpose}
           onChange={(e) => setSelectedPurpose(e.target.value)}
           aria-label="Filter by purpose"
-          className="rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-3.5 py-1.5 text-[12.5px] font-medium text-[#2b241d] outline-none transition focus:border-[#c77722] cursor-pointer"
+          className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5 text-[12.5px] font-medium text-veda-text outline-none transition focus:border-veda-focus cursor-pointer"
         >
           {purposeOptions.map((opt) => (
             <option key={opt.slug} value={opt.slug}>
@@ -163,7 +163,7 @@ const PujaServiceFilters = ({
           value={selectedDuration}
           onChange={(e) => setSelectedDuration(e.target.value)}
           aria-label="Filter by duration"
-          className="rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-3.5 py-1.5 text-[12.5px] font-medium text-[#2b241d] outline-none transition focus:border-[#c77722] cursor-pointer"
+          className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5 text-[12.5px] font-medium text-veda-text outline-none transition focus:border-veda-focus cursor-pointer"
         >
           {DURATIONS.map((dur) => (
             <option key={dur} value={dur}>
@@ -178,7 +178,7 @@ const PujaServiceFilters = ({
             value={selectedMode}
             onChange={(e) => setSelectedMode(e.target.value)}
             aria-label="Filter by arrangement mode"
-            className="rounded-full border border-[#e0ceaf] bg-[#fffaf5] px-3.5 py-1.5 text-[12.5px] font-medium text-[#2b241d] outline-none transition focus:border-[#c77722] cursor-pointer"
+            className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5 text-[12.5px] font-medium text-veda-text outline-none transition focus:border-veda-focus cursor-pointer"
           >
             {MODES.map((m) => (
               <option key={m.value} value={m.value}>
@@ -193,7 +193,7 @@ const PujaServiceFilters = ({
           <button
             type="button"
             onClick={onResetFilters}
-            className="ml-1 inline-flex items-center gap-1 text-[12px] font-semibold text-[#c77722] hover:underline"
+            className="ml-1 inline-flex items-center gap-1 text-[12px] font-semibold text-veda-primary-hover hover:underline"
           >
             <X size={12} />
             Reset ({activeFilterCount})
@@ -204,15 +204,15 @@ const PujaServiceFilters = ({
       {/* Mobile Drawer */}
       {isMobileFilterOpen && (
         <div className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-xs lg:hidden">
-          <div className="ml-auto flex h-full w-full max-w-[340px] flex-col bg-[#fffaf0] p-6 shadow-2xl animate-in slide-in-from-right duration-300">
-            <div className="flex items-center justify-between border-b border-[#ebdcc4] pb-4">
-              <h3 className="font-serif text-[18px] font-bold text-[#2b241d]">
+          <div className="ml-auto flex h-full w-full max-w-[340px] flex-col bg-veda-background p-6 shadow-2xl animate-in slide-in-from-right duration-300">
+            <div className="flex items-center justify-between border-b border-veda-border pb-4">
+              <h3 className="font-serif text-[18px] font-bold text-veda-text">
                 Filter Puja Services
               </h3>
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="rounded-full p-1.5 text-[#5c4f42] hover:bg-[#f4e8d1]"
+                className="rounded-full p-1.5 text-veda-muted hover:bg-veda-surface-tint"
               >
                 <X size={18} />
               </button>
@@ -220,13 +220,13 @@ const PujaServiceFilters = ({
 
             <div className="flex-1 space-y-5 overflow-y-auto py-5">
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold uppercase text-[#b36c1e]">
+                <label className="mb-1.5 block text-[12px] font-bold uppercase text-veda-primary-hover">
                   Purpose & Intention
                 </label>
                 <select
                   value={selectedPurpose}
                   onChange={(e) => setSelectedPurpose(e.target.value)}
-                  className="w-full rounded-xl border border-[#d6b8a0] bg-white p-3 text-[13.5px] text-[#2b241d] outline-none"
+                  className="w-full rounded-xl border border-veda-border bg-veda-surface p-3 text-[13.5px] text-veda-text outline-none focus:border-veda-focus"
                 >
                   {purposeOptions.map((opt) => (
                     <option key={opt.slug} value={opt.slug}>
@@ -237,13 +237,13 @@ const PujaServiceFilters = ({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold uppercase text-[#b36c1e]">
+                <label className="mb-1.5 block text-[12px] font-bold uppercase text-veda-primary-hover">
                   Duration
                 </label>
                 <select
                   value={selectedDuration}
                   onChange={(e) => setSelectedDuration(e.target.value)}
-                  className="w-full rounded-xl border border-[#d6b8a0] bg-white p-3 text-[13.5px] text-[#2b241d] outline-none"
+                  className="w-full rounded-xl border border-veda-border bg-veda-surface p-3 text-[13.5px] text-veda-text outline-none focus:border-veda-focus"
                 >
                   {DURATIONS.map((dur) => (
                     <option key={dur} value={dur}>
@@ -255,13 +255,13 @@ const PujaServiceFilters = ({
 
               {setSelectedMode && (
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-bold uppercase text-[#b36c1e]">
+                  <label className="mb-1.5 block text-[12px] font-bold uppercase text-veda-primary-hover">
                     Arrangement Mode
                   </label>
                   <select
                     value={selectedMode}
                     onChange={(e) => setSelectedMode(e.target.value)}
-                    className="w-full rounded-xl border border-[#d6b8a0] bg-white p-3 text-[13.5px] text-[#2b241d] outline-none"
+                    className="w-full rounded-xl border border-veda-border bg-veda-surface p-3 text-[13.5px] text-veda-text outline-none focus:border-veda-focus"
                   >
                     {MODES.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -273,35 +273,35 @@ const PujaServiceFilters = ({
               )}
 
               <div className="pt-2">
-                <label className="flex items-center gap-3 rounded-xl border border-[#ebdcc4] bg-white p-3.5 cursor-pointer">
+                <label className="flex items-center gap-3 rounded-xl border border-veda-border bg-veda-surface p-3.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isFeaturedOnly}
                     onChange={(e) => setIsFeaturedOnly(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#d6b8a0] text-[#c77722] focus:ring-[#c77722]"
+                    className="h-4 w-4 rounded border-veda-border text-veda-primary accent-[var(--veda-primary)] focus:ring-veda-focus"
                   />
-                  <span className="text-[13.5px] font-medium text-[#2b241d]">
+                  <span className="text-[13.5px] font-medium text-veda-text">
                     Show Featured Services Only
                   </span>
                 </label>
               </div>
             </div>
 
-            <div className="border-t border-[#ebdcc4] pt-4 flex gap-3">
+            <div className="border-t border-veda-border pt-4 flex gap-3">
               <button
                 type="button"
                 onClick={() => {
                   onResetFilters();
                   setIsMobileFilterOpen(false);
                 }}
-                className="flex-1 rounded-full border border-[#d6b8a0] py-3 text-[13px] font-semibold text-[#2b241d]"
+                className="flex-1 rounded-full border border-veda-border bg-veda-surface py-3 text-[13px] font-semibold text-veda-text hover:bg-veda-surface-tint"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="flex-1 rounded-full bg-[#eab12c] py-3 text-[13px] font-bold text-[#1c1308]"
+                className="flex-1 rounded-full bg-veda-primary py-3 text-[13px] font-bold text-veda-text hover:bg-veda-primary-hover"
               >
                 Apply Filters
               </button>

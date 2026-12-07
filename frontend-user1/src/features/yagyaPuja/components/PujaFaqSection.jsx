@@ -53,22 +53,22 @@ const PujaFaqSection = () => {
   };
 
   return (
-    <section className="border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
 
       <div className="mx-auto max-w-[1200px]">
 
         {/* Section Header */}
         <div className="text-center">
 
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b36c1e]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-primary-hover">
             COMMON QUESTIONS
           </p>
 
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-[#2b241d] sm:text-[36px] lg:text-[40px]">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
             Frequently Asked Questions
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-[#685c4f] sm:text-[15.5px]">
+          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             Clear, honest answers regarding our Vedic Puja services,
             scheduling, samagri, and Sankalpa arrangements.
           </p>
@@ -84,24 +84,24 @@ const PujaFaqSection = () => {
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-[16px] border border-[#ebdcc4] bg-[#fffdfa] shadow-2xs transition-all duration-300"
+                className="overflow-hidden rounded-[16px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-300"
               >
 
                 {/* FAQ Question */}
                 <button
                   type="button"
                   onClick={() => toggleAccordion(idx)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-[#fcf8f0] sm:px-5"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-veda-surface-tint sm:px-5"
                   aria-expanded={isOpen}
                 >
 
-                  <span className="font-serif text-[15.5px] font-bold leading-snug text-[#2b241d] sm:text-[16px]">
+                  <span className="font-serif text-[15.5px] font-bold leading-snug text-veda-text sm:text-[16px]">
                     {faq.question}
                   </span>
 
                   <ChevronDown
                     size={18}
-                    className={`shrink-0 text-[#b36c1e] transition-transform duration-300 ${isOpen ? "rotate-180" : ""
+                    className={`shrink-0 text-veda-primary-hover transition-transform duration-300 ${isOpen ? "rotate-180" : ""
                       }`}
                   />
 
@@ -109,8 +109,8 @@ const PujaFaqSection = () => {
 
                 {/* FAQ Answer */}
                 {isOpen && (
-                  <div className="border-t border-[#f2e6d5] px-4 pb-4 pt-3 sm:px-5">
-                    <p className="text-[13.5px] leading-[1.75] text-[#685c4f] sm:text-[14px]">
+                  <div className="border-t border-veda-border/60 px-4 pb-4 pt-3 sm:px-5">
+                    <p className="text-[13.5px] leading-[1.75] text-veda-muted sm:text-[14px]">
                       {faq.answer}
                     </p>
                   </div>
