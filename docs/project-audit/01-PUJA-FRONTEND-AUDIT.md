@@ -1,0 +1,69 @@
+# 01 — Regular Puja Frontend & UI/UX Audit
+
+> **Scope:** Complete read-only audit of the Regular Puja module in `frontend-user1/`, centered on `PujaServiceDetails.jsx` and its surrounding listing, category, booking, and confirmation flows.
+
+---
+
+## 1. Regular Puja Routes (`frontend-user1/src/routes/AppRoutes.jsx`)
+
+All Regular Puja routes mount inside `<YagyaPujaLayout />` (`YagyaPujaNavBar` + `Footer`):
+- `/yagya-puja/puja` -> `PujaCatalogueListing` (`src/features/yagyaPuja/pages/PujaCatalogueListing.jsx`)
+- `/yagya-puja/puja/all` -> `PujaAllCatalogueListing` (`src/features/yagyaPuja/pages/PujaAllCatalogueListing.jsx`)
+- `/yagya-puja/puja/category/:categorySlug` -> `PujaCategoryListing` (`src/features/yagyaPuja/pages/PujaCategoryListing.jsx`)
+- `/yagya-puja/puja/:slug` -> `PujaServiceDetails` (`src/features/yagyaPuja/pages/PujaServiceDetails.jsx`)
+- `/yagya-puja/puja/:slug/book` -> `RitualBookingWizard` with `serviceType="PUJA"` (`src/features/yagyaPuja/pages/RitualBookingWizard.jsx`)
+
+*(Note: Upcoming/Community Puja routes at `/yagya-puja/puja/upcoming*` and `/yagya-puja/kashi` belong to the separate `src/features/puja/` module.)*
+
+---
+
+## 2. Catalogue & Category Pages Summary
+
+| Page | File Path | Key Sub-components & Data | Observed Issues |
+|---|---|---|---|
+| `PujaCatalogueListing` | `src/features/yagyaPuja/pages/PujaCatalogueListing.jsx` | `PujaServiceListingHero`, `PujaCategoryDiscovery` (`limit={6} showViewAll={true}`), `PujaSankalpaProcess`, `PujaDurationSection`, `PujaInclusionsSection`, `PujaWorkflowSection`, `PujaArrangementModes`, `PujaKashiSection`, `PujaWhyVedaStructure`, `PujaBeforeYouBook`, `PujaFaqSection`, `PujaFinalCta` | **Broken smooth-scroll target:** `PujaServiceListingHero.jsx` (L28, L46) and `PujaFinalCta.jsx` (L11) scroll to `#puja-catalogue`, whereas `PujaCategoryDiscovery.jsx` (L48) defines `id="puja-categories-showcase"`. |
+| `PujaAllCatalogueListing` | `src/features/yagyaPuja/pages/PujaAllCatalogueListing.jsx` | Fetches all categories (`getPujaCategories()`) and 6 featured services (`getPujaServices({ limit: 6, sortBy: "featured" })`); renders `PujaCategoryCard`, `PujaServiceCard`, static `FAQ_ITEMS` (6 items) | Hardcodes `"8 Canonical Deity Traditions"` (L215) regardless of live API category count. |
+| `PujaCategoryListing` | `src/features/yagyaPuja/pages/PujaCategoryListing.jsx` | Fetches `getPujaCategoryBySlug(categorySlug)` + filtered `getPujaServices({ category, search, purpose, duration, mode, isFeatured, sortBy, page: 1, limit: 100 })`; renders `PujaServiceFilters`, `PujaServiceCard`, shared info sections | **Hardcoded range counter bug (L534–545):** displays `(currentPage - 1) * 6 + 1` to `Math.min(currentPage * 6, totalCount)` even though `limit: 100` and `setTotalPages(1)` (L278, L284), so categories with >6 items render all items while claiming `Showing 1–6 of N`. Also embeds `PujaFinalCta` targeting `#puja-catalogue` instead of `#category-catalogue`. |
+
+---
+
+## 3. Puja Service Details Page — Section-by-Section Audit
+
+**File:** `frontend-user1/src/features/yagyaPuja/pages/PujaServiceDetails.jsx` (828 lines)  
+**Scope wrapper:** `<div className="veda-puja-scope min-h-screen bg-veda-background text-veda-text">` (L174)  
+**SEO:** `<PublicSEO service={service} serviceType="puja" />` (`src/components/common/PublicSEO.jsx`)
+
+### Data Fetching & Page States (L54–171)
+- `useEffect` on `[slug]`: calls `pujaCatalogueService.getPujaServiceBySlug(slug)` and `pujaCatalogueService.getPujaServices({ limit: 4 })` (filtered `p.slug !== slug`, sliced to 3 for `relatedServices`).
+- **Loading:** Full-height centered `Sparkles` spinner (`min-h-[60vh] bg-veda-background`).
+- **Error:** Retry (`window.location.reload()`) + `Browse Catalogue` link.
+- **Not Found (`!service`):** `Service Not Found` fallback with `Browse All Puja Services` link.
+
+### Section Breakdown
+
+| # | Section | Lines | Rendering | Content Source | Layout / CSS | Issues / Notes |
+|---|---|---|---|---|---|---|
+| 1 | **Hero, Breadcrumbs, Gallery & Key Info** | L179–359 | Always | Breadcrumbs: static + optional `service.category`. Gallery: `service.images` (`bannerImage`/`image`/slug fallback + `galleryImages`). Info: `service.eyebrow` (fallback `"VEDIC PUJA SERVICE"`), `service.name`, optional `service.tagline`, `shortDescription \|\| stripHtmlToPlainText(fullDescription)`, `category` chip, `duration` (fallback `"2 - 3 Hours"`), `locationType` (fallback `"Kashi & Sacred Shrines"`), `formattedPrice` (fallback `"₹1,100"`), hardcoded `"(Incl. Samagri & Sankalp)"`, `Book This Puja` button (`navigate('/yagya-puja/puja/${slug}/book', { state: { service } })`) | `bg-gradient-to-b from-veda-surface-tint via-veda-background to-veda-background`, `max-w-[1320px]`, `lg:grid-cols-12` (6/6), gallery `aspect-[4/3]` | **1)** `WishlistHeartButton` is absent from the detail page (exists on `PujaServiceCard`). **2)** Category chip (L311) checks `service.category?.name` instead of `service.category?.slug` when linking to `/category/${service.category.slug}` (breadcrumb L197 checks `.slug`). **3)** `locationType` appears twice in the Hero (bottom-left image pill L243 AND metadata chip L328), plus a third time in When & Where (L656). |
+| 2 | **About the Ceremony** (`#about-service`) | L364–459 | Always | Heading/eyebrow hardcoded; `<RitualRichTextDescription content={service.fullDescription \|\| service.shortDescription} />`; static Vedic guarantee paragraph (L381–383); 4 hardcoded highlight cards (`Authentic Vidhi`, `Vedic Acharyas`, `Gotra Sankalpa`, `Updates & Prasad`); hardcoded image `puja_about.png` (`defaultAboutImage`) with `${service.deity} Invocation` caption & static subtitle | `bg-veda-background`, `max-w-[1320px]`, `lg:grid-cols-12` (7/5), `py-16 sm:py-20`, image `h-[360px] sm:h-[420px]` | **1) Content duplication:** On seeded records where `fullDescription` is `null` (confirmed on `ganesh-vighnaharta-puja`), `shortDescription` renders verbatim in both Hero and About. **2) Hardcoded 7.5 MB image:** `defaultAboutImage` (`puja_about.png`) ignores service images. **3) Unguarded deity string:** `${service.deity} Invocation` lacks a fallback if `deity` is empty. **4)** `grid-cols-2` highlight cards at L387 can feel tight on 320px–360px phones. |
+| 3 | **Why Perform This Puja?** | L464–501 | Conditional (`whyPerform.length > 0`) | Hardcoded header (`DEVOTIONAL SIGNIFICANCE` / `Why Perform This Puja?`); cards mapped from `service.whyPerform` (`title`, `description`) | `bg-veda-surface-tint`, `max-w-[1240px]`, `grid gap-6 sm:grid-cols-2 lg:grid-cols-4` | **1) Sparse/orphaned grid columns:** When `whyPerform` has 2 items (as in `ganesh-vighnaharta-puja`) or 3 items, `lg:grid-cols-4` leaves empty right-hand columns. **2) Admin string mismatch:** Admin UI stores `whyPerform` as `string[]`; mapper converts strings to `{ title: b, description: "" }`, producing bold headings with empty `<p className="mt-2 ..."></p>` descriptions. **3)** Always renders `Sparkles` icon regardless of API `benefit.icon`. |
+| 4 | **Spiritual Significance** | L506–541 | Conditional (`significance.length > 0`) | Hardcoded header (`Scriptural Wisdom` / `Spiritual Significance`); vertical cards from `service.significance[]` with cycling `INSIGHT_ICONS` | `bg-veda-background`, `max-w-[1240px]` wrapper, `max-w-[900px]` list | **Visual alternation & sparsity:** Only 1 item on `ganesh-vighnaharta-puja` in a wide `py-16 sm:py-20` band; if `whyPerform` is empty, sits back-to-back with `About` on `bg-veda-background`. |
+| 5 | **What's Included in Your Service** | L546–578 | Conditional (`whatsIncluded.length > 0`) | Hardcoded header (`SERVICE DELIVERABLES` / `What's Included in Your Service`); check cards from `service.whatsIncluded[]` | `bg-veda-surface-tint`, `max-w-[1100px]`, `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` | Clean 3-col grid; slight max-width shift (`1100px` vs `1240px`/`1320px` in neighboring sections). |
+| 6 | **How the Puja is Performed** | L583–628 | Conditional (`procedureSteps.length > 0`) | Hardcoded header (`AUTHENTIC VEDIC VIDHI` / `How the Puja is Performed`); step cards from `service.procedureSteps` (`step`, `title`, `description`, `Phase X of Y`) | `bg-veda-background`, `max-w-[1240px]`, `grid gap-6 sm:grid-cols-2 lg:grid-cols-4` | **Critical Admin mismatch:** Admin `PujaServiceForm.tsx` saves `procedureSteps` as `string[]`, while `pujaCatalogueService.js` (L95–100) spreads `{ ...s, step: ... }` without checking `typeof s === "string"`, leaving `step.title` and `step.description` `undefined` (blank cards) for Admin-created/edited services. |
+| 7 | **When and Where** (`#service-when-where`) | L633–696 | Always | Header hardcoded. Card 1 (`Available Locations`): `service.locationType` + `isKashiAvailable` copy. Card 2 (`Flexible Scheduling`): entirely hardcoded. Card 3 (`Estimated Duration`): `service.duration` + hardcoded copy. | `bg-veda-surface-tint`, `max-w-[1240px]`, `grid gap-6 sm:grid-cols-2 lg:grid-cols-3` (3rd card `sm:col-span-2 lg:col-span-1`) | Repeats `locationType` and `duration` already displayed in Hero; Card 2 is static; `service.location` (DB field) is never displayed anywhere on the page. |
+| 8 | **Frequently Asked Questions** | L701–750 | Conditional (`faqs.length > 0`) | Header hardcoded; accordion items from `service.faqs` (`question`, `answer`), `openFaqIndex` defaults to `0` | `bg-veda-background`, `max-w-[860px]`, `space-y-3.5` | **1) Accessibility:** Accordion `<button>` lacks `aria-expanded={isOpen}`. **2) Rich Text Mismatch:** Admin `PujaServiceForm.tsx` & `BulkFaqModal.tsx` edit `faq.answer` with `CompactRichTextEditor` (HTML), while L741 renders `<p>{faq.answer}</p>` as plain text (exposing raw HTML tags if formatted in Admin). |
+| 9 | **Related Puja Services** | L755–783 | Conditional (`relatedServices.length > 0`) | `getPujaServices({ limit: 4 })`, excluding current `slug`, max 3 `<PujaServiceCard />` items; `View All Services` -> `/yagya-puja/puja` | `bg-veda-surface-tint`, `max-w-[1280px]`, `grid gap-7 sm:grid-cols-2 lg:grid-cols-3` | Fetches global top 4 instead of filtering by `service.category?.slug` (and `key={rel.id}` lacks `\|\| rel.slug`). |
+| 10 | **Final CTA** | L788–823 | Always | Hardcoded `SANATAN TRADITION` / `Begin Your Sacred Sankalp` + interpolated `{service.name}`, `Book This Puja` button (`handleBookNow`), `Explore All Puja Services` link (`/yagya-puja/puja`) | `bg-gradient-to-b from-veda-background to-veda-surface-tint px-5 py-20 sm:py-24`, `max-w-[750px]` | Clean CTA, though `py-20 sm:py-24` adds tall vertical padding right above `Footer`. |
+
+---
+
+## 4. UI/UX & Responsive Design Issues Summary
+
+| Issue | Exact File & Lines | Problem & Impact | Proposed Fix Direction | Scope / Risk |
+|---|---|---|---|---|
+| **Static/Alternating Background Collision** | `PujaServiceDetails.jsx` L364, L465, L507, L547, L584, L633, L702, L756 | Sections alternate `bg-veda-background` and `bg-veda-surface-tint` statically; omitting optional sections (e.g., `whyPerform` or `whatsIncluded` or `faqs`) causes adjacent sections to share identical backgrounds. | Compute section surface classes dynamically or normalize section ordering/spacing. | **Local** to `PujaServiceDetails.jsx` (Low risk). |
+| **Inconsistent `max-w` Containers** | `PujaServiceDetails.jsx` L183 (`1320px`), L466 (`1240px`), L548 (`1100px`), L703 (`860px`), L757 (`1280px`) | Subtle horizontal edge misalignment when scrolling between full-width grid bands. | Standardize grid sections to a consistent `max-w-[1280px]`/`max-w-[1320px]` container while keeping narrow text bands (`860px`) intentionally centered. | **Local** to `PujaServiceDetails.jsx` (Low risk). |
+| **Fixed 4-Column Grids on Sparse Data** | `PujaServiceDetails.jsx` L479 (`whyPerform`), L598 (`procedureSteps`) | 2–3 items in `lg:grid-cols-4` leave awkward empty trailing space on desktop (observed on live `ganesh-vighnaharta-puja` which has 2 `whyPerform` items). | Adjust grid columns dynamically based on item count (e.g., 2 cols for 2 items, 3 cols for 3 items, 4 cols for 4+). | **Local** to `PujaServiceDetails.jsx` (Low risk). |
+| **Hero/About Content & Metadata Repetition** | `PujaServiceDetails.jsx` L243, L307, L323–328, L380, L441, L656, L688 | `shortDescription` repeats in About when `fullDescription` is empty; `locationType` appears 3x; `duration` appears 2x; `service.location` is unused; About image is hardcoded `puja_about.png` (7.5 MB). | Deduplicate Hero vs About fallback copy; surface `service.location`; use service gallery image if available and compress `puja_about.png`. | **Local** to `PujaServiceDetails.jsx` (Low-Medium risk; asset optimization affects bundle). |
+| **FAQ HTML Tags & Missing `aria-expanded`** | `PujaServiceDetails.jsx` L724–743 | `<button>` lacks `aria-expanded`; `<p>{faq.answer}</p>` prints raw HTML tags for Admin-formatted FAQs. | Add `aria-expanded={isOpen}` and render `faq.answer` via `RitualRichTextDescription` (consistent across ritual detail pages). | **Local** if changed only in `PujaServiceDetails.jsx`; **Shared** if updating `RitualRichTextDescription`. |
+| **Missing Wishlist Button on Detail Page** | `PujaServiceDetails.jsx` (Hero) | Users can wishlist from `PujaServiceCard` on listing pages, but not from the Puja service detail page itself. | Add `WishlistHeartButton` in Hero gallery/header area. | **Local** (Medium risk: verify production `/api/wishlist` deployment first). |
+| **Booking Time Dropdown Default Mismatch** | `PujaSinglePageBooking.jsx` L425 & `RitualBookingContext.jsx` L433 | `<select>` displays `"06:00 AM"` via `bookingTime \|\| "06:00 AM"`, while context initializes `bookingTime: ""`, causing validation to fail if user doesn't manually change the dropdown. | Initialize `bookingTime` consistently or use an explicit `"Select preferred time"` placeholder option. | **Shared** across `RitualBookingContext.jsx` / `PujaSinglePageBooking.jsx` (Medium-High risk). |
