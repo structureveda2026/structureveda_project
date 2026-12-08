@@ -485,6 +485,47 @@ h6 {
   color: var(--veda-muted);
 }
 
+/* Regular Puja Details rich-text hygiene: normalize pasted editor inline colors and blank <br> spacers */
+.veda-puja-scope .veda-rich-text p,
+.veda-puja-scope .veda-rich-text li,
+.veda-puja-scope .veda-rich-text span,
+.veda-puja-scope .veda-rich-text div {
+  color: var(--veda-muted) !important;
+}
+
+.veda-puja-scope .veda-rich-text h1,
+.veda-puja-scope .veda-rich-text h2,
+.veda-puja-scope .veda-rich-text h3,
+.veda-puja-scope .veda-rich-text h4,
+.veda-puja-scope .veda-rich-text strong,
+.veda-puja-scope .veda-rich-text b {
+  color: var(--veda-text) !important;
+}
+
+.veda-puja-scope .veda-rich-text p:has(> br:only-child),
+.veda-puja-scope .veda-rich-text p:empty {
+  display: none;
+}
+
+.veda-puja-scope .veda-faq-answer .veda-rich-text p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 0.6rem;
+}
+
+.veda-puja-scope .veda-faq-answer .veda-rich-text p:last-child {
+  margin-bottom: 0;
+}
+
+.veda-puja-scope .veda-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.veda-puja-scope .veda-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Scope guard preserving existing palette when shared booking UI renders Special Puja */
 .veda-legacy-puja-booking {
   --veda-primary: #D99A20;

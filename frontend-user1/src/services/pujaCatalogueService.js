@@ -39,6 +39,22 @@ export const formatModeLabel = (mode) => {
   return mode;
 };
 
+const LOCATION_TYPE_LABELS = {
+  temple: "Consecrated Temple",
+  ashram: "Sacred Ashram",
+  home: "Devotee Home",
+  custom: "Custom Venue",
+};
+
+export const formatLocationTypeLabel = (locationType) => {
+  if (!locationType || !String(locationType).trim()) {
+    return "Kashi Ghats & Consecrated Mandirs";
+  }
+  const raw = String(locationType).trim();
+  const mapped = LOCATION_TYPE_LABELS[raw.toLowerCase()];
+  return mapped || raw;
+};
+
 /**
  * Normalizes a single listing item from GET /api/puja-services
  */
@@ -63,8 +79,9 @@ export const mapApiPujaServiceToUi = (item) => {
     duration: item.duration || (Array.isArray(item.availableDurations) && item.availableDurations.length > 0 ? item.availableDurations.join(", ") : "2–3 Hours"),
     availableDurations: Array.isArray(item.availableDurations) ? item.availableDurations : [],
     durationHours: Array.isArray(item.durationHours) ? item.durationHours : [],
-    locationType: item.locationType || "Kashi Ghats & Consecrated Mandirs",
-    location: item.location || "Kashi (Varanasi) / Consecrated Shrines",
+    rawLocationType: item.locationType || null,
+    locationType: formatLocationTypeLabel(item.locationType),
+    location: item.location && String(item.location).trim() ? String(item.location).trim() : null,
     isFeatured: Boolean(item.isFeatured),
     isKashiAvailable: typeof item.isKashiAvailable === "boolean" ? item.isKashiAvailable : true,
   };
@@ -78,25 +95,69 @@ export const mapApiPujaServiceDetailToUi = (item) => {
 
   const base = mapApiPujaServiceToUi(item);
   const fallbackImg = getServiceFallbackImage(item.slug);
-  const primaryImage = item.bannerImage || item.image || fallbackImg;
 
-  const rawGallery = Array.isArray(item.galleryImages) && item.galleryImages.length > 0
+  const rawGallery = Array.isArray(item.galleryImages)
     ? item.galleryImages
+        .map((url) => (typeof url === "string" ? url.trim() : ""))
+        .filter(Boolean)
     : [];
 
-  const images = [primaryImage, ...rawGallery].filter(Boolean);
+  const primaryImage = item.bannerImage || item.image || rawGallery[0] || fallbackImg;
+
+  const seenImages = new Set();
+  const images = [primaryImage, ...rawGallery].filter((img) => {
+    if (!img || seenImages.has(img)) return false;
+    seenImages.add(img);
+    return true;
+  });
 
   // Normalize whyPerform to ensure objects with title and description
   const normalizedWhyPerform = Array.isArray(item.whyPerform)
-    ? item.whyPerform.map((b) => (typeof b === "string" ? { title: b, description: "" } : b))
+    ? item.whyPerform
+        .map((b) => {
+          if (typeof b === "string") {
+            const title = b.trim();
+            return title ? { title, description: "" } : null;
+          }
+          if (b && typeof b === "object") {
+            const title = typeof b.title === "string" ? b.title.trim() : "";
+            const description = typeof b.description === "string" ? b.description.trim() : "";
+            return title || description ? { ...b, title, description } : null;
+          }
+          return null;
+        })
+        .filter(Boolean)
     : [];
 
-  // Normalize procedureSteps to guarantee step string
+  const normalizedWhatsIncluded = Array.isArray(item.whatsIncluded)
+    ? item.whatsIncluded.map((entry) => (typeof entry === "string" ? entry.trim() : "")).filter(Boolean)
+    : [];
+
+  const normalizedSignificance = Array.isArray(item.significance)
+    ? item.significance.map((entry) => (typeof entry === "string" ? entry.trim() : "")).filter(Boolean)
+    : [];
+
+  // Normalize procedureSteps to support both string[] (Admin form) and object[] (seeded/structured)
   const normalizedProcedureSteps = Array.isArray(item.procedureSteps)
-    ? item.procedureSteps.map((s, idx) => ({
-        ...s,
-        step: s.step || (s.stepNumber ? String(s.stepNumber).padStart(2, "0") : `0${idx + 1}`),
-      }))
+    ? item.procedureSteps
+        .map((s) => {
+          if (typeof s === "string") {
+            const text = s.trim();
+            return text ? { title: text, description: "" } : null;
+          }
+          if (s && typeof s === "object") {
+            const title = typeof s.title === "string" ? s.title.trim() : "";
+            const description = typeof s.description === "string" ? s.description.trim() : "";
+            if (!title && !description) return null;
+            return { ...s, title, description };
+          }
+          return null;
+        })
+        .filter(Boolean)
+        .map((s, idx) => ({
+          ...s,
+          step: s.step || (s.stepNumber ? String(s.stepNumber).padStart(2, "0") : String(idx + 1).padStart(2, "0")),
+        }))
     : [];
 
   // Normalize faqs to guarantee canonical { question, answer } structure
@@ -104,8 +165,8 @@ export const mapApiPujaServiceDetailToUi = (item) => {
     ? item.faqs
         .map((faq) => {
           if (!faq || typeof faq !== "object") return null;
-          const question = typeof faq.question === "string" ? faq.question : (typeof faq.q === "string" ? faq.q : "");
-          const answer = typeof faq.answer === "string" ? faq.answer : (typeof faq.a === "string" ? faq.a : "");
+          const question = typeof faq.question === "string" ? faq.question.trim() : (typeof faq.q === "string" ? faq.q.trim() : "");
+          const answer = typeof faq.answer === "string" ? faq.answer.trim() : (typeof faq.a === "string" ? faq.a.trim() : "");
           return { question, answer };
         })
         .filter((f) => f && (f.question || f.answer))
@@ -113,14 +174,16 @@ export const mapApiPujaServiceDetailToUi = (item) => {
 
   return {
     ...base,
-    fullDescription: item.fullDescription || item.shortDescription || "",
+    shortDescription: typeof item.shortDescription === "string" ? item.shortDescription.trim() : "",
+    fullDescription: typeof item.fullDescription === "string" ? item.fullDescription.trim() : "",
+    deity: typeof item.deity === "string" ? item.deity.trim() : "",
     image: primaryImage,
     bannerImage: primaryImage,
     galleryImages: rawGallery,
     images: images.length > 0 ? images : [fallbackImg],
-    whatsIncluded: Array.isArray(item.whatsIncluded) ? item.whatsIncluded : [],
+    whatsIncluded: normalizedWhatsIncluded,
     whyPerform: normalizedWhyPerform,
-    significance: Array.isArray(item.significance) ? item.significance : [],
+    significance: normalizedSignificance,
     procedureSteps: normalizedProcedureSteps,
     faqs: normalizedFaqs,
     purposeDetails: item.purposeDetails || null,
