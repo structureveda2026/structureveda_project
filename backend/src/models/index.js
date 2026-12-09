@@ -31,6 +31,7 @@ import LibraryBranch from "./libraryBranchModel.js";
 import LibraryMantraStotra from "./libraryMantraStotraModel.js";
 import LibrarySection from "./librarySectionModel.js";
 import HeroBanner from "./heroBannerModel.js";
+import PrasadProduct from "../modules/veda-tirth/prasad/prasadProduct.model.js";
 
 // Library Branch & Mantra-Stotra Associations
 if (!LibraryBranch.associations?.items) {
@@ -299,6 +300,7 @@ const db = {
   AstrologerPackage,
   LibraryBranch,
   LibraryMantraStotra,
+  PrasadProduct,
   HeroBanner,
 };
 
@@ -334,6 +336,7 @@ export {
   LibraryBranch,
   LibraryMantraStotra,
   LibrarySection,
+  PrasadProduct,
   HeroBanner,
 };
 export default db;
