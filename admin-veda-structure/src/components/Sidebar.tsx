@@ -11,6 +11,7 @@ import {
   CalendarCheck,
   Plus,
   Image as ImageIcon,
+  MapPin,
 } from "lucide-react";
 import Logo from "./Logo";
 import LibrarySectionService from "../modules/library/services/librarySection.service";
@@ -219,6 +220,10 @@ const BOOKING_ITEMS: BookingSubItem[] = [
   { label: "Payments", path: "/admin/payments" },
 ];
 
+const TIRTH_PRASAD_ITEMS = [
+  { label: "All Prasad", destination: "all" },
+];
+
 interface SidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
@@ -233,6 +238,7 @@ export default function Sidebar({
   onLogout,
 }: SidebarProps) {
   const location = useLocation();
+  const isTirthActive = location.pathname.startsWith("/admin/tirth");
 
   // Route matches for Yagya & Puja umbrella
   const isYagyaPujaActive =
@@ -691,6 +697,7 @@ export default function Sidebar({
 
   // Accordion state for Library
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [isTirthOpen, setIsTirthOpen] = useState(true);
   const [openLibraryGroups, setOpenLibraryGroups] = useState<
     Record<string, boolean>
   >({ vedas: true });
@@ -744,6 +751,10 @@ export default function Sidebar({
       setIsLibraryOpen(true);
     }
   }, [location.pathname, isLibraryActive]);
+
+  useEffect(() => {
+    if (isTirthActive) setIsTirthOpen(true);
+  }, [location.pathname, isTirthActive]);
 
   const toggleSubSection = (id: string) => {
     setOpenSubSections((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -1232,7 +1243,65 @@ export default function Sidebar({
           </div>
         )}
 
-        {/* 3. Library (Vedas, Mantras, Sukti, Custom Sections, Blog Posts) */}
+        {/* 4. Tirth catalogues */}
+        {collapsed ? (
+          <NavLink
+            to="/admin/tirth/prasad"
+            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
+              isTirthActive
+                ? "bg-saffron-500 text-white"
+                : "text-charcoal-500 hover:bg-cream-100"
+            }`}
+            title="Tirth"
+          >
+            <MapPin className="w-5 h-5" />
+            {isTirthActive && (
+              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
+            )}
+          </NavLink>
+        ) : (
+          <div>
+            <button
+              type="button"
+              onClick={() => setIsTirthOpen((previous) => !previous)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                isTirthActive
+                  ? "bg-saffron-50 text-saffron-700 font-semibold"
+                  : "text-charcoal-600 hover:bg-cream-100"
+              }`}
+              aria-expanded={isTirthOpen}
+            >
+              <MapPin className={`w-[18px] h-[18px] ${isTirthActive ? "text-saffron-600" : "text-charcoal-400"}`} />
+              <span className="flex-1 text-left font-semibold">Tirth</span>
+              <ChevronDown className={`w-4 h-4 text-charcoal-400 transition-transform ${isTirthOpen ? "rotate-180" : ""}`} />
+            </button>
+            {isTirthOpen && (
+              <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
+                <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-charcoal-400">
+                  Prasad
+                </p>
+                {TIRTH_PRASAD_ITEMS.map((item) => {
+                  return (
+                    <NavLink
+                      key={item.destination}
+                      to="/admin/tirth/prasad"
+                      onClick={handleLinkClick}
+                      className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                        isTirthActive
+                          ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                          : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
+                      }`}
+                    >
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 5. Library (Vedas, Mantras, Sukti, Custom Sections, Blog Posts) */}
         {collapsed ? (
           <NavLink
             to="/admin/library/vedas"
