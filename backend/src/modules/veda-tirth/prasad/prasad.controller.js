@@ -109,7 +109,7 @@ export const createPublicPrasadHandlers = (PrasadProduct) => ({
 
       const { count, rows } = await PrasadProduct.findAndCountAll({
         where,
-        order: [["displayOrder", "ASC"], ["createdAt", "DESC"]],
+        order: [["displayOrder", "ASC"], ["created_at", "DESC"]],
         limit,
         offset: (page - 1) * limit,
       });
@@ -211,7 +211,7 @@ export const createAdminPrasadHandlers = (PrasadProduct, storageService) => ({
 
       const { count, rows } = await PrasadProduct.findAndCountAll({
         where,
-        order: [["displayOrder", "ASC"], ["createdAt", "DESC"]],
+        order: [["displayOrder", "ASC"], ["created_at", "DESC"]],
         limit,
         offset: (page - 1) * limit,
       });
