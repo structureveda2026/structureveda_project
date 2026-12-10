@@ -42,19 +42,6 @@ const validateImageContent = (req, res, next) => {
   next();
 };
 
-const requireJwtConfiguration = (req, res, next) => {
-  if (
-    process.env.NODE_ENV === "production" &&
-    (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
-  ) {
-    return res.status(503).json({
-      success: false,
-      message: "Admin authentication is not configured securely.",
-    });
-  }
-  next();
-};
-
 export const createPrasadAdminRouter = (
   ProductModel = PrasadProduct,
   options = {},
@@ -63,7 +50,7 @@ export const createPrasadAdminRouter = (
   const activeStorage = options.storageService || storageService;
   const handlers = createAdminPrasadHandlers(ProductModel, activeStorage);
 
-  router.use(requireJwtConfiguration, authenticate, authorizeAdmin);
+  router.use(authenticate, authorizeAdmin);
   router.get("/", handlers.list);
   router.post(
     "/images",
