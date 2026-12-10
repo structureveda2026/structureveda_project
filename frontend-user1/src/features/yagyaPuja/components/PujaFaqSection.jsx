@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -53,73 +52,78 @@ const PujaFaqSection = () => {
   };
 
   return (
-    <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-
-      <div className="mx-auto max-w-[1200px]">
-
+    <section
+      id="puja-faqs"
+      className="border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-10 lg:px-10 lg:py-10 xl:px-12"
+    >
+      <div className="mx-auto w-full max-w-[1280px]">
         {/* Section Header */}
-        <div className="text-center">
-
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-primary-hover">
-            COMMON QUESTIONS
-          </p>
-
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
-            Frequently Asked Questions
+        <div className="mb-10 text-center lg:mb-12">
+          <h2 className="mt-2.5 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+            Frequently Asked{" "}
+            <span className="text-veda-primary">Questions</span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
-            Clear, honest answers regarding our Vedic Puja services,
-            scheduling, samagri, and Sankalpa arrangements.
+          <p className="mx-auto mt-3.5 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
+            Clear, honest answers regarding our Vedic Puja services, scheduling,
+            samagri, and Sankalpa arrangements.
           </p>
 
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-5 flex items-center justify-center gap-3 text-veda-primary/70"
+          >
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
+            <span className="text-[12px]">✦</span>
+            <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
+          </div>
         </div>
 
         {/* Two-Column FAQ Grid */}
-        <div className="mt-8 grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-4 lg:mt-10">
-
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-5">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
+            const answerId = `puja-faq-answer-${idx}`;
 
             return (
               <div
                 key={faq.question}
-                className="overflow-hidden rounded-[16px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-300"
+                className="overflow-hidden rounded-[16px] border border-veda-border bg-veda-surface shadow-2xs transition-colors duration-200 hover:border-veda-primary/60"
               >
-
                 {/* FAQ Question */}
                 <button
                   type="button"
                   onClick={() => toggleAccordion(idx)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-veda-surface-tint sm:px-5"
                   aria-expanded={isOpen}
+                  aria-controls={answerId}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-veda-surface-tint/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-veda-focus sm:px-5"
                 >
-
-                  <span className="font-serif text-[15.5px] font-bold leading-snug text-veda-text sm:text-[16px]">
+                  <span className="font-serif text-[16px] font-bold leading-snug text-veda-text sm:text-[16.5px]">
                     {faq.question}
                   </span>
 
                   <ChevronDown
                     size={18}
-                    className={`shrink-0 text-veda-primary-hover transition-transform duration-300 ${isOpen ? "rotate-180" : ""
-                      }`}
+                    className={`shrink-0 text-veda-primary transition-transform duration-300 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
                   />
-
                 </button>
 
                 {/* FAQ Answer */}
                 {isOpen && (
-                  <div className="border-t border-veda-border/60 px-4 pb-4 pt-3 sm:px-5">
+                  <div
+                    id={answerId}
+                    className="border-t border-veda-border/60 px-4 pb-4 pt-3 sm:px-5"
+                  >
                     <p className="text-[13.5px] leading-[1.75] text-veda-muted sm:text-[14px]">
                       {faq.answer}
                     </p>
                   </div>
                 )}
-
               </div>
             );
           })}
-
         </div>
       </div>
     </section>

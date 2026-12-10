@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import pujaCatalogueService from "../../../services/pujaCatalogueService";
 import PujaCategoryCard from "./PujaCategoryCard";
 
@@ -20,7 +20,7 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
       .then((data) => {
         if (isMounted && Array.isArray(data)) {
           const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           setCategories(sorted);
         }
@@ -46,19 +46,21 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
   return (
     <section
       id="puja-categories-showcase"
-      className="relative border-b border-veda-border bg-veda-background px-5 pt-10 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-12 lg:pt-14 lg:pb-20"
+      className="relative border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20 xl:px-12"
     >
-      <div className="mx-auto max-w-[1240px]">
+      <div className="mx-auto w-full max-w-[1280px]">
         {/* ── Section Header ── */}
-        <div className="mb-3 text-center lg:mb-6">
-
-
-          <h2 className="mt-4 font-serif text-[30px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
-            Explore by <span className="text-veda-primary">Puja Category</span>
+        <div className="mb-10 text-center lg:mb-12">
+          <h2 className="font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+            Explore by{" "}
+            <span className="text-veda-primary">
+              Puja Category
+            </span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted">
-            Discover consecrated Vedic ceremonies arranged by deity tradition, holy vows, and Shastric purpose.
+          <p className="mx-auto mt-3.5 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
+            Discover consecrated Vedic ceremonies arranged by deity tradition,
+            holy vows, and Shastric purpose.
           </p>
 
           <div
@@ -66,7 +68,7 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
             className="mx-auto mt-5 flex items-center justify-center gap-3 text-veda-primary/70"
           >
             <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
-            <span className="text-[13px]">✦</span>
+            <span className="text-[12px]">✦</span>
             <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
           </div>
         </div>
@@ -98,7 +100,7 @@ const PujaCategoryDiscovery = ({ limit = 6, showViewAll = true }) => {
 
             {/* ── View All Puja CTA (Shown when categories exceed limit) ── */}
             {showViewAll && hasMore && (
-              <div className="mt-12 text-center border-t border-veda-border pt-8">
+              <div className="mt-10 text-center lg:mt-12">
                 <Link
                   to="/yagya-puja/puja/all"
                   className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-8 py-3.5 text-[13.5px] font-bold text-veda-text shadow-2xs transition-all duration-200 hover:bg-veda-primary hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"

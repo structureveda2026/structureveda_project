@@ -12,7 +12,10 @@ const PujaServiceCard = ({ service }) => {
       className="group relative flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-[0_4px_18px_rgba(43,36,29,0.06)] transition-all duration-300 hover:border-veda-primary hover:shadow-[0_12px_36px_rgba(252,163,18,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
     >
       {/* ── Image ── */}
-      <div className="relative w-full overflow-hidden bg-[#1f1510]" style={{ aspectRatio: "4/3" }}>
+      <div
+        className="relative w-full overflow-hidden bg-[#1f1510]"
+        style={{ aspectRatio: "4/3" }}
+      >
         <img
           src={service.image || service.bannerImage || defaultPujaImg}
           alt={service.name}
@@ -31,7 +34,6 @@ const PujaServiceCard = ({ service }) => {
         {service.isFeatured && (
           <div className="absolute left-3 top-3">
             <span className="inline-flex items-center gap-1 rounded-full border border-veda-primary/35 bg-[#1c130b]/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-veda-secondary backdrop-blur-sm shadow-sm">
-              <Sparkles size={9} className="text-veda-primary" />
               Featured
             </span>
           </div>
@@ -74,7 +76,10 @@ const PujaServiceCard = ({ service }) => {
             <span className="text-veda-muted/60">·</span>
             <span className="flex items-center gap-1 text-veda-muted">
               <Clock size={11} className="text-veda-primary" />
-              {service.duration || (service.availableDurations ? service.availableDurations.join(", ") : "2–3 Hours")}
+              {service.duration ||
+                (service.availableDurations
+                  ? service.availableDurations.join(", ")
+                  : "2–3 Hours")}
             </span>
           </div>
 
@@ -91,7 +96,9 @@ const PujaServiceCard = ({ service }) => {
           {/* Mode line */}
           <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-veda-muted">
             <ShieldCheck size={12} className="shrink-0 text-veda-primary" />
-            <span>{service.availableMode || "In-Person or Remote Sankalpa"}</span>
+            <span>
+              {service.availableMode || "In-Person or Remote Sankalpa"}
+            </span>
           </div>
         </div>
 

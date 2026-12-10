@@ -1,14 +1,13 @@
 import { useEffect } from "react";
 import PujaServiceListingHero from "../components/PujaServiceListingHero";
+import PujaAboutSection from "../components/PujaAboutSection";
 import PujaSankalpaProcess from "../components/PujaSankalpaProcess";
 import PujaCategoryDiscovery from "../components/PujaCategoryDiscovery";
+import PujaFeaturedSection from "../components/PujaFeaturedSection";
 import PujaDurationSection from "../components/PujaDurationSection";
-import PujaInclusionsSection from "../components/PujaInclusionsSection";
 import PujaWorkflowSection from "../components/PujaWorkflowSection";
 import PujaArrangementModes from "../components/PujaArrangementModes";
 import PujaKashiSection from "../components/PujaKashiSection";
-import PujaWhyVedaStructure from "../components/PujaWhyVedaStructure";
-import PujaBeforeYouBook from "../components/PujaBeforeYouBook";
 import PujaFaqSection from "../components/PujaFaqSection";
 import PujaFinalCta from "../components/PujaFinalCta";
 
@@ -32,33 +31,29 @@ const PujaCatalogueListing = () => {
       {/* 1. HERO SECTION */}
       <PujaServiceListingHero />
 
-      {/* 3. PUJA CATEGORIES SHOWCASE (PRIMARY DISCOVERY LAYER - MAX 6 CARDS, NO PAGINATION) */}
+      {/* 2. ABOUT PUJA */}
+      <PujaAboutSection />
+
+      {/* 3. EXPLORE PUJA BY DEITY / CATEGORIES */}
       <PujaCategoryDiscovery limit={6} showViewAll={true} />
 
-      {/* 2. EVERY PUJA BEGINS WITH A SANKALPA */}
-      <PujaSankalpaProcess />
+      {/* 5. FEATURED PUJA */}
+      <PujaFeaturedSection />
 
+      {/* 6. EVERY PUJA BEGINS WITH A SANKALPA */}
+      <PujaSankalpaProcess surface="white" />
 
-      {/* 4. PUJA DURATION */}
+      {/* 7. PUJA DURATION */}
       <PujaDurationSection />
 
-      {/* 5. WHAT IS INCLUDED? */}
-      <PujaInclusionsSection />
+      {/* 8. HOW PUJA BOOKING WORKS */}
+      <PujaWorkflowSection surface="white" />
 
-      {/* 6. HOW PUJA BOOKING WORKS */}
-      <PujaWorkflowSection />
-
-      {/* 7. PERSONAL / FAMILY / REMOTE */}
+      {/* 9. PERSONAL / FAMILY / REMOTE */}
       <PujaArrangementModes />
 
-      {/* 8. PUJA IN KASHI */}
+      {/* 10. PUJA IN KASHI */}
       <PujaKashiSection />
-
-      {/* 9. WHY VEDA STRUCTURE? */}
-      <PujaWhyVedaStructure />
-
-      {/* 10. BEFORE YOU BOOK */}
-      <PujaBeforeYouBook />
 
       {/* 11. FAQ ACCORDION */}
       <PujaFaqSection />

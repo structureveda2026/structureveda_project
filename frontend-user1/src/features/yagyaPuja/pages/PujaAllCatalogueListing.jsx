@@ -87,7 +87,7 @@ const PujaAllCatalogueListing = () => {
         if (Array.isArray(data)) {
           // Sort deterministically by displayOrder ASC
           const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           setCategories(sorted);
         } else {
@@ -98,7 +98,9 @@ const PujaAllCatalogueListing = () => {
       .catch((err) => {
         if (!isMounted) return;
         console.error("Could not load all Puja categories:", err);
-        setError("Unable to load Puja categories. Please check your connection and try again.");
+        setError(
+          "Unable to load Puja categories. Please check your connection and try again.",
+        );
         setLoading(false);
       });
 
@@ -132,151 +134,143 @@ const PujaAllCatalogueListing = () => {
   }, []);
 
   return (
-    <div id="all-puja-categories" className="min-h-screen bg-veda-background text-veda-text">
-      {/* ── FULL-WIDTH EDITORIAL PUJA HERO BANNER (PRESERVED UNCHANGED) ── */}
-      <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
-        {/* Authentic Background Ritual Imagery */}
-        <div className="absolute inset-0 z-0">
+    <div
+      id="all-puja-categories"
+      className="min-h-screen bg-veda-background text-veda-text"
+    >
+      {/* ── PREMIUM EDITORIAL PUJA CATEGORY HERO ── */}
+      <header className="group relative isolate w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
+        {/* Background Image */}
+        <div className="absolute inset-0 -z-10">
           <img
             src={heroBgImg}
             alt="Sacred Vedic Puja ritual ceremony"
-            className="h-full w-full object-cover object-[18%_center] sm:object-[22%_center] lg:object-[28%_center] transition-transform duration-1000 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+            className="h-full w-full object-cover object-[25%_center] transition-transform duration-1000 ease-out group-hover:scale-[1.025] motion-reduce:transform-none sm:object-[30%_center] lg:object-[35%_center]"
             loading="eager"
           />
 
-          {/* Right-Weighted Warm Gradient Scrim (Sacred visual open on left, text crisp on right) */}
+          {/* Image readability overlay */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[rgba(20,12,5,0.60)] via-[rgba(20,12,5,0.72)] to-[rgba(20,12,5,0.92)] sm:bg-gradient-to-r sm:from-[rgba(20,12,5,0.18)] sm:via-[rgba(20,12,5,0.52)] sm:via-42% sm:to-[rgba(20,12,5,0.90)] sm:to-75%"
+            className="absolute inset-0 bg-gradient-to-b from-[#140c06]/65 via-[#140c06]/55 to-[#140c06]/85 sm:bg-gradient-to-r sm:from-[#140c06]/75 sm:via-[#140c06]/55 sm:via-55% sm:to-[#140c06]/15 sm:to-100%"
           />
 
-          {/* Subtle Top & Bottom Vignettes */}
+          {/* Bottom vignette */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[rgba(20,12,5,0.85)] to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[rgba(20,12,5,0.60)] to-transparent"
+            className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#140c06]/60 to-transparent"
           />
 
-          {/* Warm Ambient Radial Glow Behind Right-Side Text */}
+          {/* Subtle ambient glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-veda-primary/12 blur-[130px]"
+            className="pointer-events-none absolute -left-24 top-1/2 h-[340px] w-[340px] -translate-y-1/2 rounded-full bg-veda-primary/10 blur-[110px]"
           />
         </div>
 
-        {/* Content Container (Full-width bounds, max-w-[1240px] aligned) */}
-        <div className="relative z-10 mx-auto flex min-h-[520px] sm:min-h-[550px] lg:min-h-[580px] xl:min-h-[620px] w-full max-w-[1240px] flex-col justify-between px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-          {/* Top: Breadcrumb positioned top-left over hero image */}
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/85"
-          >
-            <Link to="/" className="transition-colors hover:text-white">
-              Home
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <Link to="/yagya-puja" className="transition-colors hover:text-white">
-              Yagya &amp; Puja
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <Link to="/yagya-puja/puja" className="transition-colors hover:text-white">
-              Puja
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <span className="font-semibold text-veda-secondary">All Puja Categories</span>
-          </nav>
+        {/* Hero Content */}
+        <div className="mx-auto flex min-h-[350px] w-full max-w-[1320px] items-center px-5 py-12 sm:min-h-[380px] sm:px-8 sm:py-14 lg:min-h-[410px] lg:px-12">
+          <div className="mr-auto w-full max-w-[650px] text-left">
+            {/* Eyebrow */}
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-veda-secondary/40 bg-black/25 px-3.5 py-1.5 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-veda-secondary sm:text-[11px]">
+                Sacred Vedic Traditions
+              </span>
+            </div>
 
-          {/* Middle/Right: Hero Content Block (Positioned toward right side, internally left-aligned) */}
-          <div className="my-auto flex w-full justify-end pt-8 pb-6">
-            <div className="w-full max-w-[580px] text-left lg:max-w-[620px]">
-              {/* Eyebrow */}
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
-                <Sparkles size={12} className="text-veda-primary" />
-                <span>SACRED TRADITIONS DIRECTORY</span>
+            {/* Heading */}
+            <h1 className="max-w-[650px] font-serif text-[34px] font-bold leading-[1.12] tracking-tight text-white sm:text-[46px] lg:text-[56px]">
+              Explore All Vedic
+              <span className="block mt-1 text-veda-primary">
+                Puja Categories
+              </span>
+            </h1>
+
+            {/* Decorative divider */}
+            <div className="mt-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-[2px] w-12 rounded-full bg-veda-primary" />
+              <span className="text-[11px] text-veda-secondary">✦</span>
+              <span className="h-px w-8 bg-white/35" />
+            </div>
+
+            {/* Description */}
+            <p className="mt-4 max-w-[560px] text-[14px] leading-[1.8] text-white/85 sm:text-[16px]">
+              Explore sacred Puja traditions across different deities and
+              devotional purposes. Discover traditional Vedic ceremonies
+              performed in Kashi according to their prescribed rituals.
+            </p>
+
+            {/* Trust Indicators */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[12px] font-medium text-white/85 sm:text-[13px]">
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
+                <span>Deity-Based Traditions</span>
               </div>
 
-              {/* H1 */}
-              <h1 className="font-serif text-[34px] font-bold tracking-tight text-veda-surface sm:text-[44px] lg:text-[52px] xl:text-[58px] leading-[1.14]">
-                All Vedic <span className="text-veda-secondary">Puja</span> Categories
-              </h1>
-
-              {/* Description */}
-              <p className="mt-4 text-[15px] leading-relaxed text-white/90 sm:text-[16.5px] sm:leading-relaxed">
-                Select a sacred deity tradition or ritual purpose to discover consecrated Vedic ceremonies performed by certified Pandits in Kashi.
-              </p>
-
-              {/* Tradition Indicators */}
-              <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-white/80">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
-                  <span>8 Canonical Deity Traditions</span>
-                </div>
-                <div className="hidden sm:flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
-                  <span>Strict Kalpa &amp; Agama Shastra Vidhi</span>
-                </div>
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
+                <span>Traditional Vedic Rituals</span>
               </div>
             </div>
           </div>
-
-          {/* Bottom subtle alignment anchor */}
-          <div aria-hidden="true" className="h-2" />
         </div>
       </header>
 
       {/* ── SECTION 1: ALL PUJA CATEGORIES DIRECTORY ── */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-16 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:px-8">
+      <section className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 sm:py-10 lg:px-8 lg:py-10">
         {/* Section Header */}
-        <div className="mb-10 text-center sm:mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-primary-hover">
-            <Sparkles size={11} className="text-veda-primary" />
-            <span>EXPLORE BY TRADITION</span>
-          </div>
-          <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
-            Discover Your Puja Tradition
+        <div className="mx-auto mb-10 max-w-[720px] text-center sm:mb-12">
+          <h2 className="font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[36px] lg:text-[42px]">
+            Discover Your{" "}
+            <span className="text-veda-primary">Puja Tradition</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
-            Explore sacred Puja traditions by deity, purpose, and spiritual intention.
+
+          <p className="mx-auto mt-4 max-w-[570px] text-[14px] leading-7 text-veda-muted sm:text-[16px]">
+            Explore sacred Vedic traditions through different deities, spiritual
+            purposes, and meaningful rituals. Find the Puja that resonates with
+            your intention.
           </p>
-          <div className="mt-4 text-[13px] font-medium text-veda-muted">
-            Showing all{" "}
-            <strong className="font-bold text-veda-text">
-              {loading ? "..." : categories.length}
-            </strong>{" "}
-            Active Puja Categories
+
+          {/* Decorative divider */}
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <span className="h-px w-12 bg-veda-primary/40" />
+            <span className="text-[16px] text-veda-primary">✦</span>
+            <span className="h-px w-12 bg-veda-primary/40" />
           </div>
         </div>
 
-        {/* Categories Grid / Loading / Error / Empty States — Exactly 3 columns on desktop, NO PAGINATION */}
+        {/* Categories Grid / Loading / Error / Empty States */}
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="shadow-xs flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface animate-pulse"
+                className="flex flex-col overflow-hidden rounded-2xl border border-veda-border bg-veda-surface shadow-sm animate-pulse"
               >
-                <div className="w-full aspect-[16/10] bg-veda-border/60" />
-                <div className="p-5 space-y-3">
-                  <div className="mx-auto h-5 w-3/4 rounded bg-veda-border/70" />
-                  <div className="mx-auto h-3.5 w-1/2 rounded bg-veda-border/40" />
+                <div className="aspect-[16/10] w-full bg-veda-border/50" />
+                <div className="space-y-3 p-5 sm:p-6">
+                  <div className="mx-auto h-5 w-3/4 rounded-full bg-veda-border/70" />
+                  <div className="mx-auto h-3.5 w-1/2 rounded-full bg-veda-border/40" />
+                  <div className="mx-auto h-3 w-full rounded-full bg-veda-border/30" />
                 </div>
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="shadow-xs rounded-[28px] border border-veda-error/30 bg-veda-error/5 p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
+          <div className="rounded-3xl border border-veda-error/25 bg-veda-error/5 px-6 py-12 text-center sm:px-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-veda-error/10 text-veda-error">
               <RefreshCw size={24} />
             </div>
-            <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
-              Unable to load Categories
+
+            <h3 className="mt-5 font-serif text-xl font-bold text-veda-text sm:text-2xl">
+              Unable to Load Categories
             </h3>
-            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
+
+            <p className="mx-auto mt-3 max-w-[460px] text-sm leading-6 text-veda-muted">
               {error}
             </p>
+
             <button
               type="button"
               onClick={() => {
@@ -284,49 +278,58 @@ const PujaAllCatalogueListing = () => {
                 setLoading(true);
                 setReloadTrigger((prev) => prev + 1);
               }}
-              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-sm font-bold text-veda-text shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-veda-primary-hover hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
-              <RefreshCw size={14} />
-              <span>Retry</span>
+              <RefreshCw size={15} />
+              Try Again
             </button>
           </div>
         ) : categories.length > 0 ? (
-          /* Grid of ALL active categories — Exactly 3 columns on desktop, 2 on tablet, 1 on mobile */
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-stretch gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
-              <PujaCategoryCard key={category.id || category.slug} category={category} />
+              <PujaCategoryCard
+                key={category.id || category.slug}
+                category={category}
+              />
             ))}
           </div>
         ) : (
-          /* Empty State */
-          <div className="shadow-xs rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary">
+          <div className="rounded-3xl border border-veda-border bg-veda-surface px-6 py-14 text-center sm:px-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-veda-surface-tint text-veda-primary">
               <Sparkles size={24} />
             </div>
-            <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
+
+            <h3 className="mt-5 font-serif text-xl font-bold text-veda-text sm:text-2xl">
               No Puja Categories Found
             </h3>
-            <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
-              Please check back shortly as active Vedic traditions are being consecrated.
+
+            <p className="mx-auto mt-3 max-w-[440px] text-sm leading-6 text-veda-muted">
+              There are no active Puja categories available right now. Please
+              check back soon to explore our sacred Vedic traditions.
             </p>
           </div>
         )}
       </section>
 
       {/* ── SECTION 2: RECOMMENDED PUJAS ── */}
-      <section className="border-t border-veda-border bg-veda-surface-tint py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-veda-surface-tint py-10 sm:py-10 lg:py-10">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-primary-hover">
-              <Sparkles size={11} className="text-veda-primary" />
-              <span>POPULAR CEREMONIES</span>
-            </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
-              Recommended Pujas
+            <h2 className="font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+              Recommended <span className="text-veda-primary">Pujas</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
-              Explore some of the sacred ceremonies most commonly chosen for worship, blessings, and important life occasions.
+
+            <p className="mx-auto mt-4 max-w-[600px] text-[14px] leading-7 text-veda-muted sm:text-[16px]">
+              Discover thoughtfully selected Vedic ceremonies for divine
+              blessings, spiritual well-being, and the meaningful moments of
+              life.
             </p>
+
+            <div className="mt-2 flex items-center justify-center gap-3">
+              <span className="h-px w-10 bg-veda-primary/40" />
+              <span className="text-[15px] text-veda-primary">✦</span>
+              <span className="h-px w-10 bg-veda-primary/40" />
+            </div>
           </div>
 
           {loadingRecommended ? (
@@ -348,7 +351,10 @@ const PujaAllCatalogueListing = () => {
           ) : recommendedServices.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {recommendedServices.map((service) => (
-                <PujaServiceCard key={service.id || service.slug} service={service} />
+                <PujaServiceCard
+                  key={service.id || service.slug}
+                  service={service}
+                />
               ))}
             </div>
           ) : null}
@@ -356,11 +362,14 @@ const PujaAllCatalogueListing = () => {
           {/* Bottom Explore All Pujas CTA linking to /yagya-puja/puja */}
           <div className="mt-12 text-center">
             <Link
-              to="/yagya-puja/puja"
+              to="/yagya-puja/puja/all-services"
               className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-sm transition-all duration-300 hover:border-veda-primary-hover hover:bg-veda-primary-hover hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Explore All Pujas</span>
-              <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight
+                size={15}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </div>
@@ -415,7 +424,8 @@ const PujaAllCatalogueListing = () => {
 
           {/* Short Supporting Description */}
           <p className="mx-auto mt-4 max-w-[560px] text-[15.5px] leading-relaxed text-white/85 sm:text-[17px]">
-            Speak with our team to explore the ceremony that best matches your spiritual intention.
+            Speak with our team to explore the ceremony that best matches your
+            spiritual intention.
           </p>
 
           {/* Primary CTA Button */}
@@ -425,26 +435,27 @@ const PujaAllCatalogueListing = () => {
               className="group inline-flex items-center gap-2.5 rounded-full border border-veda-secondary bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_18px_rgba(252,163,18,0.35)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_24px_rgba(252,163,18,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Talk to an Astrologer</span>
-              <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </div>
       </section>
 
       {/* ── SECTION 4: FREQUENTLY ASKED QUESTIONS (2-COLUMN COMPACT ACCORDION) ── */}
-      <section className="border-t border-veda-border bg-veda-surface-tint py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-[#fffff] py-10 sm:py-10 lg:py-10">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-primary-hover">
-              <Sparkles size={11} className="text-veda-primary" />
-              <span>FREQUENTLY ASKED QUESTIONS</span>
-            </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
-              Frequently Asked Questions
+            <h2 className="font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+              Frequently Asked{" "}
+              <span className="text-veda-primary">Questions</span>
             </h2>
             <p className="mx-auto mt-2.5 max-w-[560px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
-              Answers to commonly asked questions about booking and participating in sacred Vedic Pujas.
+              Answers to commonly asked questions about booking and
+              participating in sacred Vedic Pujas.
             </p>
           </div>
 
@@ -482,17 +493,8 @@ const PujaAllCatalogueListing = () => {
           </div>
         </div>
       </section>
-
-      {/* ── SECTION 5: VEDIC TRUST ANCHOR NOTE ── */}
-      <div className="border-t border-veda-border bg-veda-background py-12">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 text-center text-[13px] text-veda-muted">
-          <BookOpen size={16} className="text-veda-primary" />
-          <span>Every ceremony is performed strictly per Vedic Kalpa &amp; Agama Shastras in Kashi.</span>
-        </div>
-      </div>
     </div>
   );
 };
 
 export default PujaAllCatalogueListing;
-

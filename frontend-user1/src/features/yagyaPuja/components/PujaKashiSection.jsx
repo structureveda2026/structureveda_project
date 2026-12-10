@@ -1,163 +1,260 @@
-import { useState } from "react";
-import { MapPin, ArrowRight, Sparkles, User, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
-import pujaKashiImg from "../../../assets/images/puja/puja-kashi.webp.png";
+import {
+  Sparkles,
+  Flame,
+  Repeat,
+  BookOpen,
+  Sun,
+  ArrowRight,
+} from "lucide-react";
 
-const PujaKashiSection = ({ onFilterRemote }) => {
-  const [activeMode, setActiveMode] = useState("visiting");
+import pujaPanditImg from "../../../assets/images/puja/puja-pandit.webp.png";
+import yagyaFireRitualImg from "../../../assets/images/yagya/yagya-fire-ritual.webp.png";
+import japaMalaBannerImg from "../../../assets/images/japa-planner-banner.jpg";
+import pathScriptureImg from "../../../assets/images/c-gita.jpg";
+import homaSacredFireImg from "../../../assets/images/homa/navagraha-hero-sacred-fire.jpg";
 
-  const handleBookFromAnywhere = () => {
-    if (onFilterRemote) {
-      onFilterRemote();
-    }
-    const el = document.getElementById("puja-catalogue");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
+const RITUAL_STREAMS = [
+  {
+    key: "puja",
+    categoryLabel: "Deity Worship",
+    title: "Puja",
+    description:
+      "A devotional act of worship involving offerings, prayers, and ritual practices dedicated to a deity.",
+    ctaLabel: "Explore Puja",
+    to: "/yagya-puja/puja/all",
+    image: pujaPanditImg,
+    imageAlt: "Pandit performing traditional deity puja with flowers and diyas",
+    icon: Sparkles,
+  },
+  {
+    key: "yagya",
+    categoryLabel: "Sacred Fire Ceremony",
+    title: "Yagya",
+    description:
+      "A Vedic ritual ceremony involving sacred fire, mantra recitation, and offerings according to prescribed tradition.",
+    ctaLabel: "Explore Yagya",
+    to: "/yagya-puja/yagya",
+    image: yagyaFireRitualImg,
+    imageAlt: "Vedic priests performing a sacred Yagya fire ritual",
+    icon: Flame,
+  },
+  {
+    key: "japa",
+    categoryLabel: "Mantra Recitation",
+    title: "Japa",
+    description:
+      "The repeated recitation of a mantra for a specified number of repetitions or period.",
+    ctaLabel: "Explore Japa",
+    to: "/yagya-puja/japa",
+    image: japaMalaBannerImg,
+    imageAlt: "Sacred Rudraksha and Sphatik malas prepared for mantra Japa",
+    icon: Repeat,
+  },
+  {
+    key: "path",
+    categoryLabel: "Scripture Recitation",
+    title: "Path",
+    description:
+      "The recitation of a sacred scripture, stotra, or devotional text according to a particular tradition.",
+    ctaLabel: "Explore Path",
+    to: "/yagya-puja/path",
+    image: pathScriptureImg,
+    imageAlt: "Open sacred Vedic scripture beside a lit brass oil lamp",
+    icon: BookOpen,
+  },
+  {
+    key: "homa",
+    categoryLabel: "Fire Offering Ritual",
+    title: "Homa / Havan",
+    description:
+      "A fire-offering ritual in which offerings are made into the sacred fire along with prescribed mantras.",
+    ctaLabel: "Explore Homa / Havan",
+    to: "/yagya-puja/homa",
+    image: homaSacredFireImg,
+    imageAlt: "Sacred Havan Kund with offerings into the consecrated fire",
+    icon: Sun,
+  },
+];
 
+const MANDALA_SPOKES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+
+const CornerMandala = ({ className = "" }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 240 240"
+    fill="none"
+    className={className}
+  >
+    <circle
+      cx="120"
+      cy="120"
+      r="108"
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeDasharray="4 6"
+    />
+    <circle cx="120" cy="120" r="84" stroke="currentColor" strokeWidth="1.2" />
+    <circle cx="120" cy="120" r="56" stroke="currentColor" strokeWidth="1" />
+    <circle cx="120" cy="120" r="24" stroke="currentColor" strokeWidth="1.2" />
+    {MANDALA_SPOKES.map((deg) => (
+      <g key={deg} transform={`rotate(${deg} 120 120)`}>
+        <path
+          d="M120 16 C132 48, 132 76, 120 96 C108 76, 108 48, 120 16 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+      </g>
+    ))}
+  </svg>
+);
+
+const LotusDivider = () => (
+  <div
+    aria-hidden="true"
+    className="mx-auto mt-5 flex items-center justify-center gap-3 text-veda-primary"
+  >
+    <span className="h-px w-10 bg-gradient-to-r from-transparent to-veda-primary/50 sm:w-14" />
+    <svg viewBox="0 0 36 24" fill="none" className="h-5 w-8 text-veda-primary">
+      <path
+        d="M18 3C15.8 7.6 15.8 12.6 18 17C20.2 12.6 20.2 7.6 18 3Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        fill="currentColor"
+        fillOpacity="0.16"
+      />
+      <path
+        d="M18 17C14.2 15.2 11.2 11.4 10.2 6.8C13.8 7.8 16.5 11.6 18 17Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        fill="currentColor"
+        fillOpacity="0.1"
+      />
+      <path
+        d="M18 17C21.8 15.2 24.8 11.4 25.8 6.8C22.2 7.8 19.5 11.6 18 17Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        fill="currentColor"
+        fillOpacity="0.1"
+      />
+      <path
+        d="M18 17.5C13.6 17.5 9.2 15.4 5.8 12.2C9.8 11.8 14 13.8 18 17.5Z"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M18 17.5C22.4 17.5 26.8 15.4 30.2 12.2C26.2 11.8 22 13.8 18 17.5Z"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M11 20.5H25"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeOpacity="0.65"
+      />
+    </svg>
+    <span className="h-px w-10 bg-gradient-to-l from-transparent to-veda-primary/50 sm:w-14" />
+  </div>
+);
+
+/**
+ * Sacred Ritual Discovery section on the Puja Landing Page.
+ * Displays all five traditions (Puja, Yagya, Japa, Path, Homa / Havan)
+ * in a single 5-column horizontal row on xl+ viewports.
+ */
+const PujaKashiSection = () => {
   return (
-    <section className="relative border-b border-veda-border bg-veda-background px-5 py-18 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto max-w-[1360px]">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <section
+      id="which-ritual"
+      className="relative overflow-hidden border-b border-veda-border bg-veda-background px-5 py-10 sm:px-8 sm:py-10 lg:px-10 lg:py-10 xl:px-12"
+    >
+      {/* Subtle Golden Mandalas in Top-Right and Bottom-Left Corners */}
+      <CornerMandala className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 select-none text-veda-primary opacity-[0.075] sm:h-80 sm:w-80" />
+      <CornerMandala className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 select-none text-veda-warning opacity-[0.065] sm:h-80 sm:w-80" />
 
-          {/* ── Left Column: Editorial Context & Segmented Choices ── */}
-          <div className="lg:col-span-7">
-            {/* Location Eyebrow */}
-            <div className="inline-flex items-center gap-1.5 text-veda-primary-hover">
-              <MapPin size={13} className="text-veda-primary" />
-              <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em]">
-                Kashi • Varanasi
-              </span>
-            </div>
+      <div className="relative z-10 mx-auto w-full max-w-[1280px]">
+        {/* Centered Header */}
+        <div className="mx-auto mb-10 max-w-[700px] text-center lg:mb-12">
+          <h2 className=" font-serif text-[28px] font-semibold leading-tight sm:text-[36px] lg:text-[40px]">
+            <span className="text-veda-text">Which Ritual </span>
+            <span className="text-veda-primary">Should You Choose?</span>
+          </h2>
 
-            <h2 className="mt-2.5 font-serif text-[28px] font-semibold leading-[1.15] sm:text-[36px] lg:text-[40px]">
-              <span className="text-veda-text">
-                Perform Your
-              </span>
-              <span className="text-veda-primary">
-                {" "}Puja in Kashi
-              </span>
-            </h2>
+          <p className="mx-auto mt-3.5 max-w-[600px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
+            Different Hindu rituals follow different forms of worship and
+            recitation.
+          </p>
 
-
-
-            {/* Two Narrative Paragraphs */}
-            <div className="mt-5 space-y-3 max-w-[620px]">
-              <p className="text-[15px] leading-[1.75] text-veda-muted sm:text-[16px]">
-                For millennia, devotees have journeyed to Kashi with a sacred Sankalpa for Darshan, ritual purification, and Vedic ceremonies along the eternal Ganga.
-              </p>
-              <p className="text-[14px] leading-[1.75] text-veda-muted sm:text-[14.5px]">
-                Veda Structure coordinates selected traditional Puja services in Kashi for visitors as well as devotees who cannot travel to Varanasi in person.
-              </p>
-            </div>
-
-            {/* ── Single Unified Segmented Choice Selector ── */}
-            <div className="mt-8 inline-flex w-full max-w-[580px] rounded-[14px] border border-veda-border bg-veda-surface-tint p-1">
-              <button
-                type="button"
-                onClick={() => setActiveMode("visiting")}
-                className={`flex-1 inline-flex items-center justify-center gap-2 rounded-[10px] py-2.5 px-3 text-[13px] font-semibold transition-all duration-250 cursor-pointer ${activeMode === "visiting"
-                  ? "bg-veda-primary text-veda-text shadow-xs font-bold"
-                  : "text-veda-muted hover:text-veda-text hover:bg-veda-border/35"
-                  }`}
-              >
-                <User size={15} />
-                <span>I Am Visiting Kashi</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveMode("remote")}
-                className={`flex-1 inline-flex items-center justify-center gap-2 rounded-[10px] py-2.5 px-3 text-[13px] font-semibold transition-all duration-250 cursor-pointer ${activeMode === "remote"
-                  ? "bg-veda-primary text-veda-text shadow-xs font-bold"
-                  : "text-veda-muted hover:text-veda-text hover:bg-veda-border/35"
-                  }`}
-              >
-                <Globe size={15} />
-                <span>I Cannot Visit Kashi</span>
-              </button>
-            </div>
-
-            {/* ── Choice Descriptions & CTAs (Clean 2-Column Editorial Blocks) ── */}
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 max-w-[580px]">
-              {/* In-Person Presence */}
-              <div className={`transition-opacity duration-300 ${activeMode === "visiting" ? "opacity-100" : "opacity-75 sm:opacity-90"}`}>
-                <span className="block text-[10.5px] font-bold uppercase tracking-[0.2em] text-veda-primary-hover">
-                  In-Person Presence
-                </span>
-                <p className="mt-1.5 text-[13px] leading-[1.6] text-veda-muted">
-                  Plan your private ceremony around your Kashi travel dates and family schedule.
-                </p>
-                <div className="mt-4">
-                  <Link
-                    to="/yagya-puja/kashi"
-                    className={`group inline-flex w-full items-center justify-center gap-2 rounded-[12px] px-5 h-11 text-[13px] font-bold transition-all duration-300 ${activeMode === "visiting"
-                      ? "bg-veda-primary text-veda-text shadow-xs hover:bg-veda-primary-hover"
-                      : "border border-veda-border bg-veda-surface text-veda-text hover:border-veda-primary hover:bg-veda-surface-tint hover:text-veda-primary-hover"
-                      }`}
-                  >
-                    <span>Plan My Kashi Puja</span>
-                    <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Remote Devotion */}
-              <div className={`transition-opacity duration-300 ${activeMode === "remote" ? "opacity-100" : "opacity-75 sm:opacity-90"}`}>
-                <span className="block text-[10.5px] font-bold uppercase tracking-[0.2em] text-veda-primary-hover">
-                  Remote Devotion
-                </span>
-                <p className="mt-1.5 text-[13px] leading-[1.6] text-veda-muted">
-                  Explore selected Puja services performed on holy Ganga ghats on your behalf.
-                </p>
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={handleBookFromAnywhere}
-                    className={`group inline-flex w-full items-center justify-center gap-2 rounded-[12px] px-5 h-11 text-[13px] font-bold transition-all duration-300 cursor-pointer ${activeMode === "remote"
-                      ? "bg-veda-primary text-veda-text shadow-xs hover:bg-veda-primary-hover"
-                      : "border border-veda-border bg-veda-surface text-veda-text hover:border-veda-primary hover:bg-veda-surface-tint hover:text-veda-primary-hover"
-                      }`}
-                  >
-                    <span>Book From Anywhere</span>
-                    <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Right Column: Editorial Visual Anchor ── */}
-          <div className="lg:col-span-5">
-            <div className="group relative overflow-hidden rounded-[22px] border border-veda-border bg-[#1c1209] shadow-[0_8px_24px_rgba(43,36,29,0.08)] transition-all duration-300 hover:border-veda-primary">
-              <div className="relative h-[400px] w-full overflow-hidden sm:h-[460px] lg:h-[490px]">
-                <img
-                  src={pujaKashiImg}
-                  alt="Sacred Ganga Aarti and Ghats of Kashi Varanasi"
-                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  loading="lazy"
-                />
-
-                {/* Subtle dark warm bottom gradient */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140c06]/90 via-[#140c06]/25 via-40% to-transparent transition-opacity duration-300 group-hover:from-[#140c06]/95" />
-
-                {/* Direct Editorial Caption Over Image */}
-                <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-6 sm:right-6 text-white">
-                  <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-veda-primary/35 bg-[#160d06]/60 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-veda-secondary backdrop-blur-xs">
-                    <Sparkles size={10} className="text-veda-primary" />
-                    <span>Kshetra Mahatmya</span>
-                  </div>
-                  <h3 className="font-serif text-[19px] font-bold text-white sm:text-[20px] leading-snug">
-                    Kashi Mokshapuri
-                  </h3>
-                  <p className="mt-1 text-[12.5px] text-white/85">
-                    Venerable Ganga Ghats &amp; Sacred Mandir Kshetras
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
+          <LotusDivider />
         </div>
+
+        {/* 5 Image-Based Ritual Cards: 5-in-a-row on xl+ (1280px+), 3 on lg, 2 on sm/md, 1 on mobile */}
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
+          {RITUAL_STREAMS.map((ritual) => {
+            const Icon = ritual.icon;
+            return (
+              <article
+                key={ritual.key}
+                className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-[0_6px_22px_rgba(43,36,29,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-veda-primary hover:shadow-[0_14px_30px_rgba(252,163,18,0.14)]"
+              >
+                {/* Top Ritual Image */}
+                <div className="relative aspect-[16/11] w-full shrink-0 overflow-hidden bg-[#23170d]">
+                  <img
+                    src={ritual.image}
+                    alt={ritual.imageAlt}
+                    className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    loading="lazy"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/30 to-transparent"
+                  />
+                </div>
+
+                {/* Overlapping Circular Golden Icon Holder */}
+                <div className="relative z-10 mx-auto -mt-6 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-veda-surface bg-gradient-to-br from-veda-surface-tint to-veda-secondary/35 text-veda-primary shadow-[0_5px_14px_rgba(252,163,18,0.2)] transition-colors duration-300 group-hover:border-veda-surface-tint group-hover:from-veda-primary group-hover:to-veda-primary-hover group-hover:text-veda-text">
+                  <Icon size={20} strokeWidth={1.9} />
+                </div>
+
+                {/* Card Content + Aligned Bottom Explore Button */}
+                <div className="flex flex-1 flex-col px-4 pb-4 pt-2.5 text-center xl:px-3.5 xl:pb-4 2xl:px-5 2xl:pb-5">
+                  <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-veda-primary">
+                    {ritual.categoryLabel}
+                  </span>
+
+                  <h3 className="mt-1.5 font-serif text-[20px] font-bold leading-snug text-veda-text transition-colors duration-200 group-hover:text-veda-primary xl:text-[18.5px] 2xl:text-[20px]">
+                    {ritual.title}
+                  </h3>
+
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-veda-muted xl:text-[12.5px] 2xl:text-[13.5px]">
+                    {ritual.description}
+                  </p>
+
+                  <div className="mt-5 pt-1">
+                    <Link
+                      to={ritual.to}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-veda-border bg-veda-surface-tint px-3 py-2.5 text-[12.5px] font-bold text-veda-text transition-all duration-200 hover:border-veda-primary hover:bg-veda-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus xl:px-2.5 xl:text-[11.5px] 2xl:px-3.5 2xl:text-[12.5px]"
+                    >
+                      <span>{ritual.ctaLabel}</span>
+                      <ArrowRight
+                        size={14}
+                        className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                      />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Centered Closing Guidance Text */}
+        <p className="mx-auto mt-10 max-w-[680px] text-center text-[14.5px] leading-relaxed text-veda-muted sm:mt-12 sm:text-[15.5px]">
+          If you are looking for a particular form of worship, explore the
+          relevant category to understand its process and available offerings.
+        </p>
       </div>
     </section>
   );

@@ -2,9 +2,11 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import pujaCatalogueService from "../../../services/pujaCatalogueService";
 import PujaServiceCard from "../components/PujaServiceCard";
-import PujaServiceFilters from "../components/PujaServiceFilters";
+import PujaServiceFilters, {
+  PUJA_MODES,
+  PUJA_SORT_OPTIONS,
+} from "../components/PujaServiceFilters";
 import PujaSankalpaProcess from "../components/PujaSankalpaProcess";
-import PujaInclusionsSection from "../components/PujaInclusionsSection";
 import PujaWorkflowSection from "../components/PujaWorkflowSection";
 import PujaFinalCta from "../components/PujaFinalCta";
 import {
@@ -13,7 +15,11 @@ import {
   ChevronRight as BreadcrumbChevron,
   ArrowRight,
   FolderX,
+  SlidersHorizontal,
+  RotateCcw,
+  X,
 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import defaultPujaImg from "../../../assets/images/puja-kashi.jpg";
 import ganeshImg from "../../../assets/images/puja-ganesh.jpg";
@@ -53,10 +59,12 @@ const PujaCategoryListing = () => {
     const parts = name.split(/(Puja)/i);
     return parts.map((part, i) =>
       part.toLowerCase() === "puja" ? (
-        <span key={i} className="text-veda-secondary">{part}</span>
+        <span key={i} className="text-veda-primary">
+          {part}
+        </span>
       ) : (
         part
-      )
+      ),
     );
   };
 
@@ -70,9 +78,21 @@ const PujaCategoryListing = () => {
     return `Explore ${name} Pujas`;
   })();
 
+  // Catalogue Section Heading
+  const catalogueHeading = (() => {
+    if (!category?.name) return "Category Pujas";
+    const trimmed = category.name.trim();
+    if (/puja$/i.test(trimmed)) {
+      return `${trimmed}s`;
+    }
+    return `${trimmed} Pujas`;
+  })();
+
   // Dynamic category image source with deity fallback
   const categoryImageSrc =
-    category?.image || (category?.slug ? CATEGORY_SLUG_IMAGES[category.slug] : null) || defaultPujaImg;
+    category?.image ||
+    (category?.slug ? CATEGORY_SLUG_IMAGES[category.slug] : null) ||
+    defaultPujaImg;
 
   // Services & filters state
   const [services, setServices] = useState([]);
@@ -84,7 +104,9 @@ const PujaCategoryListing = () => {
 
   // Pagination state initialized from URL searchParams
   const initialPage = parseInt(searchParams.get("page"), 10) || 1;
-  const [currentPage, setCurrentPage] = useState(initialPage > 0 ? initialPage : 1);
+  const [currentPage, setCurrentPage] = useState(
+    initialPage > 0 ? initialPage : 1,
+  );
 
   const [selectedPurpose, setSelectedPurpose] = useState("All Purposes");
   const [selectedDuration, setSelectedDuration] = useState("All Durations");
@@ -94,6 +116,26 @@ const PujaCategoryListing = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedSort, setSelectedSort] = useState("featured");
   const [reloadTrigger, setReloadTrigger] = useState(0);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Close mobile filter drawer on Escape & lock background scroll while open
+  useEffect(() => {
+    if (!mobileFiltersOpen) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMobileFiltersOpen(false);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileFiltersOpen]);
 
   // Debounce search query
   useEffect(() => {
@@ -231,21 +273,36 @@ const PujaCategoryListing = () => {
     setSearchParams({}, { replace: true });
   }, [setSearchParams]);
 
-  const handlePageChange = useCallback((newPage) => {
-    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
-    setCurrentPage(newPage);
-  }, [currentPage, totalPages]);
+  const handlePageChange = useCallback(
+    (newPage) => {
+      if (newPage < 1 || newPage > totalPages || newPage === currentPage)
+        return;
+      setCurrentPage(newPage);
+    },
+    [currentPage, totalPages],
+  );
   void handlePageChange;
 
   // Resolve purpose slug
   const resolvedPurposeSlug = useMemo(() => {
-    if (!selectedPurpose || selectedPurpose === "All Purposes") return undefined;
+    if (!selectedPurpose || selectedPurpose === "All Purposes")
+      return undefined;
     const found = (purposes || []).find(
       (p) =>
         p.slug === selectedPurpose ||
-        p.name.toLowerCase() === selectedPurpose.toLowerCase()
+        p.name.toLowerCase() === selectedPurpose.toLowerCase(),
     );
     return found ? found.slug : selectedPurpose;
+  }, [selectedPurpose, purposes]);
+
+  const selectedPurposeDisplayName = useMemo(() => {
+    if (!selectedPurpose || selectedPurpose === "All Purposes") return "";
+    const found = (purposes || []).find(
+      (p) =>
+        p.slug === selectedPurpose ||
+        p.name.toLowerCase() === selectedPurpose.toLowerCase(),
+    );
+    return found ? found.name : selectedPurpose;
   }, [selectedPurpose, purposes]);
 
   const activeFilterCount = useMemo(() => {
@@ -255,8 +312,16 @@ const PujaCategoryListing = () => {
     if (selectedMode !== "All Modes") count++;
     if (isFeaturedOnly) count++;
     if (searchQuery.trim() !== "") count++;
+    if (selectedSort !== "featured") count++;
     return count;
-  }, [selectedPurpose, selectedDuration, selectedMode, isFeaturedOnly, searchQuery]);
+  }, [
+    selectedPurpose,
+    selectedDuration,
+    selectedMode,
+    isFeaturedOnly,
+    searchQuery,
+    selectedSort,
+  ]);
 
   // Fetch Services belonging strictly to this category from backend
   useEffect(() => {
@@ -288,7 +353,9 @@ const PujaCategoryListing = () => {
       } catch (err) {
         if (isMounted) {
           console.error("Error fetching category puja services:", err);
-          setServicesError("Unable to load Vedic Puja services in this category. Please try again.");
+          setServicesError(
+            "Unable to load Vedic Puja services in this category. Please try again.",
+          );
           setServicesLoading(false);
         }
       }
@@ -322,7 +389,8 @@ const PujaCategoryListing = () => {
           Puja Category Not Found
         </h1>
         <p className="mx-auto mt-3 max-w-[500px] text-[15px] leading-relaxed text-veda-muted">
-          The category you&apos;re looking for is unavailable or no longer active.
+          The category you&apos;re looking for is unavailable or no longer
+          active.
         </p>
         <Link
           to="/yagya-puja/puja"
@@ -370,9 +438,8 @@ const PujaCategoryListing = () => {
 
   return (
     <div className="min-h-screen bg-veda-background text-veda-text">
-      {/* ── 1. IMMERSIVE FULL-WIDTH EDITORIAL CATEGORY HERO ── */}
       <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
-        {/* Full-Bleed Background Imagery */}
+        {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <img
             src={categoryImageSrc}
@@ -381,329 +448,505 @@ const PujaCategoryListing = () => {
                 ? `${category.name} sacred Vedic tradition`
                 : "Sacred Vedic Puja category ritual"
             }
-            className="h-full w-full object-cover object-center sm:object-[center_35%] transition-transform duration-1000 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+            className="h-full w-full object-cover object-center sm:object-[center_38%] transition-transform duration-1000 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
             loading="eager"
           />
 
-          {/* Left-Weighted Warm Scrim (Text crisp on left, visual subject visible on right) */}
+          {/* Balanced Left-to-Right Overlay */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[rgba(20,12,5,0.70)] via-[rgba(20,12,5,0.80)] to-[rgba(20,12,5,0.92)] sm:bg-gradient-to-r sm:from-[rgba(20,12,5,0.93)] sm:via-[rgba(20,12,5,0.75)] sm:via-55% sm:to-[rgba(20,12,5,0.22)] sm:to-92%"
+            className="absolute inset-0 bg-gradient-to-b from-[rgba(20,12,5,0.72)] via-[rgba(20,12,5,0.78)] to-[rgba(20,12,5,0.88)] sm:bg-gradient-to-r sm:from-[rgba(20,12,5,0.94)] sm:via-[rgba(20,12,5,0.78)] sm:via-55% sm:to-[rgba(20,12,5,0.25)]"
           />
 
-          {/* Subtle Top & Bottom Vignettes */}
+          {/* Bottom Vignette */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[rgba(20,12,5,0.85)] to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[rgba(20,12,5,0.60)] to-transparent"
+            className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent"
           />
 
-          {/* Warm Ambient Radial Glow Behind Content */}
+          {/* Subtle Ambient Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-[440px] w-[440px] rounded-full bg-veda-primary/14 blur-[130px]"
+            className="pointer-events-none absolute -left-24 top-1/2 h-[300px] w-[300px] -translate-y-1/2 rounded-full bg-veda-primary/10 blur-[100px]"
           />
         </div>
 
-        {/* Content Container (Constrained max-w-[1400px], 55-65% width editorial block) */}
-        <div className="relative z-10 mx-auto flex min-h-[560px] sm:min-h-[580px] lg:min-h-[620px] xl:min-h-[650px] w-full max-w-[1400px] flex-col justify-between px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-12">
-          {/* Top: Breadcrumb Navigation Layered Directly Inside Hero */}
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/85 drop-shadow-xs"
-          >
-            <Link to="/" className="transition-colors hover:text-white">
-              Home
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <Link to="/yagya-puja" className="transition-colors hover:text-white">
-              Yagya &amp; Puja
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <Link to="/yagya-puja/puja" className="transition-colors hover:text-white">
-              Puja
-            </Link>
-            <BreadcrumbChevron size={12} className="text-white/60" />
-            <span className="font-semibold text-veda-secondary">
-              {categoryLoading ? "..." : category?.name}
-            </span>
-          </nav>
-
-          {/* Middle: Left-Aligned Editorial Category Content (~55-65% Width) */}
-          <div className="my-auto max-w-[720px] pt-8 pb-6 text-left xl:max-w-[760px]">
-            {/* Eyebrow Badge */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-primary/40 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
-              <Sparkles size={12} className="text-veda-primary" />
-              <span>VEDIC PUJA CATEGORY</span>
-            </div>
-
-            {/* Category Title Heading */}
-            <h1 className="font-serif text-[36px] font-bold tracking-tight text-veda-surface sm:text-[48px] lg:text-[56px] xl:text-[62px] leading-[1.12]">
+        {/* Compact Content Container */}
+        <div className="relative z-10 mx-auto flex min-h-[390px] w-full max-w-[1400px] items-center px-5 py-10 sm:min-h-[410px] sm:px-8 sm:py-12 lg:min-h-[440px] lg:px-10 lg:py-14 xl:px-12">
+          <div className="w-full max-w-[700px] text-left">
+            {/* Category Heading */}
+            <h1 className="font-serif text-[32px] font-bold leading-[1.15] tracking-tight text-veda-surface sm:text-[42px] lg:text-[50px] xl:text-[54px]">
               {categoryLoading ? (
-                <span className="inline-block h-12 w-64 rounded bg-white/20 animate-pulse" />
+                <span className="inline-block h-10 w-64 animate-pulse rounded bg-white/20 sm:h-12" />
               ) : (
                 renderCategoryHeading(category?.name)
               )}
             </h1>
 
-            {/* Dynamic Category Description */}
-            <p className="mt-4 max-w-[650px] text-[15.5px] leading-relaxed text-white/90 sm:text-[17px] sm:leading-relaxed">
+            {/* Category Description */}
+            <p className="mt-4 max-w-[620px] text-[14px] leading-relaxed text-white/85 sm:text-[16px] lg:text-[17px]">
               {categoryLoading ? (
-                <span className="inline-block h-5 w-full max-w-xl rounded bg-white/15 animate-pulse" />
+                <span className="inline-block h-5 w-full max-w-xl animate-pulse rounded bg-white/15" />
               ) : (
                 category?.description
               )}
             </p>
 
-            {/* Sacred Context & Authenticity Indicators */}
-            <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-white/80">
+            {/* Trust Indicators */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[12px] font-medium text-white/80 sm:mt-6 sm:text-[13px]">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Sacred Vedic Tradition</span>
               </div>
+
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Experienced Acharyas</span>
               </div>
+
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
                 <span>Kashi &amp; Beyond</span>
               </div>
             </div>
 
-            {/* Dynamic Category CTA (Single clean arrow) */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            {/* Category CTA */}
+            <div className="mt-6 sm:mt-7">
               <Link
                 to={`/yagya-puja/puja/category/${categorySlug}#category-catalogue`}
                 onClick={(e) => {
                   const el = document.getElementById("category-catalogue");
+
                   if (el) {
                     e.preventDefault();
-                    el.scrollIntoView({ behavior: "smooth" });
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
                   }
                 }}
-                className="group inline-flex items-center gap-2.5 rounded-full border border-veda-secondary bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-[0_4px_20px_rgba(252,163,18,0.35)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_26px_rgba(252,163,18,0.48)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                className="group/cta inline-flex items-center gap-2.5 rounded-full border border-veda-secondary bg-veda-primary px-6 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_18px_rgba(252,163,18,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-veda-primary-hover hover:shadow-[0_6px_22px_rgba(252,163,18,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus sm:px-7 sm:py-3.5 sm:text-[14px]"
               >
                 <span>{dynamicCtaText}</span>
                 <ArrowRight
                   size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
+                  className="transition-transform duration-300 group-hover/cta:translate-x-1"
                 />
               </Link>
             </div>
           </div>
-
-          {/* Bottom Balance Spacer */}
-          <div aria-hidden="true" className="h-2" />
         </div>
       </header>
 
-      {/* ── 2. CATEGORY CATALOGUE SECTION (6 PER PAGE) ── */}
+      {/* ── 2. CATEGORY CATALOGUE SECTION (TWO-COLUMN SIDEBAR + CONTENT) ── */}
       <section
         id="category-catalogue"
-        className="border-b border-veda-border bg-veda-surface-tint px-4 py-14 sm:px-6 sm:py-18 lg:px-8 xl:px-10"
+        className="scroll-mt-24 border-b border-veda-border bg-veda-background px-4 py-12 sm:scroll-mt-28 sm:px-6 sm:py-16 lg:px-8 xl:px-10"
       >
         <div className="mx-auto max-w-[1400px]">
-          {/* Filter Area */}
-          <div className="mb-8 rounded-2xl border border-veda-border bg-veda-surface px-5 py-4 shadow-[0_2px_12px_rgba(43,36,29,0.05)] sm:px-6 sm:py-5">
-            <PujaServiceFilters
-              selectedPurpose={selectedPurpose}
-              setSelectedPurpose={handlePurposeChange}
-              selectedDuration={selectedDuration}
-              setSelectedDuration={handleDurationChange}
-              selectedMode={selectedMode}
-              setSelectedMode={handleModeChange}
-              isFeaturedOnly={isFeaturedOnly}
-              setIsFeaturedOnly={handleFeaturedChange}
-              searchQuery={searchQuery}
-              setSearchQuery={handleSearchChange}
-              selectedSort={selectedSort}
-              setSelectedSort={handleSortChange}
-              activeFilterCount={activeFilterCount}
-              onResetFilters={handleResetFilters}
-              purposes={purposes}
-            />
-          </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:items-start lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-8 xl:gap-10">
+            {/* Left Filter Sidebar (Desktop Collapsible) */}
+            <aside
+              aria-label="Filter Pujas"
+              className="hidden md:block md:sticky md:top-[142px] xl:top-[150px]"
+            >
+              <div className="overflow-hidden rounded-2xl border border-veda-border bg-veda-surface shadow-[0_6px_20px_rgba(43,36,29,0.05)]">
+                {/* Collapsible Filter Header */}
+                <div className="flex items-center justify-between gap-2 px-4 py-4 sm:px-5">
+                  <details className="group min-w-0 flex-1">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-veda-surface-tint">
+                          <SlidersHorizontal
+                            size={15}
+                            className="text-veda-primary"
+                          />
+                        </div>
 
-          {/* Counter Bar */}
-          <div className="mb-7 flex items-center justify-between text-[13px] text-veda-muted">
-            <span>
-              Showing{" "}
-              <strong className="font-bold text-[15px] text-veda-text">
-                {servicesLoading
-                  ? "..."
-                  : totalCount === 0
-                  ? "0"
-                  : `${(currentPage - 1) * 6 + 1}–${Math.min(currentPage * 6, totalCount)}`}
-              </strong>{" "}
-              of{" "}
-              <strong className="font-bold text-[15px] text-veda-text">
-                {servicesLoading ? "..." : totalCount}
-              </strong>{" "}
-              Sacred Ceremonies in{" "}
-              <span className="font-semibold text-veda-primary-hover">
-                {category?.name || "Category"}
-              </span>
-              {totalPages > 1 && (
-                <span className="ml-2 font-medium text-veda-muted/85">
-                  (Page {currentPage} of {totalPages})
-                </span>
-              )}
-            </span>
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="cursor-pointer text-[12.5px] font-semibold text-veda-primary-hover hover:underline"
-              >
-                Clear all filters ({activeFilterCount})
-              </button>
-            )}
-          </div>
+                        <h3 className="font-serif text-[18px] font-semibold text-veda-text">
+                          Filter Pujas
+                        </h3>
 
-          {/* Service Cards Grid / State Handling */}
-          {servicesLoading ? (
-            /* Loading Skeleton (6 cards) */
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div
-                  key={n}
-                  className="flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-xs animate-pulse"
-                >
-                  <div
-                    className="w-full bg-veda-border/60"
-                    style={{ aspectRatio: "4/3" }}
-                  />
-                  <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-4 w-20 rounded-full bg-veda-border/70" />
-                        <div className="h-4 w-24 rounded-full bg-veda-border/50" />
+                        {activeFilterCount > 0 && (
+                          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-veda-primary px-1.5 text-[10px] font-bold text-veda-text">
+                            {activeFilterCount}
+                          </span>
+                        )}
                       </div>
-                      <div className="h-6 w-3/4 rounded-md bg-veda-border/70" />
-                      <div className="h-3.5 w-full rounded bg-veda-border/40" />
-                      <div className="h-3.5 w-4/5 rounded bg-veda-border/40" />
+
+                      <ChevronDown
+                        size={18}
+                        className="shrink-0 text-veda-muted transition-transform duration-300 group-open:rotate-180"
+                      />
+                    </summary>
+
+                    {/* Expandable Filter Content */}
+                    <div className="mt-4 border-t border-veda-border pt-4">
+                      <PujaServiceFilters
+                        selectedPurpose={selectedPurpose}
+                        setSelectedPurpose={handlePurposeChange}
+                        selectedDuration={selectedDuration}
+                        setSelectedDuration={handleDurationChange}
+                        selectedMode={selectedMode}
+                        setSelectedMode={handleModeChange}
+                        isFeaturedOnly={isFeaturedOnly}
+                        setIsFeaturedOnly={handleFeaturedChange}
+                        searchQuery={searchQuery}
+                        setSearchQuery={handleSearchChange}
+                        selectedSort={selectedSort}
+                        setSelectedSort={handleSortChange}
+                        purposes={purposes}
+                        idPrefix="sidebar"
+                      />
                     </div>
-                    <div className="flex items-end justify-between border-t border-veda-border/60 pt-4">
-                      <div className="space-y-1">
-                        <div className="h-3 w-16 rounded bg-veda-border/50" />
-                        <div className="h-5 w-20 rounded bg-veda-border/70" />
-                      </div>
-                      <div className="h-8 w-24 rounded-full bg-veda-border/70" />
-                    </div>
-                  </div>
+                  </details>
+
+                  {/* Clear Filters */}
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-semibold text-veda-primary transition-colors hover:text-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                    >
+                      <RotateCcw size={11} />
+                      Clear
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-          ) : servicesError ? (
-            /* Service Error State */
-            <div className="rounded-[28px] border border-veda-error/30 bg-veda-error/5 p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
-                <RefreshCw size={24} />
               </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
-                Unable to load Pujas
-              </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
-                Please try again or view all available Puja rituals.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setServicesError(null);
-                    setReloadTrigger((prev) => prev + 1);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
-                >
-                  <RefreshCw size={14} />
-                  <span>Retry</span>
-                </button>
-                <Link
-                  to="/yagya-puja/puja"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-muted transition hover:border-veda-primary hover:text-veda-primary-hover"
-                >
-                  <span>View All Puja</span>
-                </Link>
-              </div>
-            </div>
-          ) : services.length > 0 ? (
-            /* Service Cards Grid */
-            <>
-              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
-                {services.map((service) => (
-                  <PujaServiceCard
-                    key={service.id || service.slug}
-                    service={service}
-                  />
-                ))}
+            </aside>
+
+            {/* Right Content Area */}
+            <div className="min-w-0">
+              {/* Category Header */}
+              <div className="mb-8 text-center">
+                <h2 className="font-serif text-[29px] font-semibold leading-tight tracking-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+                  Explore{" "}
+                  <span className="text-veda-primary">{catalogueHeading}</span>
+                </h2>
+
+                <p className="mx-auto mt-3 max-w-[660px] text-[14px] leading-relaxed text-veda-muted sm:text-[15px]">
+                  {category?.description ||
+                    "Explore authentic Vedic Pujas arranged according to sacred traditions, devotional purposes, and Shastric practices in Kashi."}
+                </p>
+
+                {/* Mobile Filters Trigger */}
+                <div className="mt-5 flex items-center justify-center gap-2 md:hidden">
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-4 py-2 text-[12px] font-semibold text-veda-primary transition hover:border-veda-primary"
+                    >
+                      <RotateCcw size={13} />
+                      Clear All
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-veda-primary/50 bg-veda-surface px-5 py-2 text-[12px] font-bold text-veda-text shadow-sm transition hover:bg-veda-surface-tint"
+                  >
+                    <SlidersHorizontal
+                      size={14}
+                      className="text-veda-primary"
+                    />
+                    Filters
+                    {activeFilterCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-veda-primary px-1.5 text-[11px] font-bold text-veda-text">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              {/* Bottom Actions: Browse All Puja Categories (NO PAGINATION) */}
-              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-veda-border pt-8 sm:flex-row">
-                <Link
-                  to="/yagya-puja/puja/all"
-                  className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-2xs transition-all duration-300 hover:bg-veda-primary hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)]"
+              {/* Active Filter Chips */}
+              {activeFilterCount > 0 && (
+                <div
+                  className="mb-7 flex flex-wrap items-center justify-center gap-2"
+                  aria-label="Active filters"
                 >
-                  <span>Browse All Puja Categories</span>
-                  <ArrowRight
-                    size={14}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
+                  {searchQuery.trim() !== "" && (
+                    <button
+                      type="button"
+                      onClick={() => handleSearchChange("")}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label={`Remove search filter ${searchQuery.trim()}`}
+                    >
+                      Search: &ldquo;{searchQuery.trim()}&rdquo;
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
 
-                <Link
-                  to="/yagya-puja/puja"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-veda-muted transition-colors hover:text-veda-primary-hover"
-                >
-                  <span>View All Puja Overview</span>
-                </Link>
-              </div>
-            </>
-          ) : (
-            /* Category Empty State */
-            <div className="rounded-[28px] border border-veda-border bg-veda-surface p-12 text-center shadow-xs">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary">
-                <Sparkles size={24} />
-              </div>
-              <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
-                No Puja services are currently available in this category.
-              </h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
-                {activeFilterCount > 0
-                  ? "Try clearing your search or filters to see all rituals in this category."
-                  : "We are currently curating more consecrated Pujas for this tradition. Explore all Puja categories in the meantime."}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                {activeFilterCount > 0 && (
+                  {selectedPurpose !== "All Purposes" && (
+                    <button
+                      type="button"
+                      onClick={() => handlePurposeChange("All Purposes")}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label={`Remove ${selectedPurposeDisplayName} filter`}
+                    >
+                      {selectedPurposeDisplayName}
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
+
+                  {selectedDuration !== "All Durations" && (
+                    <button
+                      type="button"
+                      onClick={() => handleDurationChange("All Durations")}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label={`Remove ${selectedDuration} filter`}
+                    >
+                      {selectedDuration}
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
+
+                  {selectedMode !== "All Modes" && (
+                    <button
+                      type="button"
+                      onClick={() => handleModeChange("All Modes")}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label="Remove participation mode filter"
+                    >
+                      {PUJA_MODES.find((m) => m.value === selectedMode)
+                        ?.label || selectedMode}
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
+
+                  {isFeaturedOnly && (
+                    <button
+                      type="button"
+                      onClick={() => handleFeaturedChange(false)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label="Remove Featured filter"
+                    >
+                      Featured Only
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
+
+                  {selectedSort !== "featured" && (
+                    <button
+                      type="button"
+                      onClick={() => handleSortChange("featured")}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-veda-primary/60 bg-veda-surface-tint px-3 py-1.5 text-[12px] font-semibold text-veda-text transition hover:border-veda-primary"
+                      aria-label="Reset sort order"
+                    >
+                      Sort:{" "}
+                      {PUJA_SORT_OPTIONS.find((o) => o.value === selectedSort)
+                        ?.label || selectedSort}
+                      <X size={12} className="text-veda-primary" />
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="cursor-pointer rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                    className="cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-bold text-veda-primary transition hover:text-veda-primary-hover"
                   >
-                    Clear Filters
+                    Clear All
                   </button>
-                )}
-                <Link
-                  to="/yagya-puja/puja/all"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-veda-primary bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary"
+                </div>
+              )}
+
+              {/* Service Cards Grid / State Handling */}
+              {servicesLoading ? (
+                /* Loading Skeleton (6 cards) */
+                <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <div
+                      key={n}
+                      className="flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface shadow-xs animate-pulse"
+                    >
+                      <div
+                        className="w-full bg-veda-border/60"
+                        style={{ aspectRatio: "4/3" }}
+                      />
+                      <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
+                        <div className="space-y-2.5">
+                          <div className="flex items-center gap-2">
+                            <div className="h-4 w-20 rounded-full bg-veda-border/70" />
+                            <div className="h-4 w-24 rounded-full bg-veda-border/50" />
+                          </div>
+                          <div className="h-6 w-3/4 rounded-md bg-veda-border/70" />
+                          <div className="h-3.5 w-full rounded bg-veda-border/40" />
+                          <div className="h-3.5 w-4/5 rounded bg-veda-border/40" />
+                        </div>
+                        <div className="flex items-end justify-between border-t border-veda-border/60 pt-4">
+                          <div className="space-y-1">
+                            <div className="h-3 w-16 rounded bg-veda-border/50" />
+                            <div className="h-5 w-20 rounded bg-veda-border/70" />
+                          </div>
+                          <div className="h-8 w-24 rounded-full bg-veda-border/70" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : servicesError ? (
+                /* Service Error State */
+                <div className="rounded-[24px] border border-veda-error/30 bg-veda-surface px-6 py-12 text-center shadow-sm sm:px-10">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
+                    <RefreshCw size={24} />
+                  </div>
+                  <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
+                    Unable to load Pujas
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
+                    Please try again or view all available Puja rituals.
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setServicesError(null);
+                        setReloadTrigger((prev) => prev + 1);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                    >
+                      <RefreshCw size={14} />
+                      <span>Retry</span>
+                    </button>
+                    <Link
+                      to="/yagya-puja/puja/all"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-muted transition hover:border-veda-primary hover:text-veda-primary"
+                    >
+                      <span>View All Puja</span>
+                    </Link>
+                  </div>
+                </div>
+              ) : services.length > 0 ? (
+                /* Service Cards Grid */
+                <>
+                  <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    {services.map((service) => (
+                      <PujaServiceCard
+                        key={service.id || service.slug}
+                        service={service}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                /* Category Empty State */
+                <div className="rounded-[24px] border border-veda-border bg-veda-surface px-6 py-12 text-center shadow-sm sm:px-10">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-primary">
+                    <Sparkles size={24} />
+                  </div>
+                  <h3 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
+                    {activeFilterCount > 0
+                      ? "No Pujas Found"
+                      : "No Puja services are currently available in this category."}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
+                    {activeFilterCount > 0
+                      ? "Try clearing your search or filters to see all rituals in this category."
+                      : "We are currently curating more consecrated Pujas for this tradition. Explore all Puja categories in the meantime."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    {activeFilterCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="cursor-pointer rounded-full bg-veda-primary px-7 py-3 text-[13px] font-bold text-veda-text shadow-[0_4px_14px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                      >
+                        Clear Filters
+                      </button>
+                    )}
+                    <Link
+                      to="/yagya-puja/puja/all"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-veda-primary bg-veda-surface px-6 py-3 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary"
+                    >
+                      <span>Browse All Puja Categories</span>
+                      <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Slide-Over Filter Drawer */}
+        {mobileFiltersOpen && (
+          <div
+            className="fixed inset-0 z-50 flex md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Pujas"
+          >
+            {/* Backdrop */}
+            <button
+              type="button"
+              aria-label="Close filters overlay"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="fixed inset-0 bg-[#1B1209]/55 backdrop-blur-[2px]"
+            />
+
+            {/* Slide-over Panel */}
+            <div className="relative z-10 flex h-full w-full max-w-[320px] flex-col border-r border-veda-border bg-veda-surface shadow-2xl">
+              <div className="flex items-center justify-between border-b border-veda-border px-5 py-4">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal size={16} className="text-veda-primary" />
+                  <h3 className="font-serif text-[21px] font-semibold text-veda-text">
+                    Filter Pujas
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  aria-label="Close filters"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint/60 text-veda-text hover:border-veda-primary"
                 >
-                  <span>Browse All Puja Categories</span>
-                  <ArrowRight size={14} />
-                </Link>
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-5 py-4">
+                <PujaServiceFilters
+                  selectedPurpose={selectedPurpose}
+                  setSelectedPurpose={handlePurposeChange}
+                  selectedDuration={selectedDuration}
+                  setSelectedDuration={handleDurationChange}
+                  selectedMode={selectedMode}
+                  setSelectedMode={handleModeChange}
+                  isFeaturedOnly={isFeaturedOnly}
+                  setIsFeaturedOnly={handleFeaturedChange}
+                  searchQuery={searchQuery}
+                  setSearchQuery={handleSearchChange}
+                  selectedSort={selectedSort}
+                  setSelectedSort={handleSortChange}
+                  purposes={purposes}
+                  idPrefix="drawer"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 border-t border-veda-border bg-veda-surface-tint/50 px-5 py-4">
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  disabled={activeFilterCount === 0}
+                  className="flex-1 cursor-pointer rounded-full border border-veda-border bg-veda-surface px-4 py-2.5 text-[13px] font-semibold text-veda-muted transition hover:border-veda-primary hover:text-veda-text disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  Clear All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="flex-1 cursor-pointer rounded-full bg-veda-primary px-4 py-2.5 text-[13px] font-bold text-veda-text shadow-xs transition hover:bg-veda-primary-hover"
+                >
+                  Show Results ({servicesLoading ? "..." : totalCount})
+                </button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* ── 3. RELEVANT REUSABLE SECTIONS ── */}
       <PujaSankalpaProcess />
-      <PujaInclusionsSection />
-      <PujaWorkflowSection />
+      <PujaWorkflowSection surface="white" />
       <PujaFinalCta />
     </div>
   );

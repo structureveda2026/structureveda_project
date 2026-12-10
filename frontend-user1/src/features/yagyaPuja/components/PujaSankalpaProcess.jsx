@@ -63,38 +63,31 @@ const steps = [
   },
 ];
 
-const PujaSankalpaProcess = () => {
+const PujaSankalpaProcess = ({ surface = "tint" }) => {
+  const sectionBgClass =
+    surface === "white" ? "bg-veda-background" : "bg-veda-surface-tint";
+  const stripBgClass =
+    surface === "white" ? "bg-veda-surface-tint" : "bg-veda-surface";
+
   return (
-    <section className="relative border-b border-veda-border bg-veda-surface-tint px-5 pt-10 pb-16 sm:px-8 sm:pt-11 sm:pb-20 lg:px-12 lg:pt-12 lg:pb-20">
-
-      <div className="mx-auto max-w-[1200px]">
-
+    <section
+      className={`relative border-b border-veda-border px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20 xl:px-12 ${sectionBgClass}`}
+    >
+      <div className="mx-auto w-full max-w-[1280px]">
         {/* Section Header */}
-        <div className="mb-12 text-center sm:mb-14 lg:mb-16">
-
+        <div className="mb-10 text-center lg:mb-12">
           {/* Two-color heading */}
-          <h2 className="mt-2 font-serif leading-[1.18] text-veda-text">
-
-            <span className="block text-[28px] font-semibold sm:text-[34px] lg:text-[42px]">
-              Every Puja Begins With a
+          <h2 className="font-serif leading-[1.18] text-veda-text">
+            <span className="block text-[28px] font-semibold sm:text-[36px] lg:text-[40px]">
+              Every Puja Begins With a{" "}
+              <span className="text-veda-primary">
+                Sankalpa
+              </span>
             </span>
-
-            <span
-              className="block text-[36px] font-bold text-veda-primary sm:text-[44px] lg:text-[52px]"
-            >
-              Sankalpa
-
-              {/* Gold underline ornament */}
-              <span
-                aria-hidden="true"
-                className="mx-auto mt-1 block h-[2px] w-16 rounded-full bg-veda-primary/50 sm:w-20"
-              />
-            </span>
-
           </h2>
 
           {/* Section Description */}
-          <p className="mx-auto mt-4 max-w-[640px] text-[14.5px] leading-[1.75] text-veda-muted sm:text-[15.5px]">
+          <p className="mx-auto mt-3.5 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
             In the Vedic tradition, every Puja begins with a conscious{" "}
             <strong className="font-semibold text-veda-text">
               Sankalpa
@@ -106,17 +99,16 @@ const PujaSankalpaProcess = () => {
           {/* Decorative Divider */}
           <div
             aria-hidden="true"
-            className="mx-auto mt-6 flex items-center justify-center gap-3 text-veda-primary/70"
+            className="mx-auto mt-5 flex items-center justify-center gap-3 text-veda-primary/70"
           >
             <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
-            <span className="text-[13px]">✦</span>
+            <span className="text-[12px]">✦</span>
             <span className="h-px w-10 bg-veda-primary/35 sm:w-14" />
           </div>
-
         </div>
 
         {/* Alternating Editorial Steps */}
-        <div className="space-y-16 lg:space-y-20">
+        <div className="space-y-12 lg:space-y-16">
 
           {steps.map((step, idx) => {
             const isEven = idx % 2 === 0;
@@ -168,7 +160,7 @@ const PujaSankalpaProcess = () => {
                 <div className={`${!isEven ? "lg:[direction:ltr]" : ""}`}>
 
                   {/* Sanskrit Label */}
-                  <p className="font-serif text-[22px] font-semibold text-veda-primary-hover sm:text-[26px]">
+                  <p className="font-serif text-[22px] font-semibold text-veda-primary sm:text-[26px]">
                     {step.sanskrit}
                   </p>
 
@@ -198,7 +190,9 @@ const PujaSankalpaProcess = () => {
         </div>
 
         {/* Flow Summary Strip */}
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-veda-border bg-veda-surface px-6 py-5 lg:mt-20">
+        <div
+          className={`mt-12 flex flex-wrap items-center justify-center gap-2 rounded-[20px] border border-veda-border px-6 py-5 lg:mt-16 ${stripBgClass}`}
+        >
 
           {steps.map((step, idx) => (
             <span
@@ -209,7 +203,7 @@ const PujaSankalpaProcess = () => {
                 {step.label}
               </span>
 
-              <span className="font-serif text-[12px] text-veda-primary-hover">
+              <span className="font-serif text-[12px] text-veda-primary">
                 ({step.sanskrit})
               </span>
 
