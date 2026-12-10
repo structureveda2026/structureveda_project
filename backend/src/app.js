@@ -49,6 +49,7 @@ import seoPreviewRoutes from "./routes/seoPreview.routes.js";
 import heroBannerRoutes from "./routes/heroBanner.routes.js";
 import heroBannerAdminRoutes from "./routes/heroBannerAdmin.routes.js";
 import wishlistRoutes from "./routes/wishlist.routes.js";
+import { publicPrasadRoutes, adminPrasadRoutes } from "./modules/veda-tirth/prasad/index.js";
 
 // Library Module routes (Blogs, Vedas, Mantras & Suktas)
 import {
@@ -141,6 +142,8 @@ app.use("/api/path-categories", pathCategoryRoutes);
 app.use("/api/admin/path-categories", pathCategoryAdminRoutes);
 app.use("/api/hero-banners", heroBannerRoutes);
 app.use("/api/admin/hero-banners", heroBannerAdminRoutes);
+app.use("/api/veda-tirth/prasad", publicPrasadRoutes);
+app.use("/api/admin/veda-tirth/prasad", adminPrasadRoutes);
 
 // Technical SEO: Dynamic Sitemap & Crawler Preview Endpoints
 app.use("/sitemap.xml", sitemapRoutes);
