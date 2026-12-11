@@ -1,6 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
   Plus,
   Eye,
   Edit,
@@ -10,6 +27,9 @@ import {
   AlertCircle,
   LogIn,
   X,
+  GripVertical,
+  Loader2,
+  Info,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import SearchBar from "@/components/SearchBar";
@@ -30,6 +50,167 @@ const STATUS_FILTER_OPTIONS = [
   { label: "Inactive Only", value: "false" },
 ];
 
+interface SortableCategoryRowProps {
+  cat: AdminPujaCategory;
+  canReorder: boolean;
+  disabledReason: string;
+  actionLoading: boolean;
+  onDelete: (cat: AdminPujaCategory) => void;
+}
+
+function SortableCategoryRow({
+  cat,
+  canReorder,
+  disabledReason,
+  actionLoading,
+  onDelete,
+}: SortableCategoryRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: cat.id,
+    disabled: !canReorder,
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    ...(isDragging ? { position: "relative", zIndex: 20 } : {}),
+  };
+
+  return (
+    <tr
+      ref={setNodeRef}
+      style={style}
+      className={
+        isDragging
+          ? "bg-amber-50/95 shadow-[0_8px_24px_rgba(61,44,30,0.12)] ring-1 ring-saffron-300"
+          : "hover:bg-cream-50/50 transition-colors"
+      }
+    >
+      {/* Drag Handle column */}
+      <td className="pl-4 pr-2 py-4 w-10 align-middle">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          {...(canReorder ? attributes : {})}
+          {...(canReorder ? listeners : {})}
+          disabled={!canReorder}
+          aria-label={`Reorder ${cat.name}, current position #${cat.displayOrder}`}
+          title={
+            canReorder
+              ? "Drag row or press Space and arrow keys to reorder"
+              : disabledReason
+          }
+          className={`p-1.5 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+            canReorder
+              ? "text-charcoal-400 hover:text-saffron-700 hover:bg-saffron-50 cursor-grab active:cursor-grabbing"
+              : "text-charcoal-200 cursor-not-allowed"
+          }`}
+        >
+          <GripVertical className="w-4 h-4" />
+        </button>
+      </td>
+
+      {/* Category column */}
+      <td className="px-5 py-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {cat.image ? (
+              <img
+                src={cat.image}
+                alt={cat.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <PujaCategoryIcon
+                iconName={cat.iconName}
+                className="w-5 h-5 text-saffron-600"
+              />
+            )}
+          </div>
+          <div className="min-w-0">
+            <Link
+              to={`/admin/puja/categories/${cat.id}`}
+              className="font-semibold text-charcoal-900 hover:text-saffron-600 transition block truncate"
+            >
+              {cat.name}
+            </Link>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="font-mono text-xs text-charcoal-500 bg-cream-100 px-1.5 py-0.5 rounded">
+                {cat.slug}
+              </span>
+              {cat.iconName && (
+                <span className="text-xs text-charcoal-400 hidden sm:inline">
+                  • {cat.iconName}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </td>
+
+      {/* Description column */}
+      <td className="px-5 py-4 hidden md:table-cell max-w-xs text-charcoal-600">
+        <p className="line-clamp-2 text-xs leading-relaxed">
+          {cat.description || (
+            <span className="text-charcoal-300 italic">
+              No description provided
+            </span>
+          )}
+        </p>
+      </td>
+
+      {/* Order column */}
+      <td className="px-5 py-4 text-center">
+        <span className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-full bg-cream-100 text-charcoal-700">
+          #{cat.displayOrder}
+        </span>
+      </td>
+
+      {/* Status column */}
+      <td className="px-5 py-4 text-center">
+        <StatusBadge status={cat.isActive ? "Active" : "Inactive"} />
+      </td>
+
+      {/* Actions column */}
+      <td className="px-5 py-4 text-right">
+        <div className="flex items-center justify-end gap-1.5">
+          <Link
+            to={`/admin/puja/categories/${cat.id}`}
+            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-700 transition"
+            title="View Category Details"
+          >
+            <Eye className="w-4 h-4" />
+          </Link>
+          <Link
+            to={`/admin/puja/categories/${cat.id}/edit`}
+            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition"
+            title="Edit Category"
+          >
+            <Edit className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => onDelete(cat)}
+            className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+            title="Delete Category (Move to Trash)"
+            disabled={actionLoading}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 export default function PujaCategories() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -49,6 +230,8 @@ export default function PujaCategories() {
     useState<AdminPujaCategory | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [deleteBlockError, setDeleteBlockError] = useState<string | null>(null);
+  const [reorderSaving, setReorderSaving] = useState(false);
+  const [reorderError, setReorderError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"active" | "trash">("active");
   const [trashItems, setTrashItems] = useState<TrashTableItem[]>([]);
   const [trashCount, setTrashCount] = useState(0);
@@ -181,7 +364,71 @@ export default function PujaCategories() {
     setStatus("");
   };
 
-  const hasActiveFilters = Boolean(search || status);
+  const hasActiveFilters = Boolean(search.trim() || status);
+  const canReorder =
+    viewMode === "active" &&
+    !hasActiveFilters &&
+    !reorderSaving &&
+    !loading &&
+    categories.length > 1;
+
+  const reorderDisabledReason = reorderSaving
+    ? "Saving category order..."
+    : hasActiveFilters
+    ? "Clear search and status filters to reorder categories"
+    : "At least two categories are required to reorder";
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!canReorder || !over || active.id === over.id) return;
+
+    const oldIndex = categories.findIndex((c) => c.id === active.id);
+    const newIndex = categories.findIndex((c) => c.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const previousCategories = categories;
+    const reordered = arrayMove(categories, oldIndex, newIndex).map(
+      (cat, idx) => ({
+        ...cat,
+        displayOrder: idx + 1,
+      })
+    );
+
+    setCategories(reordered);
+    setReorderError(null);
+    setReorderSaving(true);
+
+    try {
+      const orderedIds = reordered.map((c) => String(c.id || "").trim());
+      const updated = await pujaCategoryAdminService.reorderCategories(orderedIds);
+      if (Array.isArray(updated) && updated.length > 0) {
+        setCategories(updated);
+      }
+      toast.success("Puja category order updated.");
+    } catch (err: unknown) {
+      setCategories(previousCategories);
+      const rawMsg =
+        (err as Error)?.message ||
+        "Failed to save category order. Previous order restored.";
+      const msg =
+        rawMsg === "Invalid category ID format. Must be a valid UUID."
+          ? "Reorder endpoint (/admin/puja-categories/reorder) is not active on the connected API server yet. Please point VITE_API_URL to your updated backend or deploy the latest backend."
+          : rawMsg;
+      setReorderError(msg);
+      toast.error(msg);
+    } finally {
+      setReorderSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -265,7 +512,7 @@ export default function PujaCategories() {
           )}
 
       {/* Filters Bar */}
-      <div className="card p-4">
+      <div className="card p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-8 md:col-span-9">
             <SearchBar
@@ -283,7 +530,62 @@ export default function PujaCategories() {
             />
           </div>
         </div>
+
+        {!loading && categories.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-100 text-xs">
+            {hasActiveFilters ? (
+              <div className="flex items-center gap-2 text-amber-800">
+                <Info className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>
+                  Drag-and-drop sorting is paused while search or status filters are active.
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="font-semibold underline hover:text-amber-950 cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-charcoal-500">
+                <GripVertical className="w-3.5 h-3.5 text-saffron-600 shrink-0" />
+                <span>
+                  Drag rows (or focus a handle and use Space + Arrow keys) to set the public display sequence.
+                </span>
+              </div>
+            )}
+
+            {reorderSaving && (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-saffron-700 bg-saffron-50 border border-saffron-200 px-2.5 py-1 rounded-full">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Saving order...
+              </span>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Reorder Error Banner */}
+      {reorderError && (
+        <div
+          role="alert"
+          className="card p-4 border-red-200 bg-red-50 text-red-800 flex items-start justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 text-sm">
+            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+            <span>{reorderError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReorderError(null)}
+            className="p-1 text-red-500 hover:text-red-700 rounded cursor-pointer"
+            aria-label="Dismiss reorder error"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Error Banner */}
       {error && !loading && (
@@ -354,129 +656,55 @@ export default function PujaCategories() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-cream-50/70 border-b border-cream-200 text-xs uppercase font-semibold text-charcoal-500 tracking-wider">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5">
-                    Category
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 hidden md:table-cell">
-                    Description
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-center">
-                    Order
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-center">
-                    Status
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cream-100">
-                {categories.map((cat) => (
-                  <tr
-                    key={cat.id}
-                    className="hover:bg-cream-50/50 transition-colors"
-                  >
-                    {/* Category column */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                          {cat.image ? (
-                            <img
-                              src={cat.image}
-                              alt={cat.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <PujaCategoryIcon
-                              iconName={cat.iconName}
-                              className="w-5 h-5 text-saffron-600"
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <Link
-                            to={`/admin/puja/categories/${cat.id}`}
-                            className="font-semibold text-charcoal-900 hover:text-saffron-600 transition block truncate"
-                          >
-                            {cat.name}
-                          </Link>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="font-mono text-xs text-charcoal-500 bg-cream-100 px-1.5 py-0.5 rounded">
-                              {cat.slug}
-                            </span>
-                            {cat.iconName && (
-                              <span className="text-xs text-charcoal-400 hidden sm:inline">
-                                • {cat.iconName}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Description column */}
-                    <td className="px-5 py-4 hidden md:table-cell max-w-xs text-charcoal-600">
-                      <p className="line-clamp-2 text-xs leading-relaxed">
-                        {cat.description || (
-                          <span className="text-charcoal-300 italic">
-                            No description provided
-                          </span>
-                        )}
-                      </p>
-                    </td>
-
-                    {/* Order column */}
-                    <td className="px-5 py-4 text-center">
-                      <span className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-full bg-cream-100 text-charcoal-700">
-                        #{cat.displayOrder}
-                      </span>
-                    </td>
-
-                    {/* Status column */}
-                    <td className="px-5 py-4 text-center">
-                      <StatusBadge
-                        status={cat.isActive ? "Active" : "Inactive"}
-                      />
-                    </td>
-
-                    {/* Actions column */}
-                    <td className="px-5 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          to={`/admin/puja/categories/${cat.id}`}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-700 transition"
-                          title="View Category Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          to={`/admin/puja/categories/${cat.id}/edit`}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition"
-                          title="Edit Category"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(cat)}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
-                          title="Delete Category (Move to Trash)"
-                          disabled={actionLoading}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-cream-50/70 border-b border-cream-200 text-xs uppercase font-semibold text-charcoal-500 tracking-wider">
+                  <tr>
+                    <th scope="col" className="pl-4 pr-2 py-3.5 w-10">
+                      <span className="sr-only">Reorder</span>
+                    </th>
+                    <th scope="col" className="px-5 py-3.5">
+                      Category
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 hidden md:table-cell">
+                      Description
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-center">
+                      Order
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-center">
+                      Status
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-right">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <SortableContext
+                  items={categories.map((cat) => cat.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody className="divide-y divide-cream-100">
+                    {categories.map((cat) => (
+                      <SortableCategoryRow
+                        key={cat.id}
+                        cat={cat}
+                        canReorder={canReorder}
+                        disabledReason={reorderDisabledReason}
+                        actionLoading={actionLoading}
+                        onDelete={setDeleteTarget}
+                      />
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </table>
+            </div>
+          </DndContext>
         )}
       </div>
         </>

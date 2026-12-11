@@ -4,6 +4,7 @@ import {
   getAdminPujaCategoryById,
   createAdminPujaCategory,
   updateAdminPujaCategory,
+  reorderAdminPujaCategories,
   deleteAdminPujaCategory,
   restoreAdminPujaCategory,
   permanentDeleteAdminPujaCategory,
@@ -17,6 +18,9 @@ router.use(authenticate, authorizeAdmin);
 
 // GET /api/admin/puja-categories
 router.get("/", getAdminPujaCategories);
+
+// PUT /api/admin/puja-categories/reorder (registered before /:id routes)
+router.put("/reorder", reorderAdminPujaCategories);
 
 // GET /api/admin/puja-categories/:id
 router.get("/:id", getAdminPujaCategoryById);
