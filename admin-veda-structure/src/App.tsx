@@ -52,6 +52,7 @@ import CommunityPujaBookingDetail from "@/pages/CommunityPujaBookingDetail";
 import Bookings from "@/pages/Bookings";
 import BookingDetail from "@/pages/BookingDetail";
 import Payments from "@/pages/Payments";
+import PrasadManagementPage from "@/modules/veda-tirth/prasad/pages/PrasadManagementPage";
 
 
 
@@ -389,6 +390,9 @@ export default function App() {
               {/* Hero Banner Management */}
               <Route path="hero-banners" element={<HeroBanners />} />
               <Route path="hero-banners/:sectionKey" element={<HeroBanners />} />
+
+              {/* Veda-Tirth catalogue management */}
+              <Route path="tirth/prasad" element={<PrasadManagementPage />} />
 
               {/* Settings */}
               <Route path="settings" element={<Settings />} />
