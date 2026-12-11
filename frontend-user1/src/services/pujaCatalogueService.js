@@ -321,19 +321,24 @@ export const getPujaPurposes = async () => {
 };
 
 let cachedCategories = null;
+let categoriesCachedAt = 0;
 let categoriesPromise = null;
+const CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches active Puja categories from GET /api/puja-categories with in-memory session caching
+ * Fetches active Puja categories from GET /api/puja-categories with short-lived in-memory caching
  */
 export const getPujaCategories = async (forceRefresh = false) => {
-  if (cachedCategories && !forceRefresh) {
+  const isCacheValid =
+    cachedCategories && Date.now() - categoriesCachedAt < CATEGORIES_CACHE_TTL_MS;
+
+  if (isCacheValid && !forceRefresh) {
     return cachedCategories;
   }
 
-  if (forceRefresh) {
+  if (forceRefresh || !isCacheValid) {
     cachedCategories = null;
-    categoriesPromise = null;
+    categoriesCachedAt = 0;
   }
 
   if (!categoriesPromise) {
@@ -348,9 +353,11 @@ export const getPujaCategories = async (forceRefresh = false) => {
           : [];
 
         const sorted = [...list].sort(
-          (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+          (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
         );
         cachedCategories = sorted;
+        categoriesCachedAt = Date.now();
+        categoriesPromise = null;
         return sorted;
       })
       .catch((error) => {

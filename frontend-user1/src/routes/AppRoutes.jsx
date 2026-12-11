@@ -32,6 +32,7 @@ import YagyaDetails from "../features/yagya/pages/YagyaDetails";
 import YagyaPujaLanding from "../features/yagyaPuja/pages/YagyaPujaLanding";
 import PujaCatalogueListing from "../features/yagyaPuja/pages/PujaCatalogueListing";
 import PujaAllCatalogueListing from "../features/yagyaPuja/pages/PujaAllCatalogueListing";
+import PujaAllServicesListing from "../features/yagyaPuja/pages/PujaAllServicesListing";
 import PujaCategoryListing from "../features/yagyaPuja/pages/PujaCategoryListing";
 import PujaServiceDetails from "../features/yagyaPuja/pages/PujaServiceDetails";
 import RitualBookingWizard from "../features/yagyaPuja/pages/RitualBookingWizard";
@@ -103,6 +104,7 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/puja/upcoming/:slug" element={<PujaDetails />} />
         <Route path="/yagya-puja/puja/upcoming/:slug/book" element={<PujaBookingPage />} />
         <Route path="/yagya-puja/puja/all" element={<PujaAllCatalogueListing />} />
+        <Route path="/yagya-puja/puja/all-services" element={<PujaAllServicesListing />} />
         <Route path="/yagya-puja/puja/category/:categorySlug" element={<PujaCategoryListing />} />
         <Route path="/yagya-puja/puja/:slug" element={<PujaServiceDetails />} />
         <Route path="/yagya-puja/puja/:slug/book" element={<RitualBookingWizard serviceType="PUJA" />} />

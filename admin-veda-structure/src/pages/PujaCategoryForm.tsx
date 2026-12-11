@@ -32,7 +32,7 @@ interface FormState {
   description: string;
   image: string;
   iconName: string;
-  displayOrder: number;
+  displayOrder: string;
   isActive: boolean;
 }
 
@@ -56,7 +56,7 @@ export default function PujaCategoryForm() {
     description: "",
     image: "",
     iconName: "Sparkles",
-    displayOrder: 0,
+    displayOrder: "",
     isActive: true,
   });
 
@@ -73,7 +73,8 @@ export default function PujaCategoryForm() {
           description: cat.description || "",
           image: cat.image || "",
           iconName: cat.iconName || "Sparkles",
-          displayOrder: typeof cat.displayOrder === "number" ? cat.displayOrder : 0,
+          displayOrder:
+            typeof cat.displayOrder === "number" ? String(cat.displayOrder) : "1",
           isActive: Boolean(cat.isActive),
         });
         setSlugManuallyEdited(true); // Don't auto-overwrite existing slug
@@ -143,11 +144,14 @@ export default function PujaCategoryForm() {
     const newErrors: Record<string, string> = {};
     if (!form.name.trim()) newErrors.name = "Category name is required.";
     if (!form.slug.trim()) newErrors.slug = "Valid unique slug is required.";
-    if (
-      isNaN(Number(form.displayOrder)) ||
-      !Number.isInteger(Number(form.displayOrder))
-    ) {
-      newErrors.displayOrder = "Display order must be an integer.";
+    const trimmedOrder = form.displayOrder.trim();
+    if (trimmedOrder !== "") {
+      const parsed = Number(trimmedOrder);
+      if (isNaN(parsed) || !Number.isInteger(parsed) || parsed < 0) {
+        newErrors.displayOrder = "Display order must be a non-negative integer.";
+      }
+    } else if (isEdit) {
+      newErrors.displayOrder = "Display order is required when editing.";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -165,7 +169,7 @@ export default function PujaCategoryForm() {
       description: form.description.trim() || null,
       image: form.image.trim() || null,
       iconName: form.iconName.trim() || "Sparkles",
-      displayOrder: Number(form.displayOrder),
+      ...(trimmedOrder !== "" ? { displayOrder: parseInt(trimmedOrder, 10) } : {}),
       isActive: form.isActive,
     };
 
@@ -336,7 +340,14 @@ export default function PujaCategoryForm() {
             {/* Display Order */}
             <div>
               <label className="label-field">
-                Display Order <span className="text-red-500">*</span>
+                Display Order{" "}
+                {isEdit ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span className="text-xs font-normal text-charcoal-400">
+                    (Optional)
+                  </span>
+                )}
               </label>
               <input
                 type="number"
@@ -348,13 +359,17 @@ export default function PujaCategoryForm() {
                     : ""
                 }`}
                 value={form.displayOrder}
-                onChange={(e) =>
+                placeholder={isEdit ? "1" : "Auto (appended to end)"}
+                onChange={(e) => {
                   setForm((prev) => ({
                     ...prev,
-                    displayOrder: parseInt(e.target.value, 10) || 0,
-                  }))
-                }
-                required
+                    displayOrder: e.target.value,
+                  }));
+                  if (errors.displayOrder) {
+                    setErrors((prev) => ({ ...prev, displayOrder: "" }));
+                  }
+                }}
+                required={isEdit}
               />
               {errors.displayOrder ? (
                 <p className="text-xs text-red-500 mt-1">
@@ -362,7 +377,9 @@ export default function PujaCategoryForm() {
                 </p>
               ) : (
                 <p className="text-xs text-charcoal-400 mt-1.5">
-                  Lower numbers appear first in the customer mega menu & lists (e.g. 1, 2, 3).
+                  {isEdit
+                    ? "Lower numbers appear first (or drag & drop from the Categories list)."
+                    : "Leave blank to append automatically after existing categories, or enter a position."}
                 </p>
               )}
             </div>

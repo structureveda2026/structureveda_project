@@ -43,7 +43,10 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
       return;
     }
 
-    const el = document.getElementById("puja-catalogue");
+    const el =
+      document.getElementById("puja-categories-showcase") ||
+      document.getElementById("puja-featured-showcase") ||
+      document.getElementById("puja-catalogue");
 
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -51,7 +54,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
   };
 
   return (
-    <section className="relative flex min-h-[520px] items-center overflow-hidden border-b border-veda-border px-5 py-9 sm:min-h-[540px] sm:px-8 sm:py-11 lg:min-h-[560px] lg:px-12 lg:py-12">
+    <section className="relative flex min-h-[520px] items-center overflow-hidden border-b border-veda-border px-5 py-12 sm:min-h-[540px] sm:px-8 sm:py-14 lg:min-h-[560px] lg:px-10 xl:px-12">
 
       {/* Layer 1: Full-Bleed Kashi / Priest Background Image */}
       {hero.isDynamic && hero.hasCustomImage ? (
@@ -97,7 +100,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
 
       {/* Main Editorial Content */}
       {(hero.showTextContent || hero.showPrimaryCTA || hero.showSecondaryCTA) && (
-        <div className="relative z-10 mx-auto w-full max-w-[1360px]">
+        <div className="relative z-10 mx-auto w-full max-w-[1280px]">
 
           {/* Left Editorial Content Area */}
           <div className="max-w-[620px] lg:max-w-[640px]">
@@ -106,12 +109,12 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
               <>
                 {/* Editorial Eyebrow */}
                 {hero.subheading && (
-                  <div className="inline-flex items-center gap-2 text-veda-primary-hover">
+                  <div className="inline-flex items-center gap-2 text-veda-primary">
                     <span className="text-[12px] text-veda-primary">✦</span>
 
                     <span
                       className={`font-sans text-[11px] font-bold uppercase tracking-[0.24em] ${
-                        useDarkText ? "text-veda-primary-hover" : "text-veda-secondary"
+                        useDarkText ? "text-veda-primary" : "text-veda-primary"
                       }`}
                     >
                       {hero.subheading}
@@ -139,7 +142,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
 
                     <br className="hidden sm:inline" />
 
-                    <span className="text-veda-primary-hover"> Performed With </span>
+                    <span className="text-veda-primary"> Performed With </span>
 
                     <span className="text-veda-text">Purpose</span>
                   </h1>
@@ -232,7 +235,7 @@ const PujaServiceListingHero = ({ onExploreClick }) => {
                     href={hero.secondaryCTALink}
                     defaultHref={PUJA_HERO_DEFAULTS.secondaryCTALink}
                     isDynamic={hero.isDynamic}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-veda-border bg-veda-surface/90 px-6 py-3.5 text-[13.5px] font-semibold text-veda-text shadow-2xs transition-all duration-300 hover:border-veda-primary hover:bg-veda-surface-tint hover:text-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-veda-border bg-veda-surface/90 px-6 py-3.5 text-[13.5px] font-semibold text-veda-text shadow-2xs transition-all duration-300 hover:border-veda-primary hover:bg-veda-surface-tint hover:text-veda-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
                     <MessageSquareQuote
                       size={15}

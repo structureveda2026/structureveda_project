@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import sequelize from "../config/database.js";
 import { PujaCategory, PujaService } from "../models/index.js";
 import { serializeAdminPujaCategory } from "../serializers/pujaService.serializer.js";
 import {
@@ -130,7 +131,7 @@ export const createAdminPujaCategory = async (req, res) => {
       description,
       image,
       iconName = "Sparkles",
-      displayOrder = 0,
+      displayOrder,
       isActive = true,
     } = req.body;
 
@@ -160,8 +161,8 @@ export const createAdminPujaCategory = async (req, res) => {
       });
     }
 
-    // 3. Display order validation
-    let parsedOrder = 0;
+    // 3. Display order: auto-append (MAX + 1) when omitted so new categories do not displace #1
+    let parsedOrder;
     if (typeof displayOrder !== "undefined" && displayOrder !== null && displayOrder !== "") {
       parsedOrder = parseInt(displayOrder, 10);
       if (isNaN(parsedOrder)) {
@@ -170,6 +171,9 @@ export const createAdminPujaCategory = async (req, res) => {
           message: "displayOrder must be an integer.",
         });
       }
+    } else {
+      const currentMax = await PujaCategory.max("displayOrder");
+      parsedOrder = (Number.isFinite(Number(currentMax)) ? Number(currentMax) : 0) + 1;
     }
 
     // 4. Create category
@@ -302,6 +306,111 @@ export const updateAdminPujaCategory = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to update Puja category",
+    });
+  }
+};
+
+/**
+ * PUT /api/admin/puja-categories/reorder
+ * Transactional bulk update of Puja category displayOrder (sequential 1..N)
+ */
+export const reorderAdminPujaCategories = async (req, res) => {
+  try {
+    const { orderedIds } = req.body || {};
+
+    if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "orderedIds must be a non-empty array of category UUIDs.",
+      });
+    }
+
+    const normalizedIds = orderedIds.map((id) => String(id || "").trim());
+    for (const id of normalizedIds) {
+      if (!isValidUUID(id)) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid category ID format '${id}'. All IDs must be valid UUIDs.`,
+        });
+      }
+    }
+
+    const uniqueIds = new Set(normalizedIds);
+    if (uniqueIds.size !== normalizedIds.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Duplicate category IDs are not allowed in orderedIds.",
+      });
+    }
+
+    const result = await sequelize.transaction(async (t) => {
+      const existingCategories = await PujaCategory.findAll({
+        attributes: ["id"],
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      const existingIdSet = new Set(existingCategories.map((c) => String(c.id)));
+
+      for (const id of normalizedIds) {
+        if (!existingIdSet.has(id)) {
+          return {
+            status: 404,
+            body: {
+              success: false,
+              message: `Puja category '${id}' was not found or is in Trash.`,
+            },
+          };
+        }
+      }
+
+      if (normalizedIds.length !== existingCategories.length) {
+        return {
+          status: 400,
+          body: {
+            success: false,
+            message: `Incomplete category sequence: received ${normalizedIds.length} category ID(s), but ${existingCategories.length} non-trashed categories exist. Refresh and try again.`,
+          },
+        };
+      }
+
+      for (let index = 0; index < normalizedIds.length; index += 1) {
+        await PujaCategory.update(
+          { displayOrder: index + 1 },
+          {
+            where: { id: normalizedIds[index] },
+            transaction: t,
+          }
+        );
+      }
+
+      const reordered = await PujaCategory.findAll({
+        order: [
+          ["displayOrder", "ASC"],
+          ["name", "ASC"],
+        ],
+        transaction: t,
+      });
+
+      const serialized = reordered.map(serializeAdminPujaCategory);
+
+      return {
+        status: 200,
+        body: {
+          success: true,
+          message: "Puja category order updated successfully",
+          count: serialized.length,
+          data: serialized,
+        },
+      };
+    });
+
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin reorder puja categories error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reorder Puja categories",
     });
   }
 };

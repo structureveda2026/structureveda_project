@@ -151,6 +151,23 @@ export const updateCategory = async (
 };
 
 /**
+ * Bulk reorder Puja categories (updates displayOrder 1..N in backend transaction).
+ */
+export const reorderCategories = async (
+  orderedIds: string[]
+): Promise<AdminPujaCategory[]> => {
+  const response = (await api.put("/admin/puja-categories/reorder", {
+    orderedIds,
+  })) as {
+    success: boolean;
+    message: string;
+    count: number;
+    data: AdminPujaCategory[];
+  };
+  return response.data || [];
+};
+
+/**
  * Soft delete (move to Trash) a Puja category if no child Puja services depend on it.
  */
 export const deleteCategory = async (
@@ -196,6 +213,7 @@ export default {
   getCategoryById,
   createCategory,
   updateCategory,
+  reorderCategories,
   deleteCategory,
   restoreCategory,
   permanentDeleteCategory,
