@@ -491,8 +491,8 @@ export const createAdminTirthHandlers = (TirthDestination, storageService) => ({
         });
       }
 
-      const uploaded = await storageService.upload(req.file, {
-        folder: "veda-tirth/tirthas",
+      const uploaded = await storageService.uploadImage(req.file, {
+        folder: "veda-structure/veda-tirth/tirthas",
       });
       return res.status(201).json({
         success: true,
