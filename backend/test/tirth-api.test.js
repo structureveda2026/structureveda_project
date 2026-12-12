@@ -105,7 +105,7 @@ const TirthModelMock = {
 };
 
 const StorageMock = {
-  async upload() {
+  async uploadImage() {
     return {
       url: "https://res.cloudinary.com/demo/image/upload/v1/kashi.jpg",
       publicId: "veda-tirth/tirthas/kashi.jpg",
