@@ -16,6 +16,7 @@
     "test:mantra-blog": "node test_mantra_blog_crud.cjs",
     "test:mantra-stotra": "node test_mantra_stotra_crud.cjs",
     "test:prasad": "node --test test/prasad-api.test.js",
+    "test:tirth": "node --test test/tirth-api.test.js",
     "test": "node test_mantra_blog_crud.cjs && node test_mantra_stotra_crud.cjs"
   },
   "dependencies": {
