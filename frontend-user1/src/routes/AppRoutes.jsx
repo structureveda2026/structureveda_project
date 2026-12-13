@@ -66,6 +66,9 @@ import CommunityLandingPage from "../features/community/pages/CommunityLandingPa
 import CommunityCreateProfilePage from "../features/community/pages/CommunityCreateProfilePage";
 import CommunityProfileDetailPage from "../features/community/pages/CommunityProfileDetailPage";
 
+import AnnualAstroReportPage from "../features/astroReport/pages/AnnualAstroReportPage";
+import AstroReportPaymentStatusPage from "../features/astroReport/pages/PaymentStatusPage";
+
 const LegacyUpcomingPujaRedirect = () => {
   const { slug } = useParams();
   const { search, hash } = useLocation();
@@ -167,6 +170,10 @@ const AppRoutes = () => {
         <Route path="/community/profile/:slug" element={<CommunityProfileDetailPage />} />
 
         <Route path="/book-consultation" element={<Consultation />} />
+
+        {/* Annual Astrology Report 2027 landing page */}
+        <Route path="/astro-report" element={<AnnualAstroReportPage />} />
+        <Route path="/astro-report/payment-status" element={<AstroReportPaymentStatusPage />} />
 
         {/* Upcoming Puja Events (Backward-compatible redirects into YagyaPujaLayout) */}
         <Route path="/puja" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />

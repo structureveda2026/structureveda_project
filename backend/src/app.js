@@ -51,6 +51,7 @@ import heroBannerAdminRoutes from "./routes/heroBannerAdmin.routes.js";
 import wishlistRoutes from "./routes/wishlist.routes.js";
 import { publicPrasadRoutes, adminPrasadRoutes } from "./modules/veda-tirth/prasad/index.js";
 import { publicTirthRoutes, adminTirthRoutes } from "./modules/veda-tirth/tirth/index.js";
+import { mountAstroReportRoutes } from "./modules/astroReport/index.js";
 
 // Library Module routes (Blogs, Vedas, Mantras & Suktas)
 import {
@@ -219,5 +220,13 @@ app.use("/api/upanishad-darshan", upanishadDarshanPublicRoutes);
 app.use("/api/upanishads", upanishadDarshanPublicRoutes);
 app.use("/api/darshanas", upanishadDarshanPublicRoutes);
 app.use("/api/darshan", upanishadDarshanPublicRoutes);
+
+// Annual Astrology Report 2027 (booking + payment). A self-contained module that adds
+// only /api/astro-report/* and /api/admin/astro-report/*. See modules/astroReport/README.md.
+try {
+  mountAstroReportRoutes(app);
+} catch (error) {
+  console.error("[astro-report] could not mount routes; continuing without them:", error.message);
+}
 
 export default app;
