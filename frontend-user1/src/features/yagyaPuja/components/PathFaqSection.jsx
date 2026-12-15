@@ -6,8 +6,8 @@ import { Reveal, PATH_EASE } from "./motion/PathMotion";
 
 const CLIENT_FAQS = [
   {
-    q: "What is Path or sacred recitation?",
-    a: "In the Vedic tradition, Path involves the systematic reading or chanting of a selected sacred scripture, Granth, or Stotra according to classical Sanskrit Swara, meter, and ritual procedure, initiated with a formal Sankalpa.",
+    q: "What is Path or scripture recitation?",
+    a: "In the Vedic tradition, Path involves the systematic reading or chanting of a selected scripture, Granth, or Stotra according to classical Sanskrit Swara, meter, and ritual procedure, initiated with a formal Sankalpa.",
   },
   {
     q: "Can a Path be performed over multiple days?",
@@ -31,7 +31,7 @@ const CLIENT_FAQS = [
   },
   {
     q: "Are Puja Samagri and Pothi arrangements included?",
-    a: "Yes. Essential recitation items including the sacred Granth, ghee lamp, sandalwood, akshat, and flowers are arranged as part of the Path.",
+    a: "Yes. Essential recitation items including the Granth, ghee lamp, sandalwood, akshat, and flowers are arranged as part of the Path.",
   },
   {
     q: "Is live viewing or recording included?",
@@ -52,10 +52,7 @@ const PathFaqSection = ({ faqs = CLIENT_FAQS, showCustomStrip = true }) => {
       <div className="mx-auto max-w-[920px]">
         <Reveal>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              QUESTIONS &amp; ANSWERS
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
               Frequently Asked Questions
             </h2>
           </div>

@@ -12,12 +12,12 @@ const STEPS = [
     title: "Sankalpa",
     desc: "Personal or family intention is consecrated with name, Gotra, and purpose before beginning.",
     image: stepSankalpImg,
-    alt: "Hands holding sacred water, rice grains, and marigold petals for Sankalpa",
+    alt: "Hands holding water, rice grains, and marigold petals for Sankalpa",
   },
   {
     step: "2",
     title: "Pothi Preparation",
-    desc: "The sacred Granth, wooden stand, lamp, and traditional offerings are prepared cleanly.",
+    desc: "The Granth, wooden stand, lamp, and traditional offerings are prepared cleanly.",
     image: stepPothiImg,
     alt: "Traditional pothi wrapped in saffron cloth on a carved wooden stand with flowers",
   },
@@ -38,7 +38,7 @@ const STEPS = [
   {
     step: "5",
     title: "Prasad & Completion",
-    desc: "Sacred Prasad tokens and completion updates are shared according to the arrangement.",
+    desc: "Prasad tokens and completion updates are shared according to the arrangement.",
     image: stepPrasadImg,
     alt: "Brass thali with traditional temple prasad, raksha sutra thread, and marigold petals",
   },
@@ -55,10 +55,7 @@ const PathStepsSection = () => {
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              TRADITIONAL PROCESS
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
               How Path Is Performed
             </h2>
           </div>
@@ -147,7 +144,7 @@ const PathStepsSection = () => {
                   />
                 </div>
                 <div className="p-4">
-                  <p className="text-[12px] font-semibold uppercase tracking-wider text-[#B45309]">
+                  <p className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
                     Step {item.step}
                   </p>
                   <h3 className="mt-1 font-sans text-[18px] font-semibold text-[#2B241D]">

@@ -10,10 +10,8 @@ import {
   PATH_CATEGORIES_DATA,
 } from "../data/pathCatalogueData";
 import PathServiceCard from "../components/PathServiceCard";
-import { CATEGORY_SLUG_IMAGES } from "../components/PathCategoryCard";
 import PathFaqSection from "../components/PathFaqSection";
 import PathFinalCta from "../components/PathFinalCta";
-import defaultPathImg from "../../../assets/images/path/service-gita.webp";
 import {
   PageFade,
   Reveal,
@@ -29,6 +27,10 @@ import {
   X,
   FolderX,
   ArrowLeft,
+  ArrowRight,
+  Clock,
+  Users,
+  MapPin,
 } from "lucide-react";
 
 const FORMAT_OPTIONS = [
@@ -119,6 +121,7 @@ const PathCategoryListing = () => {
   const [categoryNotFound, setCategoryNotFound] = useState(false);
 
   const [services, setServices] = useState([]);
+  const [totalCategoryCount, setTotalCategoryCount] = useState(0);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [purposes, setPurposes] = useState([]);
 
@@ -263,6 +266,9 @@ const PathCategoryListing = () => {
         const apiServices = res && res.success && Array.isArray(res.services) ? res.services : [];
         if (apiServices.length > 0) {
           setServices(apiServices);
+          if (activeFilterCount === 0) {
+            setTotalCategoryCount(apiServices.length);
+          }
         } else {
           // Deterministic category fallback when backend categoryId mapping is empty
           const fallbackList = filterStaticByCategory(categorySlug, {
@@ -273,6 +279,9 @@ const PathCategoryListing = () => {
             sortBy: currentSort,
           });
           setServices(fallbackList);
+          if (activeFilterCount === 0) {
+            setTotalCategoryCount(fallbackList.length);
+          }
         }
         setServicesLoading(false);
       })
@@ -286,6 +295,9 @@ const PathCategoryListing = () => {
           sortBy: currentSort,
         });
         setServices(fallbackList);
+        if (activeFilterCount === 0) {
+          setTotalCategoryCount(fallbackList.length);
+        }
         setServicesLoading(false);
       });
 
@@ -332,17 +344,16 @@ const PathCategoryListing = () => {
     );
   }
 
-  const heroImage =
-    CATEGORY_SLUG_IMAGES[category.slug] || category.image || defaultPathImg;
+  const showFilterBar = totalCategoryCount >= 6 || activeFilterCount > 0;
 
   return (
     <PageFade className="veda-path-scope min-h-screen bg-white text-[#2B241D]">
-      {/* 1. HERO (with category's deity image, no text on image) */}
-      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-10 sm:px-8 lg:px-12 lg:pt-7 lg:pb-14">
+      {/* 1. SLIM HEADER (never reuses card image as hero) */}
+      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-8 sm:px-8 lg:px-12 lg:pt-7 lg:pb-10">
         <div className="mx-auto max-w-[1280px]">
           <nav
             aria-label="Breadcrumb"
-            className="mb-4 flex flex-wrap items-center gap-2 text-[14px] text-[#685C4F]"
+            className="mb-3 flex flex-wrap items-center gap-2 text-[14px] text-[#685C4F]"
           >
             <Link to="/" className="hover:text-[#2B241D]">
               Home
@@ -359,36 +370,19 @@ const PathCategoryListing = () => {
             <span className="font-semibold text-[#2B241D]">{category.name}</span>
           </nav>
 
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <Reveal immediate direction="up" distance={12}>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                  SACRED PATH CATEGORY
-                </p>
-                <h1 className="mt-2 font-serif text-[34px] font-semibold leading-[1.14] text-[#2B241D] lg:text-[48px]">
-                  {category.name}
-                </h1>
-                {category.description && (
-                  <p className="mt-4 text-[16px] leading-relaxed text-[#685C4F]">
-                    {category.description}
-                  </p>
-                )}
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-6">
-              <Reveal immediate direction="right" distance={14} delay={0.08}>
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] shadow-sm">
-                  <PathImage
-                    src={heroImage}
-                    alt={category.alt || category.name}
-                    loading="eager"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </Reveal>
-            </div>
-          </div>
+          <Reveal immediate direction="up" distance={12}>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+              PATH CATEGORY
+            </p>
+            <h1 className="mt-2 font-serif text-[32px] font-semibold leading-[1.15] text-[#2B241D] lg:text-[42px]">
+              {category.name}
+            </h1>
+            {category.description && (
+              <p className="mt-3 max-w-[700px] text-[16px] leading-relaxed text-[#685C4F]">
+                {category.description}
+              </p>
+            )}
+          </Reveal>
         </div>
       </section>
 
@@ -397,10 +391,7 @@ const PathCategoryListing = () => {
         <div className="mx-auto max-w-[1280px]">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                AVAILABLE RECITATIONS
-              </p>
-              <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+              <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
                 Choose Your Path
               </h2>
             </div>
@@ -410,7 +401,8 @@ const PathCategoryListing = () => {
             </p>
           </div>
 
-          {/* Filter Bar */}
+          {/* Filter Bar (hidden when category has fewer than 6 items) */}
+          {showFilterBar && (
           <div className="mt-8 rounded-2xl border border-[#F1E4CC] bg-white p-4 shadow-sm sm:p-5">
             <div className="grid gap-3 md:grid-cols-12 md:items-center">
               <form
@@ -432,7 +424,7 @@ const PathCategoryListing = () => {
                     updateParams({ search: e.target.value.trim() });
                   }}
                   placeholder="Search within this category..."
-                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] py-2.5 pl-10 pr-9 text-[14px] text-[#2B241D] placeholder-[#685C4F]/70 focus:border-[#FCA312] focus:outline-none"
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] py-2.5 pl-10 pr-9 text-[16px] text-[#2B241D] placeholder-[#685C4F]/70 focus:border-[#FCA312] focus:outline-none"
                 />
                 {searchInput && (
                   <button
@@ -453,7 +445,7 @@ const PathCategoryListing = () => {
                   aria-label="Purpose"
                   value={currentPurpose}
                   onChange={(e) => updateParams({ purpose: e.target.value })}
-                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[14px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   <option value="All">All Purposes</option>
                   {purposes.map((p) => (
@@ -469,7 +461,7 @@ const PathCategoryListing = () => {
                   aria-label="Format"
                   value={currentFormat}
                   onChange={(e) => updateParams({ format: e.target.value })}
-                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[14px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   {FORMAT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -484,7 +476,7 @@ const PathCategoryListing = () => {
                   aria-label="Sort by"
                   value={currentSort}
                   onChange={(e) => updateParams({ sortBy: e.target.value })}
-                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[14px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -538,6 +530,7 @@ const PathCategoryListing = () => {
               )}
             </div>
           </div>
+          )}
 
           {/* Service Cards */}
           <div className="mt-8">
@@ -545,6 +538,71 @@ const PathCategoryListing = () => {
               <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#F1E4CC] bg-white">
                 <RefreshCw size={24} className="animate-spin text-[#B45309]" />
               </div>
+            ) : services.length === 1 ? (
+              /* Single recitation: wide horizontal card */
+              (() => {
+                const single = services[0];
+                const scholarCount =
+                  Number(single.recommendedPandits) ||
+                  Number(single.minimumPandits) ||
+                  2;
+                return (
+                  <Link
+                    to={`/yagya-puja/path/${single.slug}`}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#F1E4CC] bg-white shadow-sm transition-all duration-200 hover:border-[#FCA312]/50 hover:shadow-md md:flex-row"
+                  >
+                    <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#FFF8EB] md:w-[42%]">
+                      <PathImage
+                        src={single.image}
+                        alt={single.imageAlt || single.name}
+                        loading="eager"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-6 lg:p-8">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-[#B45309]">
+                          <span>{single.pathType}</span>
+                          <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                            <Clock size={14} className="text-[#B45309]" />
+                            About {single.estimatedRecitationHours} hrs
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                            <Users size={14} className="text-[#B45309]" />
+                            {scholarCount} Vedic scholars
+                          </span>
+                          {single.kashiAvailable && (
+                            <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                              <MapPin size={14} className="text-[#B45309]" />
+                              Kashi
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-2 font-serif text-[26px] font-semibold leading-snug text-[#2B241D] group-hover:text-[#B45309] lg:text-[32px]">
+                          {single.name}
+                        </h3>
+                        <p className="mt-2 text-[16px] leading-relaxed text-[#685C4F]">
+                          {single.shortDescription || single.description}
+                        </p>
+                      </div>
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#F1E4CC] pt-4">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-[13px] font-medium text-[#685C4F]">
+                            From
+                          </span>
+                          <span className="font-sans text-[24px] font-bold text-[#2B241D]">
+                            ₹{single.startingPrice?.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-6 py-3 text-[15px] font-semibold text-[#2B241D] transition-colors group-hover:bg-[#E9950B]">
+                          <span>View Path</span>
+                          <ArrowRight size={16} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })()
             ) : services.length > 0 ? (
               <motion.div
                 layout={!shouldReduce}

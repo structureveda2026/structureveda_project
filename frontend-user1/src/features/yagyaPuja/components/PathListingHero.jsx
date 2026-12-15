@@ -9,7 +9,7 @@ import { BlurText, Reveal, PATH_EASE } from "./motion/PathMotion";
 const PATH_HERO_DEFAULTS = {
   desktopImage: heroPathImg,
   mobileImage: heroPathImg,
-  subheading: "PATH & SACRED RECITATIONS",
+  subheading: "KASHI SCRIPTURE RECITATIONS",
   heading: "Path & Sacred Recitations in Kashi",
   description:
     "Traditional scripture, Stotra and Mantra recitations arranged with Sankalpa, trained Vedic scholars and a structured schedule.",
@@ -44,23 +44,20 @@ const PathListingHero = ({ onExploreClick, onHowItWorksClick }) => {
           <div className="text-left lg:col-span-6">
             {hero.subheading && (
               <Reveal immediate direction="up" distance={10} delay={0.05}>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
                   {hero.subheading}
                 </p>
               </Reveal>
             )}
 
             <h1 className="mt-3 font-serif text-[34px] font-semibold leading-[1.14] tracking-tight text-[#2B241D] lg:text-[48px]">
-              <BlurText text={hero.heading} totalDuration={0.6} />
+              <BlurText text={hero.heading} />
             </h1>
 
             <Reveal immediate direction="up" distance={14} delay={0.25}>
-              <div className="mt-4 space-y-2 text-[16px] leading-relaxed text-[#685C4F]">
-                <p>{hero.description}</p>
-                <p>
-                  Choose a sacred text, select your preferred arrangement and participate in Kashi or remotely.
-                </p>
-              </div>
+              <p className="mt-4 text-[16px] leading-relaxed text-[#685C4F]">
+                {hero.description}
+              </p>
             </Reveal>
 
             <Reveal immediate direction="up" distance={14} delay={0.38}>
@@ -95,12 +92,6 @@ const PathListingHero = ({ onExploreClick, onHowItWorksClick }) => {
                   <span>{hero.secondaryCTAText}</span>
                 </HeroCtaAction>
               </div>
-            </Reveal>
-
-            <Reveal immediate direction="up" distance={12} delay={0.48}>
-              <p className="mt-6 border-t border-[#F1E4CC] pt-5 text-[14px] font-medium text-[#685C4F]">
-                Traditional recitation in Kashi · Individual &amp; family Sankalp · Online participation available
-              </p>
             </Reveal>
           </div>
 

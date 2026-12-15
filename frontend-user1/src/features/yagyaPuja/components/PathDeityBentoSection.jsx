@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import shivaImg from "../../../assets/images/path/deity-shiva.webp";
 import vishnuImg from "../../../assets/images/path/deity-vishnu.webp";
 import deviImg from "../../../assets/images/path/deity-devi.webp";
-import ganeshImg from "../../../assets/images/path/deity-ganesh.webp";
-import navgrahImg from "../../../assets/images/path/deity-navgrah.webp";
+import lakshmiImg from "../../../assets/images/path/service-lakshmi.webp";
+import suryaImg from "../../../assets/images/path/service-aditya-hridaya.webp";
 import { useReducedMotion } from "framer-motion";
 import { Reveal, Stagger, StaggerItem, PathImage } from "./motion/PathMotion";
 
@@ -14,7 +14,7 @@ const DEITY_TILES = [
     subtitle: "Rudri & Shiva Mahimna",
     to: "/yagya-puja/path/category/shiva-rudri-path",
     image: shivaImg,
-    alt: "Stone Shivling abhishek with bilva leaves and sacred water in a Kashi temple",
+    alt: "Stone Shivling abhishek with bilva leaves and water in a Kashi temple",
     large: true,
   },
   {
@@ -26,24 +26,24 @@ const DEITY_TILES = [
   },
   {
     name: "Devi",
-    subtitle: "Durga Saptashati & Shri Suktam",
+    subtitle: "Durga Saptashati",
     to: "/yagya-puja/path/category/durga-shakta-path",
     image: deviImg,
     alt: "Maa Durga temple murti draped in red chunri with marigold garland and diya",
   },
   {
-    name: "Ganesh",
-    subtitle: "Auspicious Beginning & Sankalpa",
-    to: "/yagya-puja/path/all",
-    image: ganeshImg,
-    alt: "Lord Ganesh temple murti adorned with red hibiscus and marigold flowers",
+    name: "Lakshmi",
+    subtitle: "Shri Suktam & Kanakadhara",
+    to: "/yagya-puja/path/category/lakshmi-stotra-path",
+    image: lakshmiImg,
+    alt: "Goddess Lakshmi temple murti with pink lotus flowers and brass diya",
   },
   {
-    name: "Navgrah",
+    name: "Surya",
     subtitle: "Aditya Hridaya & Solar Hymns",
     to: "/yagya-puja/path/category/surya-solar-path",
-    image: navgrahImg,
-    alt: "Traditional stone Navgrah shrine in a Kashi temple courtyard with oil lamps",
+    image: suryaImg,
+    alt: "Vedic pandit pouring Surya Arghya water from a copper lota at a Kashi ghat at sunrise",
   },
 ];
 
@@ -64,24 +64,21 @@ const PathDeityBentoSection = () => {
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              SACRED TRADITIONS
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
               Explore Path by Deity
             </h2>
           </div>
         </Reveal>
 
-        {/* Bento Grid: 1 large (1:1) + 4 small (4:3) */}
-        <Stagger className="mt-8 grid gap-4 lg:grid-cols-12">
+        {/* Bento Grid: 1 large (1:1) + 4 small stretched to match height */}
+        <Stagger className="mt-8 grid gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* Large Tile */}
-          <StaggerItem className="lg:col-span-6">
+          <StaggerItem className="lg:col-span-6 h-full">
             <Link
               to={featured.to}
               onMouseEnter={() => setHoveredIdx(0)}
               onMouseLeave={() => setHoveredIdx(null)}
-              className={`group relative block aspect-square overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#2B241D] shadow-sm transition-all duration-200 ${focusClass(0)}`}
+              className={`group relative block aspect-[4/3] lg:aspect-square h-full overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#2B241D] shadow-sm transition-all duration-200 ${focusClass(0)}`}
             >
               <PathImage
                 src={featured.image}
@@ -101,17 +98,17 @@ const PathDeityBentoSection = () => {
             </Link>
           </StaggerItem>
 
-          {/* 4 Small Tiles */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+          {/* 4 Small Tiles stretched 2x2 to match left tile height */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6 lg:grid-rows-2 h-full">
             {others.map((tile, idx) => {
               const tileIdx = idx + 1;
               return (
-                <StaggerItem key={tile.name}>
+                <StaggerItem key={tile.name} className="h-full">
                   <Link
                     to={tile.to}
                     onMouseEnter={() => setHoveredIdx(tileIdx)}
                     onMouseLeave={() => setHoveredIdx(null)}
-                    className={`group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#2B241D] shadow-sm transition-all duration-200 ${focusClass(tileIdx)}`}
+                    className={`group relative block aspect-[4/3] lg:aspect-auto h-full overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#2B241D] shadow-sm transition-all duration-200 ${focusClass(tileIdx)}`}
                   >
                     <PathImage
                       src={tile.image}

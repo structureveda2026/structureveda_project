@@ -11,12 +11,12 @@ const RITUAL_COLUMNS = [
   {
     name: "Path",
     focus: "Scripture & Stotra Recitation",
-    method: "Continuous reading or chanting of sacred texts (e.g., Sundarkand, Gita, Rudri).",
+    method: "Continuous reading or chanting of traditional texts (e.g., Sundarkand, Gita, Rudri).",
     duration: "1.5 hours to 9 days",
     link: "/yagya-puja/path",
     linkLabel: "Explore Path",
     image: comparePathImg,
-    alt: "Open sacred scripture pothi on a wooden stand",
+    alt: "Open scripture pothi on a wooden stand",
   },
   {
     name: "Japa",
@@ -40,13 +40,13 @@ const RITUAL_COLUMNS = [
   },
   {
     name: "Yagya",
-    focus: "Sacred Fire Offering",
+    focus: "Vedic Fire Offering",
     method: "Havan and Ahuti offerings into consecrated Agni with Vedic mantras.",
     duration: "Half day to multi-day",
     link: "/yagya-puja/yagya",
     linkLabel: "Explore Yagya",
     image: compareYagyaImg,
-    alt: "Traditional havan kund with sacred fire offerings",
+    alt: "Traditional havan kund with fire offerings",
   },
 ];
 
@@ -61,10 +61,7 @@ const PathComparisonSection = () => {
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              VEDIC RITUALS COMPARED
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
               Path vs Japa vs Puja vs Yagya
             </h2>
           </div>
@@ -97,7 +94,7 @@ const PathComparisonSection = () => {
                           <span className="block font-sans text-[18px] font-semibold text-[#2B241D]">
                             {col.name}
                           </span>
-                          <span className="block text-[12px] font-medium text-[#B45309]">
+                          <span className="block text-[13px] font-medium text-[#B45309]">
                             {col.focus}
                           </span>
                         </div>
