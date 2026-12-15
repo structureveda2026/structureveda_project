@@ -1341,7 +1341,7 @@ export const RitualBookingProvider = ({
       if (isCalculatingPrice) {
         allErrors.pricing = "Please wait while authoritative Dakshina is being calculated.";
       }
-      if (priceError) {
+      if (priceError && !(resolvedServiceType === "PATH" && Number(service?.startingPrice) > 0)) {
         allErrors.pricing = "Please resolve the price calculation error before continuing.";
       }
 
