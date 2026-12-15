@@ -172,39 +172,30 @@ export const HoverCard = ({ children, className = "" }) => {
 };
 
 /**
- * Word-by-word blur-in text (0.6s total, once on load).
+ * Calm 300ms fade-up text reveal with full-title aria-label and real spaces.
  */
-export const BlurText = ({ text, className = "", totalDuration = 0.6 }) => {
+export const BlurText = ({ text, className = "" }) => {
   const shouldReduce = useReducedMotion();
   const str = String(text || "");
 
   if (shouldReduce || !str) {
-    return <span className={className}>{str}</span>;
+    return (
+      <span aria-label={str || undefined} className={className}>
+        {str}
+      </span>
+    );
   }
 
-  const words = str.split(/\s+/).filter(Boolean);
-  const wordDur = 0.35;
-  const stepDelay =
-    words.length > 1 ? Math.max(0.03, (totalDuration - wordDur) / (words.length - 1)) : 0;
-
   return (
-    <span className={className}>
-      {words.map((word, idx) => (
-        <motion.span
-          key={`${word}-${idx}`}
-          initial={{ opacity: 0, filter: "blur(6px)", y: 8 }}
-          animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-          transition={{
-            duration: wordDur,
-            delay: idx * stepDelay,
-            ease: PATH_EASE,
-          }}
-          className="inline-block mr-[0.26em] last:mr-0"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
+    <motion.span
+      aria-label={str}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: PATH_EASE }}
+      className={`inline-block ${className}`}
+    >
+      {str}
+    </motion.span>
   );
 };
 

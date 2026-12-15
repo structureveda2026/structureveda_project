@@ -51,11 +51,9 @@ const formatDurationText = (est) => {
 };
 
 const formatScholarsText = (min, rec) => {
-  const minNum = Number(min) || 0;
-  const recNum = Number(rec) || minNum;
-  if (!minNum && !recNum) return "Trained Vedic scholars";
-  if (minNum === recNum || !minNum) return `${recNum} Vedic scholars`;
-  return `${minNum}–${recNum} Vedic scholars`;
+  const count = Number(rec) || Number(min) || 0;
+  if (!count) return "Trained Vedic scholars";
+  return `${count} Vedic scholars`;
 };
 
 const HOW_IT_IS_PERFORMED = [
@@ -324,17 +322,17 @@ const PathServiceDetails = () => {
             <div className="flex flex-col justify-between lg:col-span-6">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#F1E4CC] bg-[#FFF8EB] px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#B45309]">
+                  <span className="rounded-full border border-[#F1E4CC] bg-[#FFF8EB] px-3 py-1 text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
                     {service.pathType}
                   </span>
                   {service.isKashiAvailable && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[12px] font-medium text-[#2B241D]">
-                      <MapPin size={12} className="text-[#B45309]" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[13px] font-medium text-[#2B241D]">
+                      <MapPin size={13} className="text-[#B45309]" />
                       Kashi
                     </span>
                   )}
                   {service.isRemoteAvailable && (
-                    <span className="rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[12px] font-medium text-[#685C4F]">
+                    <span className="rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[13px] font-medium text-[#685C4F]">
                       Remote Available
                     </span>
                   )}
@@ -345,8 +343,8 @@ const PathServiceDetails = () => {
                 </h1>
 
                 <div className="mt-4 rounded-xl border border-[#F1E4CC] bg-[#FFF8EB] px-4 py-3">
-                  <span className="block text-[12px] font-semibold uppercase tracking-wider text-[#B45309]">
-                    SACRED SCRIPTURE / GRANTH
+                  <span className="block text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
+                    SCRIPTURE / GRANTH
                   </span>
                   <p className="mt-0.5 font-sans text-[16px] font-semibold text-[#2B241D]">
                     {service.scripture}
@@ -384,7 +382,7 @@ const PathServiceDetails = () => {
               <div className="mt-8 rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <span className="text-[12px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                    <span className="text-[13px] font-semibold uppercase tracking-wider text-[#685C4F]">
                       Dakshina Starting From
                     </span>
                     <div className="font-sans text-[28px] font-bold text-[#2B241D]">
@@ -400,8 +398,17 @@ const PathServiceDetails = () => {
                   </div>
 
                   <Link
-                    to={`/yagya-puja/path/${service.slug}/book`}
-                    state={{ service }}
+                    to={`/yagya-puja/path/${service.slug}/book${
+                      service.availableFormats?.[selectedFormatIndex]
+                        ? `?format=${encodeURIComponent(
+                            service.availableFormats[selectedFormatIndex]
+                          )}`
+                        : ""
+                    }`}
+                    state={{
+                      service,
+                      selectedFormat: service.availableFormats?.[selectedFormatIndex],
+                    }}
                     className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-7 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors hover:bg-[#E9950B]"
                   >
                     <span>Book This Path</span>
@@ -418,7 +425,7 @@ const PathServiceDetails = () => {
       <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
               RECITATION FORMATS
             </p>
             <h2 className="mt-2 font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
@@ -426,7 +433,7 @@ const PathServiceDetails = () => {
             </h2>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {(service.availableFormats || []).map((fmt, idx) => {
               const isSelected = selectedFormatIndex === idx;
               return (
@@ -448,7 +455,7 @@ const PathServiceDetails = () => {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-semibold uppercase tracking-wider text-[#B45309]">
+                      <span className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
                         Format {idx + 1}
                       </span>
                       {isSelected && (
@@ -483,62 +490,49 @@ const PathServiceDetails = () => {
               );
             })}
           </div>
-
-          <div className="mt-8">
-            <Link
-              to={`/yagya-puja/path/${service.slug}/book`}
-              state={{
-                service,
-                selectedFormat: service.availableFormats?.[selectedFormatIndex],
-              }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-7 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors hover:bg-[#E9950B]"
-            >
-              <span>Book This Path</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* How It's Performed (5 short steps) */}
-      <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              TRADITIONAL VIDHI
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
-              How It&apos;s Performed
-            </h2>
-          </div>
+      {/* Path-specific Steps (only if provided on service; generic 5-step removed) */}
+      {Array.isArray(service.procedureSteps) && service.procedureSteps.length > 0 && (
+        <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
+          <div className="mx-auto max-w-[1280px]">
+            <div className="max-w-[680px]">
+              <h2 className="font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
+                How It&apos;s Performed
+              </h2>
+            </div>
 
-          <Stagger className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {HOW_IT_IS_PERFORMED.map((item) => (
-              <StaggerItem
-                key={item.step}
-                className="rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-5"
-              >
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-[#B45309]">
-                  Step {item.step}
-                </span>
-                <h3 className="mt-1 font-sans text-[18px] font-semibold text-[#2B241D]">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[#685C4F]">
-                  {item.desc}
-                </p>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
+            <Stagger className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {service.procedureSteps.map((item, idx) => (
+                <StaggerItem
+                  key={item.step || idx}
+                  className="rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-5"
+                >
+                  <span className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
+                    Step {item.step || idx + 1}
+                  </span>
+                  <h3 className="mt-1 font-sans text-[18px] font-semibold text-[#2B241D]">
+                    {item.title}
+                  </h3>
+                  {(item.description || item.desc) && (
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#685C4F]">
+                      {item.description || item.desc}
+                    </p>
+                  )}
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </section>
+      )}
 
       {/* What's Included (from data) */}
       {service.samagri && service.samagri.length > 0 && (
         <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
           <div className="mx-auto max-w-[1280px]">
             <div className="max-w-[680px]">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
                 SAMAGRI &amp; ARRANGEMENTS
               </p>
               <h2 className="mt-2 font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">

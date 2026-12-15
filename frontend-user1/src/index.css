@@ -26,6 +26,8 @@
 }
 
 @theme inline {
+  --font-sans: "Manrope", "Noto Sans Devanagari", sans-serif;
+  --font-serif: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
   --color-veda-primary: var(--veda-primary);
   --color-veda-secondary: var(--veda-secondary);
   --color-veda-background: var(--veda-background);

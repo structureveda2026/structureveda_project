@@ -11,14 +11,11 @@ import PathCategoryCard from "../components/PathCategoryCard";
 import PathServiceCard from "../components/PathServiceCard";
 import PathFaqSection from "../components/PathFaqSection";
 import PathFinalCta from "../components/PathFinalCta";
-import heroPathImg from "../../../assets/images/path/hero-path.webp";
 import {
   PageFade,
   BlurText,
-  Reveal,
   Stagger,
   StaggerItem,
-  PathImage,
 } from "../components/motion/PathMotion";
 import { RefreshCw, ChevronRight, ArrowRight } from "lucide-react";
 
@@ -106,12 +103,12 @@ const PathAllCatalogueListing = () => {
 
   return (
     <PageFade id="all-path-categories" className="veda-path-scope min-h-screen bg-white text-[#2B241D]">
-      {/* Hero */}
-      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-10 sm:px-8 lg:px-12 lg:pt-7 lg:pb-14">
+      {/* Slim Header (no big image) */}
+      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-8 sm:px-8 lg:px-12 lg:pt-7 lg:pb-10">
         <div className="mx-auto max-w-[1280px]">
           <nav
             aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 text-[14px] text-[#685C4F]"
+            className="mb-3 flex items-center gap-2 text-[14px] text-[#685C4F]"
           >
             <Link to="/" className="hover:text-[#2B241D]">
               Home
@@ -124,49 +121,15 @@ const PathAllCatalogueListing = () => {
             <span className="font-semibold text-[#2B241D]">All Categories</span>
           </nav>
 
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                SACRED SCRIPTURE TRADITIONS
-              </p>
-              <h1 className="mt-2 font-serif text-[34px] font-semibold leading-[1.14] text-[#2B241D] lg:text-[48px]">
-                <BlurText text="All Path & Recitation Categories" totalDuration={0.6} />
-              </h1>
-              <Reveal immediate direction="up" distance={12} delay={0.2}>
-                <p className="mt-4 text-[16px] leading-relaxed text-[#685C4F]">
-                  Explore authentic Vedic scriptures, Stotras, and Puranic Parayans organized by sacred tradition and performed by trained scholars in Kashi.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <a
-                    href="#categories-grid"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-7 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors hover:bg-[#E9950B]"
-                  >
-                    <span>Browse Categories</span>
-                    <ArrowRight size={16} />
-                  </a>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#EAD8B8] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors hover:border-[#FCA312] hover:bg-[#FFF8EB]"
-                  >
-                    <span>Talk to Us</span>
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-6">
-              <Reveal immediate direction="right" distance={14} delay={0.1}>
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] shadow-sm">
-                  <PathImage
-                    src={heroPathImg}
-                    alt="Priest hands turning pages of a traditional Sanskrit Granth on a wooden stand"
-                    loading="eager"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </Reveal>
-            </div>
-          </div>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+            SCRIPTURE TRADITIONS
+          </p>
+          <h1 className="mt-2 font-serif text-[32px] font-semibold leading-[1.15] text-[#2B241D] lg:text-[42px]">
+            <BlurText text="All Path & Recitation Categories" />
+          </h1>
+          <p className="mt-3 max-w-[680px] text-[16px] leading-relaxed text-[#685C4F]">
+            Explore authentic Vedic scriptures, Stotras, and Puranic Parayans organized by tradition and performed by trained scholars in Kashi.
+          </p>
         </div>
       </section>
 
@@ -177,11 +140,8 @@ const PathAllCatalogueListing = () => {
       >
         <div className="mx-auto max-w-[1280px]">
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              EXPLORE BY TRADITION
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-              Sacred Path Categories
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+              Path Categories
             </h2>
           </div>
 
@@ -211,7 +171,7 @@ const PathAllCatalogueListing = () => {
         <div className="mx-auto max-w-[1280px]">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
                 FEATURED RECITATIONS
               </p>
               <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">

@@ -21,12 +21,12 @@ const PathFinalCta = ({ onExploreClick }) => {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#1D140C]/65 via-[#1D140C]/50 to-[#1D140C]/40"
+        className="absolute inset-0 bg-[#1D140C]/55"
       />
 
       <div className="relative z-10 mx-auto max-w-[780px] text-center">
         <Reveal>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#FDC05D]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#FDC05D]">
             BEGIN YOUR SANKALPA
           </p>
 
@@ -35,7 +35,7 @@ const PathFinalCta = ({ onExploreClick }) => {
           </h2>
 
           <p className="mx-auto mt-4 max-w-[600px] text-[16px] leading-relaxed text-white/85">
-            Select a sacred scripture, choose your preferred arrangement and let our Vedic scholars in Kashi perform the recitation with traditional Sankalpa.
+            Select a scripture, choose your preferred arrangement and let our Vedic scholars in Kashi perform the recitation with traditional Sankalpa.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">

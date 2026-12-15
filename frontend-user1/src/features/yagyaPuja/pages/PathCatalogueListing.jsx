@@ -15,7 +15,6 @@ import PathDeityBentoSection from "../components/PathDeityBentoSection";
 import PathAboutSection from "../components/PathAboutSection";
 import PathStepsSection from "../components/PathStepsSection";
 import PathParticipateSection from "../components/PathParticipateSection";
-import PathWhyVedaStructure from "../components/PathWhyVedaStructure";
 import PathComparisonSection from "../components/PathComparisonSection";
 import PathFaqSection from "../components/PathFaqSection";
 import PathFinalCta from "../components/PathFinalCta";
@@ -38,6 +37,7 @@ const PathCatalogueListing = () => {
   const [selectedMode, setSelectedMode] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const [services, setServices] = useState(() =>
     PATH_CATALOGUE_LIST.map(mapApiPathServiceToUi)
@@ -167,11 +167,11 @@ const PathCatalogueListing = () => {
         <div className="mx-auto max-w-[1280px]">
           <Reveal>
             <div className="max-w-[680px]">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                SACRED SCRIPTURE CATALOGUE
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+                SCRIPTURE CATALOGUE
               </p>
               <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-                Explore Path by Sacred Text
+                Explore Path by Scripture
               </h2>
             </div>
           </Reveal>
@@ -190,7 +190,7 @@ const PathCatalogueListing = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by scripture, Stotra, or purpose..."
-                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] py-2.5 pl-10 pr-9 text-[14px] text-[#2B241D] placeholder-[#685C4F]/70 focus:border-[#FCA312] focus:outline-none"
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] py-2.5 pl-10 pr-9 text-[16px] text-[#2B241D] placeholder-[#685C4F]/70 focus:border-[#FCA312] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -220,7 +220,7 @@ const PathCatalogueListing = () => {
                   aria-label="Filter by Purpose"
                   value={selectedPurpose}
                   onChange={(e) => setSelectedPurpose(e.target.value)}
-                  className="rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[14px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
+                  className="rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   <option value="All">All Purposes</option>
                   {purposes.map((cat) => (
@@ -234,7 +234,7 @@ const PathCatalogueListing = () => {
                   aria-label="Filter by Format"
                   value={selectedFormat}
                   onChange={(e) => setSelectedFormat(e.target.value)}
-                  className="rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[14px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
+                  className="rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   <option value="All">All Formats</option>
                   {RECITATION_FORMATS.map((fmt) => (
@@ -316,13 +316,13 @@ const PathCatalogueListing = () => {
 
                   <div className="mt-6 space-y-5">
                     <div>
-                      <label className="block text-[12px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                      <label className="block text-[14px] font-semibold uppercase tracking-wider text-[#685C4F]">
                         Purpose
                       </label>
                       <select
                         value={selectedPurpose}
                         onChange={(e) => setSelectedPurpose(e.target.value)}
-                        className="mt-2 w-full rounded-xl border border-[#EAD8B8] bg-[#FFF8EB] px-3.5 py-2.5 text-[14px] text-[#2B241D]"
+                        className="mt-2 w-full rounded-xl border border-[#EAD8B8] bg-[#FFF8EB] px-3.5 py-2.5 text-[16px] text-[#2B241D]"
                       >
                         <option value="All">All Purposes</option>
                         {purposes.map((cat) => (
@@ -334,13 +334,13 @@ const PathCatalogueListing = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                      <label className="block text-[14px] font-semibold uppercase tracking-wider text-[#685C4F]">
                         Format
                       </label>
                       <select
                         value={selectedFormat}
                         onChange={(e) => setSelectedFormat(e.target.value)}
-                        className="mt-2 w-full rounded-xl border border-[#EAD8B8] bg-[#FFF8EB] px-3.5 py-2.5 text-[14px] text-[#2B241D]"
+                        className="mt-2 w-full rounded-xl border border-[#EAD8B8] bg-[#FFF8EB] px-3.5 py-2.5 text-[16px] text-[#2B241D]"
                       >
                         <option value="All">All Formats</option>
                         {RECITATION_FORMATS.map((fmt) => (
@@ -352,7 +352,7 @@ const PathCatalogueListing = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                      <label className="block text-[14px] font-semibold uppercase tracking-wider text-[#685C4F]">
                         Mode
                       </label>
                       <div className="mt-2 flex flex-wrap gap-2">
@@ -412,6 +412,7 @@ const PathCatalogueListing = () => {
                 </p>
               </div>
             ) : services.length > 0 ? (
+              <>
               <motion.div
                 layout={!shouldReduce}
                 className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -430,12 +431,26 @@ const PathCatalogueListing = () => {
                         delay: shouldReduce ? 0 : Math.min(idx * 0.06, 0.35),
                         ease: PATH_EASE,
                       }}
+                      className={!showAllMobile && idx >= 4 ? "hidden sm:block" : ""}
                     >
                       <PathServiceCard service={path} />
                     </motion.div>
                   ))}
                 </AnimatePresence>
               </motion.div>
+
+              {services.length > 4 && !showAllMobile && (
+                <div className="mt-6 text-center sm:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllMobile(true)}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#EAD8B8] bg-white px-6 py-3 text-[14px] font-semibold text-[#2B241D] shadow-sm hover:border-[#FCA312] cursor-pointer"
+                  >
+                    View all {services.length}
+                  </button>
+                </div>
+              )}
+              </>
             ) : (
               <div className="rounded-2xl border border-[#F1E4CC] bg-white py-12 text-center">
                 <p className="text-[18px] font-semibold text-[#2B241D]">
@@ -469,10 +484,7 @@ const PathCatalogueListing = () => {
       {/* 6. PARTICIPATE IN PATH (3 Cards + Online Line) */}
       <PathParticipateSection />
 
-      {/* 7. WHY PARTICIPATE THROUGH VEDA STRUCTURE */}
-      <PathWhyVedaStructure />
-
-      {/* 8. PATH VS JAPA VS PUJA VS YAGYA */}
+      {/* 7. PATH VS JAPA VS PUJA VS YAGYA */}
       <PathComparisonSection />
 
       {/* 9. FAQ + CUSTOM STRIP + FINAL CTA */}

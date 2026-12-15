@@ -12,11 +12,9 @@ const formatBadge = (fmt) => {
 };
 
 const formatScholarsLabel = (min, rec) => {
-  const minNum = Number(min) || 0;
-  const recNum = Number(rec) || minNum;
-  if (!minNum && !recNum) return null;
-  if (minNum === recNum || !minNum) return `${recNum} Vedic scholars`;
-  return `${minNum}–${recNum} Vedic scholars`;
+  const count = Number(rec) || Number(min) || 0;
+  if (!count) return null;
+  return `${count} Vedic scholars`;
 };
 
 const PathServiceCard = ({ service }) => {
@@ -53,10 +51,10 @@ const PathServiceCard = ({ service }) => {
         {/* Card Body */}
         <div className="flex flex-1 flex-col justify-between p-4">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[12px] font-semibold text-[#B45309]">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[13px] font-semibold text-[#B45309]">
               <span className="truncate">{service.pathType}</span>
               <span className="inline-flex shrink-0 items-center gap-1 text-[#685C4F]">
-                <Clock size={12} className="text-[#B45309]" />
+                <Clock size={13} className="text-[#B45309]" />
                 About {service.estimatedRecitationHours} hrs
               </span>
             </div>
@@ -73,14 +71,14 @@ const PathServiceCard = ({ service }) => {
               {(service.availableFormats || []).slice(0, 2).map((fmt) => (
                 <span
                   key={fmt}
-                  className="rounded-md border border-[#F1E4CC] bg-[#FFF8EB] px-2 py-0.5 text-[12px] font-medium text-[#2B241D]"
+                  className="rounded-md border border-[#F1E4CC] bg-[#FFF8EB] px-2.5 py-0.5 text-[13px] font-medium text-[#2B241D]"
                 >
                   {formatBadge(fmt)}
                 </span>
               ))}
               {service.kashiAvailable && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-[#F1E4CC] bg-white px-2 py-0.5 text-[12px] font-medium text-[#685C4F]">
-                  <MapPin size={11} className="text-[#B45309]" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#F1E4CC] bg-white px-2.5 py-0.5 text-[13px] font-medium text-[#685C4F]">
+                  <MapPin size={12} className="text-[#B45309]" />
                   Kashi
                 </span>
               )}
@@ -96,7 +94,7 @@ const PathServiceCard = ({ service }) => {
 
           <div className="mt-3.5 flex items-center justify-between border-t border-[#F1E4CC] pt-3">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[12px] font-medium text-[#685C4F]">
+              <span className="text-[13px] font-medium text-[#685C4F]">
                 From
               </span>
               <span className="font-sans text-[18px] font-bold text-[#2B241D]">

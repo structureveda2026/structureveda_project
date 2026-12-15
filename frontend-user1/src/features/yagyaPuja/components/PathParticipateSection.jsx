@@ -31,10 +31,7 @@ const PathParticipateSection = () => {
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
           <div className="max-w-[680px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-              WAYS TO PARTICIPATE
-            </p>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
               Participate in Path
             </h2>
           </div>
