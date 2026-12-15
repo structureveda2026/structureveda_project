@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap");
 
 @import "tailwindcss";
 
@@ -41,7 +41,18 @@
   --color-veda-warning: var(--veda-warning);
 }
 
+/* Scoped font stack for Path pages only */
+.veda-path-scope {
+  font-family: "Manrope", "Noto Sans Devanagari", sans-serif;
+}
 
+.veda-path-scope .font-serif {
+  font-family: "Cormorant Garamond", "Noto Sans Devanagari", sans-serif;
+}
+
+.veda-path-scope .font-sans {
+  font-family: "Manrope", "Noto Sans Devanagari", sans-serif;
+}
 
 html {
   font-family: "Manrope", sans-serif;

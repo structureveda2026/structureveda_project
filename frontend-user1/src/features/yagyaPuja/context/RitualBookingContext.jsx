@@ -2314,9 +2314,13 @@ export const RitualBookingProvider = ({
           configuration.duration ||
           configuration.durationSelected ||
           (Array.isArray(service.availableDurations) ? service.availableDurations[0] : "3 to 4 Hours");
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            String(service.id || "")
+          );
         payload = {
           serviceType: "PATH",
-          serviceId: service.id,
+          ...(isUuid ? { serviceId: service.id } : {}),
           serviceSlug: service.slug,
           format: selectedFormat,
           duration: selectedDuration,
@@ -2405,7 +2409,9 @@ export const RitualBookingProvider = ({
           console.error("Ritual price calculation failed:", err);
           lastRequestedPayloadKeyRef.current = "";
           setPriceError(
-            err.response?.data?.message || err.message || "Failed to calculate authoritative price",
+            resolvedServiceType === "PATH"
+              ? "Price will be confirmed shortly"
+              : err.response?.data?.message || err.message || "Price will be confirmed shortly",
           );
           setIsCalculatingPrice(false);
         }
