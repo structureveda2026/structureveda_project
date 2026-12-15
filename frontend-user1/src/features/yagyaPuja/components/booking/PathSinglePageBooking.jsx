@@ -625,15 +625,22 @@ const PathSinglePageBooking = () => {
                 </h2>
               </div>
 
-              {/* Compact Selectable Format Radio Cards (~72px tall) */}
+              {/* Compact Selectable Format Radio Cards (~72px tall, equal height) */}
               <div className="mt-4">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2 items-stretch">
                   {availableFormats.map((fmt, idx) => {
                     const isSelected = activeFormat === fmt;
                     const fmtInfo = FORMAT_LABELS[fmt] || {};
-                    const fmtDuration =
+                    const rawDuration =
                       availableDurations[idx] ||
                       `About ${service?.estimatedRecitationHours || 3} hours`;
+                    const cardMetaDuration =
+                      fmt === "same_day"
+                        ? "Morning & Evening"
+                        : rawDuration
+                            .replace(/^Same-Day Extended\s*\(([^)]+)\)$/i, "$1")
+                            .replace(/^Single-Day Extended\s*\(([^)]+)\)$/i, "$1")
+                            .replace(/^Single Session\s*\(([^)]+)\)$/i, "$1");
                     const fmtPrice = Number(
                       service?.startingPrice || finalAmount || 0
                     );
@@ -643,7 +650,7 @@ const PathSinglePageBooking = () => {
                         key={fmt}
                         type="button"
                         onClick={() => handleFormatChange(fmt)}
-                        className={`w-full min-w-0 min-h-[72px] flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] ${
+                        className={`h-full w-full min-w-0 min-h-[72px] flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] ${
                           isSelected
                             ? "border-[#FCA312] bg-[#FFF8EB] ring-1 ring-[#FCA312]"
                             : "border-[#F1E4CC] bg-white hover:border-[#FCA312]/70"
@@ -663,8 +670,8 @@ const PathSinglePageBooking = () => {
                             <span className="block font-sans text-[16px] font-semibold text-[#2B241D] leading-snug">
                               {fmtInfo.title || fmt.replace(/_/g, " ")}
                             </span>
-                            <span className="mt-0.5 block text-[13px] text-[#685C4F] line-clamp-1">
-                              {activePandits} Vedic scholars · {fmtDuration}
+                            <span className="mt-0.5 block text-[13px] text-[#685C4F]">
+                              {activePandits} Vedic scholars · {cardMetaDuration}
                             </span>
                           </div>
                         </div>
@@ -684,9 +691,9 @@ const PathSinglePageBooking = () => {
                 )}
               </div>
 
-              {/* Scripture Info: one muted 14px line (selected format duration only) */}
+              {/* Scripture Info: one muted line, max 2 lines on mobile */}
               {(service?.scripture || service?.chapterStructure) && (
-                <p className="mt-3 text-[14px] text-[#685C4F]">
+                <p className="mt-3 text-[13px] sm:text-[14px] text-[#685C4F] line-clamp-2">
                   {[
                     service?.scripture,
                     service?.chapterStructure,
@@ -838,8 +845,8 @@ const PathSinglePageBooking = () => {
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-sans text-[15px] font-semibold text-[#2B241D] truncate">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-sans text-[15px] font-semibold leading-snug text-[#2B241D]">
                             {info.title}
                           </h3>
                           <button
@@ -1268,11 +1275,11 @@ const PathSinglePageBooking = () => {
             {/* SECTION 5: FAMILY MEMBERS (ONE LINE) */}
             <section className="border-t border-veda-border pt-6">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
                     5
                   </span>
-                  <h2 className="font-sans text-[20px] font-semibold text-veda-text">
+                  <h2 className="font-sans text-[18px] sm:text-[20px] font-semibold text-veda-text">
                     Family members (optional)
                   </h2>
                 </div>
@@ -1280,10 +1287,11 @@ const PathSinglePageBooking = () => {
                   <button
                     type="button"
                     onClick={handleOpenAddMember}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-veda-border bg-veda-surface-tint px-3 py-1.5 text-[13px] font-semibold text-veda-warning hover:border-veda-primary hover:bg-veda-surface transition duration-150 cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-veda-border bg-veda-surface-tint px-3 py-1.5 text-[13px] font-semibold text-veda-warning hover:border-veda-primary hover:bg-veda-surface transition duration-150 cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     <Plus size={14} />
-                    <span>+ Add member</span>
+                    <span className="sm:hidden">Add</span>
+                    <span className="hidden sm:inline">Add member</span>
                   </button>
                 )}
               </div>
@@ -1443,8 +1451,8 @@ const PathSinglePageBooking = () => {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-veda-muted">Location</span>
-                  <span className="font-semibold text-veda-text">
-                    {ARRANGEMENT_MODE_LABELS[currentMode]?.badge || "Kashi Sanctum"}
+                  <span className="font-semibold text-veda-text text-right">
+                    {ARRANGEMENT_MODE_LABELS[currentMode]?.title || "Kashi Shrines & Ghats (Varanasi)"}
                   </span>
                 </div>
               </div>
@@ -1615,10 +1623,10 @@ const PathSinglePageBooking = () => {
                     {configuration.bookingTime || "Not selected"}
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-veda-muted">Location</span>
-                  <span className="font-semibold text-veda-text">
-                    {ARRANGEMENT_MODE_LABELS[currentMode]?.badge || "Kashi Sanctum"}
+                  <span className="font-semibold text-veda-text text-right">
+                    {ARRANGEMENT_MODE_LABELS[currentMode]?.title || "Kashi Shrines & Ghats (Varanasi)"}
                   </span>
                 </div>
               </div>
