@@ -1,37 +1,61 @@
 import api from "../../../services/api.js";
 import {
   PATH_PURPOSE_CATEGORIES,
+  PATH_CATEGORIES_DATA,
 } from "../data/pathCatalogueData.js";
 
-// Static fallback image imports to guarantee visual resilience
-import gitaImg from "../../../assets/images/c-gita.jpg";
-import mantraImg from "../../../assets/images/c-mantra.jpg";
-import rudrakshaImg from "../../../assets/images/p-rudraksha.jpg";
-import pujaLakshmiImg from "../../../assets/images/puja-lakshmi.jpg";
-import pujaRudrabhishekImg from "../../../assets/images/puja-rudrabhishek.jpg";
-import pujaVishnuImg from "../../../assets/images/puja-vishnu.jpg";
-import pujaKashiImg from "../../../assets/images/puja-kashi.jpg";
-import pujaMrityunjayaImg from "../../../assets/images/puja-mrityunjaya.jpg";
+// Static WebP image imports (one unique image per Path service)
+import sundarkandImg from "../../../assets/images/path/service-sundarkand.webp";
+import rudriImg from "../../../assets/images/path/service-rudri.webp";
+import gitaImg from "../../../assets/images/path/service-gita.webp";
+import durgaImg from "../../../assets/images/path/service-durga.webp";
+import ramcharitmanasImg from "../../../assets/images/path/service-ramcharitmanas.webp";
+import adityaHridayaImg from "../../../assets/images/path/service-aditya-hridaya.webp";
+import vishnuImg from "../../../assets/images/path/service-vishnu.webp";
+import lakshmiImg from "../../../assets/images/path/service-lakshmi.webp";
+import stepRecitationImg from "../../../assets/images/path/step-recitation.webp";
+import whyKashiGhatImg from "../../../assets/images/path/why-kashi-ghat.webp";
 
 /**
  * Slug to fallback image lookup for Path services
  */
 const SLUG_IMAGE_MAP = {
-  "sundarkand-path": rudrakshaImg,
-  "durga-saptashati-path": pujaLakshmiImg,
+  "sundarkand-path": sundarkandImg,
+  "durga-saptashati-path": durgaImg,
+  "shrimad-bhagavad-gita-recitation": gitaImg,
   "shrimad-bhagavad-gita-path": gitaImg,
-  "shri-rudram-rudri-path": pujaRudrabhishekImg,
-  "vishnu-sahasranama-path": pujaVishnuImg,
-  "ramcharitmanas-akhand-path": rudrakshaImg,
-  "valmiki-ramayana-path": mantraImg,
-  "shiva-mahimna-stotra-path": pujaMrityunjayaImg,
+  "shiva-mahimna-rudri-path": rudriImg,
+  "shri-rudram-rudri-path": rudriImg,
+  "shiva-mahimna-stotra-path": rudriImg,
+  "vishnu-sahasranama-purusha-suktam-path": vishnuImg,
+  "vishnu-sahasranama-path": vishnuImg,
+  "ramcharitmanas-navah-parayan": ramcharitmanasImg,
+  "ramcharitmanas-akhand-path": ramcharitmanasImg,
+  "shri-suktam-kanakadhara-stotra-path": lakshmiImg,
+  "aditya-hridaya-stotra-surya-path": adityaHridayaImg,
+};
+
+export const PATH_SERVICE_CATEGORY_MAPPINGS = {
+  "sundarkand-path": "ramayana-manas-path",
+  "ramcharitmanas-navah-parayan": "ramayana-manas-path",
+  "ramcharitmanas-akhand-path": "ramayana-manas-path",
+  "shiva-mahimna-rudri-path": "shiva-rudri-path",
+  "shri-rudram-rudri-path": "shiva-rudri-path",
+  "shiva-mahimna-stotra-path": "shiva-rudri-path",
+  "durga-saptashati-path": "durga-shakta-path",
+  "shrimad-bhagavad-gita-recitation": "bhagavad-gita-scripture",
+  "shrimad-bhagavad-gita-path": "bhagavad-gita-scripture",
+  "vishnu-sahasranama-purusha-suktam-path": "vishnu-suktam-path",
+  "vishnu-sahasranama-path": "vishnu-suktam-path",
+  "shri-suktam-kanakadhara-stotra-path": "lakshmi-stotra-path",
+  "aditya-hridaya-stotra-surya-path": "surya-solar-path",
 };
 
 /**
  * Resolves a reliable fallback image for a Path service
  */
 export const getPathFallbackImage = (slug) => {
-  return SLUG_IMAGE_MAP[slug] || rudrakshaImg;
+  return SLUG_IMAGE_MAP[slug] || gitaImg;
 };
 
 /**
@@ -132,7 +156,7 @@ export const mapApiPathServiceToUi = (item) => {
       ? item.gallery
       : Array.isArray(item.galleryImages) && item.galleryImages.length > 0
       ? item.galleryImages
-      : [primaryImage, gitaImg, pujaKashiImg];
+      : [primaryImage, stepRecitationImg, whyKashiGhatImg];
 
   const samagri = Array.isArray(item.samagri)
     ? item.samagri.map((s) =>
@@ -210,6 +234,12 @@ export const mapApiPathServiceToUi = (item) => {
     isActive,
     active: isActive,
     categoryId: item.categoryId || (item.category ? item.category.id : null),
+    categorySlug:
+      item.categorySlug ||
+      item.category?.slug ||
+      item.categoryDetails?.slug ||
+      PATH_SERVICE_CATEGORY_MAPPINGS[item.slug] ||
+      null,
     category: item.category || (item.categoryDetails ? {
       id: item.categoryDetails.id,
       name: item.categoryDetails.name,
@@ -402,19 +432,19 @@ export const getPathCategories = async (forceRefresh = false) => {
       .get("/path-categories")
       .then((response) => {
         const payload = response.data;
-        if (payload && payload.success && Array.isArray(payload.data)) {
+        if (payload && payload.success && Array.isArray(payload.data) && payload.data.length > 0) {
           const sorted = [...payload.data].sort(
             (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
           );
           cachedPathCategories = sorted;
           return sorted;
         }
-        return [];
+        return PATH_CATEGORIES_DATA;
       })
       .catch((error) => {
         pathCategoriesPromise = null;
-        console.error("Failed to fetch Path categories:", error);
-        throw error;
+        console.warn("Failed to fetch Path categories, using canonical fallback:", error?.message || error);
+        return PATH_CATEGORIES_DATA;
       });
   }
 
@@ -426,15 +456,19 @@ export const getPathCategories = async (forceRefresh = false) => {
  */
 export const getPathCategoryBySlug = async (slug) => {
   if (!slug) return null;
+  const cleanSlug = String(slug).trim().toLowerCase();
+  const staticMatch = PATH_CATEGORIES_DATA.find((c) => c.slug === cleanSlug) || null;
   try {
-    const cleanSlug = String(slug).trim().toLowerCase();
     const response = await api.get(`/path-categories/${cleanSlug}`);
     const payload = response.data;
     if (payload && payload.success && payload.data) {
       return payload.data;
     }
-    return null;
+    return staticMatch;
   } catch (error) {
+    if (staticMatch) {
+      return staticMatch;
+    }
     if (error.response?.status === 404) {
       return null;
     }
