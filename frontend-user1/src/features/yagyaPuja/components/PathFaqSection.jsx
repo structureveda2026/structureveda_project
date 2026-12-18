@@ -1,113 +1,132 @@
 import { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronDown, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Reveal, PATH_EASE } from "./motion/PathMotion";
 
-const PathFaqSection = () => {
+const CLIENT_FAQS = [
+  {
+    q: "What is Path or scripture recitation?",
+    a: "In the Vedic tradition, Path involves the systematic reading or chanting of a selected scripture, Granth, or Stotra according to classical Sanskrit Swara, meter, and ritual procedure, initiated with a formal Sankalpa.",
+  },
+  {
+    q: "Can a Path be performed over multiple days?",
+    a: "Yes. Depending on the scripture's length, recitations can be arranged in a single session (such as Sundarkand), same-day extended sessions, or multi-day Parayans (such as 3-day Durga Saptashati or 9-day Ramcharitmanas Navah Parayan).",
+  },
+  {
+    q: "Can I choose a specific scripture or Stotra?",
+    a: "Yes. You can choose from our listed Path services or contact us with a custom scripture request.",
+  },
+  {
+    q: "How many Vedic scholars participate in a Path?",
+    a: "The number of Vedic scholars is configured based on the length of the scripture and the selected duration, and is clearly shown on each Path listing.",
+  },
+  {
+    q: "Can I book a Path from outside Kashi or outside India?",
+    a: "Yes. Devotees anywhere in the world can book a Path. Your personal Sankalpa (name, Gotra, and family details) is consecrated in Kashi on your behalf.",
+  },
+  {
+    q: "Can family members be included in the Sankalpa?",
+    a: "Yes. Names and Gotras of family members can be included in the opening Sankalpa when supported by the selected Path.",
+  },
+  {
+    q: "Are Puja Samagri and Pothi arrangements included?",
+    a: "Yes. Essential recitation items including the Granth, ghee lamp, sandalwood, akshat, and flowers are arranged as part of the Path.",
+  },
+  {
+    q: "Is live viewing or recording included?",
+    a: "Recording or live viewing is not guaranteed; if available it will be mentioned on the listing.",
+  },
+];
+
+const PathFaqSection = ({ faqs = CLIENT_FAQS, showCustomStrip = true }) => {
   const [openIndex, setOpenIndex] = useState(0);
-
-  const faqs = [
-    {
-      q: "What is Path / Recitation?",
-      a: "In the Vedic tradition, Path involves the systematic reading or chanting of a selected sacred scripture, Granth, Stotra, or Purana chapter according to classical Sanskrit Swara, meter, and ritual procedure, initiated with a sacred Sankalpa.",
-    },
-    {
-      q: "Can a Path be performed over multiple days?",
-      a: "Yes. Depending on the scripture's length, recitations can be arranged in a single session (such as Sundarkand), same-day extended sessions, or multi-day anushthans (such as 3-day Saptashati or 9-day Ramcharitmanas Navah Parayan).",
-    },
-    {
-      q: "Can I choose a specific scripture?",
-      a: "Yes. You can choose from our curated catalogue of traditional scriptures or submit a Custom Path Request for rare Puranas, Stotras, or Vedic Samhita sections.",
-    },
-    {
-      q: "Can I choose the number of Pandits?",
-      a: "Recommended scholar team sizes are configured based on text length and target completion days. For custom requests, you may request specific squad sizes (e.g. 2, 3–5, or 7+ Pandits) for Acharya evaluation.",
-    },
-    {
-      q: "Can I book a Path from outside India?",
-      a: "Yes. Devotees worldwide can arrange remote recitation services. Your personal Sankalpa (Name, Gotra, Family members) is formally consecrated in Kashi, and daily progress or completion updates are shared.",
-    },
-    {
-      q: "Can I perform Path in Kashi?",
-      a: "Yes. Selected Path services can be arranged directly in the holy city of Kashi (Varanasi), either for visiting devotees attending in person or arranged remotely on their behalf.",
-    },
-    {
-      q: "Can my family members be included?",
-      a: "Yes. Where supported by the service configuration, names, Gotras, and Nakshatras of family members can be included in the opening Sankalpa prayers.",
-    },
-    {
-      q: "Is Samagri included?",
-      a: "Essential recitation items (sacred Granth, pure ghee lamp, roli, chandan, akshat, and archana flowers) are included. Specific optional Prasad arrangements are detailed prior to booking.",
-    },
-    {
-      q: "Can I request a custom Path?",
-      a: "Yes. If your required scripture, Granth, or specific chapter count is not in our standard catalogue, you can submit a Custom Path Request for review and tailored quotation.",
-    },
-  ];
+  const shouldReduce = useReducedMotion();
 
   const toggleFaq = (index) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   return (
-    <section className="border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-[920px]">
-        {/* Header */}
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
-            <HelpCircle size={14} className="text-veda-primary-hover" />
-            <span>CLARITY & SHASTRA</span>
+        <Reveal>
+          <div>
+            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+              Frequently Asked Questions
+            </h2>
           </div>
-          <h2 className="mt-2.5 font-serif text-[28px] font-semibold text-veda-text sm:text-[36px] lg:text-[40px]">
-            Frequently Asked Questions
-          </h2>
-          <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
-            Essential guidelines regarding scripture formats, Pandit allocations, scheduling, and Kashi ritual coordination.
-          </p>
-        </div>
+        </Reveal>
 
-        {/* FAQ Accordion */}
-        <div className="mt-12 space-y-3.5">
-          {faqs.map((faq, index) => {
-            const isOpen = openIndex === index;
-            const faqId = `path-faq-ans-${index}`;
-            const btnId = `path-faq-btn-${index}`;
+        {/* Framer-Motion Accordion */}
+        <Reveal delay={0.08}>
+          <div className="mt-8 divide-y divide-[#F1E4CC] rounded-2xl border border-[#F1E4CC] bg-white shadow-sm">
+            {faqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+              const faqId = `path-faq-ans-${index}`;
+              const btnId = `path-faq-btn-${index}`;
 
-            return (
-              <div
-                key={faq.q}
-                className="overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface-tint shadow-xs transition duration-200 hover:border-veda-primary"
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    id={btnId}
+                    aria-expanded={isOpen}
+                    aria-controls={faqId}
+                    onClick={() => toggleFaq(index)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-sans text-[16px] font-semibold text-[#2B241D] transition-colors hover:bg-[#FFF8EB]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <motion.span
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ duration: shouldReduce ? 0 : 0.25, ease: PATH_EASE }}
+                      className="shrink-0 text-[#B45309]"
+                    >
+                      <ChevronDown size={18} />
+                    </motion.span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={faqId}
+                        role="region"
+                        aria-labelledby={btnId}
+                        initial={shouldReduce ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={shouldReduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: shouldReduce ? 0 : 0.28, ease: PATH_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 pb-5 pt-1 text-[16px] leading-relaxed text-[#685C4F]">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        {/* Slim Request Custom Path Strip */}
+        {showCustomStrip && (
+          <Reveal delay={0.12}>
+            <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] px-6 py-4 sm:flex-row sm:items-center">
+              <p className="font-sans text-[16px] font-medium text-[#2B241D]">
+                Have a specific Path in mind?
+              </p>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-5 py-2.5 text-[14px] font-semibold text-[#2B241D] transition-colors duration-200 hover:bg-[#E9950B]"
               >
-                <button
-                  type="button"
-                  id={btnId}
-                  aria-expanded={isOpen}
-                  aria-controls={faqId}
-                  onClick={() => toggleFaq(index)}
-                  className="flex w-full items-center justify-between gap-4 p-5 text-left text-[16px] font-semibold text-veda-text focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
-                >
-                  <span className="font-serif">{faq.q}</span>
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
-                      isOpen ? "rotate-180 bg-veda-primary text-veda-text" : "bg-veda-surface text-veda-warning border border-veda-border"
-                    }`}
-                  >
-                    <ChevronDown size={17} />
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div
-                    id={faqId}
-                    role="region"
-                    aria-labelledby={btnId}
-                    className="border-t border-veda-border bg-veda-surface px-5 py-4 text-[14px] leading-relaxed text-veda-muted"
-                  >
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                <span>Request Custom Path</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );

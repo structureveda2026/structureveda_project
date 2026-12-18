@@ -1,12 +1,14 @@
-import gitaImg from "../../../assets/images/c-gita.jpg";
-import mantraImg from "../../../assets/images/c-mantra.jpg";
-import rudrakshaImg from "../../../assets/images/p-rudraksha.jpg";
-import samagriImg from "../../../assets/images/p-samagri.jpg";
-import pujaLakshmiImg from "../../../assets/images/puja-lakshmi.jpg";
-import pujaRudrabhishekImg from "../../../assets/images/puja-rudrabhishek.jpg";
-import pujaVishnuImg from "../../../assets/images/puja-vishnu.jpg";
-import pujaKashiImg from "../../../assets/images/puja-kashi.jpg";
-import pujaMrityunjayaImg from "../../../assets/images/puja-mrityunjaya.jpg";
+import heroPathImg from "../../../assets/images/path/hero-path.webp";
+import sundarkandImg from "../../../assets/images/path/service-sundarkand.webp";
+import rudriImg from "../../../assets/images/path/service-rudri.webp";
+import gitaImg from "../../../assets/images/path/service-gita.webp";
+import durgaImg from "../../../assets/images/path/service-durga.webp";
+import ramcharitmanasImg from "../../../assets/images/path/service-ramcharitmanas.webp";
+import adityaHridayaImg from "../../../assets/images/path/service-aditya-hridaya.webp";
+import vishnuImg from "../../../assets/images/path/service-vishnu.webp";
+import lakshmiImg from "../../../assets/images/path/service-lakshmi.webp";
+import stepRecitationImg from "../../../assets/images/path/step-recitation.webp";
+import whyKashiGhatImg from "../../../assets/images/path/why-kashi-ghat.webp";
 
 /**
  * 6 Purpose Categories for Sacred Path & Recitation (Client Specified)
@@ -82,29 +84,119 @@ export const RECITATION_FORMATS = [
 ];
 
 /**
+ * Canonical 7 Path Categories with unique images
+ */
+export const PATH_CATEGORIES_DATA = [
+  {
+    id: "cat-ramayana-manas",
+    name: "Ramayana & Manas Parayan",
+    slug: "ramayana-manas-path",
+    description:
+      "Sacred recitations of Goswami Tulsidas's Shri Ramcharitmanas, ranging from Sundarkand to complete 7-Kanda Akhand and Navah Parayan.",
+    displayOrder: 1,
+    iconName: "BookOpen",
+    image: sundarkandImg,
+    alt: "Ramcharitmanas pothi bound in saffron cloth beside a brass Hanuman murti and lit diya",
+    isActive: true,
+  },
+  {
+    id: "cat-shiva-rudri",
+    name: "Shiva & Rudri Path",
+    slug: "shiva-rudri-path",
+    description:
+      "Sacred Shaiva Vedic recitations invoking Bhagwan Shiva through Namakam-Chamakam (Shri Rudram) and Shiva Mahimna Stotra.",
+    displayOrder: 2,
+    iconName: "Flame",
+    image: rudriImg,
+    alt: "Stone Shivling abhishek with bilva leaves and sacred water from a copper kalash",
+    isActive: true,
+  },
+  {
+    id: "cat-durga-shakta",
+    name: "Durga & Shakta Scriptures",
+    slug: "durga-shakta-path",
+    description:
+      "Traditional Shakta recitations of the 700 verses of Durga Saptashati (Chandi Path / Devi Mahatmya) from the Markandeya Purana.",
+    displayOrder: 3,
+    iconName: "ShieldCheck",
+    image: durgaImg,
+    alt: "Maa Durga temple murti adorned with red chunri, marigold garland, and brass diya",
+    isActive: true,
+  },
+  {
+    id: "cat-bhagavad-gita",
+    name: "Bhagavad Gita & Vedanta",
+    slug: "bhagavad-gita-scripture",
+    description:
+      "Systematic recitation of all 18 Adhyayas and 700 verses of Shrimad Bhagavad Gita from the Mahabharata Bhishma Parva.",
+    displayOrder: 4,
+    iconName: "Scroll",
+    image: gitaImg,
+    alt: "Open Bhagavad Gita pothi on a wooden stand with a peacock feather and brass diya",
+    isActive: true,
+  },
+  {
+    id: "cat-vishnu-suktam",
+    name: "Vishnu & Vedic Suktams",
+    slug: "vishnu-suktam-path",
+    description:
+      "Vaishnava recitations featuring the Rigvedic Purusha Suktam and the thousand sacred names of Bhagwan Vishnu (Vishnu Sahasranama).",
+    displayOrder: 5,
+    iconName: "Sparkles",
+    image: vishnuImg,
+    alt: "Lord Vishnu temple murti adorned with fresh tulsi leaves and marigold flowers",
+    isActive: true,
+  },
+  {
+    id: "cat-lakshmi-stotra",
+    name: "Lakshmi & Kanakadhara Recitations",
+    slug: "lakshmi-stotra-path",
+    description:
+      "Auspicious recitations honoring Bhagwati Mahalakshmi through the Rigvedic Shri Suktam and Adi Shankaracharya's Kanakadhara Stotra.",
+    displayOrder: 6,
+    iconName: "Coins",
+    image: lakshmiImg,
+    alt: "Goddess Lakshmi temple murti with pink lotus flowers, brass diya, and coins",
+    isActive: true,
+  },
+  {
+    id: "cat-surya-solar",
+    name: "Surya & Solar Vedic Hymns",
+    slug: "surya-solar-path",
+    description:
+      "Sacred solar hymns honoring Bhagwan Surya, featuring Sage Agastya's Aditya Hridaya Stotra with traditional Surya Arghya.",
+    displayOrder: 7,
+    iconName: "Sun",
+    image: adityaHridayaImg,
+    alt: "Vedic pandit pouring Surya Arghya water from a copper lota at a Kashi ghat at sunrise",
+    isActive: true,
+  },
+];
+
+/**
  * Standard Path / Recitation Catalogue List
- * Fully data-driven, schema-ready for future GET /api/paths and CMS administration.
  */
 export const PATH_CATALOGUE_LIST = [
   {
     id: "path-001",
     slug: "sundarkand-path",
     name: "Sundarkand Path",
+    categorySlug: "ramayana-manas-path",
+    category: { name: "Ramayana & Manas Parayan", slug: "ramayana-manas-path" },
     pathType: "Ramcharitmanas Adhyaya",
     scripture: "Shri Ramcharitmanas (Goswami Tulsidas)",
     shortDescription: "Traditional recitation of the fifth chapter of Ramcharitmanas invoking Bhagwan Hanuman's devotion and strength.",
     description: "The Sundarkand narrates Bhagwan Hanuman's journey to Lanka, exemplifying unwavering devotion, courage, and faith. Chanted by experienced Acharyas with classical samput and traditional Doha-Chaupai melodies.",
-    image: rudrakshaImg,
-    gallery: [rudrakshaImg, gitaImg, pujaKashiImg],
+    image: sundarkandImg,
+    imageAlt: "Ramcharitmanas pothi bound in saffron cloth beside a brass Hanuman murti and lit diya",
+    gallery: [sundarkandImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Overcoming obstacles, mental strength, and family harmony",
     purposeCategory: "devotional-practice",
     purposeCategories: ["devotional-practice", "family-sankalpa", "shanti-wellbeing"],
     availableFormats: ["single_session", "same_day"],
     availableDurations: ["3 to 4 Hours", "Same-Day Extended (Morning & Evening)"],
-    chapterStructure: "Complete 5th Sarga (60 Chaupais & Dohas)",
+    chapterStructure: "Complete Sundarkand (5th Kand of Shri Ramcharitmanas)",
     totalChapters: 1,
-    totalSections: 60,
-    totalVerses: 526,
     estimatedRecitationHours: 3.5,
     dailyRecitationTarget: "Complete Sundarkand in a single session",
     minimumDays: 1,
@@ -145,12 +237,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-002",
     slug: "durga-saptashati-path",
     name: "Durga Saptashati Path (Chandi Path)",
+    categorySlug: "durga-shakta-path",
+    category: { name: "Durga & Shakta Scriptures", slug: "durga-shakta-path" },
     pathType: "Shakta Scripture",
     scripture: "Markandeya Purana (700 Shlokas)",
     shortDescription: "Complete 13 chapters of Devi Mahatmya with preliminary Argala, Kilaka, Kavacha, and Navarna Japa.",
     description: "Revered as the supreme Shakta recitation, the Durga Saptashati contains 700 sacred mantras invoking Maa Durga's protection, supreme courage, and divine benevolence.",
-    image: pujaLakshmiImg,
-    gallery: [pujaLakshmiImg, mantraImg, samagriImg],
+    image: durgaImg,
+    imageAlt: "Maa Durga temple murti adorned with red chunri, marigold garland, and brass diya",
+    gallery: [durgaImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Inner resilience, spiritual protection, and divine grace",
     purposeCategory: "spiritual-anushthan",
     purposeCategories: ["spiritual-anushthan", "shanti-wellbeing", "auspicious-occasions"],
@@ -194,12 +289,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-003",
     slug: "shrimad-bhagavad-gita-recitation",
     name: "Shrimad Bhagavad Gita Sampurna Recitation",
+    categorySlug: "bhagavad-gita-scripture",
+    category: { name: "Bhagavad Gita & Vedanta", slug: "bhagavad-gita-scripture" },
     pathType: "Vedic Philosophical Scripture",
     scripture: "Mahabharata Bhishma Parva (Chapters 23–40)",
     shortDescription: "Complete recitation of all 18 Adhyayas and 700 verses of the divine dialogue between Bhagwan Krishna and Arjuna.",
     description: "The Bhagavad Gita is the crown jewel of Vedic wisdom. This systematic recitation encompasses all 18 chapters with traditional Gita Dhyanam, Nyasa, and Gita Mahatmya.",
     image: gitaImg,
-    gallery: [gitaImg, mantraImg, pujaKashiImg],
+    imageAlt: "Open Bhagavad Gita pothi on a wooden stand with a peacock feather and brass diya",
+    gallery: [gitaImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Clarity of mind, ancestral peace, and spiritual illumination",
     purposeCategory: "spiritual-anushthan",
     purposeCategories: ["spiritual-anushthan", "devotional-practice", "shanti-wellbeing"],
@@ -243,12 +341,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-004",
     slug: "ramcharitmanas-navah-parayan",
     name: "Shri Ramcharitmanas Akhand / Navah Parayan",
+    categorySlug: "ramayana-manas-path",
+    category: { name: "Ramayana & Manas Parayan", slug: "ramayana-manas-path" },
     pathType: "Maha Granth Parayan",
     scripture: "Complete Ramcharitmanas (7 Kandas)",
     shortDescription: "Comprehensive recitation of the entire Ramayana across 9 sacred days or continuous 24-hour Akhand Path.",
     description: "The complete 7 Kandas (Bal, Ayodhya, Aranya, Kishkindha, Sundar, Lanka, and Uttar Kanda) recited continuously with strict adherence to Parayan norms by relay teams of Pandits.",
-    image: pujaVishnuImg,
-    gallery: [pujaVishnuImg, gitaImg, samagriImg],
+    image: ramcharitmanasImg,
+    imageAlt: "Traditional Vedic priests seated in a temple hall reciting Ramcharitmanas from pothis",
+    gallery: [ramcharitmanasImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Family prosperity, collective blessing, and grand auspicious anushthan",
     purposeCategory: "family-sankalpa",
     purposeCategories: ["family-sankalpa", "spiritual-anushthan", "auspicious-occasions"],
@@ -292,12 +393,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-005",
     slug: "vishnu-sahasranama-purusha-suktam-path",
     name: "Vishnu Sahasranama & Purusha Suktam Path",
+    categorySlug: "vishnu-suktam-path",
+    category: { name: "Vishnu & Vedic Suktams", slug: "vishnu-suktam-path" },
     pathType: "Stotra & Vedic Suktam",
     scripture: "Mahabharata Anushasana Parva & Rigveda 10.90",
     shortDescription: "Chanting of the 1,000 holy names of Lord Vishnu preceded by the foundational cosmic hymn Purusha Suktam.",
     description: "Performed with continuous Salagrama Archana, Tulsi leaves, and Vedic meters. Renowned for peace, harmonizing cosmic relationships, and nurturing gratitude.",
-    image: pujaVishnuImg,
-    gallery: [pujaVishnuImg, rudrakshaImg, gitaImg],
+    image: vishnuImg,
+    imageAlt: "Lord Vishnu temple murti adorned with fresh tulsi leaves and marigold flowers",
+    gallery: [vishnuImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Planetary peace, spiritual devotion, and family tranquility",
     purposeCategory: "shanti-wellbeing",
     purposeCategories: ["shanti-wellbeing", "devotional-practice"],
@@ -341,12 +445,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-006",
     slug: "shiva-mahimna-rudri-path",
     name: "Shiva Mahimna Stotra & Namakam-Chamakam (Rudri Path)",
+    categorySlug: "shiva-rudri-path",
+    category: { name: "Shiva & Rudri Path", slug: "shiva-rudri-path" },
     pathType: "Shaiva Vedic Path",
     scripture: "Krishna Yajurveda Taittiriya Samhita & Pushpadanta Stotra",
     shortDescription: "Recitation of sacred Vedic Rudri (Namakam & Chamakam) along with Gandharvaraja Pushpadanta's Shiva Mahimna Stotra.",
     description: "The definitive Vedic recitation honoring Bhagwan Shiva. Chanted alongside Bilvarchana with precise Swara accents by trained Vedic scholars in Kashi.",
-    image: pujaRudrabhishekImg,
-    gallery: [pujaRudrabhishekImg, mantraImg, pujaKashiImg],
+    image: rudriImg,
+    imageAlt: "Stone Shivling abhishek with bilva leaves and sacred water from a copper kalash",
+    gallery: [rudriImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Spiritual purity, mental calm, and dissolution of negative karma",
     purposeCategory: "devotional-practice",
     purposeCategories: ["devotional-practice", "shanti-wellbeing", "spiritual-anushthan"],
@@ -390,12 +497,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-007",
     slug: "shri-suktam-kanakadhara-stotra-path",
     name: "Shri Suktam & Kanakadhara Stotra Path",
+    categorySlug: "lakshmi-stotra-path",
+    category: { name: "Lakshmi & Kanakadhara Recitations", slug: "lakshmi-stotra-path" },
     pathType: "Rigvedic Lakshmi Recitation",
     scripture: "Rigveda Khilani & Adi Shankaracharya Stotra",
     shortDescription: "Auspicious recitation of the 16 mantras of Rigvedic Shri Suktam and Shankaracharya's 21 stanzas of Kanakadhara.",
     description: "Invoking the divine grace of Bhagwati Mahalakshmi for prosperity, contentment, and family equilibrium through classical Vedic meters and lotus seed offerings.",
-    image: pujaLakshmiImg,
-    gallery: [pujaLakshmiImg, samagriImg, gitaImg],
+    image: lakshmiImg,
+    imageAlt: "Goddess Lakshmi temple murti with pink lotus flowers, brass diya, and coins",
+    gallery: [lakshmiImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Prosperity, family harmony, contentment, and auspiciousness",
     purposeCategory: "auspicious-occasions",
     purposeCategories: ["auspicious-occasions", "family-sankalpa", "shanti-wellbeing"],
@@ -439,12 +549,15 @@ export const PATH_CATALOGUE_LIST = [
     id: "path-008",
     slug: "aditya-hridaya-stotra-surya-path",
     name: "Aditya Hridaya Stotra & Surya Namaskar Recitation",
+    categorySlug: "surya-solar-path",
+    category: { name: "Surya & Solar Vedic Hymns", slug: "surya-solar-path" },
     pathType: "Solar Vedic Hymn",
     scripture: "Valmiki Ramayana Yuddha Kanda (Canto 105)",
-    shortDescription: "The sacred solar hymn imparted by Sage Agastya to Lord Rama on the battlefield for clarity, vitality, and resolve.",
-    description: "Chanted at sunrise with Arghya offerings to Lord Surya. Celebrated for infusing vitality, confidence, leadership clarity, and dispelling inner hesitation.",
-    image: mantraImg,
-    gallery: [mantraImg, gitaImg, pujaKashiImg],
+    shortDescription: "Recited at sunrise with Arghya to Surya, traditionally for health and strength.",
+    description: "Recited at sunrise with Arghya to Surya, traditionally for health and strength.",
+    image: adityaHridayaImg,
+    imageAlt: "Vedic pandit pouring Surya Arghya water from a copper lota at a Kashi ghat at sunrise",
+    gallery: [adityaHridayaImg, stepRecitationImg, whyKashiGhatImg],
     purpose: "Vitality, courage, focus, and overcoming adversity",
     purposeCategory: "devotional-practice",
     purposeCategories: ["devotional-practice", "shanti-wellbeing"],

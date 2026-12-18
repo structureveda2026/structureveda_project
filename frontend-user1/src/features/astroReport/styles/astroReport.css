@@ -1,0 +1,417 @@
+/* =========================================================
+   Annual Astrology Report 2027 — scoped design system
+   Everything is namespaced under .ar-page / .ar-* so nothing
+   leaks into the rest of the site.
+
+   NOTE: index.css sets `h1..h6 { font-family }` as an unlayered rule,
+   which outranks Tailwind utilities. Font families here are therefore
+   applied through class selectors (higher specificity) instead.
+========================================================= */
+
+.ar-page {
+  --ar-navy: #101a35;
+  --ar-navy-deep: #0a1128;
+  --ar-navy-soft: #1a2750;
+  --ar-gold: #c5a15d;
+  --ar-gold-light: #e6cc93;
+  --ar-gold-pale: #f1ddaa;
+  --ar-gold-deep: #a8843f;
+  --ar-ivory: #f7f3e9;
+  --ar-white: #ffffff;
+
+  --ar-font-heading: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --ar-font-body: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
+  --ar-font-deva: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+
+  font-family: var(--ar-font-body);
+  background: var(--ar-ivory);
+  color: var(--ar-navy);
+}
+
+.ar-page .ar-heading {
+  font-family: var(--ar-font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ar-page .ar-deva {
+  font-family: var(--ar-font-deva);
+}
+
+/* ---------- Gold treatments ---------- */
+
+.ar-page .ar-gold-text {
+  background: linear-gradient(
+    110deg,
+    #f1ddaa 0%,
+    #c5a15d 32%,
+    #e9d29b 58%,
+    #b38f4a 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: arGoldShift 9s ease-in-out infinite alternate;
+}
+
+.ar-page .ar-gold-surface {
+  background: linear-gradient(135deg, #ecd69f 0%, #c5a15d 48%, #a8843f 100%);
+}
+
+/* ---------- Hero backdrop ---------- */
+
+.ar-page .ar-hero-bg {
+  background:
+    radial-gradient(900px 620px at 80% 40%, rgba(197, 161, 93, 0.2), transparent 62%),
+    radial-gradient(760px 520px at 8% 0%, rgba(62, 82, 170, 0.34), transparent 62%),
+    radial-gradient(620px 460px at 0% 100%, rgba(197, 161, 93, 0.09), transparent 62%),
+    linear-gradient(180deg, #0b1330 0%, #101a35 46%, #0c1530 100%);
+}
+
+.ar-page .ar-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0.25;
+  animation: arTwinkle var(--ar-twinkle, 5s) ease-in-out infinite;
+  animation-delay: var(--ar-star-delay, 0s);
+}
+
+.ar-page .ar-star--gold {
+  background: var(--ar-gold-light);
+}
+
+/* ---------- Art layers ---------- */
+
+.ar-page .ar-spin-slow {
+  animation: arSpin 170s linear infinite;
+}
+
+.ar-page .ar-spin-reverse {
+  animation: arSpin 220s linear infinite reverse;
+}
+
+.ar-page .ar-orbit {
+  animation: arSpin 80s linear infinite;
+}
+
+.ar-page .ar-orbit-reverse {
+  animation: arSpin 120s linear infinite reverse;
+}
+
+.ar-page .ar-art-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(197, 161, 93, 0.32),
+    rgba(197, 161, 93, 0.08) 58%,
+    transparent 78%
+  );
+  animation: arBreathe 7s ease-in-out infinite;
+}
+
+.ar-page .ar-kundali {
+  filter: drop-shadow(0 0 7px rgba(197, 161, 93, 0.35));
+}
+
+.ar-page .ar-chip {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.04)
+  );
+  border: 1px solid rgba(197, 161, 93, 0.38);
+  box-shadow:
+    0 16px 40px rgba(4, 8, 24, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: arFloat 7s ease-in-out infinite;
+  animation-delay: var(--ar-delay, 0s);
+}
+
+/* ---------- Entrance + reveal ---------- */
+
+.ar-page .ar-fade-up {
+  opacity: 0;
+  animation: arFadeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--ar-delay, 0ms);
+}
+
+.ar-page .ar-fade-in {
+  opacity: 0;
+  animation: arFadeIn 1.4s ease forwards;
+  animation-delay: var(--ar-delay, 0ms);
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes arFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes arFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes arSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes arTwinkle {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes arBreathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes arGoldShift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-page .ar-fade-up,
+  .ar-page .ar-fade-in {
+    opacity: 1;
+    animation: none;
+  }
+
+  .ar-page .ar-spin-slow,
+  .ar-page .ar-spin-reverse,
+  .ar-page .ar-orbit,
+  .ar-page .ar-orbit-reverse,
+  .ar-page .ar-art-glow,
+  .ar-page .ar-chip,
+  .ar-page .ar-star,
+  .ar-page .ar-gold-text {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   Phase 2 — About, What's Included, Aspect-Wise Predictions
+========================================================= */
+
+/* Scroll reveal */
+.ar-page .ar-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--ar-delay, 0ms);
+}
+
+.ar-page .ar-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.ar-page .ar-float-slow {
+  animation: arFloat 8s ease-in-out infinite;
+}
+
+/* Dark cosmic section backdrop */
+.ar-page .ar-cosmic-bg {
+  background:
+    radial-gradient(760px 520px at 100% 0%, rgba(197, 161, 93, 0.13), transparent 62%),
+    radial-gradient(680px 520px at 0% 70%, rgba(62, 82, 170, 0.28), transparent 62%),
+    linear-gradient(180deg, #0c1530 0%, #101a35 50%, #0a1128 100%);
+}
+
+/* Illustration panel shared by both card types */
+.ar-page .ar-art-panel {
+  background:
+    radial-gradient(closest-side at 50% 55%, rgba(197, 161, 93, 0.2), transparent 78%),
+    linear-gradient(180deg, #111d3d 0%, #0c1530 100%);
+  border-bottom: 1px solid rgba(197, 161, 93, 0.3);
+}
+
+.ar-page .ar-art-inner {
+  transition:
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.7s ease;
+}
+
+/* What's Included cards */
+.ar-page .ar-feature-card {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.025)
+  );
+  border: 1px solid rgba(197, 161, 93, 0.3);
+  box-shadow: 0 18px 44px rgba(4, 8, 24, 0.4);
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.ar-page .ar-feature-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(230, 204, 147, 0.75);
+  box-shadow:
+    0 28px 60px rgba(4, 8, 24, 0.5),
+    0 0 44px rgba(197, 161, 93, 0.2);
+}
+
+.ar-page .ar-feature-card:hover .ar-art-inner,
+.ar-page .ar-aspect-card:hover .ar-art-inner {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 10px rgba(230, 204, 147, 0.45));
+}
+
+/* Aspect cards */
+.ar-page .ar-aspect-card {
+  box-shadow: 0 8px 26px rgba(16, 26, 53, 0.06);
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.ar-page .ar-aspect-card:hover {
+  transform: translateY(-7px);
+  border-color: #c5a15d;
+  box-shadow:
+    0 24px 48px rgba(16, 26, 53, 0.16),
+    0 0 0 1px rgba(197, 161, 93, 0.35);
+}
+
+@media (hover: none) {
+  .ar-page .ar-feature-card:hover,
+  .ar-page .ar-aspect-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-page .ar-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ar-page .ar-float-slow {
+    animation: none;
+  }
+
+  .ar-page .ar-feature-card:hover,
+  .ar-page .ar-aspect-card:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Phase 3 — Audience, How It Works, Sample gallery + lightbox
+========================================================= */
+
+/* The lightbox renders in a portal outside .ar-page, so it carries its own
+   font tokens and heading style. */
+.ar-lightbox {
+  --ar-font-heading: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-family: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
+  animation: arLightboxIn 0.3s ease both;
+}
+
+.ar-lightbox .ar-heading {
+  font-family: var(--ar-font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ar-lightbox .ar-deva {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+}
+
+.ar-lightbox .ar-lightbox-page {
+  animation: arLightboxPage 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ar-page .ar-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.ar-page .ar-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes arLightboxIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes arLightboxPage {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-lightbox,
+  .ar-lightbox .ar-lightbox-page {
+    animation: none;
+  }
+}

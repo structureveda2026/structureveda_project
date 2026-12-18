@@ -110,14 +110,6 @@ export default function PrasadManagementPage() {
 
   const loadProducts = useCallback(async () => {
     const currentRequest = ++requestId.current;
-    if (!selectedPlace) {
-      setProducts([]);
-      setTotal(0);
-      setTotalPages(0);
-      setErrorMessage("");
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setErrorMessage("");
     const params: PrasadListParams = {
@@ -404,68 +396,40 @@ export default function PrasadManagementPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-6 p-4 md:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className=" space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-sm text-charcoal-500">
-            <span>Veda-Tirth</span>
-            <span>/</span>
-            <span>Prasad</span>
-            {destination && (
-              <>
-                <span>/</span>
-                <span className="font-medium text-saffron-700">{destinationTitle}</span>
-              </>
-            )}
-          </div>
-          <h1 className="mt-2 text-2xl font-bold text-charcoal-900">Prasad management</h1>
-          <p className="mt-1 max-w-3xl text-sm text-charcoal-500">
-            Manage product content, destination details, pricing, images and publishing from one workspace.
+          <h1 className="text-2xl font-bold text-charcoal-800 flex items-center gap-2">
+            <Package className="w-6 h-6 text-saffron-500" />
+            Prasad Management
+          </h1>
+          <p className="mt-0.5 text-sm text-charcoal-500">
+            Manage Prasad products, pricing, images, bulk CSV/JSON import, and publishing from one workspace.
           </p>
         </div>
-        {selectedPlace && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void loadProducts()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cream-200 bg-white text-sm font-medium text-charcoal-700 hover:bg-cream-50 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
           <button
             type="button"
             onClick={() => {
               setEditingProduct(null);
               setEditorOpen(true);
             }}
-            className="btn-primary inline-flex items-center gap-2"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-saffron-500 text-white text-sm font-semibold hover:bg-saffron-600"
           >
             <Plus className="h-4 w-4" /> Add Prasad
           </button>
-        )}
+        </div>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-saffron-200 bg-saffron-50/50 p-5">
-        <div>
-          <h2 className="text-base font-semibold text-charcoal-800">Step 1: Select a place</h2>
-          <p className="mt-1 text-sm text-charcoal-500">
-            Choose the Tirth first. Its Prasad list and new-product form will open below.
-          </p>
-        </div>
-        <label className="w-full max-w-sm">
-          <span className="text-sm font-medium text-charcoal-700">Place / Tirth</span>
-          <select
-            value={selectedPlace}
-            onChange={(event) => {
-              const next = new URLSearchParams(searchParams);
-              if (event.target.value) next.set("destination", event.target.value);
-              else next.delete("destination");
-              setSearchParams(next);
-            }}
-            className="mt-1.5 w-full rounded-lg border border-cream-300 bg-white px-3 py-2.5 text-sm text-charcoal-800 outline-none focus:border-saffron-400 focus:ring-2 focus:ring-saffron-100"
-          >
-            <option value="">Choose a place...</option>
-            {Object.entries(DESTINATIONS).map(([value, place]) => (
-              <option key={value} value={value}>{place.label}</option>
-            ))}
-          </select>
-        </label>
-      </section>
-
-      {selectedPlace ? (
-        <>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-cream-200 bg-white p-4 shadow-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-charcoal-400">Matching products</p>
@@ -541,6 +505,22 @@ export default function PrasadManagementPage() {
               className="w-full rounded-lg border border-cream-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-saffron-400 focus:ring-2 focus:ring-saffron-100"
             />
           </label>
+          <select
+            value={selectedPlace}
+            onChange={(event) => {
+              const next = new URLSearchParams(searchParams);
+              if (event.target.value) next.set("destination", event.target.value);
+              else next.delete("destination");
+              setSearchParams(next);
+            }}
+            className="rounded-lg border border-cream-300 bg-white px-3 py-2.5 text-sm text-charcoal-700 outline-none"
+            aria-label="Filter by place"
+          >
+            <option value="">All Places / Tirthas</option>
+            {Object.entries(DESTINATIONS).map(([value, place]) => (
+              <option key={value} value={value}>{place.label}</option>
+            ))}
+          </select>
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as StatusFilter)}
@@ -653,10 +633,10 @@ export default function PrasadManagementPage() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1020px] text-left">
-                <thead className="bg-cream-50 text-xs font-semibold uppercase tracking-wide text-charcoal-500">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-cream-50 text-[11px] font-semibold uppercase tracking-wide text-charcoal-500">
                   <tr>
-                    <th className="w-10 px-4 py-3">
+                    <th className="w-8 px-3 py-2">
                       <input
                         type="checkbox"
                         checked={allVisibleSelected}
@@ -664,12 +644,12 @@ export default function PrasadManagementPage() {
                         aria-label="Select all visible products"
                       />
                     </th>
-                    <th className="px-3 py-3">Product</th>
-                    <th className="px-3 py-3">Tirth / temple</th>
-                    <th className="px-3 py-3">Price</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-3 py-3">Order</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-2.5 py-2">Product</th>
+                    <th className="px-2.5 py-2">Tirth / Temple</th>
+                    <th className="px-2.5 py-2">Price</th>
+                    <th className="px-2.5 py-2">Status</th>
+                    <th className="px-2.5 py-2">Order</th>
+                    <th className="px-3 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cream-100">
@@ -677,7 +657,7 @@ export default function PrasadManagementPage() {
                     const thumbnail = resolveMediaUrl(product.mainImage?.url);
                     return (
                       <tr key={product.id} className="hover:bg-cream-50/60">
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-2">
                           <input
                             type="checkbox"
                             checked={selectedIds.has(product.id)}
@@ -685,44 +665,44 @@ export default function PrasadManagementPage() {
                             aria-label={`Select ${product.name}`}
                           />
                         </td>
-                        <td className="px-3 py-3">
-                          <div className="flex min-w-[250px] items-center gap-3">
+                        <td className="px-2.5 py-2">
+                          <div className="flex min-w-[200px] items-center gap-2.5">
                             {thumbnail ? (
-                              <img src={thumbnail} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                              <img src={thumbnail} alt="" className="h-9 w-9 rounded-md object-cover shrink-0" />
                             ) : (
-                              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-cream-100 text-charcoal-300">
-                                <Package className="h-5 w-5" />
+                              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-cream-100 text-charcoal-300 shrink-0">
+                                <Package className="h-4 w-4" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-charcoal-800">{product.name}</p>
-                              {product.hindiName && <p className="truncate text-xs text-charcoal-500">{product.hindiName}</p>}
-                              <p className="truncate text-[11px] text-charcoal-400">/{product.slug}</p>
+                              <p className="truncate text-xs font-semibold text-charcoal-800">{product.name}</p>
+                              {product.hindiName && <p className="truncate text-[11px] text-charcoal-500">{product.hindiName}</p>}
+                              <p className="truncate text-[10px] text-charcoal-400">/{product.slug}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-3">
-                          <p className="text-sm text-charcoal-700">{product.destination || "—"}</p>
-                          <p className="text-xs text-charcoal-500">{product.templeName || "No temple set"}</p>
+                        <td className="px-2.5 py-2">
+                          <p className="text-xs font-medium text-charcoal-700 capitalize">{product.destination || "—"}</p>
+                          <p className="text-[11px] text-charcoal-500">{product.templeName || "No temple set"}</p>
                         </td>
-                        <td className="px-3 py-3">
-                          <p className="text-sm font-semibold text-charcoal-800">
+                        <td className="px-2.5 py-2">
+                          <p className="text-xs font-semibold text-charcoal-800">
                             {new Intl.NumberFormat("en-IN", {
                               style: "currency",
                               currency: "INR",
                               maximumFractionDigits: 2,
                             }).format(product.price)}
                           </p>
-                          <p className="text-xs text-charcoal-500">
+                          <p className="text-[11px] text-charcoal-500">
                             Stock: {product.stock} · {product.isActive ? "Active" : "Inactive"}
                           </p>
                         </td>
-                        <td className="px-3 py-3">
-                          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[product.status]}`}>
+                        <td className="px-2.5 py-2">
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusClass[product.status]}`}>
                             {product.status}
                           </span>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-2.5 py-2">
                           <input
                             aria-label={`Listing order for ${product.name}`}
                             type="number"
@@ -730,27 +710,27 @@ export default function PrasadManagementPage() {
                             step={1}
                             value={orderEdits[product.id] ?? product.displayOrder}
                             onChange={(event) => changeOrder(product.id, event.target.value)}
-                            className="w-20 rounded-md border border-cream-300 px-2 py-1.5 text-sm outline-none focus:border-saffron-400"
+                            className="w-14 rounded-md border border-cream-300 px-1.5 py-1 text-xs outline-none focus:border-saffron-400"
                           />
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex justify-end gap-1">
+                        <td className="px-3 py-2">
+                          <div className="flex justify-end items-center gap-0.5">
                             {product.status !== "archived" && (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => void updateProduct(product, "feature")}
-                                  className={`rounded-lg p-2 hover:bg-cream-100 ${product.isFeatured ? "text-amber-500" : "text-charcoal-400"}`}
+                                  className={`rounded-md p-1.5 hover:bg-cream-100 ${product.isFeatured ? "text-amber-500" : "text-charcoal-400"}`}
                                   title={product.isFeatured ? "Remove featured status" : "Feature product"}
                                   aria-label={product.isFeatured ? "Unfeature product" : "Feature product"}
                                 >
-                                  <Star className="h-4 w-4" fill={product.isFeatured ? "currentColor" : "none"} />
+                                  <Star className="h-3.5 w-3.5" fill={product.isFeatured ? "currentColor" : "none"} />
                                 </button>
                                 {product.status === "published" ? (
                                   <button
                                     type="button"
                                     onClick={() => void updateProduct(product, "unpublish")}
-                                    className="rounded-lg px-2 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50"
+                                    className="rounded-md px-2 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-50"
                                   >
                                     Unpublish
                                   </button>
@@ -758,7 +738,7 @@ export default function PrasadManagementPage() {
                                   <button
                                     type="button"
                                     onClick={() => void updateProduct(product, "publish")}
-                                    className="rounded-lg px-2 py-1.5 text-xs font-medium text-green-700 hover:bg-green-50"
+                                    className="rounded-md px-2 py-1 text-[11px] font-medium text-green-700 hover:bg-green-50"
                                   >
                                     Publish
                                   </button>
@@ -769,20 +749,20 @@ export default function PrasadManagementPage() {
                                     setEditingProduct(product);
                                     setEditorOpen(true);
                                   }}
-                                  className="rounded-lg p-2 text-charcoal-500 hover:bg-cream-100"
+                                  className="rounded-md p-1.5 text-charcoal-500 hover:bg-cream-100"
                                   title="Edit product"
                                   aria-label={`Edit ${product.name}`}
                                 >
-                                  <Pencil className="h-4 w-4" />
+                                  <Pencil className="h-3.5 w-3.5" />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmArchive(product)}
-                                  className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                                  className="rounded-md p-1.5 text-red-500 hover:bg-red-50"
                                   title="Archive product"
                                   aria-label={`Archive ${product.name}`}
                                 >
-                                  <Archive className="h-4 w-4" />
+                                  <Archive className="h-3.5 w-3.5" />
                                 </button>
                               </>
                             )}
@@ -826,16 +806,6 @@ export default function PrasadManagementPage() {
           </>
         )}
       </section>
-        </>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-cream-300 bg-white px-6 py-14 text-center">
-          <Package className="mx-auto h-10 w-10 text-charcoal-300" />
-          <h2 className="mt-3 text-lg font-semibold text-charcoal-800">Choose a place to continue</h2>
-          <p className="mx-auto mt-1 max-w-lg text-sm text-charcoal-500">
-            The product list, bulk tools and Prasad form appear after you select a Tirth above.
-          </p>
-        </div>
-      )}
 
       {editorOpen && (
         <PrasadProductEditor

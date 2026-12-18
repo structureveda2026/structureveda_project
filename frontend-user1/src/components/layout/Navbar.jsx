@@ -45,6 +45,7 @@ const Navbar = () => {
   const currentReturnPath = `${location.pathname}${location.search}${location.hash}`;
 
   const isYagyaPujaActive = location.pathname.startsWith("/yagya-puja");
+  const isAstroReportActive = location.pathname.startsWith("/astro-report");
 
   // Close dropdowns on location changes
   useEffect(() => {
@@ -315,7 +316,7 @@ const Navbar = () => {
       ====================================================== */}
       <nav className="relative hidden xl:block bg-[#fffcf7] border-b border-[#ebdcc2]/70 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-8">
-          <div className="flex h-[46px] items-center justify-center gap-8 2xl:gap-12">
+          <div className="flex h-[46px] items-center justify-center gap-6 2xl:gap-10">
             {/* Talk to an Astrologer Dropdown */}
             <div
               className="relative"
@@ -376,6 +377,20 @@ const Navbar = () => {
                 </div>
               )}
             </div>
+
+            {/* Astro Report — Annual Astrology Report 2027 landing page */}
+            <Link
+              to="/astro-report"
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 whitespace-nowrap text-[13.5px] 2xl:text-[14px] font-semibold transition-all ${isAstroReportActive
+                ? "bg-amber-500/15 text-[#b36a18] font-bold"
+                : "text-[#2c2217] hover:bg-amber-500/10 hover:text-[#b36a18]"
+                }`}
+            >
+              <span>Astro Report</span>
+              <span className="rounded-full bg-gradient-to-r from-[#d99426] to-[#c98218] px-1.5 py-px text-[8.5px] font-bold uppercase leading-[1.5] tracking-wider text-[#1c1308]">
+                New
+              </span>
+            </Link>
 
             {/* Yagya & Puja — Opens dedicated landing in new tab */}
             <div>
@@ -497,6 +512,23 @@ const Navbar = () => {
                 </div>
               )}
             </div>
+
+            {/* Astro Report (mobile) */}
+            <Link
+              to="/astro-report"
+              onClick={() => setIsMenuOpen(false)}
+              className={`border-b border-[#ebdcc2] py-3 text-[14px] font-bold flex items-center justify-between ${isAstroReportActive ? "text-[#b36a18]" : "text-[#241c15]"
+                }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <Sparkles size={15} className="text-[#b36a18]" />
+                <span>Astro Report</span>
+                <span className="ml-1 rounded-full bg-gradient-to-r from-[#d99426] to-[#c98218] px-1.5 py-px text-[8.5px] font-bold uppercase leading-[1.5] tracking-wider text-[#1c1308]">
+                  New
+                </span>
+              </div>
+              <ArrowRight size={14} className="text-[#8a7c6b]" />
+            </Link>
 
             {/* Yagya & Puja — Opens dedicated landing in new tab (mobile) */}
             <div className="border-b border-[#ebdcc2] pb-2">

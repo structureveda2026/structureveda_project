@@ -1,5 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import {
+  CountUp,
+  PATH_EASE,
+} from "../motion/PathMotion";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -25,9 +30,12 @@ import {
   ScrollText,
   Sparkles,
   CheckCircle2,
-  Package,
   BookOpen,
+  X,
+  Info,
 } from "lucide-react";
+import whyKashiGhatImg from "../../../../assets/images/path/why-kashi-ghat.webp";
+import participateOnlineImg from "../../../../assets/images/path/participate-online.webp";
 import {
   useRitualBooking,
   VEDIC_RASHIS,
@@ -37,16 +45,20 @@ import {
 
 const ARRANGEMENT_MODE_LABELS = {
   kashi: {
-    title: "Kashi Sacred Shrines & Ghats (Varanasi)",
-    desc: "Recited in Varanasi at sacred temple sanctums and Ganga ghats by initiated Vedic Acharyas.",
+    title: "Kashi Shrines & Ghats (Varanasi)",
+    desc: "Recited in Varanasi at temple sanctums and Ganga ghats by trained Vedic scholars.",
     badge: "Kashi Sanctum",
     icon: Sparkles,
+    thumbnail: whyKashiGhatImg,
+    alt: "Kashi stone ghats along the Ganga river",
   },
   remote: {
-    title: "Remote Sankalpa (Live Audio/Video)",
-    desc: "Personal Sankalpa recitation over live video/audio link with consecrated Prasadam dispatch.",
+    title: "Remote Sankalpa",
+    desc: "Your personal Sankalpa is consecrated in Kashi on your behalf. Recording or live viewing is not guaranteed; if available it will be mentioned on the listing.",
     badge: "Online & Global",
     icon: Video,
+    thumbnail: participateOnlineImg,
+    alt: "Remote Sankalpa participation from home",
   },
   customer_home: {
     title: "At Devotee Residence / Premises",
@@ -76,42 +88,43 @@ const ARRANGEMENT_MODE_LABELS = {
 
 const FORMAT_LABELS = {
   single_session: {
-    title: "Single Session Recitation",
-    desc: "Continuous recitation completed in one uninterrupted session (approx. 2–4 hours).",
+    title: "Single Session",
+    desc: "Continuous recitation completed in one uninterrupted session.",
     badge: "Single Day",
   },
   same_day: {
     title: "Same-Day Extended",
-    desc: "Extended morning and evening sessions performed within the same calendar day.",
+    desc: "Extended morning and evening sessions performed within the same day.",
     badge: "Single Day",
   },
   multi_day: {
-    title: "Multi-Day Sacred Anushthan",
+    title: "Multi-Day Anushthan",
     desc: "Structured across consecutive days with systematic daily chapter recitations.",
     badge: "Multi-Day",
   },
   custom_request: {
-    title: "Custom Astrological Schedule",
-    desc: "Tailored recitation timeline evaluated according to birth chart or astrological Muhurat.",
+    title: "Custom Schedule",
+    desc: "Tailored recitation timeline evaluated according to birth chart or Muhurta.",
     badge: "Customized",
   },
 };
 
+// TODO: Client verification needed for Muhurta time labels (06:00 AM is not Brahma Muhurta)
 const TIME_PRESETS = [
-  { label: "06:00 AM", desc: "Brahma Muhurta (06:00 AM - Most Auspicious)" },
-  { label: "08:30 AM", desc: "Pratah Kalin (08:30 AM - Morning Recitation)" },
-  { label: "11:00 AM", desc: "Madhyahna (11:00 AM - Noon Session)" },
-  { label: "05:30 PM", desc: "Sayankalin (05:30 PM - Evening Recitation)" },
-  { label: "07:30 PM", desc: "Sandhya Samapti (07:30 PM - Dusk Purnahuti)" },
+  { label: "06:00 AM", desc: "06:00 AM — Early Morning" },
+  { label: "08:30 AM", desc: "08:30 AM — Morning Session" },
+  { label: "11:00 AM", desc: "11:00 AM — Midday Session" },
+  { label: "05:30 PM", desc: "05:30 PM — Evening Session" },
+  { label: "07:30 PM", desc: "07:30 PM — Dusk Completion" },
 ];
 
 const INTENTION_SUGGESTIONS = [
-  "Ayushya & Health Protection (आयुष्य व आरोग्य)",
-  "Removal of Pitru / Graha Doshas (पितृ व ग्रह दोष निवारण)",
-  "Family Peace & Domestic Harmony (पारिवारिक सुख व शांति)",
-  "Spiritual Wisdom, Moksha & Punya (आध्यात्मिक ज्ञान व पुण्य)",
-  "Victory in Endeavours & Obstacle Removal (कार्य सिद्धि)",
-  "General Welfare & Divine Blessings (सर्व कल्याण)",
+  { value: "Health & Longevity (आयुष्य व आरोग्य)", en: "Health & Longevity", hi: "आयुष्य व आरोग्य" },
+  { value: "Pitru & Graha Shanti (पितृ व ग्रह शांति)", en: "Pitru & Graha Shanti", hi: "पितृ व ग्रह शांति" },
+  { value: "Family Peace (पारिवारिक शांति)", en: "Family Peace", hi: "पारिवारिक शांति" },
+  { value: "Spiritual Wisdom (आध्यात्मिक ज्ञान)", en: "Spiritual Wisdom", hi: "आध्यात्मिक ज्ञान" },
+  { value: "Success & Obstacles (कार्य सिद्धि)", en: "Success & Obstacles", hi: "कार्य सिद्धि" },
+  { value: "General Wellbeing (सर्व कल्याण)", en: "General Wellbeing", hi: "सर्व कल्याण" },
 ];
 
 /**
@@ -152,7 +165,13 @@ const formatFriendlyDate = (dateStr) => {
 };
 
 const PathSinglePageBooking = () => {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const shouldReduce = useReducedMotion();
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const termsCheckboxRef = useRef(null);
+  const [termsError, setTermsError] = useState("");
+  const formatInitializedRef = useRef(false);
   const {
     service,
     configuration,
@@ -177,12 +196,15 @@ const PathSinglePageBooking = () => {
     submissionError,
     paymentError,
     errors,
+    validateAllSteps,
     initiateBookingAndPayment,
   } = useRitualBooking();
 
   // Accordion toggles
   const [isAstrologyOpen, setIsAstrologyOpen] = useState(false);
+  const [isPersonalPrayerOpen, setIsPersonalPrayerOpen] = useState(false);
   const [isSpecialInstructionsOpen, setIsSpecialInstructionsOpen] = useState(false);
+  const [expandedModeInfo, setExpandedModeInfo] = useState(null);
   const [editingMemberIdx, setEditingMemberIdx] = useState(null);
   const [memberFormData, setMemberFormData] = useState({
     name: "",
@@ -191,7 +213,13 @@ const PathSinglePageBooking = () => {
     gotra: "",
   });
   const [memberFormError, setMemberFormError] = useState("");
-  const [isTermsAccepted, setIsTermsAccepted] = useState(true);
+  const [isTermsAccepted, setIsTermsAccepted] = useState(false);
+
+  useEffect(() => {
+    document.title = service?.name
+      ? `Book ${service.name} · Veda Structure`
+      : "Book Path · Veda Structure";
+  }, [service?.name]);
 
   // 1. Available Formats
   const availableFormats = useMemo(() => {
@@ -216,16 +244,61 @@ const PathSinglePageBooking = () => {
     if (Array.isArray(service?.availableDurations) && service.availableDurations.length > 0) {
       return service.availableDurations;
     }
-    return ["3 to 4 Hours"];
+    return [`About ${service?.estimatedRecitationHours || 3} hours`];
   }, [service]);
 
   const activeDuration = useMemo(() => {
+    const idx = availableFormats.indexOf(activeFormat);
+    if (idx >= 0 && availableDurations[idx]) {
+      return availableDurations[idx];
+    }
     const current = configuration.duration || configuration.durationSelected;
     if (current && availableDurations.includes(current)) {
       return current;
     }
-    return availableDurations[0] || "3 to 4 Hours";
-  }, [configuration.duration, configuration.durationSelected, availableDurations]);
+    return availableDurations[0] || `About ${service?.estimatedRecitationHours || 3} hours`;
+  }, [activeFormat, availableFormats, configuration.duration, configuration.durationSelected, availableDurations, service?.estimatedRecitationHours]);
+
+  // Preselect format from URL ?format=<id> or router state on initial load
+  useEffect(() => {
+    if (formatInitializedRef.current || !service?.slug) return;
+    const requestedFormat =
+      searchParams.get("format") || location.state?.selectedFormat;
+    if (requestedFormat && availableFormats.includes(requestedFormat)) {
+      formatInitializedRef.current = true;
+      const idx = availableFormats.indexOf(requestedFormat);
+      const isSingle =
+        requestedFormat === "single_session" || requestedFormat === "same_day";
+      const minD = Number(service?.minimumDays) || 1;
+      const maxD = isSingle ? 1 : Math.max(minD, Number(service?.maximumDays) || 9);
+      const recD = isSingle
+        ? 1
+        : Math.min(Math.max(minD, Number(service?.recommendedDays) || minD), maxD);
+      const matchedDur = availableDurations[idx] || availableDurations[0];
+      updateConfiguration({
+        format: requestedFormat,
+        selectedFormat: requestedFormat,
+        duration: matchedDur,
+        durationSelected: matchedDur,
+        days: recD,
+        durationDays: recD,
+        completionDate: calculateCompletionDate(configuration.bookingDate, recD),
+      });
+    } else {
+      formatInitializedRef.current = true;
+    }
+  }, [
+    service?.slug,
+    service?.minimumDays,
+    service?.maximumDays,
+    service?.recommendedDays,
+    searchParams,
+    location.state?.selectedFormat,
+    availableFormats,
+    availableDurations,
+    configuration.bookingDate,
+    updateConfiguration,
+  ]);
 
   // 3. Days Constraints & Coupling
   const minDays = Number(service?.minimumDays) || 1;
@@ -284,11 +357,16 @@ const PathSinglePageBooking = () => {
   const currentMode = configuration.arrangementMode || configuration.locationType || supportedModes[0] || "kashi";
   const requiresPhysicalAddress = currentMode === "customer_home" || currentMode === "temple" || currentMode === "other";
 
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      String(service?.id || "")
+    );
+
   // Trigger price calculation when configuration changes
   useEffect(() => {
-    if (!service?.id) return;
+    if (!service?.slug) return;
     calculatePrice({
-      serviceId: service.id,
+      ...(isUuid ? { serviceId: service.id } : {}),
       serviceSlug: service.slug,
       serviceType: "PATH",
       format: activeFormat,
@@ -317,17 +395,39 @@ const PathSinglePageBooking = () => {
 
   // Handlers
   const handleFormatChange = (fmt) => {
+    const idx = availableFormats.indexOf(fmt);
     const isSingle = fmt === "single_session" || fmt === "same_day";
     const newDays = isSingle ? 1 : recDays;
     const newCompletion = calculateCompletionDate(configuration.bookingDate, newDays);
+    const matchedDuration =
+      (idx >= 0 && availableDurations[idx]) || availableDurations[0] || activeDuration;
 
     updateConfiguration({
       format: fmt,
       selectedFormat: fmt,
+      duration: matchedDuration,
+      durationSelected: matchedDuration,
       days: newDays,
       durationDays: newDays,
       completionDate: newCompletion,
     });
+  };
+
+  const handleConfirmSubmit = () => {
+    const validation = validateAllSteps ? validateAllSteps() : { isValid: true };
+    if (!isTermsAccepted) {
+      setTermsError("Please confirm that the details provided are accurate.");
+      if (validation.isValid && termsCheckboxRef.current) {
+        termsCheckboxRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+        termsCheckboxRef.current.focus({ preventScroll: true });
+      }
+      return;
+    }
+    setTermsError("");
+    if (!validation.isValid) {
+      return;
+    }
+    initiateBookingAndPayment();
   };
 
   const handleDurationChange = (dur) => {
@@ -454,75 +554,57 @@ const PathSinglePageBooking = () => {
     service?.bannerImage || service?.image || "/assets/c-gita.jpg";
 
   return (
-    <div className="min-h-screen bg-veda-background text-veda-text pb-24 sm:pb-16">
+    <div className="veda-path-scope min-h-screen bg-[#FFF8EB] text-[#2B241D] pb-20 lg:pb-10">
       {/* =========================================================================
-          TOP BREADCRUMB & HEADER BAR
+          TOP BREADCRUMB & HEADER BAR (Back button + Title only)
       ========================================================================== */}
       <header className="border-b border-veda-border bg-veda-surface/90 backdrop-blur-md">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              to={service?.slug ? `/yagya-puja/path/${service.slug}` : "/yagya-puja"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint text-veda-muted hover:bg-veda-surface hover:text-veda-text transition focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
-              title="Return to Service Details"
-            >
-              <ArrowLeft size={16} />
-            </Link>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-veda-warning">
-                  Scripture Path Recitation
-                </span>
-                <span className="text-veda-muted/60">•</span>
-                <span className="text-[11px] text-veda-muted">Authentic Granth Chanting</span>
-              </div>
-              <h1 className="font-serif text-[17px] sm:text-[19px] font-bold text-veda-text leading-tight">
-                {service?.name || "Sacred Scripture Path"}
-              </h1>
-            </div>
-          </div>
-
-          {/* Quick Price Pill */}
-          <div className="hidden sm:flex items-center gap-3 border-l border-veda-border pl-4">
-            <div className="text-right">
-              <span className="block text-[10px] uppercase tracking-wider font-semibold text-veda-muted">
-                Authoritative Dakshina
-              </span>
-              <span className="font-serif text-[18px] font-bold text-veda-warning">
-                {isCalculatingPrice ? (
-                  <RefreshCw size={14} className="inline animate-spin text-veda-primary" />
-                ) : (
-                  `₹${Number(finalAmount).toLocaleString("en-IN")}`
-                )}
-              </span>
-            </div>
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3">
+          <Link
+            to={service?.slug ? `/yagya-puja/path/${service.slug}` : "/yagya-puja/path"}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-veda-border bg-veda-surface-tint text-veda-muted hover:bg-veda-surface hover:text-veda-text transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+            title="Return to Service Details"
+          >
+            <ArrowLeft size={16} />
+          </Link>
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#B45309]">
+              Scripture Path Booking
+            </p>
+            <h1 className="font-serif text-[26px] lg:text-[32px] font-semibold text-[#2B241D] leading-tight">
+              {service?.name || "Scripture Path"}
+            </h1>
           </div>
         </div>
       </header>
 
       {/* =========================================================================
-          MAIN CONTAINER: 2-COLUMN AIRBNB-STYLE LAYOUT
+          MAIN CONTAINER: 2-COLUMN LAYOUT (Left Single Form Card + Right 360px Summary)
       ========================================================================== */}
-      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
+      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-5">
+        <div className="lg:flex lg:items-start lg:gap-6">
           {/* =========================================================================
-              LEFT COLUMN: MAIN BOOKING FORM SECTIONS (65-70% width)
+              LEFT COLUMN: ONE WHITE FORM CARD WITH 5 SECTIONS
           ========================================================================== */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Price Error Banner */}
-            {priceError && (
-              <div className="rounded-xl border border-veda-error/30 bg-veda-error/5 p-3.5 text-[12.5px] text-veda-error flex items-start gap-2.5">
-                <AlertCircle size={16} className="mt-0.5 shrink-0 text-veda-error" />
-                <div>
-                  <p className="font-semibold">Authoritative Pricing Update Needed</p>
-                  <p className="mt-0.5 text-veda-error">{priceError}</p>
-                </div>
+          <div className="flex-1 min-w-0 space-y-4">
+            {/* Price Notice / Error Banner */}
+            {(priceError || errors.pricing) && (
+              <div
+                data-error-field="pricing"
+                className={`rounded-xl border p-3.5 text-[14px] flex items-center gap-2.5 ${
+                  errors.pricing
+                    ? "border-veda-error/30 bg-veda-error/5 text-veda-error"
+                    : "border-[#F1E4CC] bg-white text-[#685C4F]"
+                }`}
+              >
+                <AlertCircle size={16} className={`shrink-0 ${errors.pricing ? "text-veda-error" : "text-[#B45309]"}`} />
+                <p>{errors.pricing || "Price will be confirmed shortly."}</p>
               </div>
             )}
 
             {/* Submission Error Banner */}
             {(submissionError || paymentError) && (
-              <div className="rounded-xl border border-veda-error/30 bg-veda-error/5 p-3.5 text-[12.5px] text-veda-error flex items-start gap-2.5">
+              <div className="rounded-xl border border-veda-error/30 bg-veda-error/5 p-3.5 text-[14px] text-veda-error flex items-start gap-2.5">
                 <AlertCircle size={16} className="mt-0.5 shrink-0 text-veda-error" />
                 <div>
                   <p className="font-semibold">Unable to Process Reservation</p>
@@ -531,199 +613,156 @@ const PathSinglePageBooking = () => {
               </div>
             )}
 
-            {/* SECTION 1: RECITATION FORMAT & SCHEDULE */}
-            <section
-              data-error-field="format"
-              className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
-                    1
-                  </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Recitation Format & Sacred Schedule
-                  </h2>
-                </div>
-                <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-medium text-veda-muted">
-                  {availableFormats.length} Formats Available
+            <div className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-6 shadow-xs space-y-6">
+            {/* SECTION 1: FORMAT & DATE */}
+            <section data-error-field="format">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
+                  1
                 </span>
+                <h2 className="font-sans text-[20px] font-semibold text-veda-text">
+                  Format &amp; Date
+                </h2>
               </div>
 
-              {/* Format Selection Cards */}
+              {/* Compact Selectable Format Radio Cards (~72px tall, equal height) */}
               <div className="mt-4">
-                <label className="block text-[11.5px] font-bold uppercase tracking-wider text-veda-muted mb-2">
-                  Select Recitation Format
-                </label>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {availableFormats.map((fmt) => {
-                    const info = FORMAT_LABELS[fmt] || {
-                      title: fmt.replace(/_/g, " "),
-                      desc: "Classical scriptural recitation adhering to Vedic traditions.",
-                      badge: "Standard",
-                    };
+                <div className="grid gap-3 sm:grid-cols-2 items-stretch">
+                  {availableFormats.map((fmt, idx) => {
                     const isSelected = activeFormat === fmt;
-
+                    const fmtInfo = FORMAT_LABELS[fmt] || {};
+                    const rawDuration =
+                      availableDurations[idx] ||
+                      `About ${service?.estimatedRecitationHours || 3} hours`;
+                    const cardMetaDuration =
+                      fmt === "same_day"
+                        ? "Morning & Evening"
+                        : rawDuration
+                            .replace(/^Same-Day Extended\s*\(([^)]+)\)$/i, "$1")
+                            .replace(/^Single-Day Extended\s*\(([^)]+)\)$/i, "$1")
+                            .replace(/^Single Session\s*\(([^)]+)\)$/i, "$1");
+                    const fmtPrice = Number(
+                      service?.startingPrice || finalAmount || 0
+                    );
+                    const hasDifferentPrices = false;
                     return (
                       <button
                         key={fmt}
                         type="button"
                         onClick={() => handleFormatChange(fmt)}
-                        className={`relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus ${
+                        className={`h-full w-full min-w-0 min-h-[72px] flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] ${
                           isSelected
-                            ? "border-veda-primary bg-veda-surface-tint shadow-xs ring-1.5 ring-veda-primary"
-                            : "border-veda-border bg-veda-surface hover:border-veda-primary/60 hover:bg-veda-surface-tint/50"
+                            ? "border-[#FCA312] bg-[#FFF8EB] ring-1 ring-[#FCA312]"
+                            : "border-[#F1E4CC] bg-white hover:border-[#FCA312]/70"
                         }`}
                       >
-                        <div>
-                          <div className="flex items-center justify-between">
-                            <h3 className="font-serif text-[14.5px] font-bold text-veda-text">
-                              {info.title}
-                            </h3>
-                            {isSelected && (
-                              <CheckCircle2 size={15} className="text-veda-primary-hover" />
-                            )}
-                          </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-veda-muted">
-                            {info.desc}
-                          </p>
-                        </div>
-                        <div className="mt-2.5 pt-2 border-t border-veda-border">
-                          <span className="inline-block rounded-full bg-veda-surface-tint border border-veda-border px-2 py-0.5 text-[10px] font-semibold text-veda-warning">
-                            {info.badge}
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <span
+                            className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                              isSelected
+                                ? "border-[#B45309] bg-[#FCA312]"
+                                : "border-[#C9B99F] bg-white"
+                            }`}
+                          >
+                            {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                           </span>
+                          <div className="min-w-0 flex-1">
+                            <span className="block font-sans text-[16px] font-semibold text-[#2B241D] leading-snug">
+                              {fmtInfo.title || fmt.replace(/_/g, " ")}
+                            </span>
+                            <span className="mt-0.5 block text-[13px] text-[#685C4F]">
+                              {activePandits} Vedic scholars · {cardMetaDuration}
+                            </span>
+                          </div>
                         </div>
+                        {hasDifferentPrices && (
+                          <span className="shrink-0 font-sans text-[15px] font-bold text-[#B45309]">
+                            ₹{fmtPrice.toLocaleString("en-IN")}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
-                {errors.format && (
-                  <p className="mt-1.5 text-[11.5px] text-veda-error">{errors.format}</p>
+                {availableFormats.length > 1 && (
+                  <p className="mt-2 text-[13px] text-[#685C4F]">
+                    Same Dakshina for both formats
+                  </p>
                 )}
               </div>
 
-              {/* Scripture Specific Meta Badge */}
-              {(service?.chapterStructure || service?.estimatedRecitationHours || service?.scripture) && (
-                <div className="mt-4 rounded-lg border border-veda-border bg-veda-surface-tint/70 p-3 text-[11.5px] text-veda-muted flex flex-wrap items-center gap-4">
-                  {service?.scripture && (
-                    <span className="flex items-center gap-1 text-veda-text font-medium">
-                      <BookOpen size={13} className="text-veda-warning" />
-                      Scripture: {service.scripture}
-                    </span>
-                  )}
-                  {service?.chapterStructure && (
-                    <span>• Chapters: {service.chapterStructure}</span>
-                  )}
-                  {service?.estimatedRecitationHours && (
-                    <span>• Est. Duration: {service.estimatedRecitationHours}</span>
-                  )}
-                </div>
+              {/* Scripture Info: one muted line, max 2 lines on mobile */}
+              {(service?.scripture || service?.chapterStructure) && (
+                <p className="mt-3 text-[13px] sm:text-[14px] text-[#685C4F] line-clamp-2">
+                  {[
+                    service?.scripture,
+                    service?.chapterStructure,
+                    activeDuration,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               )}
 
-              {/* Duration, Days & Pandits Configuration */}
-              <div className="mt-4 rounded-xl border border-veda-border bg-veda-surface-tint/60 p-3.5 space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {/* Duration Selector */}
+              {/* Anushthan Days (when multi-day), Commencement Date & Muhurta Time */}
+              <div className="mt-4 space-y-4">
+                {!isSingleSession && !(minDays === 1 && maxDays === 1) && (
                   <div>
-                    <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                      Session Duration
+                    <label className="block text-[14px] font-semibold text-[#2B241D] mb-1">
+                      Anushthan Days
                     </label>
                     <select
-                      value={activeDuration}
-                      onChange={(e) => handleDurationChange(e.target.value)}
-                      className="w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      value={activeDays}
+                      onChange={(e) => handleDaysChange(e.target.value)}
+                      className="h-[44px] w-full sm:w-64 rounded-lg border border-[#EAD8B8] bg-white px-3 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                     >
-                      {availableDurations.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Days Selector (Hidden if Single Session) */}
-                  {!isSingleSession ? (
-                    <div>
-                      <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                        Anushthan Days
-                      </label>
-                      <select
-                        value={activeDays}
-                        onChange={(e) => handleDaysChange(e.target.value)}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
-                      >
-                        {Array.from({ length: maxDays - minDays + 1 }, (_, i) => minDays + i).map(
-                          (d) => (
-                            <option key={d} value={d}>
-                              {d} Days {d === recDays ? "(Recommended)" : ""}
-                            </option>
-                          )
-                        )}
-                      </select>
-                      {errors.days && (
-                        <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.days}</p>
+                      {Array.from({ length: maxDays - minDays + 1 }, (_, i) => minDays + i).map(
+                        (d) => (
+                          <option key={d} value={d}>
+                            {d} Days {d === recDays ? "(Recommended)" : ""}
+                          </option>
+                        )
                       )}
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                        Days
-                      </label>
-                      <div className="rounded-lg border border-veda-border bg-veda-surface-tint px-2.5 py-1.5 text-[12px] text-veda-muted">
-                        1 Day (Single Session)
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Pandit Squad */}
-                  <div>
-                    <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                      Officiating Scholars
-                    </label>
-                    <select
-                      value={activePandits}
-                      onChange={(e) => handlePanditChange(e.target.value)}
-                      className="w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
-                    >
-                      {panditOptions.map((p) => (
-                        <option key={p} value={p}>
-                          {p} Purohits {p === recPandits ? "(Recommended)" : ""}
-                        </option>
-                      ))}
                     </select>
-                    {errors.panditCount && (
-                      <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.panditCount}</p>
+                    {errors.days && (
+                      <p className="mt-1 text-[13px] text-[#DC2626]">{errors.days}</p>
                     )}
                   </div>
-                </div>
+                )}
 
-                {/* Commencement Date & Muhurta Time */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2 border-t border-veda-border">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                      Commencement Date
+                    <label htmlFor="path-booking-date" className="block text-[14px] font-semibold text-veda-text mb-1">
+                      Commencement Date <span className="text-veda-error">*</span>
                     </label>
                     <input
+                      id="path-booking-date"
+                      data-error-field="bookingDate"
                       type="date"
                       min={todayStr}
                       value={configuration.bookingDate || ""}
                       onChange={handleDateChange}
-                      className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                     />
                     {errors.bookingDate && (
-                      <p className="mt-1 text-[11px] text-veda-error">{errors.bookingDate}</p>
+                      <p className="mt-1 text-[13px] text-veda-error">
+                        {errors.bookingDate}
+                      </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[11.5px] font-semibold text-veda-text mb-1">
-                      Daily Recitation Muhurta
+                    <label htmlFor="path-booking-time" className="block text-[14px] font-semibold text-veda-text mb-1">
+                      Daily Recitation Muhurta <span className="text-veda-error">*</span>
                     </label>
                     <select
-                      value={configuration.bookingTime || "06:00 AM"}
+                      id="path-booking-time"
+                      data-error-field="bookingTime"
+                      value={configuration.bookingTime || ""}
                       onChange={(e) => handleTimePresetChange(e.target.value)}
-                      className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                     >
+                      <option value="">Select Muhurta time</option>
                       {TIME_PRESETS.map((t) => (
                         <option key={t.label} value={t.label}>
                           {t.desc}
@@ -731,14 +770,14 @@ const PathSinglePageBooking = () => {
                       ))}
                     </select>
                     {errors.bookingTime && (
-                      <p className="mt-1 text-[11px] text-veda-error">{errors.bookingTime}</p>
+                      <p className="mt-1 text-[13px] text-veda-error">{errors.bookingTime}</p>
                     )}
                   </div>
                 </div>
 
-                {/* Live Completion Date Projection Banner */}
+                {/* Live Completion Date Projection */}
                 {configuration.bookingDate && (
-                  <div className="flex items-center gap-2 rounded-lg bg-veda-success/10 border border-veda-success/25 px-3 py-2 text-[12px] text-veda-success">
+                  <p className="flex items-center gap-2 text-[13px] text-veda-success">
                     <CheckCircle2 size={15} className="shrink-0 text-veda-success" />
                     <span>
                       Recitation timeline: <strong>{formatFriendlyDate(configuration.bookingDate)}</strong>
@@ -748,64 +787,86 @@ const PathSinglePageBooking = () => {
                         </>
                       )}
                     </span>
-                  </div>
+                  </p>
                 )}
               </div>
             </section>
 
-            {/* SECTION 2: ARRANGEMENT MODE & VENUE */}
+            {/* SECTION 2: LOCATION */}
             <section
               data-error-field="arrangementMode"
-              className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs"
+              className="border-t border-veda-border pt-6"
             >
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
-                    2
-                  </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Recitation Sanctum & Venue
-                  </h2>
-                </div>
-                <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-medium text-veda-muted">
-                  Sanctified Options
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
+                  2
                 </span>
+                <h2 className="font-sans text-[20px] font-semibold text-veda-text">
+                  Location
+                </h2>
               </div>
 
-              {/* Mode Selection Grid */}
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* Two compact radio cards: 48px thumbnail + title + 1-line description */}
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {supportedModes.map((modeKey) => {
                   const info = ARRANGEMENT_MODE_LABELS[modeKey] || ARRANGEMENT_MODE_LABELS.kashi;
                   const Icon = info.icon;
                   const isSelected = currentMode === modeKey;
+                  const isInfoExpanded = expandedModeInfo === modeKey;
 
                   return (
                     <div
                       key={modeKey}
+                      role="radio"
+                      aria-checked={isSelected}
+                      tabIndex={0}
                       onClick={() => handleModeChange(modeKey)}
-                      className={`relative flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition ${
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleModeChange(modeKey);
+                        }
+                      }}
+                      className={`relative flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition duration-150 ${
                         isSelected
-                          ? "border-veda-primary bg-veda-surface-tint shadow-xs ring-1.5 ring-veda-primary"
-                          : "border-veda-border bg-veda-surface hover:border-veda-primary/60 hover:bg-veda-surface-tint/50"
+                          ? "border-[#FCA312] bg-[#FFF8EB] ring-1 ring-[#FCA312]"
+                          : "border-[#F1E4CC] bg-white hover:border-[#FCA312]"
                       }`}
                     >
-                      <div
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          isSelected
-                            ? "bg-veda-primary text-veda-text"
-                            : "bg-veda-surface-tint border border-veda-border text-veda-warning"
-                        }`}
-                      >
-                        <Icon size={16} />
-                      </div>
-                      <div className="flex-1 pr-2">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-serif text-[13.5px] font-bold text-veda-text">
+                      {info.thumbnail ? (
+                        <img
+                          src={info.thumbnail}
+                          alt={info.alt || info.title}
+                          className="h-12 w-12 shrink-0 rounded-lg border border-[#F1E4CC] object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#F1E4CC] bg-[#FFF8EB] text-[#B45309]">
+                          <Icon size={18} />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-sans text-[15px] font-semibold leading-snug text-[#2B241D]">
                             {info.title}
                           </h3>
-                          {isSelected && <Check size={14} className="text-veda-primary-hover" />}
+                          <button
+                            type="button"
+                            aria-label={`More details about ${info.title}`}
+                            title={info.desc}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedModeInfo(isInfoExpanded ? null : modeKey);
+                            }}
+                            className="shrink-0 text-[#685C4F] hover:text-[#2B241D] cursor-pointer p-0.5"
+                          >
+                            <Info size={14} />
+                          </button>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-veda-muted">
+                        <p
+                          className={`mt-0.5 text-[13px] leading-snug text-[#685C4F] ${
+                            isInfoExpanded ? "" : "line-clamp-1"
+                          }`}
+                        >
                           {info.desc}
                         </p>
                       </div>
@@ -814,169 +875,173 @@ const PathSinglePageBooking = () => {
                 })}
               </div>
               {errors.arrangementMode && (
-                <p className="mt-1.5 text-[11.5px] text-veda-error">{errors.arrangementMode}</p>
+                <p className="mt-1.5 text-[13px] text-veda-error">{errors.arrangementMode}</p>
               )}
 
-              {/* Conditional Physical Venue Form */}
+              {/* Conditional Physical Venue Form or Remote-only note */}
               {requiresPhysicalAddress ? (
                 <div className="mt-4 rounded-xl border border-veda-border bg-veda-surface-tint/60 p-3.5 space-y-3">
-                  <p className="text-[12px] font-semibold text-veda-text">
+                  <p className="text-[14px] font-semibold text-veda-text">
                     Please provide the address for Purohit team arrival:
                   </p>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <input
+                        data-error-field="address"
                         type="text"
                         placeholder="Street Address / House No. / Landmark"
                         value={locationDetails.address || ""}
                         onChange={(e) => updateLocationDetails({ address: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                       {errors.address && (
-                        <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.address}</p>
+                        <p className="mt-0.5 text-[13px] text-veda-error">{errors.address}</p>
                       )}
                     </div>
                     <div>
                       <input
+                        data-error-field="city"
                         type="text"
                         placeholder="City"
                         value={locationDetails.city || ""}
                         onChange={(e) => updateLocationDetails({ city: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                       {errors.city && (
-                        <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.city}</p>
+                        <p className="mt-0.5 text-[13px] text-veda-error">{errors.city}</p>
                       )}
                     </div>
                     <div>
                       <input
+                        data-error-field="state"
                         type="text"
                         placeholder="State"
                         value={locationDetails.state || ""}
                         onChange={(e) => updateLocationDetails({ state: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                       {errors.state && (
-                        <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.state}</p>
+                        <p className="mt-0.5 text-[13px] text-veda-error">{errors.state}</p>
                       )}
                     </div>
                     <div>
                       <input
+                        data-error-field="pincode"
                         type="text"
                         maxLength={6}
                         placeholder="Pincode (6 digits)"
                         value={locationDetails.pincode || ""}
                         onChange={(e) => updateLocationDetails({ pincode: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                       {errors.pincode && (
-                        <p className="mt-0.5 text-[10.5px] text-veda-error">{errors.pincode}</p>
+                        <p className="mt-0.5 text-[13px] text-veda-error">{errors.pincode}</p>
                       )}
                     </div>
                   </div>
                 </div>
-              ) : (
-                <div className="mt-3 rounded-lg border border-veda-border bg-veda-surface-tint/60 p-2.5 text-[11.5px] text-veda-muted flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-veda-success shrink-0" />
+              ) : currentMode === "remote" ? (
+                <p className="mt-3 text-[13px] text-veda-muted flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-veda-success shrink-0" />
                   <span>
-                    No physical venue setup required from you. The scriptural recitation and audio/video coordination are managed entirely by initiated scholars.
+                    No physical venue setup is required from you. Your Sankalpa is consecrated in Kashi.
                   </span>
-                </div>
-              )}
+                </p>
+              ) : null}
             </section>
 
-            {/* SECTION 3: PRIMARY DEVOTEE (YAJMAN DETAILS) */}
-            <section
-              data-error-field="name"
-              className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
-                    3
-                  </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Primary Devotee (Yajman Details)
-                  </h2>
-                </div>
-                <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-medium text-veda-muted">
-                  Required for Sankalpa
+            {/* SECTION 3: YOUR DETAILS */}
+            <section className="border-t border-veda-border pt-6">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
+                  3
                 </span>
+                <h2 className="font-sans text-[20px] font-semibold text-veda-text">
+                  Your Details
+                </h2>
               </div>
 
-              <div className="mt-4 space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-4 space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {/* Full Name */}
                   <div>
-                    <label className="text-[11.5px] font-semibold text-veda-text">
+                    <label htmlFor="path-yajman-name" className="block text-[14px] font-semibold text-veda-text mb-1">
                       Yajman Full Name <span className="text-veda-error">*</span>
                     </label>
-                    <div className="relative mt-1">
-                      <User size={14} className="absolute left-3 top-2.5 text-veda-muted" />
+                    <div className="relative">
+                      <User size={15} className="absolute left-3 top-3.5 text-veda-muted" />
                       <input
+                        id="path-yajman-name"
+                        data-error-field="name"
                         type="text"
                         placeholder="e.g. Suresh Varma"
                         value={yajmanDetails.name || ""}
                         onChange={(e) => updateYajmanDetails({ name: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface pl-8 pr-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface pl-9 pr-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                     </div>
                     {errors.name && (
-                      <p className="mt-1 text-[11px] text-veda-error">{errors.name}</p>
+                      <p className="mt-1 text-[13px] text-veda-error">{errors.name}</p>
                     )}
                   </div>
 
                   {/* Mobile Number */}
                   <div>
-                    <label className="text-[11.5px] font-semibold text-veda-text">
+                    <label htmlFor="path-yajman-mobile" className="block text-[14px] font-semibold text-veda-text mb-1">
                       Mobile Number <span className="text-veda-error">*</span>
                     </label>
-                    <div className="relative mt-1">
-                      <Phone size={14} className="absolute left-3 top-2.5 text-veda-muted" />
+                    <div className="relative">
+                      <Phone size={15} className="absolute left-3 top-3.5 text-veda-muted" />
                       <input
+                        id="path-yajman-mobile"
+                        data-error-field="mobile"
                         type="tel"
                         maxLength={10}
                         placeholder="10-digit mobile number"
                         value={yajmanDetails.mobile || ""}
                         onChange={(e) => updateYajmanDetails({ mobile: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface pl-8 pr-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface pl-9 pr-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                     </div>
                     {errors.mobile && (
-                      <p className="mt-1 text-[11px] text-veda-error">{errors.mobile}</p>
+                      <p className="mt-1 text-[13px] text-veda-error">{errors.mobile}</p>
                     )}
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {/* Email Address */}
                   <div>
-                    <label className="text-[11.5px] font-semibold text-veda-text">
+                    <label htmlFor="path-yajman-email" className="block text-[14px] font-semibold text-veda-text mb-1">
                       Email Address (Optional)
                     </label>
-                    <div className="relative mt-1">
-                      <Mail size={14} className="absolute left-3 top-2.5 text-veda-muted" />
+                    <div className="relative">
+                      <Mail size={15} className="absolute left-3 top-3.5 text-veda-muted" />
                       <input
+                        id="path-yajman-email"
+                        data-error-field="email"
                         type="email"
-                        placeholder="For ceremony confirmation & live link"
+                        placeholder="For booking updates"
                         value={yajmanDetails.email || ""}
                         onChange={(e) => updateYajmanDetails({ email: e.target.value })}
-                        className="w-full rounded-lg border border-veda-border bg-veda-surface pl-8 pr-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface pl-9 pr-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                       />
                     </div>
                     {errors.email && (
-                      <p className="mt-1 text-[11px] text-veda-error">{errors.email}</p>
+                      <p className="mt-1 text-[13px] text-veda-error">{errors.email}</p>
                     )}
                   </div>
 
                   {/* Gender */}
                   <div>
-                    <label className="text-[11.5px] font-semibold text-veda-text">Gender</label>
+                    <label htmlFor="path-yajman-gender" className="block text-[14px] font-semibold text-veda-text mb-1">
+                      Gender
+                    </label>
                     <select
-                      value={yajmanDetails.gender || "Male"}
+                      id="path-yajman-gender"
+                      value={yajmanDetails.gender || ""}
                       onChange={(e) => updateYajmanDetails({ gender: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-3 py-2 text-[12.5px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-3 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                     >
+                      <option value="">Select</option>
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                       <option value="Other">Other</option>
@@ -985,13 +1050,13 @@ const PathSinglePageBooking = () => {
                 </div>
 
                 {/* Collapsible Vedic Astrology & Gotra Details */}
-                <div className="pt-2 border-t border-veda-border">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => setIsAstrologyOpen(!isAstrologyOpen)}
-                    className="flex w-full items-center justify-between py-1.5 text-left text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover transition cursor-pointer"
+                    className="flex w-full items-center justify-between py-1 text-left text-[14px] font-semibold text-veda-warning hover:text-veda-primary-hover transition duration-150 cursor-pointer"
                   >
-                    <span>+ Add Gotra, Nakshatra & Vedic Birth Details (Recommended)</span>
+                    <span>+ Add Gotra, Nakshatra &amp; Birth Details (Recommended)</span>
                     {isAstrologyOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
 
@@ -1001,13 +1066,13 @@ const PathSinglePageBooking = () => {
                         {/* Gotra */}
                         <div>
                           <div className="flex items-center justify-between">
-                            <label className="text-[11.5px] font-medium text-veda-muted">Gotra</label>
-                            <label className="flex items-center gap-1 text-[10.5px] text-veda-muted cursor-pointer">
+                            <label className="text-[14px] font-medium text-veda-muted">Gotra</label>
+                            <label className="flex items-center gap-1.5 text-[13px] text-veda-muted cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={yajmanDetails.gotra === "Unknown"}
                                 onChange={(e) => handleUnknownGotraToggle(e.target.checked)}
-                                className="h-3 w-3 rounded accent-[var(--veda-primary)] focus:ring-veda-focus"
+                                className="h-3.5 w-3.5 rounded accent-[var(--veda-primary)] focus:ring-veda-focus"
                               />
                               <span>Unknown</span>
                             </label>
@@ -1018,19 +1083,19 @@ const PathSinglePageBooking = () => {
                             disabled={yajmanDetails.gotra === "Unknown"}
                             value={yajmanDetails.gotra === "Unknown" ? "Kashyapa (Pramana)" : yajmanDetails.gotra || ""}
                             onChange={(e) => updateYajmanDetails({ gotra: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus disabled:bg-veda-surface-tint/60 disabled:text-veda-muted transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus disabled:bg-veda-surface-tint/60 disabled:text-veda-muted transition duration-150"
                           />
                         </div>
 
                         {/* Rashi */}
                         <div>
-                          <label className="text-[11.5px] font-medium text-veda-muted">Moon Sign (Rashi)</label>
+                          <label className="text-[14px] font-medium text-veda-muted">Moon Sign (Rashi)</label>
                           <select
                             value={yajmanDetails.rashi || ""}
                             onChange={(e) => updateYajmanDetails({ rashi: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                           >
-                            <option value="">— Select Rashi —</option>
+                            <option value="">Select Rashi</option>
                             {VEDIC_RASHIS.map((r) => (
                               <option key={r} value={r}>
                                 {r}
@@ -1041,13 +1106,13 @@ const PathSinglePageBooking = () => {
 
                         {/* Nakshatra */}
                         <div>
-                          <label className="text-[11.5px] font-medium text-veda-muted">Birth Star (Nakshatra)</label>
+                          <label className="text-[14px] font-medium text-veda-muted">Birth Star (Nakshatra)</label>
                           <select
                             value={yajmanDetails.nakshatra || ""}
                             onChange={(e) => updateYajmanDetails({ nakshatra: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                           >
-                            <option value="">— Select Nakshatra —</option>
+                            <option value="">Select Nakshatra</option>
                             {VEDIC_NAKSHATRAS.map((n) => (
                               <option key={n} value={n}>
                                 {n}
@@ -1059,31 +1124,31 @@ const PathSinglePageBooking = () => {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                          <label className="text-[11.5px] font-medium text-veda-muted">Date of Birth</label>
+                          <label className="text-[14px] font-medium text-veda-muted">Date of Birth</label>
                           <input
                             type="date"
                             value={yajmanDetails.dob || ""}
                             onChange={(e) => updateYajmanDetails({ dob: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                           />
                         </div>
                         <div>
-                          <label className="text-[11.5px] font-medium text-veda-muted">Time of Birth</label>
+                          <label className="text-[14px] font-medium text-veda-muted">Time of Birth</label>
                           <input
                             type="time"
                             value={yajmanDetails.timeOfBirth || ""}
                             onChange={(e) => updateYajmanDetails({ timeOfBirth: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                           />
                         </div>
                         <div>
-                          <label className="text-[11.5px] font-medium text-veda-muted">Place of Birth</label>
+                          <label className="text-[14px] font-medium text-veda-muted">Place of Birth</label>
                           <input
                             type="text"
                             placeholder="City / State"
                             value={yajmanDetails.placeOfBirth || ""}
                             onChange={(e) => updateYajmanDetails({ placeOfBirth: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                            className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                           />
                         </div>
                       </div>
@@ -1093,106 +1158,112 @@ const PathSinglePageBooking = () => {
               </div>
             </section>
 
-            {/* SECTION 4: SACRED SANKALP & PRAYER */}
-            <section
-              data-error-field="mainIntention"
-              className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs"
-            >
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
-                    4
-                  </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Sacred Sankalp & Prayer Intention
-                  </h2>
-                </div>
-                <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-medium text-veda-muted">
-                  Recited with Scripture Pothi
+            {/* SECTION 4: SANKALP */}
+            <section className="border-t border-veda-border pt-6">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
+                  4
                 </span>
+                <h2 className="font-sans text-[20px] font-semibold text-veda-text">
+                  Sankalp
+                </h2>
               </div>
 
               <div className="mt-4 space-y-3">
-                {/* Intention suggestions */}
+                {/* Intention suggestions: single-row chips (3 per row desktop, 2 per row mobile, height 40px) */}
                 <div>
-                  <label className="text-[11.5px] font-semibold text-veda-text">
+                  <label className="text-[14px] font-semibold text-veda-text">
                     Select Prayer Intention <span className="text-veda-error">*</span>
                   </label>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {INTENTION_SUGGESTIONS.map((sug) => {
-                      const isSelected = sankalpDetails.mainIntention === sug;
+                  <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
+                    {INTENTION_SUGGESTIONS.map((sug, idx) => {
+                      const isSelected = sankalpDetails.mainIntention === sug.value;
                       return (
                         <button
-                          key={sug}
+                          key={sug.value}
                           type="button"
-                          onClick={() => updateSankalpDetails({ mainIntention: sug, purpose: sug })}
-                          className={`rounded-full px-3 py-1 text-[11px] font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus ${
+                          data-error-field={idx === 0 ? "mainIntention" : undefined}
+                          onClick={() => updateSankalpDetails({ mainIntention: sug.value, purpose: sug.value })}
+                          className={`h-[40px] flex items-center gap-1.5 rounded-lg px-2.5 text-left transition duration-150 cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus ${
                             isSelected
-                              ? "bg-veda-primary text-veda-text font-semibold shadow-2xs"
-                              : "bg-veda-surface-tint border border-veda-border text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
+                              ? "bg-veda-primary text-veda-text font-semibold"
+                              : "bg-veda-surface-tint border border-veda-border text-veda-text hover:border-veda-primary/60"
                           }`}
                         >
-                          {sug}
+                          <span className="text-[13px] font-semibold truncate">
+                            {sug.en}
+                          </span>
+                          <span className="hidden sm:inline text-[13px] text-veda-muted truncate">
+                            · {sug.hi}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                   {errors.mainIntention && (
-                    <p className="mt-1 text-[11px] text-veda-error">{errors.mainIntention}</p>
+                    <p className="mt-1.5 text-[13px] text-veda-error">{errors.mainIntention}</p>
                   )}
                 </div>
 
-                {/* Specific prayer intention */}
+                {/* Collapsible Personal Sankalp */}
                 <div>
-                  <label className="text-[11.5px] font-semibold text-veda-text">
-                    Specific Prayer / Personal Sankalp (Optional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    placeholder="Provide specific family intentions, health blessings, or ancestral prayer details to be named during the Path."
-                    value={sankalpDetails.specificSankalp || ""}
-                    onChange={(e) => updateSankalpDetails({ specificSankalp: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface p-2.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsPersonalPrayerOpen(!isPersonalPrayerOpen)}
+                    className="flex w-full items-center justify-between py-1 text-left text-[14px] font-semibold text-veda-warning hover:text-veda-primary-hover transition duration-150 cursor-pointer"
+                  >
+                    <span>+ Add personal prayer (optional)</span>
+                    {isPersonalPrayerOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                  </button>
+                  {isPersonalPrayerOpen && (
+                    <textarea
+                      id="path-specific-sankalp"
+                      rows={3}
+                      placeholder="Provide specific family intentions, health blessings, or ancestral prayer details to be named during the Path."
+                      value={sankalpDetails.specificSankalp || ""}
+                      onChange={(e) => updateSankalpDetails({ specificSankalp: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-veda-border bg-veda-surface p-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
+                    />
+                  )}
                 </div>
 
                 {/* Special Instructions Collapsible */}
-                <div className="pt-1">
+                <div>
                   <button
                     type="button"
                     onClick={() => setIsSpecialInstructionsOpen(!isSpecialInstructionsOpen)}
-                    className="flex w-full items-center justify-between py-1 text-left text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover transition cursor-pointer"
+                    className="flex w-full items-center justify-between py-1 text-left text-[14px] font-semibold text-veda-warning hover:text-veda-primary-hover transition duration-150 cursor-pointer"
                   >
                     <span>+ Add Special Chapter Focus or Pandit Notes (Optional)</span>
                     {isSpecialInstructionsOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                   </button>
 
                   {isSpecialInstructionsOpen && (
-                    <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="text-[11.5px] font-medium text-veda-muted">
+                        <label className="text-[14px] font-medium text-veda-muted">
                           Specific Adhyaya / Chapter Focus
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Focus on Chapter 11 (Vishwaroop Darshan)"
+                          placeholder="e.g. Focus on Chapter 11"
                           value={sankalpDetails.specialRequest || ""}
                           onChange={(e) => updateSankalpDetails({ specialRequest: e.target.value })}
-                          className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                          className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                         />
                       </div>
                       <div>
-                        <label className="text-[11.5px] font-medium text-veda-muted">
+                        <label className="text-[14px] font-medium text-veda-muted">
                           Coordination Note
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Notify before final Aarti & Purnahuti"
+                          placeholder="e.g. Notify before final Aarti"
                           value={sankalpDetails.specialInstructions || ""}
                           onChange={(e) =>
                             updateSankalpDetails({ specialInstructions: e.target.value })
                           }
-                          className="mt-1 w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                          className="mt-1 h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition duration-150"
                         />
                       </div>
                     </div>
@@ -1201,379 +1272,442 @@ const PathSinglePageBooking = () => {
               </div>
             </section>
 
-            {/* SECTION 5: FAMILY MEMBERS (CO-YAJMANS) */}
-            <section className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
+            {/* SECTION 5: FAMILY MEMBERS (ONE LINE) */}
+            <section className="border-t border-veda-border pt-6">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[13px] font-bold text-veda-warning">
                     5
                   </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Family Members & Co-Yajmans
+                  <h2 className="font-sans text-[18px] sm:text-[20px] font-semibold text-veda-text">
+                    Family members (optional)
                   </h2>
                 </div>
-                <span className="rounded-full bg-veda-surface-tint border border-veda-border px-2.5 py-0.5 text-[10.5px] font-medium text-veda-muted">
-                  Optional
-                </span>
-              </div>
-
-              <div className="mt-3.5 space-y-3">
-                {/* Member List */}
-                {familyMembers && familyMembers.length > 0 ? (
-                  <div className="space-y-2">
-                    {familyMembers.map((member, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between rounded-lg border border-veda-border bg-veda-surface-tint/60 p-2.5 text-[12.5px]"
-                      >
-                        <div>
-                          <span className="font-semibold text-veda-text">{member.name}</span>
-                          <span className="ml-2 text-[11px] text-veda-muted">
-                            ({member.relation || "Family"} • {member.gender || "Member"})
-                          </span>
-                          {member.gotra && (
-                            <span className="ml-2 text-[10.5px] text-veda-warning">
-                              Gotra: {member.gotra}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditMember(idx)}
-                            className="text-veda-muted hover:text-veda-warning transition p-1 cursor-pointer"
-                            title="Edit member"
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeFamilyMember(idx)}
-                            className="text-veda-muted hover:text-veda-error transition p-1 cursor-pointer"
-                            title="Remove member"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[12px] text-veda-muted">
-                    Include family members in the daily Path Sankalp (optional).
-                  </p>
-                )}
-
-                {/* Add / Edit Member Drawer */}
-                {editingMemberIdx !== null ? (
-                  <div className="rounded-lg border border-veda-border bg-veda-surface-tint/80 p-3 space-y-2.5">
-                    <p className="text-[12px] font-semibold text-veda-text">
-                      {editingMemberIdx === "new" ? "Add Family Member" : "Edit Family Member"}
-                    </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <div>
-                        <input
-                          type="text"
-                          placeholder="Member Full Name *"
-                          value={memberFormData.name}
-                          onChange={(e) => {
-                            setMemberFormData((p) => ({ ...p, name: e.target.value }));
-                            if (memberFormError) setMemberFormError("");
-                          }}
-                          className={`w-full rounded-lg border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:outline-none focus:ring-1 transition ${
-                            memberFormError
-                              ? "border-veda-error focus:border-veda-error focus:ring-veda-error"
-                              : "border-veda-border focus:border-veda-focus focus:ring-veda-focus"
-                          }`}
-                        />
-                        {memberFormError && (
-                          <p className="mt-1 text-[10.5px] text-veda-error">{memberFormError}</p>
-                        )}
-                      </div>
-                      <div>
-                        <select
-                          value={memberFormData.relation}
-                          onChange={(e) =>
-                            setMemberFormData((p) => ({ ...p, relation: e.target.value }))
-                          }
-                          className="w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
-                        >
-                          {FAMILY_RELATIONS.map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          placeholder="Gotra (optional)"
-                          value={memberFormData.gotra}
-                          onChange={(e) =>
-                            setMemberFormData((p) => ({ ...p, gotra: e.target.value }))
-                          }
-                          className="w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 py-1.5 text-[12px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={handleCancelMemberForm}
-                        className="rounded-lg border border-veda-border bg-veda-surface px-3 py-1 text-[11.5px] font-medium text-veda-muted hover:bg-veda-surface-tint transition cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSaveMember}
-                        className="rounded-lg bg-veda-primary px-3.5 py-1 text-[11.5px] font-bold text-veda-text shadow-2xs hover:bg-veda-primary-hover transition cursor-pointer"
-                      >
-                        {editingMemberIdx === "new" ? "Save Member" : "Update Member"}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
+                {editingMemberIdx === null && (
                   <button
                     type="button"
                     onClick={handleOpenAddMember}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-veda-border bg-veda-surface-tint px-3 py-1.5 text-[11.5px] font-semibold text-veda-warning hover:border-veda-primary hover:bg-veda-surface transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-veda-border bg-veda-surface-tint px-3 py-1.5 text-[13px] font-semibold text-veda-warning hover:border-veda-primary hover:bg-veda-surface transition duration-150 cursor-pointer shrink-0 whitespace-nowrap"
                   >
-                    <Plus size={13} />
-                    <span>+ Add Family Member</span>
+                    <Plus size={14} />
+                    <span className="sm:hidden">Add</span>
+                    <span className="hidden sm:inline">Add member</span>
                   </button>
                 )}
               </div>
-            </section>
 
-            {/* SECTION 6: SACRED SAMAGRI & RECITATION INCLUSIONS */}
-            <section className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-veda-border pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-surface-tint border border-veda-border text-[11px] font-bold text-veda-warning">
-                    6
-                  </span>
-                  <h2 className="font-serif text-[16px] sm:text-[17px] font-bold text-veda-text">
-                    Sacred Samagri & Inclusions
-                  </h2>
+              {/* Member List */}
+              {familyMembers && familyMembers.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {familyMembers.map((member, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between rounded-lg border border-veda-border bg-veda-surface-tint/60 p-2.5 text-[14px]"
+                    >
+                      <div>
+                        <span className="font-semibold text-veda-text">{member.name}</span>
+                        <span className="ml-2 text-[13px] text-veda-muted">
+                          ({member.relation || "Family"} • {member.gender || "Member"})
+                        </span>
+                        {member.gotra && (
+                          <span className="ml-2 text-[13px] text-veda-warning">
+                            Gotra: {member.gotra}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditMember(idx)}
+                          className="text-veda-muted hover:text-veda-warning transition p-1 cursor-pointer"
+                          title="Edit member"
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFamilyMember(idx)}
+                          className="text-veda-muted hover:text-veda-error transition p-1 cursor-pointer"
+                          title="Remove member"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <span className="rounded-full bg-veda-success/10 border border-veda-success/25 px-2.5 py-0.5 text-[10.5px] font-semibold text-veda-success">
-                  Fully Included
-                </span>
-              </div>
+              )}
 
-              <div className="mt-3.5 space-y-2.5 text-[12px] text-veda-muted">
-                <p>
-                  Every Veda Structure Path Recitation is conducted using verified classical Sanskrit / Bhasha Granths with strict adherence to phonetic Svara and Agamic protocols:
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-1 text-veda-text">
-                  <div className="flex items-center gap-2 rounded-lg bg-veda-surface-tint p-2 border border-veda-border">
-                    <Check size={14} className="text-veda-success shrink-0" />
-                    <span>Consecrated Granth Pothi & Asana</span>
+              {/* Add / Edit Member Drawer */}
+              {editingMemberIdx !== null && (
+                <div className="mt-3 rounded-lg border border-veda-border bg-veda-surface-tint/80 p-3 space-y-2.5">
+                  <p className="text-[14px] font-semibold text-veda-text">
+                    {editingMemberIdx === "new" ? "Add Family Member" : "Edit Family Member"}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="Member Full Name *"
+                        value={memberFormData.name}
+                        onChange={(e) => {
+                          setMemberFormData((p) => ({ ...p, name: e.target.value }));
+                          if (memberFormError) setMemberFormError("");
+                        }}
+                        className={`h-[44px] w-full rounded-lg border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:outline-none focus:ring-1 transition ${
+                          memberFormError
+                            ? "border-veda-error focus:border-veda-error focus:ring-veda-error"
+                            : "border-veda-border focus:border-veda-focus focus:ring-veda-focus"
+                        }`}
+                      />
+                      {memberFormError && (
+                        <p className="mt-1 text-[13px] text-veda-error">{memberFormError}</p>
+                      )}
+                    </div>
+                    <div>
+                      <select
+                        value={memberFormData.relation}
+                        onChange={(e) =>
+                          setMemberFormData((p) => ({ ...p, relation: e.target.value }))
+                        }
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      >
+                        {FAMILY_RELATIONS.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="Gotra (optional)"
+                        value={memberFormData.gotra}
+                        onChange={(e) =>
+                          setMemberFormData((p) => ({ ...p, gotra: e.target.value }))
+                        }
+                        className="h-[44px] w-full rounded-lg border border-veda-border bg-veda-surface px-2.5 text-[16px] text-veda-text focus:border-veda-focus focus:outline-none focus:ring-1 focus:ring-veda-focus transition"
+                      />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-veda-surface-tint p-2 border border-veda-border">
-                    <Check size={14} className="text-veda-success shrink-0" />
-                    <span>Initiated Vedic Acharya Dakshina</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-veda-surface-tint p-2 border border-veda-border">
-                    <Check size={14} className="text-veda-success shrink-0" />
-                    <span>Daily Purnahuti, Aarti & Pushpanjali</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-veda-surface-tint p-2 border border-veda-border">
-                    <Check size={14} className="text-veda-success shrink-0" />
-                    <span>Sanctified Prasadam Dispatched to Devotee</span>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleCancelMemberForm}
+                      className="rounded-lg border border-veda-border bg-veda-surface px-3 py-1.5 text-[13px] font-medium text-veda-muted hover:bg-veda-surface-tint transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveMember}
+                      className="rounded-lg bg-veda-primary px-3.5 py-1.5 text-[13px] font-bold text-veda-text shadow-2xs hover:bg-veda-primary-hover transition cursor-pointer"
+                    >
+                      {editingMemberIdx === "new" ? "Save Member" : "Update Member"}
+                    </button>
                   </div>
                 </div>
-              </div>
+              )}
             </section>
+            </div>
           </div>
 
           {/* =========================================================================
-              RIGHT COLUMN: STICKY DESKTOP ORDER SUMMARY (30-35% width)
+              RIGHT COLUMN: STICKY DESKTOP ORDER SUMMARY (~360px, >=1024px)
           ========================================================================== */}
-          <div className="lg:col-span-4 lg:sticky lg:top-6 space-y-4 self-start">
-            <div className="rounded-xl border border-veda-border bg-veda-surface p-4 sm:p-5 shadow-xs max-h-[calc(100vh-2rem)] overflow-y-auto">
-              {/* Thumbnail Hero */}
-              <div className="relative h-28 w-full overflow-hidden rounded-lg bg-veda-surface-tint">
+          <aside className="hidden lg:block lg:w-[360px] lg:shrink-0 lg:sticky lg:top-[154px] self-start">
+            <div className="rounded-xl border border-veda-border bg-veda-surface p-3.5 shadow-xs">
+              {/* Thumb + Puja Name + Selected Format */}
+              <div className="flex items-center gap-3 pb-3 border-b border-veda-border">
                 <img
                   src={primaryImg}
-                  alt={service?.name || "Path Recitation"}
-                  className="h-full w-full object-cover"
+                  alt={service?.imageAlt || service?.name || "Path Recitation"}
+                  className="h-11 w-11 shrink-0 rounded-lg border border-[#F1E4CC] bg-[#FFF8EB] object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-2 left-2.5 right-2.5 text-white">
-                  <p className="font-serif text-[14px] font-bold leading-tight truncate">
+                <div className="min-w-0">
+                  <p className="font-sans text-[15px] font-semibold leading-tight text-[#2B241D] line-clamp-2">
                     {service?.name || "Vedic Path"}
                   </p>
-                  <p className="text-[10px] text-veda-secondary">
-                    {FORMAT_LABELS[activeFormat]?.title || "Sacred Recitation"}
+                  <p className="mt-0.5 text-[13px] text-[#685C4F]">
+                    {FORMAT_LABELS[activeFormat]?.title || activeFormat}
                   </p>
                 </div>
               </div>
 
-              {/* Ceremony Details Breakdown */}
-              <div className="mt-3.5 space-y-2 border-b border-veda-border pb-3 text-[12px]">
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Format:</span>
-                  <span className="font-semibold text-veda-text">
-                    {FORMAT_LABELS[activeFormat]?.title || activeFormat}
+              {/* Only 3 rows: Date, Muhurta, Location */}
+              <div className="mt-3 space-y-2 border-b border-veda-border pb-3 text-[13px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-veda-muted">Date</span>
+                  <span className={configuration.bookingDate ? "font-semibold text-veda-text" : "text-veda-muted"}>
+                    {configuration.bookingDate ? formatFriendlyDate(configuration.bookingDate) : "Not selected"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Duration:</span>
-                  <span className="font-semibold text-veda-text">
-                    {activeDuration} ({activeDays} Day{activeDays > 1 ? "s" : ""})
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-veda-muted">Muhurta</span>
+                  <span className={configuration.bookingTime ? "font-semibold text-veda-text" : "text-veda-muted"}>
+                    {configuration.bookingTime || "Not selected"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Officiating Scholars:</span>
-                  <span className="font-semibold text-veda-text">
-                    {activePandits} Acharyas
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-veda-muted">Location</span>
+                  <span className="font-semibold text-veda-text text-right">
+                    {ARRANGEMENT_MODE_LABELS[currentMode]?.title || "Kashi Shrines & Ghats (Varanasi)"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Commencement:</span>
-                  <span className="font-semibold text-veda-text">
-                    {configuration.bookingDate ? formatFriendlyDate(configuration.bookingDate) : "—"}
+              </div>
+
+              {/* Included: one inline line of small checks */}
+              <div className="mt-3 border-b border-[#F1E4CC] pb-3">
+                <p className="text-[13px] font-semibold text-[#2B241D] mb-1.5">Included</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#685C4F]">
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Granth
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Scholars
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Sankalpa &amp; Aarti
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Prasad
                   </span>
                 </div>
-                {!isSingleSession && (
-                  <div className="flex items-center justify-between text-veda-muted">
-                    <span>Completion Date:</span>
-                    <span className="font-semibold text-veda-success">
-                      {displayCompletionDate ? formatFriendlyDate(displayCompletionDate) : "—"}
+              </div>
+
+              {/* Total Row */}
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-[14px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                  Total
+                </span>
+                <span className="font-sans text-[24px] font-bold text-[#B45309]">
+                  {isCalculatingPrice ? (
+                    <RefreshCw size={18} className="inline animate-spin text-[#FCA312]" />
+                  ) : priceError ? (
+                    <span className="text-[14px] font-medium text-[#685C4F]">
+                      Price will be confirmed shortly
                     </span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Muhurta Time:</span>
-                  <span className="font-semibold text-veda-text">
-                    {configuration.bookingTime || "06:00 AM"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Arrangement:</span>
-                  <span className="font-semibold text-veda-text">
-                    {ARRANGEMENT_MODE_LABELS[currentMode]?.badge || "Kashi Sanctum"}
-                  </span>
-                </div>
+                  ) : (
+                    <CountUp value={finalAmount} prefix="₹" duration={0.3} />
+                  )}
+                </span>
               </div>
 
-              {/* Authoritative Price Breakdown */}
-              <div className="mt-3 space-y-1.5 border-b border-veda-border pb-3 text-[12px]">
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Package Dakshina:</span>
-                  <span className="font-medium text-veda-text">
-                    ₹{Number(finalAmount).toLocaleString("en-IN")}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Officiating Acharyas:</span>
-                  <span className="text-veda-success font-medium">Included</span>
-                </div>
-                <div className="flex items-center justify-between text-veda-muted">
-                  <span>Granth Pothi & Inclusions:</span>
-                  <span className="text-veda-success font-medium">Included</span>
-                </div>
-              </div>
-
-              {/* Total Authoritative Dakshina */}
-              <div className="mt-3 flex items-baseline justify-between">
-                <div>
-                  <span className="block text-[10.5px] uppercase tracking-wider font-bold text-veda-muted">
-                    Total Authoritative Dakshina
-                  </span>
-                  <span className="text-[10px] text-veda-muted">All inclusions covered</span>
-                </div>
-                <div className="text-right">
-                  <span className="font-serif text-[22px] font-bold text-veda-warning">
-                    {isCalculatingPrice ? (
-                      <RefreshCw size={18} className="inline animate-spin text-veda-primary" />
-                    ) : (
-                      `₹${Number(finalAmount).toLocaleString("en-IN")}`
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              {/* Terms Acceptance */}
-              <div className="mt-4 pt-3 border-t border-veda-border">
-                <label className="flex items-start gap-2 text-[11px] text-veda-muted cursor-pointer">
+              {/* Terms Acceptance (max 2 lines) */}
+              <div className="mt-3 pt-3 border-t border-veda-border">
+                <label className="flex items-start gap-2 text-[13px] leading-snug text-veda-muted cursor-pointer">
                   <input
+                    ref={termsCheckboxRef}
                     type="checkbox"
                     checked={isTermsAccepted}
-                    onChange={(e) => setIsTermsAccepted(e.target.checked)}
-                    className="mt-0.5 h-3.5 w-3.5 rounded accent-[var(--veda-primary)] focus:ring-veda-focus"
+                    onChange={(e) => {
+                      setIsTermsAccepted(e.target.checked);
+                      if (e.target.checked && termsError) setTermsError("");
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--veda-primary)] focus:ring-veda-focus"
                   />
-                  <span>
-                    I confirm that the Yajman names, Gotra, and Sankalp intentions provided are accurate for scriptural recitation.
+                  <span className="line-clamp-2">
+                    I confirm the Yajman details and Sankalp are accurate.
                   </span>
                 </label>
+                {termsError && (
+                  <p className="mt-1 text-[13px] text-veda-error">{termsError}</p>
+                )}
               </div>
 
-              {/* Confirm & Book Button */}
+              {/* Full-width 48px Confirm & Pay Dakshina Button */}
               <button
                 type="button"
-                disabled={!isTermsAccepted || isSubmitting || isOpeningPayment || isCalculatingPrice}
-                onClick={initiateBookingAndPayment}
-                className="mt-4 w-full rounded-xl bg-veda-primary py-3 text-center text-[13.5px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover active:scale-[0.99] transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                disabled={isSubmitting || isOpeningPayment || isCalculatingPrice}
+                onClick={handleConfirmSubmit}
+                className="mt-3 h-12 w-full rounded-xl bg-veda-primary text-center text-[15px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover active:scale-[0.99] transition duration-150 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 {isSubmitting || isOpeningPayment ? (
                   <>
                     <RefreshCw size={16} className="animate-spin" />
-                    <span>Connecting Authoritative Gateway...</span>
+                    <span>Proceeding to Payment...</span>
                   </>
                 ) : (
                   <>
                     <Lock size={15} />
-                    <span>Confirm & Pay Dakshina</span>
+                    <span>Confirm &amp; Pay Dakshina</span>
                   </>
                 )}
               </button>
-
-              {/* Trust Badges */}
-              <div className="mt-3 flex items-center justify-center gap-4 text-[10.5px] text-veda-muted">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck size={13} className="text-veda-success" /> 100% Initiated Scholars
-                </span>
-                <span className="flex items-center gap-1">
-                  <Lock size={12} className="text-veda-muted" /> Cashfree Secure 256-bit
-                </span>
-              </div>
             </div>
-          </div>
+          </aside>
         </div>
       </main>
 
       {/* =========================================================================
-          MOBILE STICKY BOTTOM DRAWER (Screen width < 1024px)
+          MOBILE STICKY BOTTOM BAR (<1024px, 64px height)
       ========================================================================== */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-veda-border bg-veda-surface/95 backdrop-blur-md px-4 py-3 shadow-lg">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <span className="block text-[10px] uppercase tracking-wider font-bold text-veda-muted">
-              Total Dakshina
-            </span>
-            <span className="font-serif text-[18px] font-bold text-veda-warning">
-              ₹{Number(finalAmount).toLocaleString("en-IN")}
-            </span>
-          </div>
-          <button
-            type="button"
-            disabled={!isTermsAccepted || isSubmitting || isOpeningPayment || isCalculatingPrice}
-            onClick={initiateBookingAndPayment}
-            className="flex-1 max-w-[240px] rounded-xl bg-veda-primary py-2.5 text-center text-[12.5px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
-          >
-            {isSubmitting || isOpeningPayment ? (
-              <RefreshCw size={14} className="animate-spin" />
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-veda-border bg-white px-4 shadow-lg flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-sans text-[16px] font-bold text-[#2B241D] truncate">
+            {priceError ? (
+              "Price TBD"
             ) : (
-              <Lock size={13} />
-            )}
-            <span>Book Recitation</span>
-          </button>
+              <>₹{Number(finalAmount).toLocaleString("en-IN")}</>
+            )}{" "}
+            <span className="text-[13px] font-medium text-[#685C4F]">
+              · {FORMAT_LABELS[activeFormat]?.title || activeFormat}
+            </span>
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen(true)}
+          className="shrink-0 h-11 rounded-xl bg-veda-primary px-5 text-[14px] font-bold text-veda-text shadow-sm hover:bg-veda-primary-hover transition duration-150 cursor-pointer"
+        >
+          Review &amp; Confirm
+        </button>
       </div>
+
+      {/* Mobile Summary Bottom Sheet */}
+      <AnimatePresence>
+        {mobileSummaryOpen && (
+          <div className="fixed inset-0 z-50 flex items-end bg-black/45 lg:hidden">
+            <motion.div
+              initial={shouldReduce ? false : { y: "100%" }}
+              animate={{ y: 0 }}
+              exit={shouldReduce ? undefined : { y: "100%" }}
+              transition={{ duration: shouldReduce ? 0 : 0.25, ease: PATH_EASE }}
+              className="w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-veda-border bg-white p-5 shadow-xl"
+            >
+              <div className="flex items-center justify-between border-b border-veda-border pb-3">
+                <h3 className="font-sans text-[18px] font-semibold text-[#2B241D]">
+                  Booking Summary
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMobileSummaryOpen(false)}
+                  aria-label="Close summary"
+                  className="rounded-full p-1.5 text-[#685C4F] hover:bg-[#FFF8EB] cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mt-3 flex items-center gap-3 pb-3 border-b border-veda-border">
+                <img
+                  src={primaryImg}
+                  alt={service?.imageAlt || service?.name || "Path Recitation"}
+                  className="h-11 w-11 shrink-0 rounded-lg border border-[#F1E4CC] object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="font-sans text-[15px] font-semibold text-[#2B241D]">
+                    {service?.name || "Vedic Path"}
+                  </p>
+                  <p className="text-[13px] text-[#685C4F]">
+                    {FORMAT_LABELS[activeFormat]?.title || activeFormat}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 space-y-2 border-b border-veda-border pb-3 text-[13px]">
+                <div className="flex justify-between">
+                  <span className="text-veda-muted">Date</span>
+                  <span className={configuration.bookingDate ? "font-semibold text-veda-text" : "text-veda-muted"}>
+                    {configuration.bookingDate ? formatFriendlyDate(configuration.bookingDate) : "Not selected"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-veda-muted">Muhurta</span>
+                  <span className={configuration.bookingTime ? "font-semibold text-veda-text" : "text-veda-muted"}>
+                    {configuration.bookingTime || "Not selected"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-veda-muted">Location</span>
+                  <span className="font-semibold text-veda-text text-right">
+                    {ARRANGEMENT_MODE_LABELS[currentMode]?.title || "Kashi Shrines & Ghats (Varanasi)"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3 border-b border-[#F1E4CC] pb-3">
+                <p className="text-[13px] font-semibold text-[#2B241D] mb-1.5">Included</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#685C4F]">
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Granth
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Scholars
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Sankalpa &amp; Aarti
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check size={13} className="text-veda-success shrink-0" />
+                    Prasad
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-[14px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                  Total
+                </span>
+                <span className="font-sans text-[24px] font-bold text-[#B45309]">
+                  ₹{Number(finalAmount).toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="mt-3 pt-3 border-t border-veda-border">
+                <label className="flex items-start gap-2 text-[13px] leading-snug text-veda-muted cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isTermsAccepted}
+                    onChange={(e) => {
+                      setIsTermsAccepted(e.target.checked);
+                      if (e.target.checked && termsError) setTermsError("");
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--veda-primary)]"
+                  />
+                  <span className="line-clamp-2">
+                    I confirm the Yajman details and Sankalp are accurate.
+                  </span>
+                </label>
+                {termsError && (
+                  <p className="mt-1 text-[13px] text-veda-error">{termsError}</p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={isSubmitting || isOpeningPayment || isCalculatingPrice}
+                onClick={() => {
+                  const validation = validateAllSteps ? validateAllSteps() : { isValid: true };
+                  if (!validation.isValid) {
+                    setMobileSummaryOpen(false);
+                    return;
+                  }
+                  if (!isTermsAccepted) {
+                    setTermsError("Please confirm that the details provided are accurate.");
+                    return;
+                  }
+                  setTermsError("");
+                  setMobileSummaryOpen(false);
+                  initiateBookingAndPayment();
+                }}
+                className="mt-4 h-12 w-full rounded-xl bg-veda-primary text-center text-[15px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover transition duration-150 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Lock size={15} />
+                <span>Confirm &amp; Pay Dakshina</span>
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

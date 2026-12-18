@@ -20,7 +20,10 @@ import pujaCatalogueService, {
 import yagyaCatalogueService from "../../../services/yagyaCatalogueService";
 import japaCatalogueService from "../../../services/japaCatalogueService";
 import homaCatalogueService from "../../../services/homaCatalogueService";
-import pathCatalogueService from "../../../services/pathCatalogueService";
+import pathCatalogueService, {
+  mapApiPathServiceDetailToUi,
+} from "../services/pathCatalogueService";
+import { PATH_CATALOGUE_LIST } from "../data/pathCatalogueData";
 import { SHODASHA_SAMSKARS } from "../data/specialPujaData";
 import {
   RitualBookingProvider,
@@ -937,6 +940,15 @@ const RitualBookingWizard = ({ serviceType = null }) => {
       })
       .catch((err) => {
         if (isMounted) {
+          if (resolvedServiceType === "PATH") {
+            const localPath = PATH_CATALOGUE_LIST.find((p) => p.slug === slug);
+            if (localPath) {
+              setService(mapApiPathServiceDetailToUi(localPath));
+              setError(null);
+              setLoading(false);
+              return;
+            }
+          }
           console.error("Failed to load ceremony for wizard:", err);
           setError("Unable to load ceremony details. Please check your connection and try again.");
           setLoading(false);

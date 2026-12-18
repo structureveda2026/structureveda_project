@@ -33,6 +33,7 @@ import LibrarySection from "./librarySectionModel.js";
 import HeroBanner from "./heroBannerModel.js";
 import WishlistItem from "./wishlistItemModel.js";
 import PrasadProduct from "../modules/veda-tirth/prasad/prasadProduct.model.js";
+import TirthDestination from "../modules/veda-tirth/tirth/tirthDestination.model.js";
 
 // Library Branch & Mantra-Stotra Associations
 if (!LibraryBranch.associations?.items) {
@@ -316,6 +317,7 @@ const db = {
   HeroBanner,
   WishlistItem,
   PrasadProduct,
+  TirthDestination,
 };
 
 export {
@@ -353,5 +355,6 @@ export {
   HeroBanner,
   WishlistItem,
   PrasadProduct,
+  TirthDestination,
 };
 export default db;

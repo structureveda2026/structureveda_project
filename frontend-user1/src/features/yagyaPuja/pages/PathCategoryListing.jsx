@@ -1,43 +1,37 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
-import pathCatalogueService from "../services/pathCatalogueService";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import pathCatalogueService, {
+  mapApiPathServiceToUi,
+  PATH_SERVICE_CATEGORY_MAPPINGS,
+} from "../services/pathCatalogueService";
+import {
+  PATH_CATALOGUE_LIST,
+  PATH_CATEGORIES_DATA,
+} from "../data/pathCatalogueData";
 import PathServiceCard from "../components/PathServiceCard";
-import PathPanditTeamSection from "../components/PathPanditTeamSection";
-import PathChapterStructureSection from "../components/PathChapterStructureSection";
-import PathKashiSection from "../components/PathKashiSection";
 import PathFaqSection from "../components/PathFaqSection";
 import PathFinalCta from "../components/PathFinalCta";
 import {
-  Sparkles,
+  PageFade,
+  Reveal,
+  CountUp,
+  PathImage,
+  PATH_EASE,
+  VIEWPORT_ONCE,
+} from "../components/motion/PathMotion";
+import {
   RefreshCw,
-  ChevronRight as BreadcrumbChevron,
-  ArrowRight,
-  FolderX,
+  ChevronRight,
   Search,
   X,
-  ChevronLeft,
-  ChevronRight,
-  BookOpen,
+  FolderX,
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Users,
+  MapPin,
 } from "lucide-react";
-
-import defaultPathImg from "../../../assets/images/c-gita.jpg";
-import gitaImg from "../../../assets/images/c-gita.jpg";
-import rudrakshaImg from "../../../assets/images/p-rudraksha.jpg";
-import pujaLakshmiImg from "../../../assets/images/puja-lakshmi.jpg";
-import pujaRudrabhishekImg from "../../../assets/images/puja-rudrabhishek.jpg";
-import pujaVishnuImg from "../../../assets/images/puja-vishnu.jpg";
-import pujaNavagrahaImg from "../../../assets/images/puja-navagraha.jpg";
-
-// Canonical fallback images per category slug if category.image is null
-const CATEGORY_SLUG_IMAGES = {
-  "ramayana-manas-path": rudrakshaImg,
-  "shiva-rudri-path": pujaRudrabhishekImg,
-  "durga-shakta-path": pujaLakshmiImg,
-  "bhagavad-gita-scripture": gitaImg,
-  "vishnu-suktam-path": pujaVishnuImg,
-  "lakshmi-stotra-path": pujaLakshmiImg,
-  "surya-solar-path": pujaNavagrahaImg,
-};
 
 const FORMAT_OPTIONS = [
   { label: "All Formats", value: "All" },
@@ -47,17 +41,10 @@ const FORMAT_OPTIONS = [
   { label: "Custom Request", value: "custom_request" },
 ];
 
-const DAYS_OPTIONS = [
-  { label: "All Durations", value: "All" },
-  { label: "1 Day", value: 1 },
-  { label: "3 Days", value: 3 },
-  { label: "9 Days", value: 9 },
-];
-
 const MODE_OPTIONS = [
-  { label: "All Locations", value: "All" },
-  { label: "Kashi Shrines", value: "kashi" },
-  { label: "Remote Recitation", value: "remote" },
+  { label: "All Modes", value: "All" },
+  { label: "Kashi", value: "kashi" },
+  { label: "Remote", value: "remote" },
 ];
 
 const SORT_OPTIONS = [
@@ -67,102 +54,137 @@ const SORT_OPTIONS = [
   { label: "Name: A to Z", value: "name-asc" },
 ];
 
-const PAGE_SIZE = 6;
+const CATEGORY_FAQS = [
+  {
+    q: "How is this Path performed in Kashi?",
+    a: "Trained Vedic scholars in Kashi begin with your formal Sankalpa (name, Gotra, and intention) and recite the complete scripture according to traditional Swara and meter.",
+  },
+  {
+    q: "Can I participate remotely from outside Kashi?",
+    a: "Yes. Your Sankalpa is consecrated on your behalf in Kashi, and you do not need to travel to participate.",
+  },
+  {
+    q: "What is included in the Dakshina?",
+    a: "Essential recitation Samagri including the sacred Granth, ghee lamp, sandalwood, akshat, flowers, and Aarti are included.",
+  },
+  {
+    q: "Can family members be included in the Sankalpa?",
+    a: "Yes. Names and Gotras of family members can be added during booking when supported by the selected Path.",
+  },
+];
 
-/**
- * PathCategoryListing Page
- * Dedicated customer category listing page for Vedic Path & Scripture Recitation traditions.
- * Route: /yagya-puja/path/category/:categorySlug
- */
+function filterStaticByCategory(catSlug, params) {
+  const normalizedSlug = String(catSlug || "").trim().toLowerCase();
+  return PATH_CATALOGUE_LIST.filter((item) => {
+    if (item.active === false) return false;
+    const itemCat =
+      item.categorySlug ||
+      item.category?.slug ||
+      PATH_SERVICE_CATEGORY_MAPPINGS[item.slug];
+    if (itemCat !== normalizedSlug) return false;
+
+    if (params.purpose && params.purpose !== "All") {
+      const matchesCat = item.purposeCategory === params.purpose;
+      const matchesList = (item.purposeCategories || []).includes(params.purpose);
+      if (!matchesCat && !matchesList) return false;
+    }
+    if (params.format && params.format !== "All") {
+      if (!(item.availableFormats || []).includes(params.format)) return false;
+    }
+    if (params.mode === "kashi" && !item.kashiAvailable) return false;
+    if (params.mode === "remote" && !item.remoteAvailable) return false;
+    if (params.search && params.search.trim()) {
+      const q = params.search.toLowerCase().trim();
+      const hit =
+        (item.name || "").toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q) ||
+        (item.scripture || "").toLowerCase().includes(q);
+      if (!hit) return false;
+    }
+    return true;
+  })
+    .sort((a, b) => {
+      if (params.sortBy === "price-asc") return (a.startingPrice || 0) - (b.startingPrice || 0);
+      if (params.sortBy === "price-desc") return (b.startingPrice || 0) - (a.startingPrice || 0);
+      if (params.sortBy === "name-asc") return (a.name || "").localeCompare(b.name || "");
+      return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+    })
+    .map(mapApiPathServiceToUi);
+}
+
 const PathCategoryListing = () => {
   const { categorySlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Category state
   const [category, setCategory] = useState(null);
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [categoryNotFound, setCategoryNotFound] = useState(false);
-  const [categoryError, setCategoryError] = useState(null);
 
-  // Services state
   const [services, setServices] = useState([]);
+  const [totalCategoryCount, setTotalCategoryCount] = useState(0);
   const [servicesLoading, setServicesLoading] = useState(true);
-  const [servicesError, setServicesError] = useState(null);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-
-  // Purpose options loaded from backend
   const [purposes, setPurposes] = useState([]);
 
-  // Retry trigger for reload actions
-  const [reloadTrigger, setReloadTrigger] = useState(0);
-
-  // URL search parameter states
   const currentSearch = searchParams.get("search") || "";
   const currentPurpose = searchParams.get("purpose") || "All";
   const currentFormat = searchParams.get("format") || "All";
-  const currentDays = searchParams.get("days") || "All";
   const currentMode = searchParams.get("mode") || "All";
   const currentSort = searchParams.get("sortBy") || "featured";
-  const currentPage = parseInt(searchParams.get("page"), 10) || 1;
 
-  // Local search input for responsive typing
   const [searchInput, setSearchInput] = useState(currentSearch);
-  const [prevSearch, setPrevSearch] = useState(currentSearch);
-  if (prevSearch !== currentSearch) {
-    setPrevSearch(currentSearch);
+  const shouldReduce = useReducedMotion();
+
+  useEffect(() => {
     setSearchInput(currentSearch);
-  }
+  }, [currentSearch]);
 
-  // Dynamic category image source with fallback
-  const categoryImageSrc =
-    category?.image ||
-    (category?.slug ? CATEGORY_SLUG_IMAGES[category.slug] : null) ||
-    defaultPathImg;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [categorySlug]);
 
-  // Load available Path purposes for filter dropdown
   useEffect(() => {
     let isMounted = true;
     pathCatalogueService
       .getPathPurposes()
       .then((data) => {
-        if (isMounted && Array.isArray(data)) {
-          setPurposes(data);
-        }
+        if (isMounted && Array.isArray(data)) setPurposes(data);
       })
-      .catch((err) => {
-        console.error("Could not load Path purposes:", err);
-      });
+      .catch(() => {});
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Fetch Category info from API
   useEffect(() => {
     let isMounted = true;
-
+    setCategoryLoading(true);
     pathCatalogueService
       .getPathCategoryBySlug(categorySlug)
       .then((catData) => {
         if (!isMounted) return;
-        if (!catData || catData.isActive === false) {
+        const staticCat = PATH_CATEGORIES_DATA.find(
+          (c) => c.slug === String(categorySlug || "").toLowerCase()
+        );
+        const resolved = catData && catData.isActive !== false ? catData : staticCat;
+        if (!resolved) {
           setCategoryNotFound(true);
           setCategory(null);
         } else {
-          setCategory(catData);
+          setCategory(resolved);
           setCategoryNotFound(false);
-          setCategoryError(null);
         }
         setCategoryLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!isMounted) return;
-        console.error(`Error loading category ${categorySlug}:`, err);
-        if (err.response?.status === 404) {
-          setCategoryNotFound(true);
+        const staticCat = PATH_CATEGORIES_DATA.find(
+          (c) => c.slug === String(categorySlug || "").toLowerCase()
+        );
+        if (staticCat) {
+          setCategory(staticCat);
+          setCategoryNotFound(false);
         } else {
-          setCategoryError("Unable to load category information.");
+          setCategoryNotFound(true);
         }
         setCategoryLoading(false);
       });
@@ -170,27 +192,18 @@ const PathCategoryListing = () => {
     return () => {
       isMounted = false;
     };
-  }, [categorySlug, reloadTrigger]);
+  }, [categorySlug]);
 
-  // Dynamic SEO metadata
   useEffect(() => {
     if (category?.name) {
-      document.title = `${category.name} | Vedic Path & Recitations | Veda Structure`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc && category.description) {
-        metaDesc.setAttribute("content", category.description);
-      }
+      document.title = `${category.name} | Path & Recitations | Veda Structure`;
     } else if (categoryNotFound) {
-      document.title = "Path Category Not Found • Veda Structure";
-    } else {
-      document.title = "Vedic Path & Scripture Category • Veda Structure";
+      document.title = "Category Not Found | Veda Structure";
     }
   }, [category, categoryNotFound]);
 
-  // Helper to synchronize query params safely
   const updateParams = useCallback(
     (newParams) => {
-      setServicesLoading(true);
       const merged = new URLSearchParams(searchParams);
       Object.entries(newParams).forEach(([k, v]) => {
         if (
@@ -198,11 +211,6 @@ const PathCategoryListing = () => {
           v === undefined ||
           v === "" ||
           v === "All" ||
-          v === "All Purposes" ||
-          v === "All Formats" ||
-          v === "All Durations" ||
-          v === "All Locations" ||
-          (k === "page" && v === 1) ||
           (k === "sortBy" && v === "featured")
         ) {
           merged.delete(k);
@@ -215,97 +223,81 @@ const PathCategoryListing = () => {
     [searchParams, setSearchParams]
   );
 
-  // Active filter count
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (currentSearch.trim() !== "") count++;
-    if (currentPurpose !== "All" && currentPurpose !== "All Purposes") count++;
-    if (currentFormat !== "All" && currentFormat !== "All Formats") count++;
-    if (currentDays !== "All" && currentDays !== "All Durations") count++;
-    if (currentMode !== "All" && currentMode !== "All Locations") count++;
+    if (currentPurpose !== "All") count++;
+    if (currentFormat !== "All") count++;
+    if (currentMode !== "All") count++;
     if (currentSort !== "featured") count++;
     return count;
-  }, [currentSearch, currentPurpose, currentFormat, currentDays, currentMode, currentSort]);
+  }, [currentSearch, currentPurpose, currentFormat, currentMode, currentSort]);
 
-  // Reset filters handler (retaining current category context)
   const handleResetFilters = useCallback(() => {
     setSearchInput("");
     updateParams({
       search: "",
       purpose: "All",
       format: "All",
-      days: "All",
       mode: "All",
       sortBy: "featured",
-      page: 1,
     });
   }, [updateParams]);
 
-  // Page change handler
-  const handlePageChange = useCallback(
-    (newPage) => {
-      if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
-      updateParams({ page: newPage });
-      const el = document.getElementById("category-services-grid");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    },
-    [currentPage, totalPages, updateParams]
-  );
-
-  // Search submission
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    updateParams({ search: searchInput.trim(), page: 1 });
-  };
-
-  // Fetch services for this category with filters
   useEffect(() => {
     let isMounted = true;
     if (!categorySlug) return;
+    setServicesLoading(true);
 
     const filterParams = {
       category: categorySlug,
       search: currentSearch.trim() || undefined,
-      purpose:
-        currentPurpose !== "All" && currentPurpose !== "All Purposes"
-          ? currentPurpose
-          : undefined,
-      format:
-        currentFormat !== "All" && currentFormat !== "All Formats"
-          ? currentFormat
-          : undefined,
-      days:
-        currentDays !== "All" && currentDays !== "All Durations"
-          ? parseInt(currentDays, 10)
-          : undefined,
-      mode:
-        currentMode !== "All" && currentMode !== "All Locations"
-          ? currentMode
-          : undefined,
+      purpose: currentPurpose !== "All" ? currentPurpose : undefined,
+      format: currentFormat !== "All" ? currentFormat : undefined,
+      mode: currentMode !== "All" ? currentMode : undefined,
       sortBy: currentSort,
-      page: currentPage,
-      limit: PAGE_SIZE,
+      limit: 50,
     };
 
     pathCatalogueService
       .getPathServices(filterParams)
       .then((res) => {
         if (!isMounted) return;
-        if (res && res.success && Array.isArray(res.services)) {
-          setServices(res.services);
-          setTotalCount(res.total ?? res.services.length);
-          setTotalPages(res.totalPages || Math.ceil((res.total ?? res.services.length) / PAGE_SIZE) || 1);
+        const apiServices = res && res.success && Array.isArray(res.services) ? res.services : [];
+        if (apiServices.length > 0) {
+          setServices(apiServices);
+          if (activeFilterCount === 0) {
+            setTotalCategoryCount(apiServices.length);
+          }
         } else {
-          setServices([]);
-          setTotalCount(0);
-          setTotalPages(1);
+          // Deterministic category fallback when backend categoryId mapping is empty
+          const fallbackList = filterStaticByCategory(categorySlug, {
+            search: currentSearch,
+            purpose: currentPurpose,
+            format: currentFormat,
+            mode: currentMode,
+            sortBy: currentSort,
+          });
+          setServices(fallbackList);
+          if (activeFilterCount === 0) {
+            setTotalCategoryCount(fallbackList.length);
+          }
         }
         setServicesLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!isMounted) return;
-        console.error("Error fetching services for category:", err);
-        setServicesError("Failed to load recitations for this category.");
+        const fallbackList = filterStaticByCategory(categorySlug, {
+          search: currentSearch,
+          purpose: currentPurpose,
+          format: currentFormat,
+          mode: currentMode,
+          sortBy: currentSort,
+        });
+        setServices(fallbackList);
+        if (activeFilterCount === 0) {
+          setTotalCategoryCount(fallbackList.length);
+        }
         setServicesLoading(false);
       });
 
@@ -317,280 +309,174 @@ const PathCategoryListing = () => {
     currentSearch,
     currentPurpose,
     currentFormat,
-    currentDays,
     currentMode,
     currentSort,
-    currentPage,
-    reloadTrigger,
   ]);
 
-  // Scroll to grid helper
-  const scrollToGrid = () => {
-    const el = document.getElementById("category-services-grid");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  // ── 404 / NOT FOUND STATE ──
-  if (!categoryLoading && categoryNotFound) {
+  if (categoryLoading) {
     return (
-      <div className="min-h-screen bg-veda-background text-veda-text px-5 py-24 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-lg text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
-            <FolderX size={40} aria-hidden="true" />
-          </div>
-          <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
-            Recitation Tradition Notice
-          </span>
-          <h1 className="mt-2 font-serif text-[30px] font-semibold text-veda-text sm:text-[36px]">
-            Path Category Not Found
+      <div className="flex min-h-[60vh] items-center justify-center bg-white">
+        <RefreshCw size={28} className="animate-spin text-[#B45309]" />
+      </div>
+    );
+  }
+
+  if (categoryNotFound || !category) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-16 text-center">
+        <div className="max-w-[460px] rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-8 shadow-sm">
+          <FolderX size={32} className="mx-auto text-[#B45309]" />
+          <h1 className="mt-4 font-serif text-[34px] font-semibold text-[#2B241D]">
+            Category Not Found
           </h1>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-veda-muted">
-            The requested scripture recitation category does not exist, has been retired, or the address may be mistyped.
+          <p className="mt-2 text-[16px] text-[#685C4F]">
+            The requested Path category could not be located.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to="/yagya-puja/path"
-              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-3 text-[13.5px] font-bold text-veda-text shadow-sm transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
-            >
-              <span>Return to Path Catalogue</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
+          <Link
+            to="/yagya-puja/path/all"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-6 py-3 text-[14px] font-semibold text-[#2B241D] hover:bg-[#E9950B]"
+          >
+            <ArrowLeft size={15} />
+            <span>View All Categories</span>
+          </Link>
         </div>
       </div>
     );
   }
 
-  // ── CATEGORY API ERROR STATE ──
-  if (!categoryLoading && categoryError) {
-    return (
-      <main className="min-h-screen bg-veda-background text-veda-text px-5 py-24 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-[600px] text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
-            <RefreshCw size={28} />
-          </div>
-          <h1 className="mt-5 font-serif text-[28px] font-bold text-veda-text">
-            Unable to Load Path Category
-          </h1>
-          <p className="mt-2 text-[14.5px] text-veda-muted">{categoryError}</p>
-          <button
-            type="button"
-            onClick={() => setReloadTrigger((prev) => prev + 1)}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-veda-primary px-5 py-2.5 text-[13.5px] font-bold text-veda-text shadow-xs transition hover:bg-veda-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
-          >
-            <RefreshCw size={14} />
-            <span>Retry Loading</span>
-          </button>
-        </div>
-      </main>
-    );
-  }
+  const showFilterBar = totalCategoryCount >= 6 || activeFilterCount > 0;
 
   return (
-    <div className="min-h-screen bg-veda-background text-veda-text">
-      {/* ── 1. BREADCRUMBS ── */}
-      <nav
-        aria-label="Breadcrumb"
-        className="border-b border-veda-border bg-veda-surface px-5 py-3.5 sm:px-8 lg:px-12"
-      >
+    <PageFade className="veda-path-scope min-h-screen bg-white text-[#2B241D]">
+      {/* 1. SLIM HEADER (never reuses card image as hero) */}
+      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-8 sm:px-8 lg:px-12 lg:pt-7 lg:pb-10">
         <div className="mx-auto max-w-[1280px]">
-          <ol className="flex flex-wrap items-center gap-2 text-[12.5px] text-veda-muted">
-            <li>
-              <Link
-                to="/"
-                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
-              >
-                Home
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
-            </li>
-            <li>
-              <Link
-                to="/yagya-puja"
-                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
-              >
-                Yagya & Puja
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
-            </li>
-            <li>
-              <Link
-                to="/yagya-puja/path"
-                className="transition hover:text-veda-warning focus:outline-none focus-visible:underline"
-              >
-                Path Recitations
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <BreadcrumbChevron size={13} className="text-veda-muted/70" />
-            </li>
-            <li className="font-semibold text-veda-text" aria-current="page">
-              {categoryLoading ? "Loading..." : category?.name || "Category"}
-            </li>
-          </ol>
-        </div>
-      </nav>
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-3 flex flex-wrap items-center gap-2 text-[14px] text-[#685C4F]"
+          >
+            <Link to="/" className="hover:text-[#2B241D]">
+              Home
+            </Link>
+            <ChevronRight size={14} />
+            <Link to="/yagya-puja/path" className="hover:text-[#2B241D]">
+              Path
+            </Link>
+            <ChevronRight size={14} />
+            <Link to="/yagya-puja/path/all" className="hover:text-[#2B241D]">
+              Categories
+            </Link>
+            <ChevronRight size={14} />
+            <span className="font-semibold text-[#2B241D]">{category.name}</span>
+          </nav>
 
-      {/* ── 2. HERO / CATEGORY BANNER ── */}
-      <header className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto grid max-w-[1280px] gap-8 lg:grid-cols-12 lg:items-center">
-          {/* Left Column: Heading, Description, Badges */}
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1">
-              <Sparkles size={12} aria-hidden="true" className="text-veda-primary-hover" />
-              <span className="font-sans text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-warning">
-                Scripture & Parayan Tradition
-              </span>
-            </div>
-
-            <h1 className="mt-3 font-serif text-[32px] font-bold text-veda-text sm:text-[42px] lg:text-[46px]">
-              {categoryLoading ? (
-                <span className="inline-block h-10 w-3/4 animate-pulse rounded-lg bg-veda-border/60" />
-              ) : (
-                category?.name
-              )}
-            </h1>
-
-            <p className="mt-3.5 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
-              {categoryLoading ? (
-                <span className="inline-block h-16 w-full animate-pulse rounded-lg bg-veda-border/40" />
-              ) : (
-                category?.description ||
-                "Vedic scriptural recitation, sacred chanting, and holy Parayans performed with authentic Vidhi."
-              )}
+          <Reveal immediate direction="up" distance={12}>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+              PATH CATEGORY
             </p>
-
-            {/* Badges / Meta row */}
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-[12.5px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-semibold text-veda-warning">
-                <BookOpen size={13} aria-hidden="true" />
-                <span>
-                  {servicesLoading ? "..." : totalCount}{" "}
-                  {totalCount === 1 ? "Recitation Service" : "Recitation Services"}
-                </span>
-              </span>
-              <span className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-medium text-veda-muted">
-                Authentic Vedic Pandits
-              </span>
-              <span className="rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 font-medium text-veda-muted">
-                Kashi & Remote Sankalpa
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Category Featured Image Banner */}
-          <div className="lg:col-span-5">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[24px] border border-veda-border bg-[#241a12] shadow-md">
-              <img
-                src={categoryImageSrc}
-                alt={category?.name || "Path Category"}
-                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                loading="eager"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-veda-secondary">
-                  Sacred Category
-                </span>
-                <p className="font-serif text-[18px] font-semibold leading-snug">
-                  {category?.name}
-                </p>
-              </div>
-            </div>
-          </div>
+            <h1 className="mt-2 font-serif text-[32px] font-semibold leading-[1.15] text-[#2B241D] lg:text-[42px]">
+              {category.name}
+            </h1>
+            {category.description && (
+              <p className="mt-3 max-w-[700px] text-[16px] leading-relaxed text-[#685C4F]">
+                {category.description}
+              </p>
+            )}
+          </Reveal>
         </div>
-      </header>
+      </section>
 
-      {/* ── 3. SEARCH & SECONDARY FILTERS BAR ── */}
-      <section
-        id="category-services-grid"
-        className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12"
-      >
+      {/* 2. FILTERS + 3. SERVICE CARDS */}
+      <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
-          {/* Filter Container */}
-          <div className="rounded-[24px] border border-veda-border bg-veda-surface p-5 shadow-2xs sm:p-6">
-            <div className="grid gap-4 md:grid-cols-12 md:items-center">
-              {/* Search Bar */}
-              <form onSubmit={handleSearchSubmit} className="relative md:col-span-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
+                Choose Your Path
+              </h2>
+            </div>
+            <p className="text-[14px] font-medium text-[#685C4F]">
+              Showing <CountUp value={services.length} />{" "}
+              {services.length === 1 ? "recitation" : "recitations"}
+            </p>
+          </div>
+
+          {/* Filter Bar (hidden when category has fewer than 6 items) */}
+          {showFilterBar && (
+          <div className="mt-8 rounded-2xl border border-[#F1E4CC] bg-white p-4 shadow-sm sm:p-5">
+            <div className="grid gap-3 md:grid-cols-12 md:items-center">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateParams({ search: searchInput.trim() });
+                }}
+                className="relative md:col-span-5"
+              >
                 <Search
                   size={16}
-                  aria-hidden="true"
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-veda-muted"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#685C4F]"
                 />
                 <input
                   type="text"
-                  placeholder="Search in this category..."
-                  aria-label="Search within this category"
                   value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onBlur={() => {
-                    if (searchInput !== currentSearch) {
-                      updateParams({ search: searchInput.trim(), page: 1 });
-                    }
+                  onChange={(e) => {
+                    setSearchInput(e.target.value);
+                    updateParams({ search: e.target.value.trim() });
                   }}
-                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint py-2.5 pl-10 pr-10 text-[13.5px] text-veda-text placeholder:text-veda-muted/70 focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25"
+                  placeholder="Search within this category..."
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] py-2.5 pl-10 pr-9 text-[16px] text-[#2B241D] placeholder-[#685C4F]/70 focus:border-[#FCA312] focus:outline-none"
                 />
                 {searchInput && (
                   <button
                     type="button"
                     onClick={() => {
                       setSearchInput("");
-                      updateParams({ search: "", page: 1 });
+                      updateParams({ search: "" });
                     }}
-                    aria-label="Clear search query"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-veda-muted hover:text-veda-text cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#685C4F] cursor-pointer"
                   >
-                    <X size={14} />
+                    <X size={15} />
                   </button>
                 )}
               </form>
 
-              {/* Purpose Dropdown */}
               <div className="md:col-span-3">
                 <select
+                  aria-label="Purpose"
                   value={currentPurpose}
-                  onChange={(e) => updateParams({ purpose: e.target.value, page: 1 })}
-                  aria-label="Filter by purpose"
-                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
+                  onChange={(e) => updateParams({ purpose: e.target.value })}
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   <option value="All">All Purposes</option>
                   {purposes.map((p) => (
-                    <option key={p.id || p.slug} value={p.slug}>
-                      {p.name || p.title}
+                    <option key={p.id || p.slug} value={p.slug || p.id}>
+                      {p.title || p.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Recitation Format Dropdown */}
               <div className="md:col-span-2">
                 <select
+                  aria-label="Format"
                   value={currentFormat}
-                  onChange={(e) => updateParams({ format: e.target.value, page: 1 })}
-                  aria-label="Filter by recitation format"
-                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
+                  onChange={(e) => updateParams({ format: e.target.value })}
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
-                  {FORMAT_OPTIONS.map((fmt) => (
-                    <option key={fmt.value} value={fmt.value}>
-                      {fmt.label}
+                  {FORMAT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Sort Dropdown */}
               <div className="md:col-span-2">
                 <select
+                  aria-label="Sort by"
                   value={currentSort}
-                  onChange={(e) => updateParams({ sortBy: e.target.value, page: 1 })}
-                  aria-label="Sort recitations"
-                  className="w-full rounded-full border border-veda-border bg-veda-surface-tint px-4 py-2.5 text-[13px] font-medium text-veda-text focus:border-veda-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus/25 cursor-pointer"
+                  onChange={(e) => updateParams({ sortBy: e.target.value })}
+                  className="w-full rounded-full border border-[#EAD8B8] bg-[#FFF8EB] px-4 py-2.5 text-[16px] font-medium text-[#2B241D] focus:border-[#FCA312] focus:outline-none"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -601,201 +487,176 @@ const PathCategoryListing = () => {
               </div>
             </div>
 
-            {/* Quick Pills Row: Days, Mode, Reset */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-veda-border pt-3.5 text-[12.5px]">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-veda-warning">Duration:</span>
-                {DAYS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => updateParams({ days: opt.value, page: 1 })}
-                    className={`rounded-full border px-3 py-1 font-semibold transition cursor-pointer ${
-                      String(currentDays) === String(opt.value)
-                        ? "border-veda-primary-hover bg-veda-primary text-veda-text"
-                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-
-                <span className="ml-2 font-semibold text-veda-warning">Mode:</span>
-                {MODE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => updateParams({ mode: opt.value, page: 1 })}
-                    className={`rounded-full border px-3 py-1 font-semibold transition cursor-pointer ${
-                      currentMode === opt.value
-                        ? "border-veda-primary-hover bg-veda-primary text-veda-text"
-                        : "border-veda-border bg-veda-surface-tint text-veda-muted hover:border-veda-primary/60 hover:text-veda-text"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1E4CC] pt-3.5">
+              <div className="inline-flex items-center gap-1 rounded-full border border-[#F1E4CC] bg-[#FFF8EB] p-1">
+                {MODE_OPTIONS.map((m) => {
+                  const isActive = currentMode === m.value;
+                  return (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => updateParams({ mode: m.value })}
+                      className={`relative rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? "text-[#2B241D]"
+                          : "text-[#685C4F] hover:text-[#2B241D]"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="path-cat-mode-pill"
+                          transition={{
+                            duration: shouldReduce ? 0 : 0.25,
+                            ease: PATH_EASE,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#FCA312]"
+                        />
+                      )}
+                      <span className="relative z-10">{m.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1 font-bold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#B45309] hover:text-[#2B241D] cursor-pointer"
                 >
-                  <X size={13} aria-hidden="true" />
-                  <span>Reset Filters ({activeFilterCount})</span>
+                  <X size={14} />
+                  <span>Reset filters ({activeFilterCount})</span>
                 </button>
               )}
             </div>
           </div>
-
-          {/* ── Status Bar ── */}
-          <div className="mt-8 flex items-center justify-between text-[13px] text-veda-muted">
-            <span>
-              Showing{" "}
-              <strong className="font-bold text-[14.5px] text-veda-text">
-                {servicesLoading ? "..." : services.length}
-              </strong>{" "}
-              of{" "}
-              <strong className="font-bold text-[14.5px] text-veda-text">
-                {totalCount}
-              </strong>{" "}
-              Recitations in <span className="font-semibold text-veda-warning">{category?.name}</span>
-            </span>
-
-            <Link
-              to="/yagya-puja/path"
-              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-veda-warning hover:text-veda-primary-hover hover:underline cursor-pointer"
-            >
-              <span>View All Path Categories</span>
-              <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-
-          {/* ── 4. SERVICE GRID / STATES ── */}
-          {/* Error State */}
-          {servicesError && (
-            <div className="my-10 rounded-2xl border border-veda-error/30 bg-veda-surface p-8 text-center">
-              <p className="text-[14.5px] font-medium text-veda-error">
-                {servicesError}
-              </p>
-              <button
-                type="button"
-                onClick={() => setReloadTrigger((prev) => prev + 1)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-4 py-2 text-[13px] font-semibold text-veda-text shadow-xs transition hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer"
-              >
-                <RefreshCw size={13} aria-hidden="true" />
-                <span>Retry Loading</span>
-              </button>
-            </div>
           )}
 
-          {/* Loading Skeletons */}
-          {servicesLoading && !servicesError && (
-            <div className="mt-6 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="flex flex-col overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface animate-pulse"
-                >
-                  <div className="h-[220px] w-full bg-veda-border/60" />
-                  <div className="p-6 space-y-3">
-                    <div className="h-5 w-3/4 rounded bg-veda-border/70" />
-                    <div className="h-4 w-full rounded bg-veda-border/40" />
-                    <div className="h-4 w-1/2 rounded bg-veda-border/40" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Empty State */}
-          {!servicesLoading && !servicesError && services.length === 0 && (
-            <div className="my-12 rounded-[24px] border border-veda-border bg-veda-surface p-10 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning">
-                <FolderX size={32} aria-hidden="true" />
+          {/* Service Cards */}
+          <div className="mt-8">
+            {servicesLoading ? (
+              <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#F1E4CC] bg-white">
+                <RefreshCw size={24} className="animate-spin text-[#B45309]" />
               </div>
-              <h3 className="font-serif text-[22px] font-bold text-veda-text">
-                {activeFilterCount > 0
-                  ? "No Rituals Match Your Filters"
-                  : `No Rituals Available in ${category?.name || "this Category"}`}
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-[14px] text-veda-muted">
-                {activeFilterCount > 0
-                  ? "Try adjusting or clearing your search and filters to view recitations under this category."
-                  : "No specific Path recitations are currently assigned to this category. You can explore all available Vedic recitations."}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                {activeFilterCount > 0 && (
+            ) : services.length === 1 ? (
+              /* Single recitation: wide horizontal card */
+              (() => {
+                const single = services[0];
+                const scholarCount =
+                  Number(single.recommendedPandits) ||
+                  Number(single.minimumPandits) ||
+                  2;
+                return (
+                  <Link
+                    to={`/yagya-puja/path/${single.slug}`}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#F1E4CC] bg-white shadow-sm transition-all duration-200 hover:border-[#FCA312]/50 hover:shadow-md md:flex-row"
+                  >
+                    <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#FFF8EB] md:w-[42%]">
+                      <PathImage
+                        src={single.image}
+                        alt={single.imageAlt || single.name}
+                        loading="eager"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-6 lg:p-8">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-[#B45309]">
+                          <span>{single.pathType}</span>
+                          <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                            <Clock size={14} className="text-[#B45309]" />
+                            About {single.estimatedRecitationHours} hrs
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                            <Users size={14} className="text-[#B45309]" />
+                            {scholarCount} Vedic scholars
+                          </span>
+                          {single.kashiAvailable && (
+                            <span className="inline-flex items-center gap-1 text-[#685C4F]">
+                              <MapPin size={14} className="text-[#B45309]" />
+                              Kashi
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-2 font-serif text-[26px] font-semibold leading-snug text-[#2B241D] group-hover:text-[#B45309] lg:text-[32px]">
+                          {single.name}
+                        </h3>
+                        <p className="mt-2 text-[16px] leading-relaxed text-[#685C4F]">
+                          {single.shortDescription || single.description}
+                        </p>
+                      </div>
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#F1E4CC] pt-4">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-[13px] font-medium text-[#685C4F]">
+                            From
+                          </span>
+                          <span className="font-sans text-[24px] font-bold text-[#2B241D]">
+                            ₹{single.startingPrice?.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-6 py-3 text-[15px] font-semibold text-[#2B241D] transition-colors group-hover:bg-[#E9950B]">
+                          <span>View Path</span>
+                          <ArrowRight size={16} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })()
+            ) : services.length > 0 ? (
+              <motion.div
+                layout={!shouldReduce}
+                className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                <AnimatePresence mode="popLayout">
+                  {services.map((path, idx) => (
+                    <motion.div
+                      key={path.id || path.slug}
+                      layout={!shouldReduce}
+                      initial={shouldReduce ? false : { opacity: 0, y: 14, scale: 0.98 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={shouldReduce ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+                      viewport={VIEWPORT_ONCE}
+                      transition={{
+                        duration: shouldReduce ? 0 : 0.4,
+                        delay: shouldReduce ? 0 : Math.min(idx * 0.06, 0.3),
+                        ease: PATH_EASE,
+                      }}
+                    >
+                      <PathServiceCard service={path} />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            ) : (
+              <Reveal immediate>
+                <div className="rounded-2xl border border-[#F1E4CC] bg-white py-12 text-center">
+                  <p className="text-[18px] font-semibold text-[#2B241D]">
+                    No recitations match your current filters
+                  </p>
+                  <p className="mt-1 text-[14px] text-[#685C4F]">
+                    Try clearing your filters to see all recitations in {category.name}.
+                  </p>
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="rounded-full bg-veda-primary px-5 py-2.5 text-[13px] font-bold text-veda-text transition hover:bg-veda-primary-hover cursor-pointer"
+                    className="mt-5 rounded-full bg-[#FCA312] px-6 py-2.5 text-[14px] font-semibold text-[#2B241D] hover:bg-[#E9950B] cursor-pointer"
                   >
-                    Clear Applied Filters
+                    Clear Filters
                   </button>
-                )}
-                <Link
-                  to="/yagya-puja/path"
-                  className="rounded-full border border-veda-border bg-veda-surface px-5 py-2.5 text-[13px] font-bold text-veda-text transition hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer"
-                >
-                  Explore All Categories
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Actual Services Grid */}
-          {!servicesLoading && !servicesError && services.length > 0 && (
-            <div className="mt-6 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((svc) => (
-                <PathServiceCard key={svc.id || svc.slug} service={svc} />
-              ))}
-            </div>
-          )}
-
-          {/* ── 5. PAGINATION (If totalPages > 1) ── */}
-          {!servicesLoading && totalPages > 1 && (
-            <nav
-              aria-label="Pagination Navigation"
-              className="mt-12 flex items-center justify-center gap-2"
-            >
-              <button
-                type="button"
-                disabled={currentPage <= 1}
-                onClick={() => handlePageChange(currentPage - 1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-text transition disabled:opacity-40 hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer disabled:cursor-not-allowed"
-                aria-label="Previous page"
-              >
-                <ChevronLeft size={16} aria-hidden="true" />
-              </button>
-
-              <span className="px-3 text-[13px] font-semibold text-veda-muted">
-                Page {currentPage} of {totalPages}
-              </span>
-
-              <button
-                type="button"
-                disabled={currentPage >= totalPages}
-                onClick={() => handlePageChange(currentPage + 1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-veda-border bg-veda-surface text-veda-text transition disabled:opacity-40 hover:border-veda-primary hover:bg-veda-surface-tint cursor-pointer disabled:cursor-not-allowed"
-                aria-label="Next page"
-              >
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            </nav>
-          )}
+                </div>
+              </Reveal>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* ── 6. REUSABLE VEDIC SECTIONS ── */}
-      <PathPanditTeamSection />
-      <PathChapterStructureSection />
-      <PathKashiSection />
-      <PathFaqSection />
-      <PathFinalCta onExploreClick={scrollToGrid} />
-    </div>
+      {/* 4. 4 FAQs */}
+      <PathFaqSection faqs={CATEGORY_FAQS} showCustomStrip={false} />
+
+      {/* 5. CTA */}
+      <PathFinalCta />
+    </PageFade>
   );
 };
 

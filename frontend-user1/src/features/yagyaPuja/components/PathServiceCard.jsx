@@ -1,6 +1,7 @@
-import { MapPin, Sparkles, ArrowRight, Clock, BookOpen, Users, Calendar } from "lucide-react";
+import { MapPin, ArrowRight, Clock, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import WishlistHeartButton from "../../wishlist/components/WishlistHeartButton";
+import { HoverCard, PathImage } from "./motion/PathMotion";
 
 const formatBadge = (fmt) => {
   if (fmt === "single_session") return "Single Session";
@@ -10,140 +11,105 @@ const formatBadge = (fmt) => {
   return fmt;
 };
 
+const formatScholarsLabel = (min, rec) => {
+  const count = Number(rec) || Number(min) || 0;
+  if (!count) return null;
+  return `${count} Vedic scholars`;
+};
+
 const PathServiceCard = ({ service }) => {
   if (!service) return null;
 
+  const scholarsLabel = formatScholarsLabel(
+    service.minimumPandits,
+    service.recommendedPandits
+  );
+
   return (
-    <Link
-      to={`/yagya-puja/path/${service.slug}`}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface shadow-[0_8px_25px_rgba(80,60,30,0.06)] transition-all duration-500 hover:-translate-y-1.5 hover:border-veda-primary hover:shadow-[0_18px_40px_rgba(252,163,18,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
-    >
-      {/* Top Image Frame */}
-      <div className="relative h-[220px] w-full overflow-hidden bg-[#241a12]">
-        <img
-          src={service.image}
-          alt={service.name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          loading="lazy"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1c130b]/85 via-[#1c130b]/25 to-transparent" />
-
-        {/* Featured Badge */}
-        {service.featured && (
-          <div className="absolute left-4 top-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1f160e]/85 px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-veda-secondary backdrop-blur-md shadow-xs">
-              <Sparkles size={11} className="text-veda-primary" />
-              Featured Recitation
-            </span>
-          </div>
-        )}
-
-        {/* Wishlist Heart */}
-        <WishlistHeartButton
-          itemType="path"
-          itemId={service.id}
-          slug={service.slug}
-          name={service.name}
-          className="absolute right-4 top-4"
-        />
-
-        {/* Location & Remote Pill */}
-        <div className="absolute bottom-3 right-4 flex items-center gap-1.5">
-          {service.kashiAvailable && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-xs">
-              <MapPin size={11} className="text-veda-primary" />
-              Kashi
-            </span>
-          )}
-          {service.remoteAvailable && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur-xs">
-              Remote
-            </span>
-          )}
+    <HoverCard className="relative flex h-full flex-col justify-between overflow-hidden">
+      <Link
+        to={`/yagya-puja/path/${service.slug}`}
+        className="flex h-full flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] cursor-pointer"
+      >
+        {/* Top 4:3 Image Frame */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-2xl bg-[#FFF8EB]">
+          <PathImage
+            src={service.image}
+            alt={service.imageAlt || service.name}
+            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+            loading="lazy"
+          />
+          <WishlistHeartButton
+            itemType="path"
+            itemId={service.id}
+            slug={service.slug}
+            name={service.name}
+            className="absolute right-3 top-3 z-10"
+          />
         </div>
-      </div>
 
-      {/* Card Body */}
-      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-        <div>
-          {/* Scripture & Path Type Row */}
-          <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-veda-warning">
-            <span className="text-veda-warning">{service.pathType}</span>
-            <span>•</span>
-            <div className="flex items-center gap-1 text-veda-muted">
-              <Clock size={12} className="text-veda-warning" />
-              <span>{service.estimatedRecitationHours} Hours Est.</span>
+        {/* Card Body */}
+        <div className="flex flex-1 flex-col justify-between p-4">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[13px] font-semibold text-[#B45309]">
+              <span className="truncate">{service.pathType}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[#685C4F]">
+                <Clock size={13} className="text-[#B45309]" />
+                About {service.estimatedRecitationHours} hrs
+              </span>
             </div>
-          </div>
 
-          {/* Path Name */}
-          <h3 className="mt-2 font-serif text-[21px] font-bold leading-snug text-veda-text transition-colors duration-300 group-hover:text-veda-primary-hover">
-            {service.name}
-          </h3>
+            <h3 className="mt-1.5 font-sans text-[18px] font-semibold leading-snug text-[#2B241D] line-clamp-2 transition-colors duration-200 group-hover:text-[#B45309]">
+              {service.name}
+            </h3>
 
-          {/* Scripture Source Inset */}
-          <p className="mt-1.5 text-[12.5px] font-medium text-veda-muted">
-            Granth: <span className="font-semibold text-veda-text">{service.scripture}</span>
-          </p>
+            <p className="mt-1 text-[14px] leading-snug text-[#685C4F] line-clamp-2">
+              {service.shortDescription || service.description}
+            </p>
 
-          {/* Short Description */}
-          <p className="mt-2 text-[13.5px] leading-relaxed text-veda-muted line-clamp-2">
-            {service.shortDescription || service.description}
-          </p>
-
-          {/* Supported Formats Pills */}
-          <div className="mt-4">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-veda-muted">
-              Available Formats:
-            </span>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {(service.availableFormats || []).map((fmt) => (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {(service.availableFormats || []).slice(0, 2).map((fmt) => (
                 <span
                   key={fmt}
-                  className="inline-flex items-center gap-1 rounded-md border border-veda-border bg-veda-surface-tint px-2 py-0.5 text-[11px] font-semibold text-veda-text"
+                  className="rounded-md border border-[#F1E4CC] bg-[#FFF8EB] px-2.5 py-0.5 text-[13px] font-medium text-[#2B241D]"
                 >
-                  <Calendar size={10} className="text-veda-warning" />
                   {formatBadge(fmt)}
                 </span>
               ))}
+              {service.kashiAvailable && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#F1E4CC] bg-white px-2.5 py-0.5 text-[13px] font-medium text-[#685C4F]">
+                  <MapPin size={12} className="text-[#B45309]" />
+                  Kashi
+                </span>
+              )}
             </div>
+
+            {scholarsLabel && (
+              <div className="mt-2 flex items-center gap-1.5 text-[14px] text-[#685C4F]">
+                <Users size={13} className="text-[#B45309] shrink-0" />
+                <span>{scholarsLabel}</span>
+              </div>
+            )}
           </div>
 
-          {/* Chapter Structure Summary */}
-          {service.chapterStructure && (
-            <div className="mt-3.5 flex items-center gap-1.5 text-[12px] font-medium text-veda-muted">
-              <BookOpen size={13} className="text-veda-warning shrink-0" />
-              <span className="line-clamp-1">{service.chapterStructure}</span>
+          <div className="mt-3.5 flex items-center justify-between border-t border-[#F1E4CC] pt-3">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[13px] font-medium text-[#685C4F]">
+                From
+              </span>
+              <span className="font-sans text-[18px] font-bold text-[#2B241D]">
+                ₹{service.startingPrice?.toLocaleString("en-IN")}
+              </span>
             </div>
-          )}
 
-          {/* Pandit Requirement Hint */}
-          {service.recommendedPandits && (
-            <div className="mt-2 flex items-center gap-1.5 text-[12px] font-medium text-veda-muted">
-              <Users size={13} className="text-veda-warning shrink-0" />
-              <span>Assigned Team: {service.minimumPandits} – {service.recommendedPandits} Vedic Scholars</span>
-            </div>
-          )}
-        </div>
-
-        {/* Footer: Starting Price & CTA */}
-        <div className="mt-6 flex items-end justify-between border-t border-veda-border pt-4">
-          <div>
-            <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-veda-muted">
-              From
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FCA312] px-3.5 py-1.5 text-[14px] font-semibold text-[#2B241D] transition-colors duration-200 group-hover:bg-[#E9950B]">
+              <span>View Path</span>
+              <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             </span>
-            <div className="text-[19px] font-bold text-veda-text">
-              ₹{service.startingPrice?.toLocaleString("en-IN")}
-            </div>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-veda-primary px-4 py-2 text-[12.5px] font-bold text-veda-text transition-colors duration-300 group-hover:bg-veda-primary-hover">
-            <span>View Path</span>
-            <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-0.5" />
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </HoverCard>
   );
 };
 

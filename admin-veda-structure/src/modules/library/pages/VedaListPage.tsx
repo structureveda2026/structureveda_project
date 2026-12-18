@@ -806,7 +806,7 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
               <span className="tracking-wide">{categoryConfig.shloka}</span>
             </div>}
 
-            <h1 className={`font-serif font-bold tracking-tight leading-tight ${resolvedCategory === "veda" ? "text-charcoal-900 text-lg sm:text-xl" : "text-cream-50 text-xl sm:text-2xl lg:text-3xl"}`}>
+            <h1 className={resolvedCategory === "veda" ? "font-sans text-2xl font-bold text-charcoal-800 leading-tight" : "font-serif font-bold tracking-tight leading-tight text-cream-50 text-xl sm:text-2xl lg:text-3xl"}>
               {resolvedCategory === "veda" ? "Vedas" : categoryConfig.hindiTitle}
             </h1>
 
