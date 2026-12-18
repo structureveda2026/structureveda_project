@@ -221,8 +221,8 @@ export const getDefaultConfiguration = (
 
     return {
       bookingDate: "",
-      bookingTime: "06:00 AM",
-      timeSlot: "06:00 AM",
+      bookingTime: "",
+      timeSlot: "",
       format: defaultFormat,
       selectedFormat: defaultFormat,
       duration: defaultDuration,
@@ -494,7 +494,7 @@ const INITIAL_STATE = {
     name: "",
     mobile: "",
     email: "",
-    gender: "Male",
+    gender: "",
     dob: "",
     timeOfBirth: "",
     placeOfBirth: "",
@@ -1360,7 +1360,7 @@ export const RitualBookingProvider = ({
       if (isCalculatingPrice) {
         allErrors.pricing = "Please wait while authoritative Dakshina is being calculated.";
       }
-      if (priceError) {
+      if (priceError && !(resolvedServiceType === "PATH" && Number(service?.startingPrice) > 0)) {
         allErrors.pricing = "Please resolve the price calculation error before continuing.";
       }
 
@@ -1431,13 +1431,19 @@ export const RitualBookingProvider = ({
 
       if (Object.keys(allErrors).length > 0) {
         const firstErrorKey = Object.keys(allErrors)[0];
-        const errorElement =
+        const errorContainer =
           document.querySelector(`[data-error-field="${firstErrorKey}"]`) ||
           document.querySelector(`input[name="${firstErrorKey}"]`) ||
           document.querySelector(".text-veda-error") ||
           document.querySelector(".text-red-600");
-        if (errorElement) {
-          errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (errorContainer) {
+          errorContainer.scrollIntoView({ behavior: "smooth", block: "center" });
+          const focusTarget = errorContainer.matches("input, select, textarea, button, [tabindex]")
+            ? errorContainer
+            : errorContainer.querySelector("input, select, textarea, button, [tabindex]");
+          if (focusTarget && typeof focusTarget.focus === "function") {
+            setTimeout(() => focusTarget.focus({ preventScroll: true }), 120);
+          }
         }
         return { isValid: false, errors: allErrors };
       }
@@ -2333,9 +2339,13 @@ export const RitualBookingProvider = ({
           configuration.duration ||
           configuration.durationSelected ||
           (Array.isArray(service.availableDurations) ? service.availableDurations[0] : "3 to 4 Hours");
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            String(service.id || "")
+          );
         payload = {
           serviceType: "PATH",
-          serviceId: service.id,
+          ...(isUuid ? { serviceId: service.id } : {}),
           serviceSlug: service.slug,
           format: selectedFormat,
           duration: selectedDuration,
@@ -2424,7 +2434,9 @@ export const RitualBookingProvider = ({
           console.error("Ritual price calculation failed:", err);
           lastRequestedPayloadKeyRef.current = "";
           setPriceError(
-            err.response?.data?.message || err.message || "Failed to calculate authoritative price",
+            resolvedServiceType === "PATH"
+              ? "Price will be confirmed shortly"
+              : err.response?.data?.message || err.message || "Price will be confirmed shortly",
           );
           setIsCalculatingPrice(false);
         }

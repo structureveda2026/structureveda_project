@@ -1277,25 +1277,37 @@ export default function Sidebar({
             </button>
             {isTirthOpen && (
               <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
-                <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-charcoal-400">
-                  Prasad
-                </p>
                 {TIRTH_PRASAD_ITEMS.map((item) => {
                   return (
                     <NavLink
                       key={item.destination}
                       to="/admin/tirth/prasad"
                       onClick={handleLinkClick}
-                      className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                        isTirthActive
-                          ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                          : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
-                      }`}
+                      className={({ isActive }) =>
+                        `block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                          isActive
+                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                            : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
+                        }`
+                      }
                     >
                       {item.label}
                     </NavLink>
                   );
                 })}
+                <NavLink
+                  to="/admin/tirth/tirthas"
+                  onClick={handleLinkClick}
+                  className={({ isActive }) =>
+                    `block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                      isActive
+                        ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                        : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
+                    }`
+                  }
+                >
+                  All Tirthas
+                </NavLink>
               </div>
             )}
           </div>

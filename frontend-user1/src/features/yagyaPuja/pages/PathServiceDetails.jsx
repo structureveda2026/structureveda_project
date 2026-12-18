@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
-  Sparkles,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   MapPin,
   Clock,
-  Calendar,
   Users,
   BookOpen,
   Package,
@@ -20,8 +19,19 @@ import pathCatalogueService, {
   mapApiPathServiceDetailToUi,
 } from "../services/pathCatalogueService";
 import PathServiceCard from "../components/PathServiceCard";
+import PathFaqSection from "../components/PathFaqSection";
 import RitualRichTextDescription from "../components/RitualRichTextDescription";
 import PublicSEO from "../../../components/common/PublicSEO";
+import stepRecitationImg from "../../../assets/images/path/step-recitation.webp";
+import whyKashiGhatImg from "../../../assets/images/path/why-kashi-ghat.webp";
+import {
+  PageFade,
+  Reveal,
+  Stagger,
+  StaggerItem,
+  PathImage,
+  PATH_EASE,
+} from "../components/motion/PathMotion";
 
 const formatBadge = (fmt) => {
   if (fmt === "single_session") return "Single Session";
@@ -31,10 +41,51 @@ const formatBadge = (fmt) => {
   return fmt;
 };
 
+const formatDurationText = (est) => {
+  if (!est) return "About 3 hours";
+  const str = String(est).trim();
+  if (/^\d+(\.\d+)?$/.test(str)) {
+    return `About ${str} hours`;
+  }
+  return str.toLowerCase().startsWith("about") ? str : `About ${str}`;
+};
+
+const formatScholarsText = (min, rec) => {
+  const count = Number(rec) || Number(min) || 0;
+  if (!count) return "Trained Vedic scholars";
+  return `${count} Vedic scholars`;
+};
+
+const HOW_IT_IS_PERFORMED = [
+  { step: "1", title: "Sankalpa", desc: "Name, Gotra, and intention are consecrated before beginning." },
+  { step: "2", title: "Pothi Preparation", desc: "The sacred Granth, stand, lamp, and offerings are prepared." },
+  { step: "3", title: "Recitation", desc: "Trained Vedic scholars chant with classical Swara and meter." },
+  { step: "4", title: "Aarti", desc: "Concluding prayers and lamp Aarti mark completion." },
+  { step: "5", title: "Prasad & Completion", desc: "Sacred Prasad tokens and completion updates are shared." },
+];
+
+const DEFAULT_DETAIL_FAQS = [
+  {
+    q: "How is this Path initiated with my Sankalpa?",
+    a: "Before the recitation begins, the presiding scholar recites your name, Gotra, and family details in the opening Sankalpa.",
+  },
+  {
+    q: "Are Puja Samagri and Granth arrangements included?",
+    a: "Yes. Essential recitation items including the sacred Granth, ghee lamp, sandalwood, akshat, and flowers are arranged as part of the Path.",
+  },
+  {
+    q: "Can I participate remotely if I cannot visit Kashi?",
+    a: "Yes. Your Sankalpa is consecrated on your behalf in Kashi. Recording or live viewing is not guaranteed; if available it will be mentioned on the listing.",
+  },
+  {
+    q: "Can family members be included in the Sankalpa?",
+    a: "Yes. Family members' names and Gotras can be included during booking when supported for this Path.",
+  },
+];
+
 const PathServiceDetails = () => {
   const { slug } = useParams();
 
-  // Find local static initial fallback
   const staticFallback =
     PATH_CATALOGUE_LIST.find((p) => p.slug === slug) || PATH_CATALOGUE_LIST[0];
 
@@ -46,8 +97,8 @@ const PathServiceDetails = () => {
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedFormatIndex, setSelectedFormatIndex] = useState(0);
+  const shouldReduce = useReducedMotion();
 
-  // Fetch authoritative service from backend API
   useEffect(() => {
     let isCancelled = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -65,30 +116,28 @@ const PathServiceDetails = () => {
             if (data) {
               setService(data);
               if (data.name) {
-                document.title = `${data.name} | Vedic Path & Recitation | Veda Structure`;
+                document.title = `${data.name} | Path & Recitations | Veda Structure`;
               }
             } else {
-              // Check static fallback
               const local = PATH_CATALOGUE_LIST.find((p) => p.slug === slug);
               if (local) {
                 const mapped = mapApiPathServiceDetailToUi(local);
                 setService(mapped);
-                document.title = `${mapped.name} | Vedic Path & Recitation | Veda Structure`;
+                document.title = `${mapped.name} | Path & Recitations | Veda Structure`;
               } else {
-                setError("The requested Vedic Path service was not found.");
+                setError("The requested Path service was not found.");
               }
             }
             setLoading(false);
           }
         })
-        .catch((err) => {
+        .catch(() => {
           if (!isCancelled) {
-            console.warn("Path detail API failed, checking local static data:", err?.message || err);
             const local = PATH_CATALOGUE_LIST.find((p) => p.slug === slug);
             if (local) {
               const mapped = mapApiPathServiceDetailToUi(local);
               setService(mapped);
-              document.title = `${mapped.name} | Vedic Path & Recitation | Veda Structure`;
+              document.title = `${mapped.name} | Path & Recitations | Veda Structure`;
             } else {
               setError("Unable to load Path details. Please check your connection.");
             }
@@ -105,39 +154,27 @@ const PathServiceDetails = () => {
 
   if (loading && !service) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-veda-background p-6 text-center">
-        <div className="space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-veda-surface-tint text-veda-warning animate-spin">
-            <RefreshCw size={24} />
-          </div>
-          <h3 className="font-serif text-[20px] font-semibold text-veda-text">
-            Loading Sacred Recitation...
-          </h3>
-          <p className="text-[13.5px] text-veda-muted">
-            Fetching authoritative Path parameters from the Vedic registry.
-          </p>
-        </div>
+      <div className="flex min-h-[60vh] items-center justify-center bg-white p-6 text-center">
+        <RefreshCw size={26} className="animate-spin text-[#B45309]" />
       </div>
     );
   }
 
   if (error || !service) {
     return (
-      <div className="flex min-h-[65vh] items-center justify-center bg-veda-background p-6 text-center">
-        <div className="max-w-[460px] rounded-2xl border border-veda-border bg-veda-surface p-8 shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-veda-error/10 text-veda-error">
-            <AlertCircle size={24} />
-          </div>
-          <h2 className="mt-4 font-serif text-[22px] font-bold text-veda-text">
-            Scripture Recitation Not Found
-          </h2>
-          <p className="mt-2 text-[14px] text-veda-muted">
+      <div className="flex min-h-[60vh] items-center justify-center bg-white p-6 text-center">
+        <div className="max-w-[460px] rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-8 shadow-sm">
+          <AlertCircle size={28} className="mx-auto text-[#DC2626]" />
+          <h1 className="mt-4 font-serif text-[34px] font-semibold text-[#2B241D]">
+            Recitation Not Found
+          </h1>
+          <p className="mt-2 text-[16px] text-[#685C4F]">
             {error || "The requested Path service could not be located."}
           </p>
           <div className="mt-6">
             <Link
               to="/yagya-puja/path"
-              className="rounded-full bg-veda-primary px-6 py-2.5 text-[13px] font-bold text-veda-text shadow-sm hover:bg-veda-primary-hover transition"
+              className="inline-block rounded-full bg-[#FCA312] px-6 py-2.5 text-[14px] font-semibold text-[#2B241D] hover:bg-[#E9950B]"
             >
               Back to Path Catalogue
             </Link>
@@ -147,180 +184,235 @@ const PathServiceDetails = () => {
     );
   }
 
-  const galleryImages =
-    Array.isArray(service.gallery) && service.gallery.length > 0
-      ? service.gallery
-      : Array.isArray(service.galleryImages) && service.galleryImages.length > 0
-      ? service.galleryImages
-      : [service.image || service.bannerImage];
+  // Always ensure 3-image gallery: card image, recitation scene, Kashi ghat setting
+  const primaryImg = service.image || service.bannerImage;
+  const rawGallery =
+    Array.isArray(service.gallery) && service.gallery.length >= 3
+      ? service.gallery.slice(0, 3)
+      : [primaryImg, stepRecitationImg, whyKashiGhatImg];
+
+  const galleryAlts = [
+    service.imageAlt || `${service.name} sacred scripture and temple setup`,
+    `Vedic scholar reciting ${service.name} with pothi and brass diya`,
+    `Kashi stone ghats along the Ganga river for ${service.name}`,
+  ];
 
   const relatedPaths = PATH_CATALOGUE_LIST.filter(
     (p) => p.slug !== service.slug
-  ).slice(0, 3).map(mapApiPathServiceDetailToUi);
+  )
+    .slice(0, 3)
+    .map(mapApiPathServiceDetailToUi);
+
+  const detailFaqs =
+    Array.isArray(service.faqs) && service.faqs.length >= 3
+      ? service.faqs.slice(0, 4).map((f) => ({
+          q: f.q || f.question,
+          a: f.a || f.answer,
+        }))
+      : DEFAULT_DETAIL_FAQS;
 
   return (
-    <div className="min-h-screen bg-veda-background text-veda-text veda-path-scope">
+    <PageFade className="veda-path-scope min-h-screen bg-white text-[#2B241D]">
       <PublicSEO service={service} serviceType="path" />
-      {/* Breadcrumb Navigation */}
-      <div className="border-b border-veda-border bg-veda-surface px-5 py-3.5 sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-veda-muted">
-          <Link to="/" className="transition-colors hover:text-veda-warning">Home</Link>
+
+      {/* Breadcrumb */}
+      <div className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-3.5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-2 text-[14px] text-[#685C4F]">
+          <Link to="/" className="hover:text-[#2B241D]">
+            Home
+          </Link>
           <span>/</span>
-          <Link to="/yagya-puja" className="transition-colors hover:text-veda-warning">Yagya & Puja</Link>
+          <Link to="/yagya-puja/path" className="hover:text-[#2B241D]">
+            Path
+          </Link>
           <span>/</span>
-          <Link to="/yagya-puja/path" className="transition-colors hover:text-veda-warning">Path</Link>
-          <span>/</span>
-          <span className="font-semibold text-veda-text">{service.name}</span>
+          <span className="font-semibold text-[#2B241D]">{service.name}</span>
         </div>
       </div>
 
-      {/* Main Detail Header Section */}
-      <section className="border-b border-veda-border bg-veda-background px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+      {/* Main Detail Header */}
+      <section className="border-b border-[#F1E4CC] bg-white px-5 pt-6 pb-10 sm:px-8 lg:px-12 lg:pt-8 lg:pb-14">
         <div className="mx-auto max-w-[1280px]">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Gallery Column */}
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* 3-Image Gallery Column (0.4s crossfade + animated active thumbnail border) */}
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[26px] border border-veda-border bg-[#22170f] shadow-[0_12px_36px_rgba(60,40,20,0.12)]">
-                <div className="relative h-[360px] w-full sm:h-[420px]">
-                  <img
-                    src={galleryImages[currentSlide]}
-                    alt={service.name}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] shadow-sm">
+                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentSlide}
+                      initial={shouldReduce ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={shouldReduce ? undefined : { opacity: 0 }}
+                      transition={{ duration: shouldReduce ? 0 : 0.4, ease: PATH_EASE }}
+                      className="h-full w-full"
+                    >
+                      <PathImage
+                        src={rawGallery[currentSlide]}
+                        alt={galleryAlts[currentSlide] || service.name}
+                        loading="eager"
+                        className="h-full w-full object-cover"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
 
-                  {/* Slider controls if multiple images */}
-                  {galleryImages.length > 1 && (
+                  {rawGallery.length > 1 && (
                     <>
                       <button
                         type="button"
+                        aria-label="Previous image"
                         onClick={() =>
                           setCurrentSlide((prev) =>
-                            prev === 0 ? galleryImages.length - 1 : prev - 1
+                            prev === 0 ? rawGallery.length - 1 : prev - 1
                           )
                         }
-                        className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-xs hover:bg-black/80 cursor-pointer"
+                        className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75 cursor-pointer"
                       >
-                        <ChevronLeft size={20} />
+                        <ChevronLeft size={18} />
                       </button>
                       <button
                         type="button"
+                        aria-label="Next image"
                         onClick={() =>
                           setCurrentSlide((prev) =>
-                            prev === galleryImages.length - 1 ? 0 : prev + 1
+                            prev === rawGallery.length - 1 ? 0 : prev + 1
                           )
                         }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-xs hover:bg-black/80 cursor-pointer"
+                        className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75 cursor-pointer"
                       >
-                        <ChevronRight size={20} />
+                        <ChevronRight size={18} />
                       </button>
                     </>
                   )}
                 </div>
 
-                {/* Thumbnails */}
-                {galleryImages.length > 1 && (
-                  <div className="flex gap-2.5 bg-[#1b120a] p-3">
-                    {galleryImages.map((img, i) => (
+                <div className="flex gap-3 border-t border-[#F1E4CC] bg-[#FFF8EB] p-3">
+                  {rawGallery.map((img, i) => {
+                    const isThumbActive = currentSlide === i;
+                    return (
                       <button
                         key={i}
                         type="button"
                         onClick={() => setCurrentSlide(i)}
-                        className={`relative h-16 w-20 overflow-hidden rounded-lg border-2 transition cursor-pointer ${
-                          currentSlide === i
-                            ? "border-veda-primary"
-                            : "border-transparent opacity-60 hover:opacity-100"
+                        className={`relative aspect-[4/3] w-20 overflow-hidden rounded-lg transition-opacity cursor-pointer ${
+                          isThumbActive ? "opacity-100" : "opacity-70 hover:opacity-100"
                         }`}
                       >
-                        <img src={img} alt="" className="h-full w-full object-cover" />
+                        <PathImage
+                          src={img}
+                          alt={galleryAlts[i] || `${service.name} view ${i + 1}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                        {isThumbActive && (
+                          <motion.span
+                            layoutId="path-detail-thumb-ring"
+                            transition={{ duration: shouldReduce ? 0 : 0.25, ease: PATH_EASE }}
+                            className="pointer-events-none absolute inset-0 rounded-lg border-2 border-[#FCA312]"
+                          />
+                        )}
                       </button>
-                    ))}
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
             {/* Service Summary Column */}
             <div className="flex flex-col justify-between lg:col-span-6">
               <div>
-                {/* Eyebrow & Badges */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
+                  <span className="rounded-full border border-[#F1E4CC] bg-[#FFF8EB] px-3 py-1 text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
                     {service.pathType}
                   </span>
                   {service.isKashiAvailable && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold text-veda-warning">
-                      <MapPin size={11} />
-                      Kashi Kshetra
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[13px] font-medium text-[#2B241D]">
+                      <MapPin size={13} className="text-[#B45309]" />
+                      Kashi
                     </span>
                   )}
                   {service.isRemoteAvailable && (
-                    <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold text-veda-muted">
+                    <span className="rounded-full border border-[#F1E4CC] bg-white px-3 py-1 text-[13px] font-medium text-[#685C4F]">
                       Remote Available
                     </span>
                   )}
                 </div>
 
-                <h1 className="mt-4 font-serif text-[32px] font-bold leading-tight text-veda-text sm:text-[40px]">
+                <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.14] text-[#2B241D] lg:text-[48px]">
                   {service.name}
                 </h1>
 
-                {/* Scripture Source Box */}
-                <div className="mt-3 rounded-xl border border-veda-border bg-veda-surface-tint px-4 py-2.5">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-widest text-veda-warning">
-                    SACRED SCRIPTURE / GRANTH
+                <div className="mt-4 rounded-xl border border-[#F1E4CC] bg-[#FFF8EB] px-4 py-3">
+                  <span className="block text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
+                    SCRIPTURE / GRANTH
                   </span>
-                  <p className="font-serif text-[16px] font-semibold text-veda-text">
+                  <p className="mt-0.5 font-sans text-[16px] font-semibold text-[#2B241D]">
                     {service.scripture}
                   </p>
                 </div>
 
                 <RitualRichTextDescription
-                  content={service.fullDescription || service.description || service.shortDescription}
-                  className="mt-4 text-[14.5px]!"
+                  content={
+                    service.fullDescription ||
+                    service.description ||
+                    service.shortDescription
+                  }
+                  className="mt-4 text-[16px] leading-relaxed text-[#685C4F]"
                 />
 
-                {/* Chapter Structure & Duration */}
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 text-[12.5px] text-veda-muted">
-                  <div className="flex items-center gap-2 rounded-lg border border-veda-border bg-veda-surface-tint p-2.5">
-                    <BookOpen size={16} className="text-veda-warning shrink-0" />
-                    <span><strong className="text-veda-text">Structure:</strong> {service.chapterStructure}</span>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 text-[14px] text-[#685C4F]">
+                  <div className="flex items-center gap-2 rounded-xl border border-[#F1E4CC] bg-[#FFF8EB] p-3">
+                    <BookOpen size={16} className="text-[#B45309] shrink-0" />
+                    <span>
+                      <strong className="text-[#2B241D]">Structure:</strong>{" "}
+                      {service.chapterStructure}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-lg border border-veda-border bg-veda-surface-tint p-2.5">
-                    <Clock size={16} className="text-veda-warning shrink-0" />
-                    <span><strong className="text-veda-text">Duration:</strong> {service.estimatedRecitationHours} Est.</span>
+                  <div className="flex items-center gap-2 rounded-xl border border-[#F1E4CC] bg-[#FFF8EB] p-3">
+                    <Clock size={16} className="text-[#B45309] shrink-0" />
+                    <span>
+                      <strong className="text-[#2B241D]">Duration:</strong>{" "}
+                      {formatDurationText(service.estimatedRecitationHours)}
+                    </span>
                   </div>
-                </div>
-
-                {/* Purpose Note */}
-                <div className="mt-4 flex items-center gap-2 text-[13px] text-veda-muted">
-                  <Sparkles size={14} className="text-veda-warning shrink-0" />
-                  <span>Traditional Context: <strong className="text-veda-text">{service.purpose}</strong></span>
                 </div>
               </div>
 
-              {/* Price & Action Strip */}
-              <div className="mt-8 rounded-2xl border border-veda-border bg-veda-surface p-5 shadow-xs">
+              {/* Price & Book This Path Strip */}
+              <div className="mt-8 rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-veda-muted">
-                      Starting From
+                    <span className="text-[13px] font-semibold uppercase tracking-wider text-[#685C4F]">
+                      Dakshina Starting From
                     </span>
-                    <div className="font-serif text-[28px] font-bold text-veda-text">
+                    <div className="font-sans text-[28px] font-bold text-[#2B241D]">
                       ₹{service.startingPrice?.toLocaleString("en-IN")}
                     </div>
-                    <span className="text-[11px] text-veda-muted">
-                      Includes Sankalpa and designated priest team
+                    <span className="text-[14px] text-[#685C4F]">
+                      Includes Sankalpa and{" "}
+                      {formatScholarsText(
+                        service.minimumPandits,
+                        service.recommendedPandits
+                      )}
                     </span>
                   </div>
 
                   <Link
-                    to={`/yagya-puja/path/${service.slug}/book`}
-                    state={{ service }}
-                    className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-[14px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover transition cursor-pointer"
+                    to={`/yagya-puja/path/${service.slug}/book${
+                      service.availableFormats?.[selectedFormatIndex]
+                        ? `?format=${encodeURIComponent(
+                            service.availableFormats[selectedFormatIndex]
+                          )}`
+                        : ""
+                    }`}
+                    state={{
+                      service,
+                      selectedFormat: service.availableFormats?.[selectedFormatIndex],
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-7 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors hover:bg-[#E9950B]"
                   >
-                    <span>Book Now / Configure</span>
-                    <ArrowRight size={15} />
+                    <span>Book This Path</span>
+                    <ArrowRight size={16} />
                   </Link>
                 </div>
               </div>
@@ -329,116 +421,135 @@ const PathServiceDetails = () => {
         </div>
       </section>
 
-      {/* Recitation Formats Section for this Specific Service */}
-      <section className="border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 lg:px-12">
+      {/* Available Formats */}
+      <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
-          <div className="text-center">
-            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-veda-warning">
-              SERVICE SPECIFIC FORMATS
-            </span>
-            <h2 className="mt-2 font-serif text-[28px] font-semibold text-veda-text sm:text-[34px]">
+          <div className="max-w-[680px]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+              RECITATION FORMATS
+            </p>
+            <h2 className="mt-2 font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
               Available Formats for {service.name}
             </h2>
-            <p className="mx-auto mt-2 max-w-[620px] text-[14px] text-veda-muted">
-              Choose from the traditional recitation formats supported for this specific scripture.
-            </p>
           </div>
 
-          {/* Formats Grid */}
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {(service.availableFormats || []).map((fmt, idx) => {
               const isSelected = selectedFormatIndex === idx;
-
               return (
-                <div
+                <motion.button
+                  type="button"
                   key={fmt}
                   onClick={() => setSelectedFormatIndex(idx)}
-                  className={`relative flex cursor-pointer flex-col justify-between rounded-[22px] border p-6 transition-all duration-300 ${
+                  animate={
+                    shouldReduce
+                      ? undefined
+                      : { scale: isSelected ? 1.02 : 1 }
+                  }
+                  transition={{ duration: shouldReduce ? 0 : 0.2, ease: PATH_EASE }}
+                  className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition-colors duration-200 cursor-pointer ${
                     isSelected
-                      ? "border-veda-primary bg-veda-surface shadow-[0_10px_30px_rgba(252,163,18,0.16)] ring-2 ring-veda-focus"
-                      : "border-veda-border bg-veda-background hover:border-veda-primary hover:bg-veda-surface"
+                      ? "border-[#FCA312] bg-white shadow-md ring-1 ring-[#FCA312]"
+                      : "border-[#F1E4CC] bg-white shadow-sm hover:border-[#FCA312]/60"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase text-veda-warning">
-                        <Calendar size={12} className="text-veda-warning" />
+                      <span className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
                         Format {idx + 1}
                       </span>
                       {isSelected && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-veda-primary text-veda-text">
-                          <CheckCircle2 size={13} />
-                        </span>
+                        <CheckCircle2 size={18} className="text-[#B45309]" />
                       )}
                     </div>
 
-                    <h3 className="mt-3 font-serif text-[21px] font-bold text-veda-text">
+                    <h3 className="mt-2 font-sans text-[18px] font-semibold text-[#2B241D]">
                       {formatBadge(fmt)}
                     </h3>
 
-                    <div className="mt-4 space-y-2 border-t border-veda-border pt-3 text-[12.5px] text-veda-muted">
+                    <div className="mt-4 space-y-2 border-t border-[#F1E4CC] pt-3 text-[14px] text-[#685C4F]">
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} className="text-veda-warning" /> Duration:
-                        </span>
-                        <span className="font-semibold text-veda-text">
-                          {service.availableDurations?.[idx] || `${service.estimatedRecitationHours}`}
+                        <span>Duration:</span>
+                        <span className="font-semibold text-[#2B241D]">
+                          {service.availableDurations?.[idx] ||
+                            formatDurationText(service.estimatedRecitationHours)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1">
-                          <Users size={12} className="text-veda-warning" /> Pandit Squad:
-                        </span>
-                        <span className="font-semibold text-veda-text">
-                          {service.minimumPandits} – {service.recommendedPandits} Scholars
+                        <span>Scholars:</span>
+                        <span className="font-semibold text-[#2B241D]">
+                          {formatScholarsText(
+                            service.minimumPandits,
+                            service.recommendedPandits
+                          )}
                         </span>
                       </div>
                     </div>
                   </div>
-
-                  <div className="mt-5 pt-3 border-t border-veda-border">
-                    <span className={`block text-center text-[12px] font-bold ${isSelected ? "text-veda-warning" : "text-veda-muted"}`}>
-                      {isSelected ? "Selected Format" : "Click to Select"}
-                    </span>
-                  </div>
-                </div>
+                </motion.button>
               );
             })}
-          </div>
-
-          <div className="mt-8 flex justify-center">
-            <Link
-              to={`/yagya-puja/path/${service.slug}/book`}
-              state={{ service, selectedFormat: service.availableFormats?.[selectedFormatIndex] }}
-              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3 text-[13.5px] font-bold text-veda-text shadow-md hover:bg-veda-primary-hover transition"
-            >
-              <span>Continue with Selected Format</span>
-              <ArrowRight size={14} />
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* Samagri & Inclusions Section */}
-      {service.samagri && service.samagri.length > 0 && (
-        <section className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 lg:px-12">
+      {/* Path-specific Steps (only if provided on service; generic 5-step removed) */}
+      {Array.isArray(service.procedureSteps) && service.procedureSteps.length > 0 && (
+        <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
           <div className="mx-auto max-w-[1280px]">
-            <h3 className="font-serif text-[24px] font-bold text-veda-text">
-              Ritual Inclusions & Samagri
-            </h3>
-            <p className="mt-1 text-[13.5px] text-veda-muted">
-              Tailored materials specifically prescribed for {service.name}.
-            </p>
+            <div className="max-w-[680px]">
+              <h2 className="font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
+                How It&apos;s Performed
+              </h2>
+            </div>
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <Stagger className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {service.procedureSteps.map((item, idx) => (
+                <StaggerItem
+                  key={item.step || idx}
+                  className="rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] p-5"
+                >
+                  <span className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
+                    Step {item.step || idx + 1}
+                  </span>
+                  <h3 className="mt-1 font-sans text-[18px] font-semibold text-[#2B241D]">
+                    {item.title}
+                  </h3>
+                  {(item.description || item.desc) && (
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#685C4F]">
+                      {item.description || item.desc}
+                    </p>
+                  )}
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </section>
+      )}
+
+      {/* What's Included (from data) */}
+      {service.samagri && service.samagri.length > 0 && (
+        <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
+          <div className="mx-auto max-w-[1280px]">
+            <div className="max-w-[680px]">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
+                SAMAGRI &amp; ARRANGEMENTS
+              </p>
+              <h2 className="mt-2 font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
+                What&apos;s Included
+              </h2>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
               {service.samagri.map((item, idx) => {
-                const itemName = typeof item === "string" ? item : item?.name || "Samagri Item";
+                const itemName =
+                  typeof item === "string" ? item : item?.name || "Samagri Item";
                 return (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-2 rounded-xl border border-veda-border bg-veda-surface-tint px-3.5 py-2 text-[13px] font-semibold text-veda-text"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#F1E4CC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#2B241D]"
                   >
-                    <Package size={14} className="text-veda-warning" />
+                    <Package size={15} className="text-[#B45309]" />
                     {itemName}
                   </span>
                 );
@@ -446,38 +557,44 @@ const PathServiceDetails = () => {
             </div>
 
             {service.prasad && (
-              <div className="mt-6 rounded-2xl border border-veda-border bg-veda-surface p-4 text-[13px] text-veda-muted">
-                <strong className="text-veda-text">Prasad Provision:</strong> {service.prasad}
+              <div className="mt-6 rounded-2xl border border-[#F1E4CC] bg-white p-5 text-[16px] text-[#685C4F]">
+                <strong className="text-[#2B241D]">Prasad &amp; Completion:</strong>{" "}
+                {service.prasad}
               </div>
             )}
           </div>
         </section>
       )}
 
+      {/* 3–4 FAQs */}
+      <PathFaqSection faqs={detailFaqs} showCustomStrip={false} />
+
       {/* Related Path Services */}
-      <section className="px-5 py-14 sm:px-8 lg:px-12">
+      <section className="bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif text-[26px] font-bold text-veda-text">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-serif text-[28px] font-semibold text-[#2B241D] lg:text-[40px]">
               Explore Other Scripture Recitations
-            </h3>
+            </h2>
             <Link
               to="/yagya-puja/path"
-              className="inline-flex items-center gap-1.5 text-[13px] font-bold text-veda-warning hover:text-veda-primary-hover hover:underline"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#B45309] hover:text-[#2B241D]"
             >
               <span>All Path Services</span>
               <ArrowRight size={14} />
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {relatedPaths.map((rel) => (
-              <PathServiceCard key={rel.id || rel.slug} service={rel} />
+              <StaggerItem key={rel.id || rel.slug}>
+                <PathServiceCard service={rel} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
-    </div>
+    </PageFade>
   );
 };
 
