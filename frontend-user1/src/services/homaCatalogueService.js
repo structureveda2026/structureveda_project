@@ -546,17 +546,28 @@ export const getHomaPurposes = async () => {
 };
 
 let cachedHomaCategories = null;
+let homaCategoriesCachedAt = 0;
 let homaCategoriesPromise = null;
+const HOMA_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches active Homa categories from GET /api/homa-categories with in-memory caching
+ * Fetches active Homa categories from GET /api/homa-categories with 30s in-memory caching
  */
 export const getHomaCategories = async (forceRefresh = false) => {
-  if (cachedHomaCategories && !forceRefresh) {
+  const isCacheValid =
+    cachedHomaCategories &&
+    Date.now() - homaCategoriesCachedAt < HOMA_CATEGORIES_CACHE_TTL_MS;
+
+  if (isCacheValid && !forceRefresh) {
     return cachedHomaCategories;
   }
 
-  if (!homaCategoriesPromise || forceRefresh) {
+  if (forceRefresh || !isCacheValid) {
+    cachedHomaCategories = null;
+    homaCategoriesCachedAt = 0;
+  }
+
+  if (forceRefresh || !homaCategoriesPromise) {
     homaCategoriesPromise = api
       .get("/homa-categories")
       .then((response) => {
@@ -566,8 +577,11 @@ export const getHomaCategories = async (forceRefresh = false) => {
             (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
           );
           cachedHomaCategories = sorted;
+          homaCategoriesCachedAt = Date.now();
+          homaCategoriesPromise = null;
           return sorted;
         }
+        homaCategoriesPromise = null;
         return [];
       })
       .catch((error) => {

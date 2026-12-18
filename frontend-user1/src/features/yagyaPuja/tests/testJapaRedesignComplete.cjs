@@ -25,9 +25,12 @@ function runTest(name, fn) {
 runTest("1.1 japaCatalogueService.js has isUnresolvableAsset handling", () => {
   const file = fs.readFileSync(
     path.join(__dirname, "../../../services/japaCatalogueService.js"),
-    "utf8"
+    "utf8",
   );
-  assert(file.includes("export const isUnresolvableAsset"), "Missing isUnresolvableAsset export");
+  assert(
+    file.includes("export const isUnresolvableAsset"),
+    "Missing isUnresolvableAsset export",
+  );
   assert(file.includes("isViteHashed"), "Missing Vite hashed asset check");
   assert(file.includes("resolveJapaImage"), "Missing resolveJapaImage export");
 });
@@ -35,7 +38,7 @@ runTest("1.1 japaCatalogueService.js has isUnresolvableAsset handling", () => {
 runTest("1.2 SLUG_IMAGE_MAP covers all 8 canonical database slugs", () => {
   const file = fs.readFileSync(
     path.join(__dirname, "../../../services/japaCatalogueService.js"),
-    "utf8"
+    "utf8",
   );
   const requiredSlugs = [
     "maha-mrityunjaya-japa",
@@ -52,30 +55,45 @@ runTest("1.2 SLUG_IMAGE_MAP covers all 8 canonical database slugs", () => {
   }
 });
 
-runTest("1.3 JapaServiceCard has onError handler and warm ivory background", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/JapaServiceCard.jsx"),
-    "utf8"
-  );
-  assert(file.includes("onError={handleImageError}"), "Missing onError handler on image");
-  assert(!file.includes("bg-[#241a12]"), "Opaque black background bg-[#241a12] must be eliminated");
-  assert(file.includes("bg-[#f5ecd9]"), "Must use warm ivory/sand image container background");
-});
+runTest(
+  "1.3 JapaServiceCard has onError handler and warm ivory background",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../components/JapaServiceCard.jsx"),
+      "utf8",
+    );
+    assert(
+      file.includes("onError={handleImageError}"),
+      "Missing onError handler on image",
+    );
+    assert(
+      !file.includes("bg-[#241a12]"),
+      "Opaque black background bg-[#241a12] must be eliminated",
+    );
+    assert(
+      /aspect-\[16\/10\][^"]*bg-veda-surface-tint/.test(file),
+      "Must use warm ivory/sand image container background",
+    );
+  },
+);
 
 runTest("1.4 JapaCategoryCard has onError handler and deityHanumanImg", () => {
   const file = fs.readFileSync(
     path.join(__dirname, "../components/JapaCategoryCard.jsx"),
-    "utf8"
+    "utf8",
   );
   assert(file.includes("onError="), "Missing onError on category card image");
-  assert(file.includes("deityHanumanImg"), "Missing deityHanumanImg in category card");
+  assert(
+    file.includes("deityHanumanImg"),
+    "Missing deityHanumanImg in category card",
+  );
 });
 
 // 2. Section Consolidation in JapaCatalogueListing.jsx
-runTest("2.1 JapaCatalogueListing.jsx renders the 7 consolidated sections (Catalogue removed)", () => {
+runTest("2.1 JapaCatalogueListing.jsx composes landing page modules", () => {
   const file = fs.readFileSync(
     path.join(__dirname, "../pages/JapaCatalogueListing.jsx"),
-    "utf8"
+    "utf8",
   );
   const expectedComponents = [
     "<JapaHero",
@@ -89,179 +107,243 @@ runTest("2.1 JapaCatalogueListing.jsx renders the 7 consolidated sections (Catal
   for (const comp of expectedComponents) {
     assert(file.includes(comp), `Missing consolidated section: ${comp}`);
   }
-  assert(!file.includes("<JapaCatalogueSection"), "JapaCatalogueSection must NOT be rendered");
+  assert(
+    !file.includes("<JapaCatalogueSection"),
+    "JapaCatalogueSection must NOT be rendered",
+  );
 });
 
-runTest("2.2 Obsolete bloated sections and catalogue are completely removed", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../pages/JapaCatalogueListing.jsx"),
-    "utf8"
-  );
-  const obsoleteComponents = [
-    "<JapaCatalogueSection",
-    "<JapaConceptSection",
-    "<JapaScheduleSection",
-    "<JapaPanditTeamSection",
-    "<JapaProcessSection",
-    "<JapaWorkflowSection",
-    "<JapaPopularSection",
-    "<JapaConfigurationPreview",
-  ];
-  for (const comp of obsoleteComponents) {
-    assert(!file.includes(comp), `Obsolete component ${comp} should not be rendered`);
-  }
-});
+runTest(
+  "2.2 Obsolete bloated sections and catalogue are completely removed",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../pages/JapaCatalogueListing.jsx"),
+      "utf8",
+    );
+    const obsoleteComponents = [
+      "<JapaCatalogueSection",
+      "<JapaConceptSection",
+      "<JapaScheduleSection",
+      "<JapaPanditTeamSection",
+      "<JapaProcessSection",
+      "<JapaWorkflowSection",
+      "<JapaPopularSection",
+      "<JapaConfigurationPreview",
+    ];
+    for (const comp of obsoleteComponents) {
+      assert(
+        !file.includes(comp),
+        `Obsolete component ${comp} should not be rendered`,
+      );
+    }
+  },
+);
 
-// 3. Section 01: Hero Redesign (Full Background Image, Left-Aligned Content, No Split Image Card)
-runTest("3.1 JapaHero has full background image and eliminated split image card", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaHero.jsx"),
-    "utf8"
+const content = require("../data/japaLanding.json");
+function verify(name, ...parts) {
+  const text = fs
+    .readFileSync(
+      path.join(__dirname, "../components/japa/Japa" + name + ".jsx"),
+      "utf8",
+    )
+    .replace(/\s+/g, " ");
+  for (const part of parts)
+    assert(text.includes(part), name + " missing " + part);
+}
+runTest("3.1 Split hero and About", () => {
+  verify(
+    "Hero",
+    "Traditional Vedic Japa",
+    "Mantra Chanting in Kashi",
+    "md:grid-cols-",
+    "<JapaAboutSection",
   );
-  assert(file.includes("heroBgImg") && file.includes("<img"), "Missing full background image element");
-  assert(file.includes("absolute inset-0 z-0"), "Background image must fill hero");
-  assert(!file.includes("aspect-[4/3]"), "Split side image card with aspect-[4/3] must be eliminated");
-  assert(!file.includes("border-[#d4af37]/25 rounded-2xl"), "Old side card styling must be eliminated");
+  verify(
+    "AboutSection",
+    "content.about.map",
+    "flex flex-col",
+    "aria-expanded",
+    "See More",
+    "See Less",
+  );
+  assert.equal(content.about.length, 3);
 });
+runTest("3.2 Hero destinations", () => {
+  verify("Hero", "#japa-categories-showcase", "#how-japa-works");
+  verify("CategorySection", "japa-categories-showcase");
+  verify("JourneySection", "how-japa-works");
+  assert.equal(content.highlights.length, 3);
+});
+runTest("4.1 Deities, purpose and featured ceremonies", () => {
+  assert.deepStrictEqual(
+    content.deities.map((x) => x.title),
+    ["Shiva Japa", "Vishnu Japa", "Ganesh Japa", "Devi Japa", "Navgrah Japa"],
+  );
+  assert.equal(content.featured.length, 5);
+  assert.equal(content.purposes.length, 5);
+  verify(
+    "CategorySection",
+    "content.disclaimer",
+    "/categories",
+    "category.slug",
+    "displayedCategories.map",
+    "<JapaFeaturedSection",
+  );
+  verify(
+    "FeaturedSection",
+    "getJapaServices",
+    "isFeatured: true",
+    "services.length >= 6",
+    "services.slice(0, 6)",
+    "lg:grid-cols-3",
+    "<JapaServiceCard",
+    "handleRetry",
+    "/yagya-puja/japa/all",
+  );
+});
+runTest(
+  "4.2 AppRoutes.jsx has both /yagya-puja/japa/categories and /all mapped",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../../../routes/AppRoutes.jsx"),
+      "utf8",
+    );
+    assert(
+      file.includes('path="/yagya-puja/japa/categories"'),
+      "Missing /yagya-puja/japa/categories route",
+    );
+    assert(
+      file.includes('path="/yagya-puja/japa/all"'),
+      "Missing /yagya-puja/japa/all route",
+    );
+    assert(
+      file.includes('path="/yagya-puja/japa/category/:categorySlug"'),
+      "Missing category slug route",
+    );
+  },
+);
 
-runTest("3.2 JapaHero has eyebrow, headline, search, dual CTAs, and verified highlights", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaHero.jsx"),
-    "utf8"
-  );
-  assert(file.includes("Begin Your Sacred") && file.includes("Mantra Japa") && file.includes("With Sankalpa"), "Headline mismatch");
-  assert(file.includes("VEDIC JAPA • MANTRA • SANKALPA"), "Eyebrow mismatch");
-  assert(file.includes("onSubmit={handleSubmit}"), "Hero search form must handle submit");
-  assert(file.includes("Explore Japa Catalogue"), "Missing primary catalogue CTA");
-  assert(file.includes("Talk to a Vedic Expert"), "Missing expert consultation CTA");
-  assert(file.includes("Anushthan Counts (11k - 1.25L)"), "Missing count highlight");
-  assert(file.includes("Synchronized Purohit Team"), "Missing purohit team highlight");
-  assert(file.includes("Personalized Gotra Sankalpa"), "Missing sankalpa highlight");
-});
-
-// 4. Section 02: Restored Category Discovery & View All Categories
-runTest("4.1 JapaCategorySection previews categories in responsive 3-col grid and has View All link", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaCategorySection.jsx"),
-    "utf8"
-  );
-  assert(file.includes("limit = 6") && file.includes("categories.slice(0, limit)"), "Category section must preview 6 categories by default");
-  assert(file.includes("md:grid-cols-2 lg:grid-cols-3"), "Must use responsive 3-col grid");
-  assert(file.includes("/yagya-puja/japa/categories"), "Must link to /yagya-puja/japa/categories");
-  assert(file.includes("View All Japa Categories"), "Missing 'View All Japa Categories' button text");
-  assert(file.includes("Consecrated Japa Categories"), "Missing category counter bar heading");
-});
-
-runTest("4.2 AppRoutes.jsx has both /yagya-puja/japa/categories and /all mapped", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../../../routes/AppRoutes.jsx"),
-    "utf8"
-  );
-  assert(file.includes('path="/yagya-puja/japa/categories"'), "Missing /yagya-puja/japa/categories route");
-  assert(file.includes('path="/yagya-puja/japa/all"'), "Missing /yagya-puja/japa/all route");
-  assert(file.includes('path="/yagya-puja/japa/category/:categorySlug"'), "Missing category slug route");
-});
-
-runTest("4.3 JapaCategoryCard routes to /yagya-puja/japa/category/:slug", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/JapaCategoryCard.jsx"),
-    "utf8"
-  );
-  assert(file.includes("/yagya-puja/japa/category/${category.slug}"), "Card must link to /yagya-puja/japa/category/:categorySlug");
-});
+runTest(
+  "4.3 JapaCategoryCard routes to /yagya-puja/japa/category/:slug",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../components/JapaCategoryCard.jsx"),
+      "utf8",
+    );
+    assert(
+      file.includes("/yagya-puja/japa/category/${category.slug}"),
+      "Card must link to /yagya-puja/japa/category/:categorySlug",
+    );
+  },
+);
 
 // 5. Complete Removal of Catalogue Section
-runTest("5.1 Vedic Mantra Japa Catalogue section and component are cleanly removed", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../pages/JapaCatalogueListing.jsx"),
-    "utf8"
-  );
-  assert(!file.includes("Vedic Mantra Japa Catalogue"), "Catalogue title must not be on landing page");
-  assert(!file.includes("JapaCatalogueSection"), "JapaCatalogueSection import/usage must be gone");
-  const compPath = path.join(__dirname, "../components/japa/JapaCatalogueSection.jsx");
-  assert(!fs.existsSync(compPath), "JapaCatalogueSection.jsx file should be removed");
-});
+runTest(
+  "5.1 Vedic Mantra Japa Catalogue section and component are cleanly removed",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../pages/JapaCatalogueListing.jsx"),
+      "utf8",
+    );
+    assert(
+      !file.includes("Vedic Mantra Japa Catalogue"),
+      "Catalogue title must not be on landing page",
+    );
+    assert(
+      !file.includes("JapaCatalogueSection"),
+      "JapaCatalogueSection import/usage must be gone",
+    );
+    const compPath = path.join(
+      __dirname,
+      "../components/japa/JapaCatalogueSection.jsx",
+    );
+    assert(
+      !fs.existsSync(compPath),
+      "JapaCatalogueSection.jsx file should be removed",
+    );
+  },
+);
 
-// 6. Section 03: Top Panoramic Image Banner + Full-Width Planner Layout
-runTest("6.1 JapaAnushthanPlanner has top panoramic banner and full-width content below", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaAnushthanPlanner.jsx"),
-    "utf8"
+runTest("6.1 Planner search and error recovery", () =>
+  verify(
+    "AnushthanPlanner",
+    'type="search"',
+    "No matching ceremonies",
+    "No counts available",
+    "retry",
+  ),
+);
+runTest("6.2 Booking uses the displayed service and variant", () =>
+  verify(
+    "AnushthanPlanner",
+    "service.slug}/book?count=" + "$" + "{variant.count}",
+    "variant.startingPrice",
+    "variant.estimatedDuration",
+    "variant.recommendedPandits",
+  ),
+);
+runTest("7.1 Participation and comparison", () => {
+  assert.equal(content.participation.length, 3);
+  assert(content.online.some((x) => x.includes("Where available")));
+  verify("ParticipationSection", "content.online", "content.participation");
+  assert.equal(content.reasons.length, 6);
+  assert.deepStrictEqual(
+    content.comparison.map((x) => x.title),
+    ["Japa", "Puja", "Yagya"],
   );
-  assert(file.includes("plannerBannerImg") || file.includes("japa-planner-banner.jpg"), "Must import panoramic banner image");
-  assert(!file.includes("lg:col-span-5") && !file.includes("lg:col-span-7"), "Must eliminate left-right 40/60 split");
-  assert(file.includes("INTERACTIVE ANUSHTHAN PLANNER"), "Eyebrow mismatch");
-  assert(file.includes("Calculate Your Sacred Japa Plan"), "Headline mismatch");
-  assert(file.includes("Choose your Mantra Japa and prescribed recitation count"), "Description mismatch");
-  assert(file.includes("Step 1: Choose Mantra Japa Ceremony"), "Missing Step 1 label");
-  assert(file.includes("Step 2: Select Recitation Count"), "Missing Step 2 label");
-  assert(file.includes("Step 3: Authoritative Breakdown & Inclusions"), "Missing Step 3 label");
-  assert(file.includes("Book This Japa →"), "Missing Book This Japa CTA");
-  assert(file.includes("/yagya-puja/japa/${selectedSlug}/book?count=${activeCount}"), "Planner CTA must pass selected count to /book");
-  assert(file.includes("resolveJapaImage"), "Must resolve service thumbnails");
 });
-
-runTest("6.2 JapaAnushthanPlanner includes step progress indicator, 3-col service grid, and 4-col summary", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaAnushthanPlanner.jsx"),
-    "utf8"
+runTest("8.1 Five ceremony stages", () => {
+  assert.deepStrictEqual(
+    content.steps.map((x) => x.title),
+    [
+      "Sankalp",
+      "Invocation",
+      "Mantra Japa",
+      "Completion",
+      "Blessings & Confirmation",
+    ],
   );
-  assert(file.includes("Select Mantra") && file.includes("Select Count") && file.includes("Review Plan") && file.includes("Continue"), "Must have 4-step progress indicator");
-  assert(file.includes("lg:grid-cols-3"), "Must have 3-column service grid on desktop");
-  assert(file.includes("lg:grid-cols-4"), "Must have 4 columns for count and summary on desktop");
-  assert(file.includes("divide-x"), "Must use subtle column dividers in summary");
+  verify("JourneySection", "content.steps", "content.procedureNote");
 });
-
-// 7. Section 05: Participation Modes
-runTest("7.1 JapaParticipationSection compares Kashi and Remote modes without unsupported claims", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaParticipationSection.jsx"),
-    "utf8"
-  );
-  assert(file.includes("Kashi Kshetra (Varanasi)"), "Missing Kashi section");
-  assert(file.includes("Remote Sankalpa (Worldwide)"), "Missing Remote section");
-});
-
-// 8. Section 06 & 07: Inclusions & Journey
-runTest("8.1 JapaJourneySection defines 4 clean milestones", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaJourneySection.jsx"),
-    "utf8"
-  );
-  assert(file.includes("Sankalpa Pronouncement"), "Missing Step 1");
-  assert(file.includes("Synchronized Chanting"), "Missing Step 2");
-  assert(file.includes("Purnahuti & Havan"), "Missing Step 3");
-  assert(file.includes("Completion & Prasad"), "Missing Step 4");
-});
-
-// 9. Section 08: FAQ & CTA
-runTest("9.1 JapaFAQAndCTA has accordion and restrained closing CTA", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../components/japa/JapaFAQAndCTA.jsx"),
-    "utf8"
-  );
-  assert(file.includes("Questions About Vedic Mantra Japa"), "Missing FAQ title");
-  assert(file.includes("Begin Your Mantra Japa With Sankalpa"), "Missing CTA headline");
-  assert(file.includes("Explore All Japa Ceremonies"), "Missing CTA action");
+runTest("9.1 FAQs and closing link", () => {
+  assert.equal(content.faq.length, 8);
+  assert(content.faq.some((x) => x.description.includes("not guaranteed")));
+  verify("FAQAndCTA", "<details", "<summary", "/yagya-puja/japa/all");
 });
 
 // 10. Service Details Consistency
-runTest("10.1 JapaServiceDetails has slide error handling and no black background", () => {
-  const file = fs.readFileSync(
-    path.join(__dirname, "../pages/JapaServiceDetails.jsx"),
-    "utf8"
-  );
-  assert(file.includes("onError="), "Missing onError handler on detail hero image");
-  assert(!file.includes("bg-[#22170f]"), "Black background bg-[#22170f] must be eliminated");
-  assert(file.includes("getJapaServiceGallery"), "Must use getJapaServiceGallery");
-  assert(file.includes("relatedServices"), "Must use dynamic relatedServices");
-});
+runTest(
+  "10.1 JapaServiceDetails has slide error handling and no black background",
+  () => {
+    const file = fs.readFileSync(
+      path.join(__dirname, "../pages/JapaServiceDetails.jsx"),
+      "utf8",
+    );
+    assert(
+      file.includes("onError="),
+      "Missing onError handler on detail hero image",
+    );
+    assert(
+      !file.includes("bg-[#22170f]"),
+      "Black background bg-[#22170f] must be eliminated",
+    );
+    assert(
+      file.includes("getJapaServiceGallery"),
+      "Must use getJapaServiceGallery",
+    );
+    assert(
+      file.includes("relatedServices"),
+      "Must use dynamic relatedServices",
+    );
+  },
+);
 
 console.log("================================================================");
-console.log(`TOTAL TESTS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);
+console.log(
+  `TOTAL TESTS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`,
+);
 console.log("================================================================");
 
 if (failed > 0) {
   process.exit(1);
 }
-

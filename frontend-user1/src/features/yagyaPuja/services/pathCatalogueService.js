@@ -67,7 +67,10 @@ export const normalizeRequiredSkills = (skills) => {
   }
   if (typeof skills === "string" && skills.trim()) {
     return skills.includes(",")
-      ? skills.split(",").map((s) => s.trim()).filter(Boolean)
+      ? skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       : [skills.trim()];
   }
   return [];
@@ -129,15 +132,15 @@ export const mapApiPathServiceToUi = (item) => {
     typeof item.isKashiAvailable === "boolean"
       ? item.isKashiAvailable
       : typeof item.kashiAvailable === "boolean"
-      ? item.kashiAvailable
-      : true;
+        ? item.kashiAvailable
+        : true;
 
   const isRemoteAvailable =
     typeof item.isRemoteAvailable === "boolean"
       ? item.isRemoteAvailable
       : typeof item.remoteAvailable === "boolean"
-      ? item.remoteAvailable
-      : true;
+        ? item.remoteAvailable
+        : true;
 
   const isFeatured =
     typeof item.isFeatured === "boolean"
@@ -148,19 +151,19 @@ export const mapApiPathServiceToUi = (item) => {
     typeof item.isActive === "boolean"
       ? item.isActive
       : typeof item.active === "boolean"
-      ? item.active
-      : true;
+        ? item.active
+        : true;
 
   const gallery =
     Array.isArray(item.gallery) && item.gallery.length > 0
       ? item.gallery
       : Array.isArray(item.galleryImages) && item.galleryImages.length > 0
-      ? item.galleryImages
-      : [primaryImage, stepRecitationImg, whyKashiGhatImg];
+        ? item.galleryImages
+        : [primaryImage, stepRecitationImg, whyKashiGhatImg];
 
   const samagri = Array.isArray(item.samagri)
     ? item.samagri.map((s) =>
-        typeof s === "string" ? { name: s, status: "Included" } : s
+        typeof s === "string" ? { name: s, status: "Included" } : s,
       )
     : [
         { name: "Sacred Pothi / Scripture Granth", status: "Included" },
@@ -172,8 +175,8 @@ export const mapApiPathServiceToUi = (item) => {
   const faqs = Array.isArray(item.faqs)
     ? item.faqs
     : Array.isArray(item.faq)
-    ? item.faq
-    : [];
+      ? item.faq
+      : [];
 
   return {
     ...item,
@@ -203,10 +206,12 @@ export const mapApiPathServiceToUi = (item) => {
     availableDurations,
     availableLocations,
     minimumDays: Number(item.minimumDays) || 1,
-    recommendedDays: Number(item.recommendedDays) || Number(item.minimumDays) || 1,
+    recommendedDays:
+      Number(item.recommendedDays) || Number(item.minimumDays) || 1,
     maximumDays: Number(item.maximumDays) || 9,
     minimumPandits: Number(item.minimumPandits) || 1,
-    recommendedPandits: Number(item.recommendedPandits) || Number(item.minimumPandits) || 2,
+    recommendedPandits:
+      Number(item.recommendedPandits) || Number(item.minimumPandits) || 2,
     maximumPandits: Number(item.maximumPandits) || 5,
     requiredSkills: normalizeRequiredSkills(item.requiredSkills),
     chapterStructure: item.chapterStructure || "Complete Sacred Text",
@@ -240,13 +245,17 @@ export const mapApiPathServiceToUi = (item) => {
       item.categoryDetails?.slug ||
       PATH_SERVICE_CATEGORY_MAPPINGS[item.slug] ||
       null,
-    category: item.category || (item.categoryDetails ? {
-      id: item.categoryDetails.id,
-      name: item.categoryDetails.name,
-      slug: item.categoryDetails.slug,
-      iconName: item.categoryDetails.iconName || "BookOpen",
-      image: item.categoryDetails.image || null,
-    } : null),
+    category:
+      item.category ||
+      (item.categoryDetails
+        ? {
+            id: item.categoryDetails.id,
+            name: item.categoryDetails.name,
+            slug: item.categoryDetails.slug,
+            iconName: item.categoryDetails.iconName || "BookOpen",
+            image: item.categoryDetails.image || null,
+          }
+        : null),
     categoryDetails: item.categoryDetails || null,
     image: primaryImage,
     bannerImage: primaryImage,
@@ -315,7 +324,9 @@ export const getPathServices = async (filterParams = {}) => {
     }
 
     const rawMode =
-      filterParams.mode !== undefined ? filterParams.mode : filterParams.location;
+      filterParams.mode !== undefined
+        ? filterParams.mode
+        : filterParams.location;
     if (rawMode && rawMode !== "all" && rawMode !== "All") {
       const normalizedMode = String(rawMode).trim().toLowerCase();
       if (["kashi", "remote"].includes(normalizedMode)) {
@@ -323,7 +334,10 @@ export const getPathServices = async (filterParams = {}) => {
       }
     }
 
-    if (filterParams.isFeatured === true || filterParams.isFeatured === "true") {
+    if (
+      filterParams.isFeatured === true ||
+      filterParams.isFeatured === "true"
+    ) {
       query.isFeatured = "true";
     }
 
@@ -409,7 +423,7 @@ export const getPathPurposes = async () => {
   } catch (error) {
     console.warn(
       "Failed to fetch Path purposes from API, using fallback categories:",
-      error?.message || error
+      error?.message || error,
     );
   }
 
@@ -417,14 +431,25 @@ export const getPathPurposes = async () => {
 };
 
 let cachedPathCategories = null;
+let pathCategoriesCachedAt = 0;
 let pathCategoriesPromise = null;
+const PATH_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches public Path categories from GET /api/path-categories with caching & deduplication
+ * Fetches public Path categories from GET /api/path-categories with 30s caching & deduplication
  */
 export const getPathCategories = async (forceRefresh = false) => {
-  if (!forceRefresh && cachedPathCategories) {
+  const isCacheValid =
+    cachedPathCategories &&
+    Date.now() - pathCategoriesCachedAt < PATH_CATEGORIES_CACHE_TTL_MS;
+
+  if (!forceRefresh && isCacheValid) {
     return cachedPathCategories;
+  }
+
+  if (forceRefresh || !isCacheValid) {
+    cachedPathCategories = null;
+    pathCategoriesCachedAt = 0;
   }
 
   if (forceRefresh || !pathCategoriesPromise) {
@@ -432,18 +457,29 @@ export const getPathCategories = async (forceRefresh = false) => {
       .get("/path-categories")
       .then((response) => {
         const payload = response.data;
-        if (payload && payload.success && Array.isArray(payload.data) && payload.data.length > 0) {
+        if (
+          payload &&
+          payload.success &&
+          Array.isArray(payload.data) &&
+          payload.data.length > 0
+        ) {
           const sorted = [...payload.data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           cachedPathCategories = sorted;
+          pathCategoriesCachedAt = Date.now();
+          pathCategoriesPromise = null;
           return sorted;
         }
-        return PATH_CATEGORIES_DATA;
+        pathCategoriesPromise = null;
+        return [];
       })
       .catch((error) => {
         pathCategoriesPromise = null;
-        console.warn("Failed to fetch Path categories, using canonical fallback:", error?.message || error);
+        console.warn(
+          "Failed to fetch Path categories, using canonical fallback:",
+          error?.message || error,
+        );
         return PATH_CATEGORIES_DATA;
       });
   }
@@ -457,7 +493,8 @@ export const getPathCategories = async (forceRefresh = false) => {
 export const getPathCategoryBySlug = async (slug) => {
   if (!slug) return null;
   const cleanSlug = String(slug).trim().toLowerCase();
-  const staticMatch = PATH_CATEGORIES_DATA.find((c) => c.slug === cleanSlug) || null;
+  const staticMatch =
+    PATH_CATEGORIES_DATA.find((c) => c.slug === cleanSlug) || null;
   try {
     const response = await api.get(`/path-categories/${cleanSlug}`);
     const payload = response.data;

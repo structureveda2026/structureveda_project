@@ -76,7 +76,7 @@ const YagyaServiceListingHero = ({ onExploreClick }) => {
     headingParts.length > 1 && headingParts[1]?.trim().length > 0;
 
   return (
-    <section className="relative overflow-hidden border-b border-veda-border bg-gradient-to-br from-veda-surface-tint via-[#FEF6E4] to-veda-background px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+    <section className="relative overflow-hidden border-b border-veda-border bg-gradient-to-br from-veda-surface-tint via-[#FEF6E4] to-veda-background px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10 xl:px-12">
       {/* Subtle Warm Ambient Glows */}
       <div className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full bg-veda-secondary/20 blur-[130px]" />
       <div className="pointer-events-none absolute right-[-6%] top-[-10%] h-[420px] w-[420px] rounded-full bg-veda-primary/10 blur-[130px]" />

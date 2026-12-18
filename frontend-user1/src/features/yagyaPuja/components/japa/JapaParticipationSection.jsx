@@ -1,150 +1,195 @@
-import { MapPin, Video, CheckCircle2, Sparkles, Building, Globe } from "lucide-react";
-import kashiImg from "../../../../assets/images/puja-kashi.jpg";
-import remoteImg from "../../../../assets/images/c-meditation.jpg";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import content from "../../data/japaLanding.json";
+import JapaSection from "./JapaSection";
+import { ArrowRight, Check } from "lucide-react";
+import kashi from "../../../../assets/images/puja-kashi.jpg";
 
-/**
- * Section 05: Sacred Venue & Participation Modes
- * Side-by-side comparison of Kashi Kshetra vs Remote Sankalpa modes.
- * Respects verified service capabilities.
- */
-const JapaParticipationSection = () => {
+function ParticipationIcon({ mode }) {
   return (
-    <section className="border-b border-veda-border bg-veda-background py-14 sm:py-20">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        {/* Section Header */}
-        <div className="text-center max-w-[700px] mx-auto">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-veda-warning">
-            <MapPin size={12} className="text-veda-primary-hover" />
-            <span>Sacred Participation</span>
-          </div>
-          <h2 className="mt-3 font-serif text-[28px] sm:text-[34px] font-bold text-veda-text">
-            Venue & Participation Arrangements
-          </h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-veda-muted">
-            Experience sacred Mantra Japa according to your geographic preference—performed directly
-            at consecrated shrines in Kashi or arranged remotely with your personalized Gotra Sankalpa.
-          </p>
-        </div>
+    <span
+      aria-hidden="true"
+      className="my-3 flex w-full items-center justify-center gap-2 text-veda-primary"
+    >
+      <span className="h-px max-w-16 flex-1 bg-gradient-to-r from-transparent to-veda-border" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 88"
+        className="h-20 w-auto motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle
+          cx="50"
+          cy="44"
+          r="39"
+          fill="white"
+          stroke="#EAD8B8"
+          strokeWidth="1"
+        />
+        <circle
+          cx="50"
+          cy="44"
+          r="34"
+          fill="#FFF8EB"
+          stroke="#FDC05D"
+          strokeDasharray="1 5"
+          strokeWidth="1"
+        />
+        <path
+          d="M10 29l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM89 47l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
+          fill="#FCA312"
+          stroke="white"
+          strokeWidth="1"
+        />
 
-        {/* Comparison Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-          {/* Option 1: Kashi Kshetra */}
-          <div className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface shadow-xs transition-all duration-300 hover:border-veda-primary hover:shadow-[0_12px_28px_rgba(252,163,18,0.12)]">
-            <div>
-              {/* Image Header */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-veda-surface-tint">
-                <img
-                  src={kashiImg}
-                  alt="Kashi Varanasi Sacred Shrines"
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241a12]/80 via-[#241a12]/20 to-transparent" />
-                <div className="absolute bottom-3 left-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1e150d]/85 px-3 py-1 text-[11.5px] font-bold text-veda-surface backdrop-blur-xs border border-white/10">
-                    <Building size={12} className="text-veda-primary" />
-                    <span>Kashi Kshetra (Varanasi)</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Body */}
-              <div className="p-6 sm:p-7">
-                <h3 className="font-serif text-[21px] font-bold text-veda-text">
-                  In-Person or Sanctum Chanting in Kashi
-                </h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-veda-muted">
-                  Arranged at sacred temple shrines and sanctums along the Ganga kshetra in Varanasi by initiated Purohits with rigorous Chandas discipline.
-                </p>
-
-                <ul className="mt-5 space-y-3 text-[13px] text-veda-muted">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Conducted by verified Varanasi Gurukul Acharyas.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Sacred sthan mahima with classical Vedic mandap resonance.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Option to attend in-person or have priests recite on your behalf.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Energized sanctum prasad and consecrated items dispatched to home.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="border-t border-veda-border bg-veda-surface-tint p-4 text-center">
-              <span className="text-[12px] font-semibold text-veda-warning">
-                Ideal for major life milestones, Purascharana, and deep planetary peace.
-              </span>
-            </div>
-          </div>
-
-          {/* Option 2: Remote Sankalpa */}
-          <div className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface shadow-xs transition-all duration-300 hover:border-veda-primary hover:shadow-[0_12px_28px_rgba(252,163,18,0.12)]">
-            <div>
-              {/* Image Header */}
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-veda-surface-tint">
-                <img
-                  src={remoteImg}
-                  alt="Remote Sankalpa Japa"
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241a12]/80 via-[#241a12]/20 to-transparent" />
-                <div className="absolute bottom-3 left-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1e150d]/85 px-3 py-1 text-[11.5px] font-bold text-veda-surface backdrop-blur-xs border border-white/10">
-                    <Globe size={12} className="text-veda-primary" />
-                    <span>Remote Sankalpa (Worldwide)</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Body */}
-              <div className="p-6 sm:p-7">
-                <h3 className="font-serif text-[21px] font-bold text-veda-text">
-                  Personal Gotra Sankalpa Recited Remotely
-                </h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-veda-muted">
-                  Sacred recitation performed by designated Vedic priests on your behalf, with your Gotra, Nakshatra, and intention recited daily.
-                </p>
-
-                <ul className="mt-5 space-y-3 text-[13px] text-veda-muted">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Personalized Sankalpa with Yajman, family Gotra, and Nakshatra.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Regular daily chanting progress reports and commencement notice.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>No travel required; receive complete spiritual fruit from anywhere.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-veda-primary-hover shrink-0 mt-0.5" />
-                    <span>Consecrated Japa Mala, Raksha Sutra, and dry Prasad parcel delivery.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="border-t border-veda-border bg-veda-surface-tint p-4 text-center">
-              <span className="text-[12px] font-semibold text-veda-warning">
-                Ideal for devotees worldwide seeking authentic daily Anushthan benefits.
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        {mode === "Individual" && (
+          <g>
+            <circle cx="50" cy="30" r="8" fill="#FDC05D" />
+            <path d="M33 53q2-12 17-12t17 12" fill="white" />
+            <path
+              d="M50 66Q30 65 28 49q14 0 22 17Q58 49 72 49 70 65 50 66Z"
+              fill="#FDC05D"
+            />
+            <path d="M50 66Q36 55 50 43 64 55 50 66Z" fill="white" />
+          </g>
+        )}
+        {mode === "Family" && (
+          <g>
+            <circle cx="38" cy="33" r="7" fill="#FDC05D" />
+            <circle cx="62" cy="33" r="7" fill="#FDC05D" />
+            <path
+              d="M27 57v-5a11 11 0 0 1 22 0h2a11 11 0 0 1 22 0v5Z"
+              fill="white"
+            />
+            <circle cx="50" cy="47" r="6" fill="#FDC05D" />
+            <path d="M39 64a11 11 0 0 1 22 0Z" fill="#FDC05D" />
+          </g>
+        )}
+        {mode === "Group" && (
+          <g>
+            <circle cx="34" cy="38" r="6" fill="#FDC05D" />
+            <circle cx="66" cy="38" r="6" fill="#FDC05D" />
+            <path
+              d="M25 58v-4a9 9 0 0 1 18 0v4ZM57 58v-4a9 9 0 0 1 18 0v4Z"
+              fill="white"
+            />
+            <circle cx="50" cy="31" r="8" fill="#FDC05D" />
+            <path d="M38 63V52a12 12 0 0 1 24 0v11Z" fill="#FDC05D" />
+            <path d="M50 60q-8-3 0-13 8 10 0 13Z" fill="white" />
+          </g>
+        )}
+      </svg>
+      <span className="h-px max-w-16 flex-1 bg-gradient-to-l from-transparent to-veda-border" />
+    </span>
   );
-};
+}
 
-export default JapaParticipationSection;
+export default function JapaParticipationSection() {
+  const [selected, setSelected] = useState(null);
+  return (
+    <>
+      <JapaSection
+        id="participate-in-japa"
+        tint
+        title="Participate in"
+        accent={<span className="text-veda-primary">Japa</span>}
+        intro="Select a participation mode based on your personal Sankalp and devotional practice."
+      >
+        <fieldset className="grid min-w-0 auto-rows-fr gap-5 md:grid-cols-4 lg:grid-cols-3 lg:gap-6">
+          <legend className="sr-only">Japa participation mode</legend>
+          {content.participation.map(({ title, description }, i) => {
+            const mode = title.split(" ")[0];
+            return (
+              <label
+                key={title}
+                className="group relative flex cursor-pointer md:col-span-2 md:last:col-start-2 lg:col-span-1 lg:last:col-start-auto"
+              >
+                <input
+                  className="peer sr-only"
+                  type="radio"
+                  name="japa-participation"
+                  value={mode}
+                  checked={selected === mode}
+                  onChange={() => setSelected(mode)}
+                  aria-label={title}
+                  aria-describedby={`japa-mode-${i}`}
+                />
+                <span
+                  className={`flex w-full flex-col items-center rounded-2xl border bg-veda-surface px-5 pb-5 pt-6 text-center shadow-[0_4px_18px_rgba(43,36,29,0.06)] transition duration-200 group-hover:border-veda-primary group-hover:shadow-[0_12px_28px_rgba(252,163,18,0.14)] peer-checked:border-veda-primary peer-checked:ring-1 peer-checked:ring-veda-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-veda-focus motion-safe:group-hover:-translate-y-1 xl:px-8 ${i === 1 ? "border-veda-primary/70" : "border-veda-border"}`}
+                >
+                  <span className="rounded-full border border-veda-border bg-veda-surface-tint px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-veda-primary-hover">
+                    {String(i + 1).padStart(2, "0")} &middot; {mode}
+                  </span>
+                  <ParticipationIcon mode={mode} />
+                  <span
+                    role="heading"
+                    aria-level={3}
+                    className="font-serif text-[22px] sm:text-[24px] xl:text-[26px] font-bold leading-tight text-veda-text"
+                  >
+                    {title}
+                  </span>
+                  <span
+                    id={`japa-mode-${i}`}
+                    className="mb-6 mt-2 max-w-xs text-pretty text-[15px] leading-relaxed text-veda-muted"
+                  >
+                    {description}
+                  </span>
+                  <span className="mt-auto flex w-full items-center justify-center gap-2 border-t border-veda-border pt-4 text-sm font-bold text-veda-primary-hover transition-colors group-hover:text-veda-primary">
+                    {selected === mode ? (
+                      <>
+                        Selected {mode} <Check size={17} aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        Select {mode}{" "}
+                        <ArrowRight
+                          size={17}
+                          aria-hidden="true"
+                          className="transition-transform motion-safe:group-hover:translate-x-1"
+                        />
+                      </>
+                    )}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
+        <Link
+          to="/yagya-puja/japa/all"
+          className="group mx-auto mt-7 flex w-fit items-center gap-2 rounded-full bg-veda-primary px-7 py-3.5 text-sm font-bold text-veda-text shadow-[0_4px_16px_rgba(252,163,18,0.28)] transition hover:bg-veda-primary-hover hover:shadow-[0_6px_22px_rgba(252,163,18,0.38)] focus-visible:outline-offset-4 sm:mt-9"
+        >
+          Choose Your Japa{" "}
+          <ArrowRight
+            size={16}
+            aria-hidden="true"
+            className="transition-transform motion-safe:group-hover:translate-x-1"
+          />
+        </Link>
+      </JapaSection>
+      <JapaSection>
+        <div className="grid items-center gap-7 md:grid-cols-[3fr_2fr] lg:gap-16">
+          <div className="space-y-3 text-[15px] leading-7 text-veda-muted">
+            <h2 className="mb-5 font-serif text-4xl font-semibold text-veda-text lg:text-[40px]">
+              Online Japa{" "}
+              <span className="text-veda-primary">Participation</span>
+            </h2>
+            {content.online.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <img
+            src={kashi}
+            alt="Temple in Kashi"
+            loading="lazy"
+            className="h-52 w-full rounded-2xl rounded-tr-[110px] object-cover md:h-72"
+          />
+        </div>
+      </JapaSection>
+    </>
+  );
+}

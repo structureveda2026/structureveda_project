@@ -4,6 +4,7 @@ import {
   getAdminPathCategoryById,
   createAdminPathCategory,
   updateAdminPathCategory,
+  reorderAdminPathCategories,
   deleteAdminPathCategory,
   restoreAdminPathCategory,
   permanentDeleteAdminPathCategory,
@@ -17,6 +18,9 @@ router.use(authenticate, authorizeAdmin);
 
 // GET /api/admin/path-categories
 router.get("/", getAdminPathCategories);
+
+// PUT /api/admin/path-categories/reorder (registered before /:id routes)
+router.put("/reorder", reorderAdminPathCategories);
 
 // GET /api/admin/path-categories/:id
 router.get("/:id", getAdminPathCategoryById);

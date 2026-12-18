@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import {
   Plus,
   Eye,
@@ -18,6 +23,12 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import PathCategoryIcon from "@/components/PathCategoryIcon";
+import SortableTableRow from "@/components/SortableTableRow";
+import {
+  CategoryReorderStatusBar,
+  CategoryReorderErrorBanner,
+} from "@/components/CategoryReorderNotice";
+import { useCategoryReorder } from "@/hooks/useCategoryReorder";
 import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import pathCategoryAdminService, {
@@ -178,6 +189,33 @@ export default function PathCategories() {
     }
   };
 
+  const handleClearFilters = () => {
+    setSearch("");
+    setStatus("");
+  };
+
+  const hasActiveFilters = Boolean(search.trim() || status);
+
+  const {
+    sensors,
+    canReorder,
+    reorderDisabledReason,
+    reorderSaving,
+    reorderError,
+    dismissReorderError,
+    handleDragEnd,
+  } = useCategoryReorder({
+    categories,
+    setCategories,
+    hasActiveFilters,
+    isLoading: loading,
+    viewMode,
+    reorderFn: pathCategoryAdminService.reorderCategories,
+    reorderEndpointPath: "/admin/path-categories/reorder",
+    moduleLabel: "Path",
+    toast,
+  });
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -250,33 +288,48 @@ export default function PathCategories() {
           )}
 
       {/* Filter and Search Controls */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex-1 max-w-md">
-          <SearchBar
-            value={search}
-            onChange={setSearch}
-            placeholder="Search by category name or slug..."
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <FilterDropdown
-            value={status}
-            onChange={setStatus}
-            options={STATUS_FILTER_OPTIONS}
-            label="Filter Status"
-            hasAllOption={false}
-          />
-          <button
-            onClick={loadCategories}
-            className="p-2.5 rounded-lg border border-cream-200 text-charcoal-500 hover:bg-cream-100 transition cursor-pointer"
-            title="Refresh Categories"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+      <div className="card p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="flex-1 max-w-md">
+            <SearchBar
+              value={search}
+              onChange={setSearch}
+              placeholder="Search by category name or slug..."
             />
-          </button>
+          </div>
+          <div className="flex items-center gap-3">
+            <FilterDropdown
+              value={status}
+              onChange={setStatus}
+              options={STATUS_FILTER_OPTIONS}
+              label="Filter Status"
+              hasAllOption={false}
+            />
+            <button
+              onClick={loadCategories}
+              className="p-2.5 rounded-lg border border-cream-200 text-charcoal-500 hover:bg-cream-100 transition cursor-pointer"
+              title="Refresh Categories"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              />
+            </button>
+          </div>
         </div>
+
+        <CategoryReorderStatusBar
+          visible={!loading && categories.length > 0}
+          hasActiveFilters={hasActiveFilters}
+          reorderSaving={reorderSaving}
+          moduleLabel="Path"
+          onClearFilters={handleClearFilters}
+        />
       </div>
+
+      <CategoryReorderErrorBanner
+        error={reorderError}
+        onDismiss={dismissReorderError}
+      />
 
       {/* Categories Table View */}
       <div className="card overflow-hidden">
@@ -340,105 +393,125 @@ export default function PathCategories() {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-cream-200 bg-cream-50/50 text-xs font-semibold text-charcoal-400 uppercase tracking-wider">
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Description</th>
-                  <th className="px-5 py-3 text-center">Display Order</th>
-                  <th className="px-5 py-3 text-center">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cream-100">
-                {categories.map((cat) => (
-                  <tr
-                    key={cat.id}
-                    className="hover:bg-cream-50/40 transition group"
-                  >
-                    {/* Category Name & Slug */}
-                    <td className="px-5 py-3.5 max-w-xs">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-saffron-50 border border-saffron-100 flex items-center justify-center text-saffron-600 flex-shrink-0">
-                          <PathCategoryIcon
-                            iconName={cat.iconName}
-                            className="w-4 h-4 text-saffron-600"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <Link
-                            to={`/admin/path/categories/${cat.id}`}
-                            className="font-semibold text-charcoal-800 hover:text-saffron-600 transition block truncate"
-                            title={cat.name}
-                          >
-                            {cat.name}
-                          </Link>
-                          <span className="text-[11px] font-mono text-charcoal-400 block truncate">
-                            /{cat.slug}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Description */}
-                    <td className="px-5 py-3.5 max-w-sm">
-                      <p className="text-xs text-charcoal-500 line-clamp-2">
-                        {cat.description || (
-                          <span className="italic text-charcoal-300">
-                            No description provided
-                          </span>
-                        )}
-                      </p>
-                    </td>
-
-                    {/* Display Order */}
-                    <td className="px-5 py-3.5 text-center">
-                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-medium bg-cream-100 text-charcoal-600 font-mono">
-                        {cat.displayOrder ?? 0}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-5 py-3.5 text-center whitespace-nowrap">
-                      <StatusBadge
-                        status={cat.isActive ? "active" : "inactive"}
-                      />
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1">
-                        <Link
-                          to={`/admin/path/categories/${cat.id}`}
-                          className="p-1.5 rounded-md text-charcoal-400 hover:text-charcoal-600 hover:bg-cream-100 transition"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          to={`/admin/path/categories/${cat.id}/edit`}
-                          className="p-1.5 rounded-md text-charcoal-400 hover:text-saffron-600 hover:bg-cream-100 transition"
-                          title="Edit Category"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(cat)}
-                          disabled={actionLoading}
-                          className="p-1.5 rounded-md text-charcoal-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                          title="Delete Category (Move to Trash)"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-cream-200 bg-cream-50/50 text-xs font-semibold text-charcoal-400 uppercase tracking-wider">
+                    <th className="pl-4 pr-2 py-3 w-10">
+                      <span className="sr-only">Reorder</span>
+                    </th>
+                    <th className="px-5 py-3">Category</th>
+                    <th className="px-5 py-3">Description</th>
+                    <th className="px-5 py-3 text-center">Display Order</th>
+                    <th className="px-5 py-3 text-center">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <SortableContext
+                  items={categories.map((cat) => cat.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody className="divide-y divide-cream-100">
+                    {categories.map((cat) => (
+                      <SortableTableRow
+                        key={cat.id}
+                        id={cat.id}
+                        name={cat.name}
+                        displayOrder={cat.displayOrder ?? 0}
+                        canReorder={canReorder}
+                        disabledReason={reorderDisabledReason}
+                        rowClassName="hover:bg-cream-50/40 transition group"
+                        handleCellClassName="pl-4 pr-2 py-3.5 w-10 align-middle"
+                      >
+                        {/* Category Name & Slug */}
+                        <td className="px-5 py-3.5 max-w-xs">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-lg bg-saffron-50 border border-saffron-100 flex items-center justify-center text-saffron-600 flex-shrink-0">
+                              <PathCategoryIcon
+                                iconName={cat.iconName}
+                                className="w-4 h-4 text-saffron-600"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <Link
+                                to={`/admin/path/categories/${cat.id}`}
+                                className="font-semibold text-charcoal-800 hover:text-saffron-600 transition block truncate"
+                                title={cat.name}
+                              >
+                                {cat.name}
+                              </Link>
+                              <span className="text-[11px] font-mono text-charcoal-400 block truncate">
+                                /{cat.slug}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Description */}
+                        <td className="px-5 py-3.5 max-w-sm">
+                          <p className="text-xs text-charcoal-500 line-clamp-2">
+                            {cat.description || (
+                              <span className="italic text-charcoal-300">
+                                No description provided
+                              </span>
+                            )}
+                          </p>
+                        </td>
+
+                        {/* Display Order */}
+                        <td className="px-5 py-3.5 text-center">
+                          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-medium bg-cream-100 text-charcoal-600 font-mono">
+                            #{cat.displayOrder ?? 0}
+                          </span>
+                        </td>
+
+                        {/* Status */}
+                        <td className="px-5 py-3.5 text-center whitespace-nowrap">
+                          <StatusBadge
+                            status={cat.isActive ? "active" : "inactive"}
+                          />
+                        </td>
+
+                        {/* Actions */}
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
+                            <Link
+                              to={`/admin/path/categories/${cat.id}`}
+                              className="p-1.5 rounded-md text-charcoal-400 hover:text-charcoal-600 hover:bg-cream-100 transition"
+                              title="View Details"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              to={`/admin/path/categories/${cat.id}/edit`}
+                              className="p-1.5 rounded-md text-charcoal-400 hover:text-saffron-600 hover:bg-cream-100 transition"
+                              title="Edit Category"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(cat)}
+                              disabled={actionLoading}
+                              className="p-1.5 rounded-md text-charcoal-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                              title="Delete Category (Move to Trash)"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </SortableTableRow>
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </table>
+            </div>
+          </DndContext>
         )}
       </div>
         </>

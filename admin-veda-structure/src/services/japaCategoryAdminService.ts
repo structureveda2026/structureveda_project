@@ -151,6 +151,23 @@ export const updateCategory = async (
 };
 
 /**
+ * Bulk reorder Japa categories (updates displayOrder 1..N in backend transaction).
+ */
+export const reorderCategories = async (
+  orderedIds: string[]
+): Promise<AdminJapaCategory[]> => {
+  const response = (await api.put("/admin/japa-categories/reorder", {
+    orderedIds,
+  })) as {
+    success: boolean;
+    message: string;
+    count: number;
+    data: AdminJapaCategory[];
+  };
+  return response.data || [];
+};
+
+/**
  * Soft delete (move to Trash) a Japa category if no child Japa services depend on it.
  */
 export const deleteCategory = async (
@@ -196,6 +213,7 @@ export default {
   getCategoryById,
   createCategory,
   updateCategory,
+  reorderCategories,
   deleteCategory,
   restoreCategory,
   permanentDeleteCategory,

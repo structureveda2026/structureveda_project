@@ -83,13 +83,13 @@ const YagyaConceptSection = () => {
   ];
 
   return (
-    <section className="relative overflow-hidden border-b border-veda-border bg-gradient-to-b from-veda-surface-tint/70 via-[#FFFBF3] to-veda-surface-tint/50 px-5 py-14 sm:px-8 sm:py-18 lg:px-12 lg:py-20">
+    <section className="relative overflow-hidden border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12">
       {/* Subtle Sacred Geometric Decorative Patterns */}
       <SacredGeometryMotif className="absolute -left-28 -top-24 h-[290px] w-[290px] opacity-[0.20] sm:-left-20 sm:-top-20 sm:h-[340px] sm:w-[340px]" />
       <SacredGeometryMotif className="absolute -right-28 -top-24 h-[290px] w-[290px] opacity-[0.22] sm:-right-20 sm:-top-20 sm:h-[340px] sm:w-[340px]" />
       <SacredGeometryMotif className="absolute -bottom-28 -left-28 hidden h-[300px] w-[300px] opacity-[0.14] lg:block" />
 
-      <div className="relative z-10 mx-auto max-w-[1200px]">
+      <div className="relative z-10 mx-auto max-w-[1280px]">
         {/* Section Header */}
 
         <div className="mx-auto max-w-[780px] text-center">
@@ -117,7 +117,7 @@ const YagyaConceptSection = () => {
 
 
         {/* 3x2 Desktop / 2-Col Tablet / 1-Col Mobile Image Card Grid */}
-        <div className="mt-9 grid grid-cols-1 items-stretch gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7">
+        <div className="mt-9 grid grid-cols-1 items-stretch gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {progression.map((item) => (
             <article
               key={item.label}

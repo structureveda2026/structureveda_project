@@ -159,7 +159,11 @@ export const calculatePathCompletionDate = calculateYagyaCompletionDate;
  * Resolves safe default configuration from actual service properties.
  * Supports both PUJA and YAGYA services without inventing missing values.
  */
-const getDefaultConfiguration = (service, serviceType = "PUJA") => {
+export const getDefaultConfiguration = (
+  service,
+  serviceType = "PUJA",
+  initialJapaVariant = null
+) => {
   if (!service) {
     return {
       bookingDate: "",
@@ -306,9 +310,19 @@ const getDefaultConfiguration = (service, serviceType = "PUJA") => {
         ? service.variants.map((v) => Number(v.count)).filter((n) => !isNaN(n) && n > 0)
         : [11000];
 
-    const defaultCount = availableCounts[0] || 11000;
+    const requestedCount = Number(initialJapaVariant?.count);
+    const hasValidRequestedVariant =
+      Number.isFinite(requestedCount) &&
+      requestedCount > 0 &&
+      (availableCounts.includes(requestedCount) ||
+        (Array.isArray(service.variants) &&
+          service.variants.some((v) => Number(v.count) === requestedCount)));
+
+    const defaultCount = hasValidRequestedVariant
+      ? requestedCount
+      : availableCounts[0] || 11000;
     const matchedVariant = Array.isArray(service.variants)
-      ? service.variants.find((v) => Number(v.count) === defaultCount)
+      ? service.variants.find((v) => Number(v.count) === defaultCount) || null
       : null;
 
     const minPandits = Number(matchedVariant?.minimumPandits || service.minimumPandits || 2);
@@ -533,6 +547,7 @@ const INITIAL_STATE = {
 export const RitualBookingProvider = ({
   children,
   initialService = null,
+  initialJapaVariant = null,
   serviceType = null,
 }) => {
   const { user } = useSelector((state) => state.auth || {});
@@ -554,7 +569,11 @@ export const RitualBookingProvider = ({
   const [currentStep, setCurrentStep] = useState(INITIAL_STATE.currentStep);
   const [service, setServiceState] = useState(initialService);
   const [configuration, setConfiguration] = useState(() =>
-    getDefaultConfiguration(initialService, resolvedServiceType)
+    getDefaultConfiguration(
+      initialService,
+      resolvedServiceType,
+      resolvedServiceType === "JAPA" ? initialJapaVariant : null
+    )
   );
   const [yajmanDetails, setYajmanDetails] = useState(() => ({
     ...INITIAL_STATE.yajmanDetails,
