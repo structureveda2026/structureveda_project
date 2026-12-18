@@ -387,14 +387,25 @@ export const getPathPurposes = async () => {
 };
 
 let cachedPathCategories = null;
+let pathCategoriesCachedAt = 0;
 let pathCategoriesPromise = null;
+const PATH_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches public Path categories from GET /api/path-categories with caching & deduplication
+ * Fetches public Path categories from GET /api/path-categories with 30s caching & deduplication
  */
 export const getPathCategories = async (forceRefresh = false) => {
-  if (!forceRefresh && cachedPathCategories) {
+  const isCacheValid =
+    cachedPathCategories &&
+    Date.now() - pathCategoriesCachedAt < PATH_CATEGORIES_CACHE_TTL_MS;
+
+  if (!forceRefresh && isCacheValid) {
     return cachedPathCategories;
+  }
+
+  if (forceRefresh || !isCacheValid) {
+    cachedPathCategories = null;
+    pathCategoriesCachedAt = 0;
   }
 
   if (forceRefresh || !pathCategoriesPromise) {
@@ -407,8 +418,11 @@ export const getPathCategories = async (forceRefresh = false) => {
             (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
           );
           cachedPathCategories = sorted;
+          pathCategoriesCachedAt = Date.now();
+          pathCategoriesPromise = null;
           return sorted;
         }
+        pathCategoriesPromise = null;
         return [];
       })
       .catch((error) => {

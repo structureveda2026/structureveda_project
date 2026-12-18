@@ -4,6 +4,7 @@ import {
   getAdminJapaCategoryById,
   createAdminJapaCategory,
   updateAdminJapaCategory,
+  reorderAdminJapaCategories,
   deleteAdminJapaCategory,
   restoreAdminJapaCategory,
   permanentDeleteAdminJapaCategory,
@@ -17,6 +18,9 @@ router.use(authenticate, authorizeAdmin);
 
 // GET /api/admin/japa-categories
 router.get("/", getAdminJapaCategories);
+
+// PUT /api/admin/japa-categories/reorder (registered before /:id routes)
+router.put("/reorder", reorderAdminJapaCategories);
 
 // GET /api/admin/japa-categories/:id
 router.get("/:id", getAdminJapaCategoryById);

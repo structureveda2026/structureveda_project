@@ -4,6 +4,7 @@ import {
   getAdminHomaCategoryById,
   createAdminHomaCategory,
   updateAdminHomaCategory,
+  reorderAdminHomaCategories,
   deleteAdminHomaCategory,
   restoreAdminHomaCategory,
   permanentDeleteAdminHomaCategory,
@@ -17,6 +18,9 @@ router.use(authenticate, authorizeAdmin);
 
 // GET /api/admin/homa-categories
 router.get("/", getAdminHomaCategories);
+
+// PUT /api/admin/homa-categories/reorder (registered before /:id routes)
+router.put("/reorder", reorderAdminHomaCategories);
 
 // GET /api/admin/homa-categories/:id
 router.get("/:id", getAdminHomaCategoryById);

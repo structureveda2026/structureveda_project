@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   ListPlus,
   Trash2,
@@ -11,6 +11,13 @@ import {
 } from "lucide-react";
 import Modal from "@/components/Modal";
 import CompactRichTextEditor from "@/components/CompactRichTextEditor";
+import {
+  faqsToCombinedHtml,
+  parseCombinedHtmlToFaqs,
+  createEmptyFaqHtmlSnippet,
+  stripHtmlToText,
+  convertBulkPastedContentToFaqHtml,
+} from "@/utils/faqHtmlConverter";
 
 export interface ParsedFaq {
   id: string;
@@ -159,6 +166,10 @@ export default function BulkFaqModal({
   const [mode, setMode] = useState<"append" | "replace">("append");
   const [hasParsed, setHasParsed] = useState(false);
 
+  // Unified rich-text document state for Bulk Edit mode
+  const [combinedHtml, setCombinedHtml] = useState("");
+  const [scrollToBottomTrigger, setScrollToBottomTrigger] = useState(0);
+
   const initialFaqsRef = useRef(initialFaqs);
   initialFaqsRef.current = initialFaqs;
 
@@ -167,22 +178,34 @@ export default function BulkFaqModal({
     if (!isOpen) return;
 
     if (isEditMode) {
-      const loaded = (initialFaqsRef.current || []).map((faq, index) => ({
-        id: `faq-edit-${index}-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
-        question: (faq.question || faq.q || "").trim(),
-        answer: faq.answer || faq.a || "",
-      }));
-      setParsedFaqs(loaded);
+      setCombinedHtml(faqsToCombinedHtml(initialFaqsRef.current || []));
+      setScrollToBottomTrigger(0);
       setRawText("");
-      setHasParsed(loaded.length > 0);
+      setParsedFaqs([]);
+      setHasParsed(false);
       setMode("replace");
     } else {
       setRawText("");
       setParsedFaqs([]);
       setHasParsed(false);
+      setCombinedHtml("");
       setMode("append");
     }
   }, [isOpen, isEditMode]);
+
+  const editParseResult = useMemo(() => {
+    if (!isEditMode) return null;
+    return parseCombinedHtmlToFaqs(combinedHtml);
+  }, [isEditMode, combinedHtml]);
+
+  const handleAppendFaqToUnifiedEditor = () => {
+    setCombinedHtml((prev) => {
+      const hasExisting = stripHtmlToText(prev).length > 0;
+      const snippet = createEmptyFaqHtmlSnippet(hasExisting);
+      return hasExisting ? `${prev.trimEnd()}${snippet}` : snippet;
+    });
+    setScrollToBottomTrigger((prev) => prev + 1);
+  };
 
   // Real-time parsing when rawText changes in Add mode
   const handleRawTextChange = (nextText: string) => {
@@ -245,26 +268,41 @@ export default function BulkFaqModal({
   }).length;
 
   const canApply = isEditMode
-    ? incompleteEntriesCount === 0
+    ? Boolean(editParseResult && editParseResult.isValid)
     : validEntries.length > 0;
 
   const handleApply = () => {
-    if (!canApply) return;
+    if (isEditMode) {
+      const latestResult = parseCombinedHtmlToFaqs(combinedHtml);
+      if (!latestResult.isValid) return;
+      onApply(latestResult.faqs, "replace");
+      onClose();
+      return;
+    }
+
+    if (validEntries.length === 0) return;
 
     const formatted = validEntries.map((f) => ({
       question: f.question.trim(),
       answer: f.answer.trim(),
     }));
 
-    onApply(formatted, isEditMode ? "replace" : mode);
+    onApply(formatted, mode);
     onClose();
   };
 
   const modalTitle =
     title || (isEditMode ? "Bulk Edit FAQs" : "Bulk Add FAQs");
 
+  const editSavedCount = editParseResult ? editParseResult.faqs.length : 0;
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={modalTitle} size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={modalTitle}
+      size={isEditMode ? "xl" : "lg"}
+    >
       <div className="space-y-3.5">
         {/* Compact Helper Header & Sample Button */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-cream-50 rounded-lg border border-cream-200">
@@ -276,7 +314,7 @@ export default function BulkFaqModal({
             )}
             <span>
               {isEditMode
-                ? "Edit all existing FAQ questions and rich-text answers together in one modal."
+                ? <>Edit or paste FAQs together in one editor. Format questions as <strong>H2</strong> or paste lists like <strong>Q1.</strong>, <strong>1. ...?</strong>, or <strong>Question:/Answer:</strong> to auto-detect.</>
                 : <>Paste questions &amp; answers using <strong>Q:</strong> / <strong>A:</strong> or numbered lines.</>}
             </span>
           </div>
@@ -339,8 +377,79 @@ export default function BulkFaqModal({
           </div>
         )}
 
-        {/* Incomplete items notice */}
-        {incompleteEntriesCount > 0 && (
+        {/* Unified Single Rich Text Editor (Bulk Edit mode) */}
+        {isEditMode && (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h4 className="text-xs font-bold text-charcoal-800 flex items-center gap-1.5 uppercase tracking-wider">
+                  <CheckCircle2
+                    className={`w-3.5 h-3.5 ${
+                      editParseResult?.isValid ? "text-green-600" : "text-amber-500"
+                    }`}
+                  />
+                  Unified FAQ Editor
+                </h4>
+                <span
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                    editParseResult && !editParseResult.isValid
+                      ? "text-red-700 bg-red-50 border-red-200"
+                      : "text-saffron-700 bg-saffron-50 border-saffron-200"
+                  }`}
+                >
+                  {editSavedCount} {editSavedCount === 1 ? "FAQ" : "FAQs"} detected
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAppendFaqToUnifiedEditor}
+                className="text-xs font-semibold text-saffron-600 hover:text-saffron-700 bg-white hover:bg-saffron-50 px-2.5 py-1 rounded-lg border border-saffron-200 transition flex items-center gap-1 shadow-2xs"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add FAQ
+              </button>
+            </div>
+
+            {editParseResult && !editParseResult.isValid && (
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-semibold">
+                    Fix formatting before saving (existing FAQs will not be overwritten):
+                  </p>
+                  <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                    {editParseResult.issues.map((issue, idx) => (
+                      <li key={`${issue.code}-${idx}`}>{issue.message}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {editParseResult?.isEmptyDocument && (
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-dashed border-cream-300 bg-cream-50/60 text-xs text-charcoal-600">
+                <span>
+                  Editor is currently empty. Click <strong>+ Add FAQ</strong> to insert a new question &amp; answer, or click <strong>Save Changes</strong> to clear all FAQs.
+                </span>
+              </div>
+            )}
+
+            <CompactRichTextEditor
+              value={combinedHtml}
+              onChange={setCombinedHtml}
+              placeholder="Paste bulk FAQs (Q1., 1. ...?, Question:/Answer:) or format each question with H2..."
+              minHeight="360px"
+              maxHeight="52vh"
+              compact={false}
+              editorClassName="rich-text-editor faq-bulk-editor"
+              previewClassName="rich-text-content faq-bulk-editor"
+              scrollToBottomTrigger={scrollToBottomTrigger}
+              onNormalizePastedHtml={convertBulkPastedContentToFaqHtml}
+            />
+          </div>
+        )}
+
+        {/* Incomplete items notice (Add mode) */}
+        {!isEditMode && incompleteEntriesCount > 0 && (
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-orange-50 border border-orange-200 text-orange-700 text-xs">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             <span>
@@ -349,94 +458,69 @@ export default function BulkFaqModal({
           </div>
         )}
 
-        {/* Editable FAQ Rows */}
-        {(parsedFaqs.length > 0 || isEditMode) && (
-          <div className={`space-y-2 ${!isEditMode ? "pt-2 border-t border-cream-200" : ""}`}>
+        {/* Editable FAQ Rows (Add mode parsed preview) */}
+        {!isEditMode && parsedFaqs.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-cream-200">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-charcoal-800 flex items-center gap-1.5 uppercase tracking-wider">
                 <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                {isEditMode
-                  ? `All FAQs (${parsedFaqs.length})`
-                  : `Parsed FAQs Preview (${parsedFaqs.length})`}
+                Parsed FAQs Preview ({parsedFaqs.length})
               </h4>
               <button
                 type="button"
                 onClick={handleAddBlankItem}
                 className="text-xs font-semibold text-saffron-600 hover:text-saffron-700 flex items-center gap-1"
               >
-                <Plus className="w-3.5 h-3.5" /> {isEditMode ? "Add FAQ" : "Add Another"}
+                <Plus className="w-3.5 h-3.5" /> Add Another
               </button>
             </div>
 
-            {parsedFaqs.length === 0 ? (
-              <div className="text-center py-6 px-4 rounded-xl border border-dashed border-cream-300 bg-cream-50/40 text-xs text-charcoal-500">
-                No FAQs left. Click{" "}
-                <strong
-                  className="text-saffron-600 cursor-pointer hover:underline"
-                  onClick={handleAddBlankItem}
+            <div className="max-h-[220px] overflow-y-auto space-y-2.5 pr-1">
+              {parsedFaqs.map((faq, idx) => (
+                <div
+                  key={faq.id}
+                  className="p-2.5 rounded-lg border border-cream-200 bg-cream-50/50 space-y-2 relative group"
                 >
-                  + Add FAQ
-                </strong>{" "}
-                to create one, or click <strong>Save Changes</strong> to remove all FAQs.
-              </div>
-            ) : (
-              <div className={`${isEditMode ? "max-h-[380px]" : "max-h-[220px]"} overflow-y-auto space-y-2.5 pr-1`}>
-                {parsedFaqs.map((faq, idx) => (
-                  <div
-                    key={faq.id}
-                    className="p-2.5 rounded-lg border border-cream-200 bg-cream-50/50 space-y-2 relative group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-charcoal-500 bg-white px-1.5 py-0.5 rounded border border-cream-200 shrink-0">
-                        Q{idx + 1}
-                      </span>
-                      <input
-                        type="text"
-                        className={`input-field text-xs font-medium py-1 px-2.5 flex-1 rounded-md ${
-                          !faq.question.trim() ? "border-amber-400 bg-amber-50/30" : ""
-                        }`}
-                        placeholder="Question..."
-                        value={faq.question}
-                        onChange={(e) =>
-                          handleUpdateQuestion(faq.id, e.target.value)
-                        }
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveItem(faq.id)}
-                        className="text-charcoal-300 hover:text-red-500 p-1 rounded transition shrink-0"
-                        title="Remove this FAQ"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <div className="pl-7">
-                      {isEditMode ? (
-                        <CompactRichTextEditor
-                          value={faq.answer}
-                          onChange={(val) => handleUpdateAnswer(faq.id, val)}
-                          placeholder="Answer details..."
-                          minHeight="76px"
-                          compact={true}
-                        />
-                      ) : (
-                        <textarea
-                          rows={2}
-                          className={`input-field text-xs py-1 px-2.5 rounded-md resize-y ${
-                            !faq.answer.trim() ? "border-amber-400 bg-amber-50/30" : ""
-                          }`}
-                          placeholder="Answer details..."
-                          value={faq.answer}
-                          onChange={(e) =>
-                            handleUpdateAnswer(faq.id, e.target.value)
-                          }
-                        />
-                      )}
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-charcoal-500 bg-white px-1.5 py-0.5 rounded border border-cream-200 shrink-0">
+                      Q{idx + 1}
+                    </span>
+                    <input
+                      type="text"
+                      className={`input-field text-xs font-medium py-1 px-2.5 flex-1 rounded-md ${
+                        !faq.question.trim() ? "border-amber-400 bg-amber-50/30" : ""
+                      }`}
+                      placeholder="Question..."
+                      value={faq.question}
+                      onChange={(e) =>
+                        handleUpdateQuestion(faq.id, e.target.value)
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveItem(faq.id)}
+                      className="text-charcoal-300 hover:text-red-500 p-1 rounded transition shrink-0"
+                      title="Remove this FAQ"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="pl-7">
+                    <textarea
+                      rows={2}
+                      className={`input-field text-xs py-1 px-2.5 rounded-md resize-y ${
+                        !faq.answer.trim() ? "border-amber-400 bg-amber-50/30" : ""
+                      }`}
+                      placeholder="Answer details..."
+                      value={faq.answer}
+                      onChange={(e) =>
+                        handleUpdateAnswer(faq.id, e.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -487,7 +571,7 @@ export default function BulkFaqModal({
             {isEditMode ? (
               <>
                 <Save className="w-3.5 h-3.5" />
-                Save Changes ({validEntries.length})
+                Save Changes ({editSavedCount})
               </>
             ) : (
               <>

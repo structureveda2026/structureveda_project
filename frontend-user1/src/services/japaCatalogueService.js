@@ -374,28 +374,42 @@ export const getJapaServiceBySlug = async (slug) => {
 };
 
 let cachedJapaCategories = null;
+let japaCategoriesCachedAt = 0;
 let japaCategoriesPromise = null;
+const JAPA_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches active Japa categories from GET /api/japa-categories with in-memory session caching
+ * Fetches active Japa categories from GET /api/japa-categories with 30s in-memory session caching
  */
 export const getJapaCategories = async (forceRefresh = false) => {
-  if (cachedJapaCategories && !forceRefresh) {
+  const isCacheValid =
+    cachedJapaCategories &&
+    Date.now() - japaCategoriesCachedAt < JAPA_CATEGORIES_CACHE_TTL_MS;
+
+  if (isCacheValid && !forceRefresh) {
     return cachedJapaCategories;
   }
 
-  if (!japaCategoriesPromise || forceRefresh) {
+  if (forceRefresh || !isCacheValid) {
+    cachedJapaCategories = null;
+    japaCategoriesCachedAt = 0;
+  }
+
+  if (forceRefresh || !japaCategoriesPromise) {
     japaCategoriesPromise = api
       .get("/japa-categories")
       .then((response) => {
         const payload = response.data;
         if (payload && payload.success && Array.isArray(payload.data)) {
           const sorted = [...payload.data].sort(
-            (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
           );
           cachedJapaCategories = sorted;
+          japaCategoriesCachedAt = Date.now();
+          japaCategoriesPromise = null;
           return sorted;
         }
+        japaCategoriesPromise = null;
         return [];
       })
       .catch((error) => {

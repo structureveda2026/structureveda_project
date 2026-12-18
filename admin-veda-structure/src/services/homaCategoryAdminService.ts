@@ -158,6 +158,23 @@ export const updateCategory = async (
 };
 
 /**
+ * Bulk reorder Homa categories (updates displayOrder 1..N in backend transaction).
+ */
+export const reorderCategories = async (
+  orderedIds: string[]
+): Promise<AdminHomaCategory[]> => {
+  const response = (await api.put("/admin/homa-categories/reorder", {
+    orderedIds,
+  })) as {
+    success: boolean;
+    message: string;
+    count: number;
+    data: AdminHomaCategory[];
+  };
+  return response.data || [];
+};
+
+/**
  * Soft delete (move to Trash) a Homa category if no child Homa services depend on it.
  */
 export const deleteCategory = async (
@@ -203,6 +220,7 @@ export default {
   getCategoryById,
   createCategory,
   updateCategory,
+  reorderCategories,
   deleteCategory,
   restoreCategory,
   permanentDeleteCategory,

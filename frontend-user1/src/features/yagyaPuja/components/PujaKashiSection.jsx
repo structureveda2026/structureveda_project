@@ -5,6 +5,7 @@ import {
   Repeat,
   BookOpen,
   Sun,
+  Star,
   ArrowRight,
 } from "lucide-react";
 
@@ -13,6 +14,7 @@ import yagyaFireRitualImg from "../../../assets/images/yagya/yagya-fire-ritual.w
 import japaMalaBannerImg from "../../../assets/images/japa-planner-banner.jpg";
 import pathScriptureImg from "../../../assets/images/c-gita.jpg";
 import homaSacredFireImg from "../../../assets/images/homa/navagraha-hero-sacred-fire.jpg";
+import specialPujaHeroImg from "../../../assets/images/special-puja-hero.jpg";
 
 const RITUAL_STREAMS = [
   {
@@ -74,6 +76,18 @@ const RITUAL_STREAMS = [
     image: homaSacredFireImg,
     imageAlt: "Sacred Havan Kund with offerings into the consecrated fire",
     icon: Sun,
+  },
+  {
+    key: "special-puja",
+    categoryLabel: "Sacred Milestones",
+    title: "Special Puja",
+    description:
+      "Occasion-based Vedic ceremonies including Shodasha Samskars, Birthday Puja, Pinda Daan, and Tirth Shradh.",
+    ctaLabel: "Explore Special Puja",
+    to: "/yagya-puja/special-puja",
+    image: specialPujaHeroImg,
+    imageAlt: "Vedic Acharya performing a Special Puja ceremony inside an ancient temple",
+    icon: Star,
   },
 ];
 
@@ -161,8 +175,8 @@ const LotusDivider = () => (
 
 /**
  * Sacred Ritual Discovery section on the Puja Landing Page.
- * Displays all five traditions (Puja, Yagya, Japa, Path, Homa / Havan)
- * in a single 5-column horizontal row on xl+ viewports.
+ * Displays all six traditions (Puja, Yagya, Japa, Path, Homa / Havan, Special Puja)
+ * in a balanced 3-column, 2-row grid on desktop viewports.
  */
 const PujaKashiSection = () => {
   return (
@@ -190,8 +204,8 @@ const PujaKashiSection = () => {
           <LotusDivider />
         </div>
 
-        {/* 5 Image-Based Ritual Cards: 5-in-a-row on xl+ (1280px+), 3 on lg, 2 on sm/md, 1 on mobile */}
-        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
+        {/* 6 Image-Based Ritual Cards: 3 cards per row (2 rows) on lg+, 2 on sm/md, 1 on mobile */}
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {RITUAL_STREAMS.map((ritual) => {
             const Icon = ritual.icon;
             return (
@@ -219,23 +233,23 @@ const PujaKashiSection = () => {
                 </div>
 
                 {/* Card Content + Aligned Bottom Explore Button */}
-                <div className="flex flex-1 flex-col px-4 pb-4 pt-2.5 text-center xl:px-3.5 xl:pb-4 2xl:px-5 2xl:pb-5">
+                <div className="flex flex-1 flex-col px-5 pb-5 pt-2.5 text-center">
                   <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-veda-primary">
                     {ritual.categoryLabel}
                   </span>
 
-                  <h3 className="mt-1.5 font-serif text-[20px] font-bold leading-snug text-veda-text transition-colors duration-200 group-hover:text-veda-primary xl:text-[18.5px] 2xl:text-[20px]">
+                  <h3 className="mt-1.5 font-serif text-[20px] font-bold leading-snug text-veda-text transition-colors duration-200 group-hover:text-veda-primary">
                     {ritual.title}
                   </h3>
 
-                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-veda-muted xl:text-[12.5px] 2xl:text-[13.5px]">
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-veda-muted">
                     {ritual.description}
                   </p>
 
                   <div className="mt-5 pt-1">
                     <Link
                       to={ritual.to}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-veda-border bg-veda-surface-tint px-3 py-2.5 text-[12.5px] font-bold text-veda-text transition-all duration-200 hover:border-veda-primary hover:bg-veda-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus xl:px-2.5 xl:text-[11.5px] 2xl:px-3.5 2xl:text-[12.5px]"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-veda-border bg-veda-surface-tint px-3.5 py-2.5 text-[12.5px] font-bold text-veda-text transition-all duration-200 hover:border-veda-primary hover:bg-veda-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                     >
                       <span>{ritual.ctaLabel}</span>
                       <ArrowRight

@@ -38,11 +38,13 @@ import PujaServiceDetails from "../features/yagyaPuja/pages/PujaServiceDetails";
 import RitualBookingWizard from "../features/yagyaPuja/pages/RitualBookingWizard";
 import YagyaCatalogueListing from "../features/yagyaPuja/pages/YagyaCatalogueListing";
 import YagyaAllCatalogueListing from "../features/yagyaPuja/pages/YagyaAllCatalogueListing";
+import YagyaAllServicesListing from "../features/yagyaPuja/pages/YagyaAllServicesListing";
 import YagyaCategoryListing from "../features/yagyaPuja/pages/YagyaCategoryListing";
 import YagyaServiceDetails from "../features/yagyaPuja/pages/YagyaServiceDetails";
 import YagyaBookingStatus from "../features/yagyaPuja/pages/YagyaBookingStatus";
 import JapaCatalogueListing from "../features/yagyaPuja/pages/JapaCatalogueListing";
 import JapaAllCatalogueListing from "../features/yagyaPuja/pages/JapaAllCatalogueListing";
+import JapaAllServicesListing from "../features/yagyaPuja/pages/JapaAllServicesListing";
 import JapaCategoryListing from "../features/yagyaPuja/pages/JapaCategoryListing";
 import JapaServiceDetails from "../features/yagyaPuja/pages/JapaServiceDetails";
 import JapaBookingStatus from "../features/yagyaPuja/pages/JapaBookingStatus";
@@ -110,12 +112,13 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/puja/:slug/book" element={<RitualBookingWizard serviceType="PUJA" />} />
         <Route path="/yagya-puja/yagya" element={<YagyaCatalogueListing />} />
         <Route path="/yagya-puja/yagya/all" element={<YagyaAllCatalogueListing />} />
+        <Route path="/yagya-puja/yagya/all-services" element={<YagyaAllServicesListing />} />
         <Route path="/yagya-puja/yagya/category/:categorySlug" element={<YagyaCategoryListing />} />
         <Route path="/yagya-puja/yagya/:slug" element={<YagyaServiceDetails />} />
         <Route path="/yagya-puja/yagya/:slug/book" element={<RitualBookingWizard serviceType="YAGYA" />} />
         <Route path="/yagya-puja/yagya/:slug/booking-status" element={<YagyaBookingStatus />} />
         <Route path="/yagya-puja/japa" element={<JapaCatalogueListing />} />
-        <Route path="/yagya-puja/japa/all" element={<JapaAllCatalogueListing />} />
+        <Route path="/yagya-puja/japa/all" element={<JapaAllServicesListing />} />
         <Route path="/yagya-puja/japa/categories" element={<JapaAllCatalogueListing />} />
         <Route path="/yagya-puja/japa/category/:categorySlug" element={<JapaCategoryListing />} />
         <Route path="/yagya-puja/japa/:slug" element={<JapaServiceDetails />} />

@@ -4,6 +4,7 @@ import {
   getAdminYagyaCategoryById,
   createAdminYagyaCategory,
   updateAdminYagyaCategory,
+  reorderAdminYagyaCategories,
   deleteAdminYagyaCategory,
   restoreAdminYagyaCategory,
   permanentDeleteAdminYagyaCategory,
@@ -17,6 +18,9 @@ router.use(authenticate, authorizeAdmin);
 
 // GET /api/admin/yagya-categories
 router.get("/", getAdminYagyaCategories);
+
+// PUT /api/admin/yagya-categories/reorder (registered before /:id routes)
+router.put("/reorder", reorderAdminYagyaCategories);
 
 // GET /api/admin/yagya-categories/:id
 router.get("/:id", getAdminYagyaCategoryById);

@@ -21,8 +21,13 @@ export interface CompactRichTextEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   minHeight?: string;
+  maxHeight?: string;
   compact?: boolean; // When true, displays an ultra-streamlined toolbar suited for FAQ answers
   disabled?: boolean;
+  editorClassName?: string;
+  previewClassName?: string;
+  scrollToBottomTrigger?: number;
+  onNormalizePastedHtml?: (pastedHtml: string, pastedPlainText: string) => string | null;
 }
 
 export default function CompactRichTextEditor({
@@ -30,18 +35,64 @@ export default function CompactRichTextEditor({
   onChange,
   placeholder = "Write content here... Select text to apply formatting.",
   minHeight = "120px",
+  maxHeight,
   compact = false,
   disabled = false,
+  editorClassName = "",
+  previewClassName = "",
+  scrollToBottomTrigger = 0,
+  onNormalizePastedHtml,
 }: CompactRichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const htmlTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const linkInputRef = useRef<HTMLInputElement>(null);
 
   const [activeMode, setActiveMode] = useState<"visual" | "html" | "preview">("visual");
+  const [activeBlockTag, setActiveBlockTag] = useState<"p" | "h2" | "h3" | "">("");
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
   const [openInNewTab, setOpenInNewTab] = useState(true);
   const [savedSelection, setSavedSelection] = useState<Range | null>(null);
+
+  const getAncestorBlockTag = (node: Node | null): "p" | "h2" | "h3" | "" => {
+    let curr: Node | null = node;
+    while (curr && curr !== editorRef.current) {
+      if (curr.nodeType === Node.ELEMENT_NODE) {
+        const tag = (curr as HTMLElement).tagName;
+        if (tag === "H2") return "h2";
+        if (tag === "H3") return "h3";
+        if (tag === "P") return "p";
+      }
+      curr = curr.parentNode;
+    }
+    return "";
+  };
+
+  const findAncestorHeading = (node: Node | null, tagName: "H2" | "H3"): HTMLElement | null => {
+    let curr: Node | null = node;
+    while (curr && curr !== editorRef.current) {
+      if (curr.nodeType === Node.ELEMENT_NODE && (curr as HTMLElement).tagName === tagName) {
+        return curr as HTMLElement;
+      }
+      curr = curr.parentNode;
+    }
+    return null;
+  };
+
+  const syncActiveFormatting = () => {
+    if (activeMode !== "visual" || !editorRef.current) {
+      setActiveBlockTag("");
+      return;
+    }
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || !editorRef.current.contains(sel.anchorNode)) {
+      setActiveBlockTag("");
+      return;
+    }
+    setActiveBlockTag(getAncestorBlockTag(sel.anchorNode));
+  };
 
   // Sync external HTML value into contenteditable
   useEffect(() => {
@@ -51,6 +102,58 @@ export default function CompactRichTextEditor({
       }
     }
   }, [value, activeMode]);
+
+  // Ensure appended FAQ is editable, scrolled into view, and its H2 question text is selected cleanly
+  useEffect(() => {
+    if (!scrollToBottomTrigger) return;
+    if (activeMode === "preview") {
+      setActiveMode("visual");
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (activeMode === "visual" && editorRef.current) {
+        const editor = editorRef.current;
+        const h2List = editor.querySelectorAll("h2");
+        const lastH2 = h2List.length > 0 ? (h2List[h2List.length - 1] as HTMLElement) : null;
+
+        editor.scrollTop = editor.scrollHeight;
+        editor.focus({ preventScroll: true });
+
+        if (lastH2) {
+          lastH2.scrollIntoView({ block: "nearest" });
+          const sel = window.getSelection();
+          if (sel) {
+            const range = document.createRange();
+            const firstNode = lastH2.firstChild;
+            if (
+              firstNode &&
+              firstNode.nodeType === Node.TEXT_NODE &&
+              (firstNode.textContent || "").length > 0
+            ) {
+              range.setStart(firstNode, 0);
+              range.setEnd(firstNode, firstNode.textContent!.length);
+            } else {
+              range.selectNodeContents(lastH2);
+            }
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          setActiveBlockTag("h2");
+        }
+      } else if (activeMode === "html" && htmlTextareaRef.current) {
+        const textarea = htmlTextareaRef.current;
+        textarea.scrollTop = textarea.scrollHeight;
+        textarea.focus();
+        const marker = "<h2>New Question?</h2>";
+        const lastIdx = textarea.value.lastIndexOf(marker);
+        if (lastIdx !== -1) {
+          const textStart = lastIdx + 4;
+          const textEnd = textStart + "New Question?".length;
+          textarea.setSelectionRange(textStart, textEnd);
+        }
+      }
+    });
+  }, [scrollToBottomTrigger, activeMode]);
 
   const handleContentInput = () => {
     if (editorRef.current) {
@@ -88,6 +191,133 @@ export default function CompactRichTextEditor({
     handleContentInput();
   };
 
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || activeMode !== "visual" || compact) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const isEditingKey =
+      e.key === "Backspace" ||
+      e.key === "Delete" ||
+      (e.key.length === 1 && !e.nativeEvent.isComposing);
+    if (!isEditingKey) return;
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+    const range = sel.getRangeAt(0);
+    const startH2 = findAncestorHeading(range.startContainer, "H2");
+    const endH2 = findAncestorHeading(range.endContainer, "H2");
+
+    // Guard against Chromium triple-clicking an <h2>, which sets endOffset=0 on the next sibling block
+    // and replaces the <h2> tag with <p>/plain text when the user types over it.
+    if (startH2 && !endH2 && range.endOffset === 0) {
+      const lastChild = startH2.lastChild;
+      if (lastChild && lastChild.nodeType === Node.TEXT_NODE) {
+        range.setEnd(lastChild, (lastChild.textContent || "").length);
+      } else {
+        range.setEnd(startH2, startH2.childNodes.length);
+      }
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  };
+
+  const handleEditorPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (!onNormalizePastedHtml || disabled || activeMode !== "visual" || !editorRef.current) return;
+
+    const pastedHtml = e.clipboardData?.getData("text/html") || "";
+    const pastedText = e.clipboardData?.getData("text/plain") || "";
+    if (!pastedHtml && !pastedText) return;
+
+    const normalizedHtml = onNormalizePastedHtml(pastedHtml, pastedText);
+    if (!normalizedHtml) return;
+
+    e.preventDefault();
+    const editor = editorRef.current;
+
+    const existingText = (editor.textContent || "").replace(/\u00a0/g, " ").trim();
+    const sel = window.getSelection();
+    const selectedText = sel ? sel.toString().replace(/\u00a0/g, " ").trim() : "";
+
+    const isFullReplace =
+      existingText.length === 0 ||
+      (selectedText.length > 0 && selectedText.length >= existingText.length);
+
+    if (isFullReplace || !sel || sel.rangeCount === 0) {
+      editor.innerHTML = normalizedHtml;
+      editor.scrollTop = 0;
+      onChange(normalizedHtml);
+      syncActiveFormatting();
+      return;
+    }
+
+    const range = sel.getRangeAt(0);
+    if (!range.collapsed) {
+      range.deleteContents();
+    }
+
+    const tempContainer = document.createElement("div");
+    tempContainer.innerHTML = normalizedHtml;
+    const fragment = document.createDocumentFragment();
+    const insertedNodes: Node[] = [];
+    while (tempContainer.firstChild) {
+      const child = tempContainer.firstChild;
+      insertedNodes.push(child);
+      fragment.appendChild(child);
+    }
+
+    let anchorBlock: Node | null = range.startContainer;
+    while (anchorBlock && anchorBlock.parentNode !== editor) {
+      anchorBlock = anchorBlock.parentNode;
+    }
+
+    if (anchorBlock && anchorBlock.parentNode === editor) {
+      const anchorEmpty =
+        (anchorBlock.textContent || "").replace(/\u00a0/g, " ").trim().length === 0;
+      if (anchorEmpty) {
+        editor.insertBefore(fragment, anchorBlock);
+        editor.removeChild(anchorBlock);
+      } else {
+        editor.insertBefore(fragment, anchorBlock.nextSibling);
+      }
+    } else {
+      editor.appendChild(fragment);
+    }
+
+    const lastInserted = insertedNodes[insertedNodes.length - 1];
+    if (lastInserted) {
+      const nextRange = document.createRange();
+      nextRange.selectNodeContents(lastInserted);
+      nextRange.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(nextRange);
+    }
+
+    handleContentInput();
+    syncActiveFormatting();
+  };
+
+  const handleHtmlTextareaPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!onNormalizePastedHtml || disabled || activeMode !== "html") return;
+    const pastedHtml = e.clipboardData?.getData("text/html") || "";
+    const pastedText = e.clipboardData?.getData("text/plain") || "";
+    if (!pastedHtml && !pastedText) return;
+
+    const normalizedHtml = onNormalizePastedHtml(pastedHtml, pastedText);
+    if (!normalizedHtml) return;
+
+    e.preventDefault();
+    const textarea = e.currentTarget;
+    const start = textarea.selectionStart ?? value.length;
+    const end = textarea.selectionEnd ?? value.length;
+    const before = value.slice(0, start);
+    const after = value.slice(end);
+    const prefixSep = before && !before.endsWith("\n") ? "\n" : "";
+    const suffixSep = after && !after.startsWith("\n") ? "\n" : "";
+    const nextValue = `${before}${prefixSep}${normalizedHtml}${suffixSep}${after}`;
+    onChange(nextValue);
+  };
+
   const applyBlockFormat = (tag: string) => {
     if (disabled || activeMode !== "visual") return;
     if (editorRef.current) {
@@ -102,6 +332,7 @@ export default function CompactRichTextEditor({
       document.execCommand("formatBlock", false, tag);
     }
     handleContentInput();
+    syncActiveFormatting();
   };
 
   const handleOpenLinkModal = () => {
@@ -121,20 +352,20 @@ export default function CompactRichTextEditor({
       return;
     }
 
+    let formattedUrl = linkUrl.trim();
+    if (
+      !/^https?:\/\//i.test(formattedUrl) &&
+      !formattedUrl.startsWith("mailto:") &&
+      !formattedUrl.startsWith("/") &&
+      !formattedUrl.startsWith("#")
+    ) {
+      formattedUrl = `https://${formattedUrl}`;
+    }
+
     if (activeMode === "visual") {
       restoreSavedSelection();
       if (editorRef.current) {
         editorRef.current.focus();
-      }
-
-      let formattedUrl = linkUrl.trim();
-      if (
-        !/^https?:\/\//i.test(formattedUrl) &&
-        !formattedUrl.startsWith("mailto:") &&
-        !formattedUrl.startsWith("/") &&
-        !formattedUrl.startsWith("#")
-      ) {
-        formattedUrl = `https://${formattedUrl}`;
       }
 
       const currentSel = window.getSelection();
@@ -162,9 +393,9 @@ export default function CompactRichTextEditor({
       }
       handleContentInput();
     } else if (activeMode === "html") {
-      const linkTag = `<a href="${linkUrl}" ${
+      const linkTag = `<a href="${formattedUrl}" ${
         openInNewTab ? 'target="_blank" rel="noopener noreferrer"' : ""
-      } class="text-saffron-600 underline font-medium">${linkText || linkUrl}</a>`;
+      } class="text-saffron-600 underline font-medium">${linkText || formattedUrl}</a>`;
       onChange(value + linkTag);
     }
 
@@ -181,7 +412,11 @@ export default function CompactRichTextEditor({
     <div className="border border-cream-300 rounded-xl bg-white shadow-2xs overflow-hidden focus-within:ring-1 focus-within:ring-saffron-400 focus-within:border-saffron-400 transition-all">
       {/* Streamlined Toolbar */}
       <div className="bg-cream-50/90 border-b border-cream-200 px-2 py-1 flex flex-wrap items-center justify-between gap-1 select-none">
-        <div className="flex flex-wrap items-center gap-1">
+        <div
+          className={`flex flex-wrap items-center gap-1 transition-opacity ${
+            activeMode === "preview" ? "opacity-45 pointer-events-none" : ""
+          }`}
+        >
           {/* Headings (P, H2, H3) - Shown in non-compact mode or when space permits */}
           {!compact && (
             <div className="flex items-center bg-white rounded-lg border border-cream-200 p-0.5 shadow-2xs text-xs">
@@ -191,7 +426,11 @@ export default function CompactRichTextEditor({
                   e.preventDefault();
                   applyBlockFormat("p");
                 }}
-                className="px-2 py-0.5 text-[11px] font-semibold text-charcoal-700 hover:bg-cream-100 rounded transition"
+                className={`px-2 py-0.5 text-[11px] font-semibold rounded transition ${
+                  activeBlockTag === "p"
+                    ? "bg-saffron-100 text-saffron-800"
+                    : "text-charcoal-700 hover:bg-cream-100"
+                }`}
                 title="Normal Paragraph"
               >
                 P
@@ -202,8 +441,12 @@ export default function CompactRichTextEditor({
                   e.preventDefault();
                   applyBlockFormat("h2");
                 }}
-                className="px-2 py-0.5 text-[11px] font-bold text-charcoal-800 hover:bg-saffron-100 hover:text-saffron-800 rounded transition border-l border-cream-200"
-                title="Heading 2 (Section Title)"
+                className={`px-2 py-0.5 text-[11px] font-bold rounded transition border-l border-cream-200 ${
+                  activeBlockTag === "h2"
+                    ? "bg-saffron-500 text-white"
+                    : "text-charcoal-800 hover:bg-saffron-100 hover:text-saffron-800"
+                }`}
+                title="Heading 2 (Question / Section Title)"
               >
                 H2
               </button>
@@ -213,7 +456,11 @@ export default function CompactRichTextEditor({
                   e.preventDefault();
                   applyBlockFormat("h3");
                 }}
-                className="px-2 py-0.5 text-[11px] font-semibold text-charcoal-700 hover:bg-saffron-100 hover:text-saffron-800 rounded transition border-l border-cream-200"
+                className={`px-2 py-0.5 text-[11px] font-semibold rounded transition border-l border-cream-200 ${
+                  activeBlockTag === "h3"
+                    ? "bg-saffron-100 text-saffron-800"
+                    : "text-charcoal-700 hover:bg-saffron-100 hover:text-saffron-800"
+                }`}
                 title="Heading 3 (Sub-heading)"
               >
                 H3
@@ -385,19 +632,29 @@ export default function CompactRichTextEditor({
           <div
             ref={editorRef}
             contentEditable={!disabled}
-            onInput={handleContentInput}
+            onInput={() => {
+              handleContentInput();
+              syncActiveFormatting();
+            }}
             onBlur={handleContentInput}
-            style={{ minHeight }}
-            className="p-3 text-xs text-charcoal-900 leading-relaxed outline-none overflow-y-auto max-w-none focus:outline-none"
+            onPaste={handleEditorPaste}
+            onKeyDown={handleEditorKeyDown}
+            onKeyUp={syncActiveFormatting}
+            onMouseUp={syncActiveFormatting}
+            onFocus={syncActiveFormatting}
+            style={{ minHeight, ...(maxHeight ? { maxHeight } : {}) }}
+            className={`p-3 text-xs text-charcoal-900 leading-relaxed outline-none overflow-y-auto max-w-none focus:outline-none ${editorClassName}`}
             data-placeholder={placeholder}
           />
         )}
 
         {activeMode === "html" && (
           <textarea
+            ref={htmlTextareaRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            style={{ minHeight }}
+            onPaste={handleHtmlTextareaPaste}
+            style={{ minHeight, ...(maxHeight ? { maxHeight } : {}) }}
             disabled={disabled}
             placeholder="<p>Enter HTML formatted content...</p>"
             className="w-full p-3 font-mono text-xs text-charcoal-800 bg-cream-50/40 border-none outline-none resize-y leading-relaxed focus:ring-0"
@@ -406,12 +663,13 @@ export default function CompactRichTextEditor({
 
         {activeMode === "preview" && (
           <div
-            style={{ minHeight }}
+            ref={previewRef}
+            style={{ minHeight, ...(maxHeight ? { maxHeight } : {}) }}
             className="p-3 text-xs leading-relaxed text-charcoal-800 overflow-y-auto bg-amber-50/20"
           >
             {value ? (
               <div
-                className="prose prose-xs max-w-none"
+                className={`prose prose-xs max-w-none ${previewClassName}`}
                 dangerouslySetInnerHTML={{ __html: value }}
               />
             ) : (
@@ -442,7 +700,7 @@ export default function CompactRichTextEditor({
 
       {/* Hyperlink Insertion Modal */}
       {showLinkModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-900/40 backdrop-blur-xs p-4 animate-fade-in">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-charcoal-900/40 backdrop-blur-xs p-4 animate-fade-in">
           <div className="bg-white rounded-xl shadow-xl border border-cream-200 w-full max-w-sm p-4 space-y-3">
             <div className="flex items-center justify-between pb-1.5 border-b border-cream-200">
               <h4 className="text-xs font-bold text-charcoal-900 flex items-center gap-1.5">

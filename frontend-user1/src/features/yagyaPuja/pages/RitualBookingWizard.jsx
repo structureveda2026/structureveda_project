@@ -1066,8 +1066,23 @@ const RitualBookingWizard = ({ serviceType = null }) => {
     );
   }
 
+  const requestedCountParam = new URLSearchParams(location.search).get("count");
+  const initialJapaVariant =
+    resolvedServiceType === "JAPA"
+      ? location.state?.selectedVariant &&
+        (!location.state?.service?.slug || location.state.service.slug === slug)
+        ? location.state.selectedVariant
+        : requestedCountParam
+        ? { count: Number(requestedCountParam) }
+        : null
+      : null;
+
   return (
-    <RitualBookingProvider initialService={service} serviceType={resolvedServiceType}>
+    <RitualBookingProvider
+      initialService={service}
+      initialJapaVariant={initialJapaVariant}
+      serviceType={resolvedServiceType}
+    >
       <RitualBookingWizardContent />
     </RitualBookingProvider>
   );

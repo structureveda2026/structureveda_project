@@ -8,6 +8,10 @@ import {
   restoreCategoryRecord,
   permanentDeleteCategoryRecord,
 } from "../services/ritualDelete.service.js";
+import {
+  getNextCategoryDisplayOrder,
+  reorderCategoryRecords,
+} from "../services/ritualCategoryReorder.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -135,7 +139,7 @@ export const createAdminPathCategory = async (req, res) => {
       description,
       image,
       iconName = "BookOpen",
-      displayOrder = 0,
+      displayOrder,
       isActive = true,
     } = req.body;
 
@@ -179,8 +183,8 @@ export const createAdminPathCategory = async (req, res) => {
       });
     }
 
-    // 3. Display order validation
-    let parsedOrder = 0;
+    // 3. Display order: auto-append (MAX + 1) when omitted so new categories do not displace #1
+    let parsedOrder;
     if (typeof displayOrder !== "undefined" && displayOrder !== null && displayOrder !== "") {
       parsedOrder = parseInt(displayOrder, 10);
       if (isNaN(parsedOrder)) {
@@ -189,6 +193,8 @@ export const createAdminPathCategory = async (req, res) => {
           message: "displayOrder must be an integer.",
         });
       }
+    } else {
+      parsedOrder = await getNextCategoryDisplayOrder(PathCategory);
     }
 
     // 4. Create category
@@ -344,6 +350,28 @@ export const updateAdminPathCategory = async (req, res) => {
 };
 
 /**
+ * PUT /api/admin/path-categories/reorder
+ * Transactional bulk update of Path category displayOrder (sequential 1..N)
+ */
+export const reorderAdminPathCategories = async (req, res) => {
+  try {
+    const result = await reorderCategoryRecords({
+      CategoryModel: PathCategory,
+      orderedIds: req.body?.orderedIds,
+      serializer: serializeAdminPathCategory,
+      label: "Path category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin reorder path categories error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reorder Path categories",
+    });
+  }
+};
+
+/**
  * DELETE /api/admin/path-categories/:id
  * Soft delete a Path category (moves to Trash) if no Path services reference it
  */
@@ -420,6 +448,7 @@ export default {
   getAdminPathCategoryById,
   createAdminPathCategory,
   updateAdminPathCategory,
+  reorderAdminPathCategories,
   deleteAdminPathCategory,
   restoreAdminPathCategory,
   permanentDeleteAdminPathCategory,

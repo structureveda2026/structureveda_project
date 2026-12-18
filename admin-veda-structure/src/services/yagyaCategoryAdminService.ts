@@ -151,6 +151,23 @@ export const updateCategory = async (
 };
 
 /**
+ * Bulk reorder Yagya categories (updates displayOrder 1..N in backend transaction).
+ */
+export const reorderCategories = async (
+  orderedIds: string[]
+): Promise<AdminYagyaCategory[]> => {
+  const response = (await api.put("/admin/yagya-categories/reorder", {
+    orderedIds,
+  })) as {
+    success: boolean;
+    message: string;
+    count: number;
+    data: AdminYagyaCategory[];
+  };
+  return response.data || [];
+};
+
+/**
  * Soft delete (move to Trash) a Yagya category if no child Yagya services depend on it.
  */
 export const deleteCategory = async (
@@ -196,6 +213,7 @@ export default {
   getCategoryById,
   createCategory,
   updateCategory,
+  reorderCategories,
   deleteCategory,
   restoreCategory,
   permanentDeleteCategory,

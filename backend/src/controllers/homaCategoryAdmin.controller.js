@@ -8,6 +8,10 @@ import {
   restoreCategoryRecord,
   permanentDeleteCategoryRecord,
 } from "../services/ritualDelete.service.js";
+import {
+  getNextCategoryDisplayOrder,
+  reorderCategoryRecords,
+} from "../services/ritualCategoryReorder.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -135,7 +139,7 @@ export const createAdminHomaCategory = async (req, res) => {
       description,
       image,
       iconName = "Flame",
-      displayOrder = 0,
+      displayOrder,
       isActive = true,
     } = req.body;
 
@@ -179,8 +183,8 @@ export const createAdminHomaCategory = async (req, res) => {
       });
     }
 
-    // 3. Display order validation
-    let parsedOrder = 0;
+    // 3. Display order: auto-append (MAX + 1) when omitted so new categories do not displace #1
+    let parsedOrder;
     if (typeof displayOrder !== "undefined" && displayOrder !== null && displayOrder !== "") {
       parsedOrder = parseInt(displayOrder, 10);
       if (isNaN(parsedOrder)) {
@@ -189,6 +193,8 @@ export const createAdminHomaCategory = async (req, res) => {
           message: "displayOrder must be an integer.",
         });
       }
+    } else {
+      parsedOrder = await getNextCategoryDisplayOrder(HomaCategory);
     }
 
     // 4. Create category
@@ -344,6 +350,28 @@ export const updateAdminHomaCategory = async (req, res) => {
 };
 
 /**
+ * PUT /api/admin/homa-categories/reorder
+ * Transactional bulk update of Homa category displayOrder (sequential 1..N)
+ */
+export const reorderAdminHomaCategories = async (req, res) => {
+  try {
+    const result = await reorderCategoryRecords({
+      CategoryModel: HomaCategory,
+      orderedIds: req.body?.orderedIds,
+      serializer: serializeAdminHomaCategory,
+      label: "Homa category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin reorder homa categories error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reorder Homa categories",
+    });
+  }
+};
+
+/**
  * DELETE /api/admin/homa-categories/:id
  * Soft delete a Homa category (moves to Trash) if no Homa services reference it
  */
@@ -420,6 +448,7 @@ export default {
   getAdminHomaCategoryById,
   createAdminHomaCategory,
   updateAdminHomaCategory,
+  reorderAdminHomaCategories,
   deleteAdminHomaCategory,
   restoreAdminHomaCategory,
   permanentDeleteAdminHomaCategory,

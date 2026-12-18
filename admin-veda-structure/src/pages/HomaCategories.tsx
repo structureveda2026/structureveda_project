@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import {
   Plus,
   Eye,
@@ -18,6 +23,12 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import HomaCategoryIcon from "@/components/HomaCategoryIcon";
+import SortableTableRow from "@/components/SortableTableRow";
+import {
+  CategoryReorderStatusBar,
+  CategoryReorderErrorBanner,
+} from "@/components/CategoryReorderNotice";
+import { useCategoryReorder } from "@/hooks/useCategoryReorder";
 import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import homaCategoryAdminService, {
@@ -181,7 +192,27 @@ export default function HomaCategories() {
     setStatus("");
   };
 
-  const hasActiveFilters = Boolean(search || status);
+  const hasActiveFilters = Boolean(search.trim() || status);
+
+  const {
+    sensors,
+    canReorder,
+    reorderDisabledReason,
+    reorderSaving,
+    reorderError,
+    dismissReorderError,
+    handleDragEnd,
+  } = useCategoryReorder({
+    categories,
+    setCategories,
+    hasActiveFilters,
+    isLoading: loading,
+    viewMode,
+    reorderFn: homaCategoryAdminService.reorderCategories,
+    reorderEndpointPath: "/admin/homa-categories/reorder",
+    moduleLabel: "Homa",
+    toast,
+  });
 
   return (
     <div className="space-y-6">
@@ -265,7 +296,7 @@ export default function HomaCategories() {
           )}
 
       {/* Filters Bar */}
-      <div className="card p-4">
+      <div className="card p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-8 md:col-span-9">
             <SearchBar
@@ -283,7 +314,20 @@ export default function HomaCategories() {
             />
           </div>
         </div>
+
+        <CategoryReorderStatusBar
+          visible={!loading && categories.length > 0}
+          hasActiveFilters={hasActiveFilters}
+          reorderSaving={reorderSaving}
+          moduleLabel="Homa"
+          onClearFilters={handleClearFilters}
+        />
       </div>
+
+      <CategoryReorderErrorBanner
+        error={reorderError}
+        onDismiss={dismissReorderError}
+      />
 
       {/* Error Banner */}
       {error && !loading && (
@@ -354,113 +398,133 @@ export default function HomaCategories() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-cream-200 bg-cream-50/70 text-charcoal-500 font-semibold text-xs uppercase tracking-wider">
-                  <th className="py-3 px-4 w-14 text-center">Icon</th>
-                  <th className="py-3 px-4">Category Name</th>
-                  <th className="py-3 px-4 hidden md:table-cell">Slug</th>
-                  <th className="py-3 px-4 hidden lg:table-cell max-w-xs">
-                    Description
-                  </th>
-                  <th className="py-3 px-4 text-center">Order</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cream-100">
-                {categories.map((cat) => (
-                  <tr
-                    key={cat.id}
-                    className="hover:bg-cream-50/50 transition-colors group"
-                  >
-                    {/* Icon / Avatar */}
-                    <td className="py-3 px-4 text-center">
-                      <div className="w-10 h-10 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center mx-auto text-saffron-600 shadow-xs">
-                        <HomaCategoryIcon
-                          iconName={cat.iconName}
-                          className="w-5 h-5 text-saffron-600"
-                        />
-                      </div>
-                    </td>
-
-                    {/* Name + Mobile Subtitle */}
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col">
-                        <Link
-                          to={`/admin/homa/categories/${cat.id}`}
-                          className="font-medium text-charcoal-900 group-hover:text-saffron-600 transition-colors"
-                        >
-                          {cat.name}
-                        </Link>
-                        <span className="text-xs font-mono text-charcoal-400 md:hidden mt-0.5">
-                          {cat.slug}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Slug */}
-                    <td className="py-3 px-4 hidden md:table-cell font-mono text-xs text-charcoal-500">
-                      {cat.slug}
-                    </td>
-
-                    {/* Description */}
-                    <td className="py-3 px-4 hidden lg:table-cell max-w-xs text-xs text-charcoal-600 truncate">
-                      {cat.description || (
-                        <span className="italic text-charcoal-400">
-                          No description provided
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Display Order */}
-                    <td className="py-3 px-4 text-center font-mono text-xs text-charcoal-600">
-                      <span className="inline-block px-2 py-0.5 rounded bg-cream-100 text-charcoal-700 font-semibold">
-                        {cat.displayOrder ?? 0}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3 px-4 text-center">
-                      <StatusBadge
-                        status={cat.isActive ? "active" : "inactive"}
-                      />
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          to={`/admin/homa/categories/${cat.id}`}
-                          className="p-1.5 text-charcoal-400 hover:text-charcoal-700 hover:bg-cream-100 rounded-lg transition"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          to={`/admin/homa/categories/${cat.id}/edit`}
-                          className="p-1.5 text-charcoal-400 hover:text-saffron-600 hover:bg-saffron-50 rounded-lg transition"
-                          title="Edit Category"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(cat)}
-                          disabled={actionLoading}
-                          className="p-1.5 text-charcoal-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                          title="Delete Category (Move to Trash)"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-cream-200 bg-cream-50/70 text-charcoal-500 font-semibold text-xs uppercase tracking-wider">
+                    <th className="pl-4 pr-2 py-3 w-10">
+                      <span className="sr-only">Reorder</span>
+                    </th>
+                    <th className="py-3 px-4 w-14 text-center">Icon</th>
+                    <th className="py-3 px-4">Category Name</th>
+                    <th className="py-3 px-4 hidden md:table-cell">Slug</th>
+                    <th className="py-3 px-4 hidden lg:table-cell max-w-xs">
+                      Description
+                    </th>
+                    <th className="py-3 px-4 text-center">Order</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <SortableContext
+                  items={categories.map((cat) => cat.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody className="divide-y divide-cream-100">
+                    {categories.map((cat) => (
+                      <SortableTableRow
+                        key={cat.id}
+                        id={cat.id}
+                        name={cat.name}
+                        displayOrder={cat.displayOrder ?? 0}
+                        canReorder={canReorder}
+                        disabledReason={reorderDisabledReason}
+                        rowClassName="hover:bg-cream-50/50 transition-colors group"
+                        handleCellClassName="pl-4 pr-2 py-3 w-10 align-middle"
+                      >
+                        {/* Icon / Avatar */}
+                        <td className="py-3 px-4 text-center">
+                          <div className="w-10 h-10 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center mx-auto text-saffron-600 shadow-xs">
+                            <HomaCategoryIcon
+                              iconName={cat.iconName}
+                              className="w-5 h-5 text-saffron-600"
+                            />
+                          </div>
+                        </td>
+
+                        {/* Name + Mobile Subtitle */}
+                        <td className="py-3 px-4">
+                          <div className="flex flex-col">
+                            <Link
+                              to={`/admin/homa/categories/${cat.id}`}
+                              className="font-medium text-charcoal-900 group-hover:text-saffron-600 transition-colors"
+                            >
+                              {cat.name}
+                            </Link>
+                            <span className="text-xs font-mono text-charcoal-400 md:hidden mt-0.5">
+                              {cat.slug}
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* Slug */}
+                        <td className="py-3 px-4 hidden md:table-cell font-mono text-xs text-charcoal-500">
+                          {cat.slug}
+                        </td>
+
+                        {/* Description */}
+                        <td className="py-3 px-4 hidden lg:table-cell max-w-xs text-xs text-charcoal-600 truncate">
+                          {cat.description || (
+                            <span className="italic text-charcoal-400">
+                              No description provided
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Display Order */}
+                        <td className="py-3 px-4 text-center font-mono text-xs text-charcoal-600">
+                          <span className="inline-block px-2 py-0.5 rounded bg-cream-100 text-charcoal-700 font-semibold">
+                            #{cat.displayOrder ?? 0}
+                          </span>
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3 px-4 text-center">
+                          <StatusBadge
+                            status={cat.isActive ? "active" : "inactive"}
+                          />
+                        </td>
+
+                        {/* Actions */}
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Link
+                              to={`/admin/homa/categories/${cat.id}`}
+                              className="p-1.5 text-charcoal-400 hover:text-charcoal-700 hover:bg-cream-100 rounded-lg transition"
+                              title="View Details"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              to={`/admin/homa/categories/${cat.id}/edit`}
+                              className="p-1.5 text-charcoal-400 hover:text-saffron-600 hover:bg-saffron-50 rounded-lg transition"
+                              title="Edit Category"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(cat)}
+                              disabled={actionLoading}
+                              className="p-1.5 text-charcoal-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                              title="Delete Category (Move to Trash)"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </SortableTableRow>
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </table>
+            </div>
+          </DndContext>
         )}
       </div>
         </>
