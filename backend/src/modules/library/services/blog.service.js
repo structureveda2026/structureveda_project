@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Op } from "sequelize";
 import BlogPost from "../models/blog.model.js";
 import {
@@ -417,7 +418,7 @@ class BlogService {
     }
 
     const recordData = {
-      id: `post-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      id: crypto.randomUUID(),
       title: String(title).trim(),
       slug: finalSlug,
       subtitle: subtitle ? String(subtitle).trim() : null,
