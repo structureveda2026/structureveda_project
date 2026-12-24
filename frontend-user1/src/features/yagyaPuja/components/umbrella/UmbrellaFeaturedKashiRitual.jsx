@@ -1,91 +1,93 @@
 import { Sparkles, MapPin, ShieldCheck, ArrowRight, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
-import pujaRudrabhishekImg from "../../../../assets/images/puja-rudrabhishek.jpg";
+import pujaGangaImg from "../../../../assets/images/puja-ganga.jpg";
 import { PUJA_CATALOGUE_LIST } from "../../data/pujaCatalogueData";
 
 /**
  * SECTION 9: FEATURED KASHI RITUAL
- * High-profile featured ceremony banner derived truthfully from catalogued Puja services.
+ * Highlights an authentic Kashi-native offering from PUJA_CATALOGUE_LIST using its real title and metadata.
  */
 const UmbrellaFeaturedKashiRitual = () => {
-  // Truthfully reference the consecrated Rudrabhishek from catalogue
-  const featured = PUJA_CATALOGUE_LIST.find((p) => p.slug === "rudrabhishek-puja") || PUJA_CATALOGUE_LIST[0];
+  const featured =
+    PUJA_CATALOGUE_LIST.find((p) => p.slug === "kashi-ganga-pujan") ||
+    PUJA_CATALOGUE_LIST[0];
 
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffcf7] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-      <div className="mx-auto max-w-[1360px]">
+    <section className="relative border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20 xl:px-12">
+      <div className="mx-auto max-w-[1280px]">
         {/* Banner Container */}
-        <div className="relative overflow-hidden rounded-[24px] border border-[#ead8b8] bg-[#fbf5e8] shadow-[0_4px_24px_rgba(60,40,15,0.06)]">
-          <div className="grid items-center lg:grid-cols-12">
-
+        <div className="relative overflow-hidden rounded-[24px] border border-veda-border bg-veda-surface-tint shadow-[0_6px_26px_rgba(43,36,29,0.06)]">
+          <div className="grid items-stretch lg:grid-cols-12">
             {/* Left Image Showcase */}
-            <div className="relative h-[280px] sm:h-[340px] lg:col-span-5 lg:h-[400px] overflow-hidden bg-[#1c1209]">
+            <div className="relative min-h-[280px] overflow-hidden bg-[#1c1209] sm:min-h-[340px] lg:col-span-5 lg:min-h-[410px]">
               <img
-                src={featured?.image || pujaRudrabhishekImg}
-                alt="Mahashivratri Special Rudrabhishek in Kashi"
+                src={featured?.image || pujaGangaImg}
+                alt={featured?.name || "Sacred Kashi Ceremony"}
                 className="h-full w-full object-cover object-center"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:hidden" />
-              <div className="absolute top-4 left-4 rounded-full border border-[#eab12c]/40 bg-[#160d06]/75 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5ce6f] backdrop-blur-xs">
-                Featured Vedic Observance
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent lg:hidden" />
+              <div className="absolute top-4 left-4 rounded-full border border-veda-secondary/50 bg-[#160d06]/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-veda-secondary backdrop-blur-xs">
+                Featured Kashi Offering
               </div>
             </div>
 
-            {/* Right Editorial Copy & Booking Action */}
-            <div className="p-6 sm:p-10 lg:col-span-7 lg:p-12">
-              <div className="inline-flex items-center gap-2 text-[#b36c1e]">
-                <Sparkles size={13} className="text-[#c77722]" />
-                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-[#8e4f0d]">
-                  SPECIAL PUJA IN KASHI
+            {/* Right Editorial Copy & Action */}
+            <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-7 lg:p-12">
+              <div className="inline-flex items-center gap-2 text-[#8A4B08]">
+                <Sparkles size={13} className="text-veda-primary-hover" />
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.22em]">
+                  {featured?.eyebrow || "SACRED KASHI RITUAL"}
                 </span>
               </div>
 
-              <h3 className="mt-2 font-serif text-[28px] font-bold leading-tight text-[#2b241d] sm:text-[34px] lg:text-[38px]">
-                Mahashivratri Special Rudrabhishek
+              <h3 className="mt-2.5 font-serif text-[28px] font-bold leading-tight text-veda-text sm:text-[34px] lg:text-[38px]">
+                {featured?.name || "Kashi Ganga Ghat Pujan & Aarti"}
               </h3>
 
-              <p className="mt-3 text-[14.5px] leading-relaxed text-[#65584a] sm:text-[15.5px]">
-                Consecrated Shukla Yajurveda Sri Rudram abhishekam dedicated to Lord Shiva on the sacred ghats of Varanasi. Includes personalized family Gotra Sankalp, 11 holy dravyas, and energized prasadam dispatch.
+              <p className="mt-3 font-sans text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
+                {featured?.shortDescription}
               </p>
 
               {/* Badges */}
-              <div className="mt-5 flex flex-wrap items-center gap-3 text-[12px] font-medium text-[#5c4e3f]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8b8] bg-[#fffaf0] px-3 py-1">
-                  <MapPin size={13} className="text-[#b36c1e]" />
-                  <span>Kashi Sanctum</span>
+              <div className="mt-6 flex flex-wrap items-center gap-3 font-sans text-[13px] font-medium text-veda-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5">
+                  <MapPin size={14} className="text-veda-primary-hover" />
+                  <span>{featured?.location || "Kashi (Varanasi)"}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8b8] bg-[#fffaf0] px-3 py-1">
-                  <ShieldCheck size={13} className="text-[#b36c1e]" />
-                  <span>Special Sankalp</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5">
+                  <ShieldCheck size={14} className="text-veda-primary-hover" />
+                  <span>{featured?.availableMode || "In-Person & Remote"}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead8b8] bg-[#fffaf0] px-3 py-1">
-                  <Clock size={13} className="text-[#b36c1e]" />
-                  <span>{featured?.duration || "2 - 3 Hours"}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1.5">
+                  <Clock size={14} className="text-veda-primary-hover" />
+                  <span>{featured?.duration || "2 Hours"}</span>
                 </span>
               </div>
 
               {/* Price & Primary CTA */}
-              <div className="mt-8 flex flex-wrap items-center gap-6 pt-6 border-t border-[#ead8b8]">
+              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-veda-border pt-6">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-[#827464] block font-medium">
+                  <span className="block font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-veda-muted">
                     Starting Offering
                   </span>
-                  <span className="font-serif text-[26px] font-bold text-[#2b241d]">
-                    {featured?.formattedPrice || "From ₹1,100"}
+                  <span className="font-serif text-[28px] font-bold text-veda-text">
+                    {featured?.formattedPrice || "₹1,100"}
                   </span>
                 </div>
 
                 <Link
-                  to={`/yagya-puja/puja/${featured?.slug || "rudrabhishek-puja"}`}
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#eab12c] px-8 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_18px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.4)] active:scale-[0.98]"
+                  to={`/yagya-puja/puja/${featured?.slug || "kashi-ganga-pujan"}`}
+                  className="group inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 font-sans text-[14px] font-bold text-veda-text shadow-[0_4px_18px_rgba(252,163,18,0.32)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_24px_rgba(252,163,18,0.42)] active:scale-[0.98]"
                 >
-                  <span>Book Now</span>
-                  <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  <span>View Ceremony Details</span>
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </Link>
               </div>
             </div>
-
           </div>
         </div>
       </div>

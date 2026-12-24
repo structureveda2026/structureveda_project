@@ -3,10 +3,11 @@ import { Sparkles, ChevronDown } from "lucide-react";
 
 /**
  * SECTION 13: FAQ
- * 8 Umbrella-level questions and answers covering booking, Sankalp, Kashi participation, and ritual differences.
+ * Responsive two-column FAQ accordion.
+ * All questions are closed by default.
  */
 const UmbrellaFaq = () => {
-  const [openIndex, setOpenIndex] = useState(0);
+  const [openItems, setOpenItems] = useState([]);
 
   const faqs = [
     {
@@ -27,7 +28,7 @@ const UmbrellaFaq = () => {
     {
       question: "Can my family members participate?",
       answer:
-        "Yes. During the booking and Sankalp coordination phase, you can provide the full names, gotras, and nakshatras of up to several family members so that the merit and protective blessings of the ceremony are explicitly invoked for all of them.",
+        "Yes. During the booking and Sankalp coordination phase, you can provide the full names, gotras, and nakshatras of your family members so that the merit and protective blessings of the ceremony are explicitly invoked for all of them.",
     },
     {
       question: "How does Sankalp work?",
@@ -47,71 +48,95 @@ const UmbrellaFaq = () => {
     {
       question: "Can I choose a specific ritual based on my purpose?",
       answer:
-        "Yes. Our platform organizes rituals by life intentions — including marriage and relationship harmony, wealth and business prosperity, home purification, planetary balance (Graha Shanti), protection, education, and spiritual practice.",
+        "Yes. Our platform organizes rituals by life intentions, including marriage and relationship harmony, wealth and business prosperity, home purification, planetary balance (Graha Shanti), protection, education, and spiritual practice.",
     },
   ];
 
+  const toggleFaq = (idx) => {
+    setOpenItems((prev) =>
+      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx],
+    );
+  };
+
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-      <div className="mx-auto max-w-[1000px]">
-        {/* Section Header */}
-        <div className="text-center">
-          <div className="inline-flex items-center gap-1.5 text-[#b36c1e]">
-            <Sparkles size={12} className="text-[#c77722]" />
-            <span className="font-sans text-[11px] font-bold uppercase tracking-[0.24em]">
-              FREQUENTLY ASKED QUESTIONS
-            </span>
+    <section className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-12">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="mx-auto max-w-[1050px]">
+          {/* Section Header */}
+          <div className="text-center">
+            <h2 className="mt-2 font-serif text-[26px] font-semibold leading-tight text-veda-text sm:text-[32px] lg:text-[36px]">
+              Common Inquiries About{" "}
+              <span className="text-veda-primary">Vedic Ceremonies</span>
+            </h2>
+
+            <p className="mx-auto mt-2 max-w-[620px] font-sans text-[13px] leading-relaxed text-veda-muted sm:text-[14px]">
+              Understand how our rituals are organized, how your family Sankalp
+              is taken, and what deliverables you receive.
+            </p>
+
+            <div
+              aria-hidden="true"
+              className="mx-auto mt-4 flex items-center justify-center gap-2 text-veda-primary/70"
+            >
+              <span className="h-px w-9 bg-veda-primary/40 sm:w-12" />
+              <span className="text-[11px]">✦</span>
+              <span className="h-px w-9 bg-veda-primary/40 sm:w-12" />
+            </div>
           </div>
 
-          <h2 className="mt-3 font-serif text-[30px] font-semibold leading-tight text-[#2b241d] sm:text-[36px] lg:text-[40px]">
-            Common Inquiries About <span className="text-[#c77722]">Vedic Ceremonies</span>
-          </h2>
+          {/* Two Column FAQ Grid */}
+          <div className="mt-8 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 sm:gap-4">
+            {faqs.map((faq, idx) => {
+              const isOpen = openItems.includes(idx);
+              const buttonId = `umbrella-faq-btn-${idx}`;
+              const panelId = `umbrella-faq-panel-${idx}`;
 
-          <p className="mx-auto mt-3.5 max-w-[650px] font-sans text-[14.5px] leading-relaxed text-[#5c4e3f]">
-            Understand how our rituals are organized, how your family Sankalp is taken, and what deliverables you receive.
-          </p>
-
-          <div aria-hidden="true" className="mx-auto mt-6 flex items-center justify-center gap-3 text-[#c77722]/60">
-            <span className="h-px w-10 bg-[#c77722]/30 sm:w-14" />
-            <span className="text-[12px]">✦</span>
-            <span className="h-px w-10 bg-[#c77722]/30 sm:w-14" />
-          </div>
-        </div>
-
-        {/* Accordion List */}
-        <div className="mt-12 space-y-3.5 sm:mt-14">
-          {faqs.map((faq, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div
-                key={idx}
-                className="overflow-hidden rounded-[18px] border border-[#ead8b8] bg-[#fffcf7] transition-all duration-200"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                  className="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer sm:p-5.5"
+              return (
+                <div
+                  key={faq.question}
+                  className={`overflow-hidden rounded-xl border bg-veda-surface transition-all duration-200 ${
+                    isOpen
+                      ? "border-veda-primary shadow-[0_5px_16px_rgba(252,163,18,0.09)]"
+                      : "border-veda-border shadow-[0_2px_8px_rgba(43,36,29,0.03)]"
+                  }`}
                 >
-                  <span className="font-serif text-[16.5px] sm:text-[17.5px] font-bold text-[#2b241d]">
-                    {faq.question}
-                  </span>
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ead8b8] bg-[#fbf5e8] text-[#b36c1e] transition-transform duration-300 ${
-                      isOpen ? "rotate-180 bg-[#eab12c] text-[#1c1308] border-[#eab12c]" : ""
-                    }`}
+                  <button
+                    id={buttonId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleFaq(idx)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
                   >
-                    <ChevronDown size={16} />
-                  </div>
-                </button>
+                    <span className="font-serif text-[16px] font-semibold leading-snug text-veda-text sm:text-[17px]">
+                      {faq.question}
+                    </span>
 
-                {isOpen && (
-                  <div className="border-t border-[#f0e2cd] px-5 pb-5 pt-3.5 sm:px-5.5 sm:pb-5.5 text-[13.5px] sm:text-[14px] leading-relaxed text-[#65584a]">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                        isOpen
+                          ? "rotate-180 border-veda-primary bg-veda-primary text-veda-text"
+                          : "border-veda-border bg-veda-surface-tint text-veda-primary-hover"
+                      }`}
+                    >
+                      <ChevronDown size={16} />
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      className="border-t border-veda-border/70 px-4 pb-4 pt-3 font-sans text-[13px] leading-[1.7] text-veda-muted sm:px-5"
+                    >
+                      <p>{faq.answer}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

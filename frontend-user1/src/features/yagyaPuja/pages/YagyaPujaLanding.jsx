@@ -24,7 +24,7 @@ const YagyaPujaLanding = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#fffaf0] text-[#2b241d]">
+    <div className="min-h-screen bg-veda-background text-veda-text">
       {/* HERO SECTION */}
       <UmbrellaHero />
 
