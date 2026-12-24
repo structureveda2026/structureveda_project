@@ -1,0 +1,28 @@
+services:
+  # ==========================================
+  # SERVICE 1: PostgreSQL Database
+  # ==========================================
+  postgres:
+    image: postgres:18
+
+    container_name: veda-postgres
+
+    restart: unless-stopped
+
+    env_file:
+      - ./.env.docker
+
+    volumes: -postgres_data:/var/lib/postgresql
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    healthcheck:
+      test: -CMD-SHELL
+        -pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks: -veda-network
