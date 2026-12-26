@@ -5,7 +5,11 @@ import { createBookingService } from "./bookingService.js";
 import { createCashfreeGateway } from "./cashfreeGateway.js";
 import { getAstroReportConfig } from "./config.js";
 import { ensureAstroReportSchema, rows } from "./db.js";
+import { createReportRepository } from "./report/reportRepository.js";
+import { createReportService } from "./report/reportService.js";
 import { createAdminRouter } from "./routes/admin.routes.js";
+import { createReportAdminRouter } from "./routes/report.admin.routes.js";
+import { createReportPublicRouter } from "./routes/report.public.routes.js";
 import { createPublicRouter } from "./routes/public.routes.js";
 import { AppError } from "./utils/errors.js";
 
@@ -27,6 +31,10 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
     overrides.service ??
     createBookingService({ config, repo, gateway, logger: overrides.logger ?? console });
 
+  const reportRepo = overrides.reportRepo ?? createReportRepository();
+  const reportService =
+    overrides.reportService ?? createReportService({ config, bookingRepo: repo, reportRepo });
+
   const limiters = overrides.limiters ?? {
     create: createRateLimiter({
       windowMs: 60_000,
@@ -37,6 +45,16 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
       windowMs: 60_000,
       max: 60,
       message: "Too many status checks. Please slow down.",
+    }),
+    report: createRateLimiter({
+      windowMs: 60_000,
+      max: 60,
+      message: "Too many requests. Please slow down.",
+    }),
+    lookup: createRateLimiter({
+      windowMs: 60_000,
+      max: 10,
+      message: "Too many look-ups. Please wait a moment and try again.",
     }),
   };
 
@@ -64,10 +82,26 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
 
   const adminAuth = overrides.adminAuth ?? [authenticate, authorizeAdmin];
 
-  app.use("/api/astro-report", createPublicRouter({ service, gateway, limiters, ready, checkDatabase }));
-  app.use("/api/admin/astro-report", createAdminRouter({ repo, adminAuth, ready }));
+  const noLimit = (req, res, next) => next();
+  const reportLimiters = {
+    report: limiters.report ?? limiters.status ?? noLimit,
+    lookup: limiters.lookup ?? limiters.create ?? noLimit,
+  };
 
-  return { config, gateway, repo, service };
+  app.use("/api/astro-report", createPublicRouter({ service, gateway, limiters, ready, checkDatabase }));
+  app.use("/api/astro-report", createReportPublicRouter({ reportService, limiters: reportLimiters, ready }));
+  app.use(
+    "/api/admin/astro-report",
+    createAdminRouter({
+      repo,
+      adminAuth,
+      ready,
+      reportService,
+      reportRouter: createReportAdminRouter({ reportService }),
+    }),
+  );
+
+  return { config, gateway, repo, service, reportService };
 };
 
 export default mountAstroReportRoutes;

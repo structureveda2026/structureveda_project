@@ -63,9 +63,9 @@ const HowItWorksSection = () => (
               </Reveal>
 
               <Reveal delay={index * 120 + 80} className="lg:mt-7">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#a8843f]">
+                {/* <p className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#a8843f]">
                   Step {String(index + 1).padStart(2, "0")}
-                </p>
+                </p> */}
                 <h3 className="ar-heading mt-2 text-[1.35rem] leading-snug text-[#101a35]">
                   {step.title}
                 </h3>

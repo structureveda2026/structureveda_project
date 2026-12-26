@@ -2,8 +2,7 @@
  * Copy for the Phase 4 pricing card and birth-details form.
  */
 
-export const PRICING_CONTENT = {
-  eyebrow: "Pricing",
+export const PRICING_CONTENT = {  
   heading: "Simple, Transparent Pricing",
   productLabel: "Annual Astrology Report 2027",
   type: "Personalized Digital PDF Report",
@@ -26,7 +25,6 @@ export const PRICING_INCLUDES = [
 ];
 
 export const FORM_CONTENT = {
-  eyebrow: "Birth Details",
   heading: "Enter Your Birth Details",
   description:
     "Please provide accurate birth details to help us prepare your personalized Annual Astrology Report.",

@@ -32,7 +32,6 @@ import YagyaDetails from "../features/yagya/pages/YagyaDetails";
 import YagyaPujaLanding from "../features/yagyaPuja/pages/YagyaPujaLanding";
 import PujaCatalogueListing from "../features/yagyaPuja/pages/PujaCatalogueListing";
 import PujaAllCatalogueListing from "../features/yagyaPuja/pages/PujaAllCatalogueListing";
-import PujaAllServicesListing from "../features/yagyaPuja/pages/PujaAllServicesListing";
 import PujaCategoryListing from "../features/yagyaPuja/pages/PujaCategoryListing";
 import PujaServiceDetails from "../features/yagyaPuja/pages/PujaServiceDetails";
 import RitualBookingWizard from "../features/yagyaPuja/pages/RitualBookingWizard";
@@ -70,6 +69,9 @@ import CommunityProfileDetailPage from "../features/community/pages/CommunityPro
 
 import AnnualAstroReportPage from "../features/astroReport/pages/AnnualAstroReportPage";
 import AstroReportPaymentStatusPage from "../features/astroReport/pages/PaymentStatusPage";
+import AstroReportSamplePage from "../features/astroReport/report/pages/SampleReportPage";
+import AstroReportCustomerPage from "../features/astroReport/report/pages/CustomerReportPage";
+import AstroReportTrackPage from "../features/astroReport/report/pages/TrackReportPage";
 
 const LegacyUpcomingPujaRedirect = () => {
   const { slug } = useParams();
@@ -109,7 +111,6 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/puja/upcoming/:slug" element={<PujaDetails />} />
         <Route path="/yagya-puja/puja/upcoming/:slug/book" element={<PujaBookingPage />} />
         <Route path="/yagya-puja/puja/all" element={<PujaAllCatalogueListing />} />
-        <Route path="/yagya-puja/puja/all-services" element={<PujaAllServicesListing />} />
         <Route path="/yagya-puja/puja/category/:categorySlug" element={<PujaCategoryListing />} />
         <Route path="/yagya-puja/puja/:slug" element={<PujaServiceDetails />} />
         <Route path="/yagya-puja/puja/:slug/book" element={<RitualBookingWizard serviceType="PUJA" />} />
@@ -154,6 +155,10 @@ const AppRoutes = () => {
       {/* =====================================================
           MAIN WEBSITE
       ====================================================== */}
+      {/* Astro report: full-screen viewer (no site navbar), sample + private customer link */}
+      <Route path="/astro-report/sample" element={<AstroReportSamplePage />} />
+      <Route path="/astro-report/report/:token" element={<AstroReportCustomerPage />} />
+
       <Route element={<MainLayout />}>
         {/* Home */}
         <Route path="/" element={<Home />} />
@@ -177,6 +182,7 @@ const AppRoutes = () => {
         {/* Annual Astrology Report 2027 landing page */}
         <Route path="/astro-report" element={<AnnualAstroReportPage />} />
         <Route path="/astro-report/payment-status" element={<AstroReportPaymentStatusPage />} />
+        <Route path="/astro-report/track" element={<AstroReportTrackPage />} />
 
         {/* Upcoming Puja Events (Backward-compatible redirects into YagyaPujaLayout) */}
         <Route path="/puja" element={<Navigate to="/yagya-puja/puja/upcoming" replace />} />

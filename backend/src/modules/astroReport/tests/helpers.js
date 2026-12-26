@@ -56,7 +56,7 @@ const fakeAdminAuth = (req, res, next) =>
     : res.status(401).json({ success: false, message: "Unauthorized" });
 
 export const resetTables = () =>
-  sequelize.query("TRUNCATE astro_report_payment_events, astro_report_bookings RESTART IDENTITY");
+  sequelize.query("TRUNCATE astro_report_payment_events, astro_report_documents, astro_report_content, astro_report_bookings RESTART IDENTITY");
 
 /**
  * Builds an Express app that mirrors the real one where it matters: the same

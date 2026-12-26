@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AlertTriangle, CheckCircle2, Info, Loader2, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -21,8 +22,9 @@ import {
 /**
  * Birth-details form (Phase 4: UI + validation only).
  * `onSubmit(payload)` returns a promise — see useBirthDetailsForm for the contract.
+ * `onBusyChange(boolean)` (optional) is called when a submission starts/ends.
  */
-const BirthDetailsForm = ({ onSubmit }) => {
+const BirthDetailsForm = ({ onSubmit, onBusyChange }) => {
   const {
     values,
     errors,
@@ -34,6 +36,11 @@ const BirthDetailsForm = ({ onSubmit }) => {
     markTouched,
     handleSubmit,
   } = useBirthDetailsForm(onSubmit);
+
+  // Lets a parent (the popup) know when a submission is in progress.
+  useEffect(() => {
+    onBusyChange?.(isSubmitting);
+  }, [isSubmitting, onBusyChange]);
 
   const bind = (name) => ({
     name,

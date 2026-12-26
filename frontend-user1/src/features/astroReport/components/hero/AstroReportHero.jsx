@@ -1,15 +1,19 @@
 import { CalendarRange, CalendarDays, FileText, Gem } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import AstroButton from "../ui/AstroButton";
 import KundaliIcon from "../ui/KundaliIcon";
 import StarField from "./StarField";
+import HeroBackdropImage from "./HeroBackdropImage";
 import AstroWheel from "./AstroWheel";
+import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import {
   HERO_ART_CHIPS,
   HERO_CONTENT,
   REPORT_PRODUCT,
   SECTION_IDS,
 } from "../../data/astroReportContent";
+import { useBookingModal } from "../../hooks/useBookingModal";
 import { scrollToSection } from "../../utils/scrollToSection";
 
 const TRUST_ICONS = {
@@ -58,7 +62,8 @@ const GoldRule = () => (
 );
 
 const AstroReportHero = () => {
-  const handlePrimary = () => scrollToSection(SECTION_IDS.booking);
+  const { openBooking } = useBookingModal();
+  const handlePrimary = openBooking;
   const handleSecondary = () => scrollToSection(SECTION_IDS.details);
 
   return (
@@ -66,6 +71,7 @@ const AstroReportHero = () => {
       aria-labelledby="ar-hero-heading"
       className="ar-hero-bg relative isolate overflow-hidden text-[#f7f3e9]"
     >
+      <HeroBackdropImage image={ASTRO_REPORT_IMAGES.hero.background} />
       <StarField />
       <BackdropMandala />
 
@@ -145,8 +151,17 @@ const AstroReportHero = () => {
             </AstroButton>
           </div>
 
+          <Link
+            to="/astro-report/sample"
+            className="ar-fade-up mt-5 inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-semibold text-[#e6cc93] underline decoration-[#c5a15d]/50 underline-offset-4 transition hover:text-white"
+            style={{ "--ar-delay": "520ms" }}
+          >
+            <FileText size={16} aria-hidden="true" />
+            View a sample report
+          </Link>
+
           <p
-            className="ar-fade-up mt-5 flex items-center gap-2 text-[12.5px] text-[#f7f3e9]/60"
+            className="ar-fade-up mt-3 flex items-center gap-2 text-[12.5px] text-[#f7f3e9]/60"
             style={{ "--ar-delay": "540ms" }}
           >
             <span className="block h-1 w-1 shrink-0 rotate-45 bg-[#c5a15d]" aria-hidden="true" />
