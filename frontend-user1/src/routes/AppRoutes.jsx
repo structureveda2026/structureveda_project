@@ -67,6 +67,7 @@ import CommunityLandingPage from "../features/community/pages/CommunityLandingPa
 import CommunityCreateProfilePage from "../features/community/pages/CommunityCreateProfilePage";
 import CommunityProfileDetailPage from "../features/community/pages/CommunityProfileDetailPage";
 
+import SearchPage from "../features/search/pages/SearchPage";
 import AnnualAstroReportPage from "../features/astroReport/pages/AnnualAstroReportPage";
 import AstroReportPaymentStatusPage from "../features/astroReport/pages/PaymentStatusPage";
 import AstroReportSamplePage from "../features/astroReport/report/pages/SampleReportPage";
@@ -180,6 +181,7 @@ const AppRoutes = () => {
         <Route path="/book-consultation" element={<Consultation />} />
 
         {/* Annual Astrology Report 2027 landing page */}
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/astro-report" element={<AnnualAstroReportPage />} />
         <Route path="/astro-report/payment-status" element={<AstroReportPaymentStatusPage />} />
         <Route path="/astro-report/track" element={<AstroReportTrackPage />} />

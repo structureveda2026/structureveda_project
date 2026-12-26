@@ -98,11 +98,7 @@ const Navbar = () => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();
-    if (q) {
-      navigate(`/shop?q=${encodeURIComponent(q)}`);
-    } else {
-      navigate("/shop");
-    }
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
   };
 
   return (
@@ -270,7 +266,7 @@ const Navbar = () => {
           {/* Tablet / Mobile Actions (< xl) */}
           <div className="ml-auto flex items-center gap-2 xl:hidden shrink-0">
             <Link
-              to="/shop"
+              to="/search"
               aria-label="Search"
               className="grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18]"
             >
