@@ -20,7 +20,7 @@ after(async () => {
   await t.close();
 });
 beforeEach(async () => {
-  await sequelize.query("TRUNCATE astro_report_payment_events, astro_report_bookings RESTART IDENTITY");
+  await sequelize.query("TRUNCATE astro_report_payment_events, astro_report_documents, astro_report_content, astro_report_bookings RESTART IDENTITY");
   Object.assign(t.gateway.state, {
     configured: true,
     createCalls: [],

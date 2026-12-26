@@ -96,7 +96,7 @@ const KUNDALI_LINES = [
   `M0 ${-S}L${S} 0L0 ${S}L${-S} 0Z`, // inner diamond
 ].join(" ");
 
-const AstroWheel = ({ className = "" }) => (
+const AstroWheel = ({ className = "", showChart = true }) => (
   <div
     className={`relative aspect-square w-full ${className}`}
     aria-hidden="true"
@@ -217,6 +217,8 @@ const AstroWheel = ({ className = "" }) => (
     {/* 5 · Kundali + 2027 medallion */}
     <svg viewBox="0 0 600 600" className="ar-kundali absolute inset-0 h-full w-full">
       <g transform={`translate(${CENTER} ${CENTER})`}>
+        {showChart && (
+          <>
         <rect
           x={-S}
           y={-S}
@@ -252,6 +254,8 @@ const AstroWheel = ({ className = "" }) => (
             )}
           </text>
         ))}
+          </>
+        )}
 
         <circle r="27" fill={NAVY} stroke={GOLD} strokeWidth="1.3" />
         <circle r="22.5" fill="none" stroke={GOLD} strokeOpacity="0.55" strokeWidth="0.7" />

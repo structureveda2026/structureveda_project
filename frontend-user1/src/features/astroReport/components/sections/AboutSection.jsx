@@ -1,9 +1,10 @@
 import { CalendarDays, Clock3, FileText, MapPin } from "lucide-react";
 
-import AboutArt from "../illustrations/AboutArt";
+import AboutVisual from "../ui/AboutVisual";
 import Reveal from "../ui/Reveal";
 import SectionHeading from "../ui/SectionHeading";
 import KundaliIcon from "../ui/KundaliIcon";
+import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import { ABOUT_CONTENT } from "../../data/astroReportSections";
 import { SECTION_IDS } from "../../data/astroReportContent";
 
@@ -37,11 +38,11 @@ const AboutSection = () => {
               aria-hidden="true"
             />
             <div className="relative aspect-[400/480] drop-shadow-[0_28px_44px_rgba(16,26,53,0.28)]">
-              <AboutArt />
+              <AboutVisual image={ASTRO_REPORT_IMAGES.about.art} />
             </div>
 
             {/* Floating "report page" card */}
-            <div className="ar-float-slow absolute -bottom-6 -right-2 w-[168px] rounded-2xl border border-[#c5a15d]/45 bg-white p-4 shadow-[0_20px_44px_rgba(16,26,53,0.22)] sm:-right-8 sm:w-[190px]">
+            {/* <div className="ar-float-slow absolute -bottom-6 -right-2 w-[168px] rounded-2xl border border-[#c5a15d]/45 bg-white p-4 shadow-[0_20px_44px_rgba(16,26,53,0.22)] sm:-right-8 sm:w-[190px]">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-[#101a35] text-[#e6cc93]">
                   <FileText size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -61,7 +62,7 @@ const AboutSection = () => {
                 <span className="block h-1.5 w-[64%] rounded-full bg-[#c5a15d]/45" />
               </div>
               <KundaliIcon size={22} className="mt-3 text-[#c5a15d]" />
-            </div>
+            </div> */}
           </div>
         </Reveal>
 

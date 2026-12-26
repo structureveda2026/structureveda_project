@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import Reveal from "../ui/Reveal";
 import SectionHeading from "../ui/SectionHeading";
 import StarField from "../hero/StarField";
@@ -43,6 +45,18 @@ const SamplePreviewSection = () => (
 
       <Reveal delay={100} className="mt-12 lg:mt-14">
         <SampleGallery items={SAMPLE_REPORT_PAGES} placeholderArt={PLACEHOLDER_ART} />
+      </Reveal>
+
+      <Reveal delay={160} className="mt-12 flex flex-col items-center text-center">
+        <Link
+          to="/astro-report/sample"
+          className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-[#f1ddaa]/70 bg-gradient-to-br from-[#ecd69f] via-[#c5a15d] to-[#a8843f] px-8 text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#101a35] shadow-[0_10px_34px_rgba(197,161,93,0.38)] transition hover:-translate-y-0.5"
+        >
+          Open the full sample report
+        </Link>
+        <p className="mt-4 max-w-md text-[13.5px] leading-[1.7] text-[#f7f3e9]/65">
+          Read a complete example, with charts, dashas, gems and every month, exactly as your own report will look.
+        </p>
       </Reveal>
     </div>
 

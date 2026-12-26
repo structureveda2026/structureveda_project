@@ -1,4 +1,5 @@
 import Reveal from "../ui/Reveal";
+import CardArt from "../ui/CardArt";
 import SectionHeading from "../ui/SectionHeading";
 import {
   BusinessArt,
@@ -10,6 +11,7 @@ import {
   JobArt,
   LoveArt,
 } from "../illustrations/AspectArt";
+import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import {
   ASPECTS_CONTENT,
   LIFE_ASPECTS,
@@ -32,9 +34,7 @@ const AspectCard = ({ aspect }) => {
   return (
     <article className="ar-aspect-card group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#e6d9bb] bg-white">
       <div className="ar-art-panel relative h-[150px] overflow-hidden text-[#e6cc93]">
-        <div className="ar-art-inner absolute inset-0 px-5 py-2">
-          <Art />
-        </div>
+        <CardArt image={ASTRO_REPORT_IMAGES.aspects[aspect.id]} Art={Art} innerClassName="px-5 py-2" />
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">

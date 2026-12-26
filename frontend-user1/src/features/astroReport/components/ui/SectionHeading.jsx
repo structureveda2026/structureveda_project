@@ -14,7 +14,7 @@ const SectionHeading = ({
 
   return (
     <div className={isCenter ? "mx-auto max-w-[44rem] text-center" : "max-w-[40rem]"}>
-      <div
+      {/* <div
         className={`inline-flex items-center gap-3 ${isCenter ? "justify-center" : ""}`}
       >
         <span className="block h-px w-8 bg-gradient-to-r from-transparent to-[#c5a15d]" aria-hidden="true" />
@@ -29,7 +29,7 @@ const SectionHeading = ({
           className={`block h-px w-8 bg-gradient-to-l from-transparent to-[#c5a15d] ${isCenter ? "" : "sm:hidden"}`}
           aria-hidden="true"
         />
-      </div>
+      </div> */}
 
       <h2
         id={id}

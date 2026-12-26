@@ -1,6 +1,7 @@
 import Reveal from "../ui/Reveal";
 import SectionHeading from "../ui/SectionHeading";
 import StarField from "../hero/StarField";
+import CardArt from "../ui/CardArt";
 import {
   ChandraArt,
   LagnaArt,
@@ -9,6 +10,7 @@ import {
   PeriodsArt,
   RemediesArt,
 } from "../illustrations/FeatureArt";
+import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import {
   INCLUDED_CONTENT,
   REPORT_FEATURES,
@@ -29,9 +31,7 @@ const FeatureCard = ({ feature, number }) => {
   return (
     <article className="ar-feature-card group relative flex h-full flex-col overflow-hidden rounded-[22px]">
       <div className="ar-art-panel relative h-[176px] overflow-hidden text-[#e6cc93] sm:h-[190px]">
-        <div className="ar-art-inner absolute inset-0 px-5 py-3">
-          <Art />
-        </div>
+        <CardArt image={ASTRO_REPORT_IMAGES.features[feature.id]} Art={Art} />
         <span
           className="ar-heading absolute left-5 top-4 text-[2.1rem] font-semibold leading-none text-[#c5a15d]/55 transition-colors duration-500 group-hover:text-[#e6cc93]"
           aria-hidden="true"
