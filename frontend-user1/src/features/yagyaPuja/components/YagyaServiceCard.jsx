@@ -1,4 +1,11 @@
-import { MapPin, Sparkles, ArrowRight, Calendar, Clock, Users } from "lucide-react";
+import {
+  MapPin,
+  Sparkles,
+  ArrowRight,
+  Calendar,
+  Clock,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { getYagyaFallbackImage } from "../../../services/yagyaCatalogueService";
 import WishlistHeartButton from "../../wishlist/components/WishlistHeartButton";
@@ -31,7 +38,6 @@ const YagyaServiceCard = ({ service }) => {
         {service.isFeatured && (
           <div className="absolute left-4 top-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-veda-primary/35 bg-[#1f160e]/85 px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-veda-secondary backdrop-blur-md shadow-xs">
-              <Sparkles size={11} className="text-veda-primary" />
               Multi-Day Yagya
             </span>
           </div>
@@ -85,7 +91,10 @@ const YagyaServiceCard = ({ service }) => {
           {service.panditRequirement && (
             <div className="mt-3.5 flex items-center gap-1.5 text-[11.5px] font-medium text-veda-muted">
               <Users size={13} className="text-veda-primary-hover" />
-              <span>Team: {service.panditRequirement.recommendedPandits} Vedic Purohits</span>
+              <span>
+                Team: {service.panditRequirement.recommendedPandits} Vedic
+                Purohits
+              </span>
             </div>
           )}
         </div>

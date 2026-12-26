@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -15,9 +14,7 @@ const PujaAboutSection = () => {
         <div className="mb-10 text-center lg:mb-12">
           <h2 className="font-serif text-[28px] font-semibold leading-tight sm:text-[36px] lg:text-[40px]">
             <span className="text-veda-text">About </span>
-            <span className="text-veda-primary">
-              Puja
-            </span>
+            <span className="text-veda-primary">Puja</span>
           </h2>
 
           <div
@@ -34,20 +31,22 @@ const PujaAboutSection = () => {
         <div className="mx-auto">
           <div
             id="about-puja-content"
-            className={`relative overflow-hidden transition-[max-height] duration-500 ease-in-out ${isExpanded ? "max-h-[1200px]" : "max-h-[190px]"
-              }`}
+            className={`relative overflow-hidden transition-[max-height] duration-500 ease-in-out ${
+              isExpanded ? "max-h-[1200px]" : "max-h-[190px]"
+            }`}
           >
             <h3 className="font-serif text-[19px] font-semibold leading-snug text-veda-text sm:text-[21px]">
               What Is Puja?
             </h3>
 
-            <div className="mt-4 grid gap-x-12 gap-y-4 md:grid-cols-2">
+            {/* Single Column Content */}
+            <div className="mt-4 flex flex-col gap-4">
               <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
                 Puja is a traditional form of Hindu worship offered to the
-                Divine with devotion, respect, and a spirit of gratitude.
-                It may include the invocation of a deity, offering of flowers,
-                fruits, water, incense, lamps, mantras, and prayers according
-                to the prescribed tradition.
+                Divine with devotion, respect, and a spirit of gratitude. It may
+                include the invocation of a deity, offering of flowers, fruits,
+                water, incense, lamps, mantras, and prayers according to the
+                prescribed tradition.
               </p>
 
               <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
@@ -66,8 +65,8 @@ const PujaAboutSection = () => {
               <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
                 Whether you wish to participate in a daily puja, a festival
                 ceremony, or a special worship dedicated to a particular deity,
-                you can explore the available offerings and choose according
-                to your faith and requirements.
+                you can explore the available offerings and choose according to
+                your faith and requirements.
               </p>
             </div>
 
@@ -92,8 +91,9 @@ const PujaAboutSection = () => {
 
               <ChevronDown
                 size={16}
-                className={`transition-transform duration-300 ${isExpanded ? "rotate-180" : ""
-                  }`}
+                className={`transition-transform duration-300 ${
+                  isExpanded ? "rotate-180" : ""
+                }`}
               />
             </button>
           </div>

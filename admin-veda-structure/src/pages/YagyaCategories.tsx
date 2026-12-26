@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import {
   Plus,
   Eye,
@@ -18,6 +23,12 @@ import StatusBadge from "@/components/StatusBadge";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import YagyaCategoryIcon from "@/components/YagyaCategoryIcon";
+import SortableTableRow from "@/components/SortableTableRow";
+import {
+  CategoryReorderStatusBar,
+  CategoryReorderErrorBanner,
+} from "@/components/CategoryReorderNotice";
+import { useCategoryReorder } from "@/hooks/useCategoryReorder";
 import TrashTableView, { TrashTableItem } from "@/components/TrashTableView";
 import { useToast } from "@/context/ToastContext";
 import yagyaCategoryAdminService, {
@@ -181,7 +192,27 @@ export default function YagyaCategories() {
     setStatus("");
   };
 
-  const hasActiveFilters = Boolean(search || status);
+  const hasActiveFilters = Boolean(search.trim() || status);
+
+  const {
+    sensors,
+    canReorder,
+    reorderDisabledReason,
+    reorderSaving,
+    reorderError,
+    dismissReorderError,
+    handleDragEnd,
+  } = useCategoryReorder({
+    categories,
+    setCategories,
+    hasActiveFilters,
+    isLoading: loading,
+    viewMode,
+    reorderFn: yagyaCategoryAdminService.reorderCategories,
+    reorderEndpointPath: "/admin/yagya-categories/reorder",
+    moduleLabel: "Yagya",
+    toast,
+  });
 
   return (
     <div className="space-y-6">
@@ -265,7 +296,7 @@ export default function YagyaCategories() {
           )}
 
       {/* Filters Bar */}
-      <div className="card p-4">
+      <div className="card p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-8 md:col-span-9">
             <SearchBar
@@ -283,7 +314,20 @@ export default function YagyaCategories() {
             />
           </div>
         </div>
+
+        <CategoryReorderStatusBar
+          visible={!loading && categories.length > 0}
+          hasActiveFilters={hasActiveFilters}
+          reorderSaving={reorderSaving}
+          moduleLabel="Yagya"
+          onClearFilters={handleClearFilters}
+        />
       </div>
+
+      <CategoryReorderErrorBanner
+        error={reorderError}
+        onDismiss={dismissReorderError}
+      />
 
       {/* Error Banner */}
       {error && !loading && (
@@ -354,129 +398,147 @@ export default function YagyaCategories() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-cream-50/70 border-b border-cream-200 text-xs uppercase font-semibold text-charcoal-500 tracking-wider">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5">
-                    Category
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 hidden md:table-cell">
-                    Description
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-center">
-                    Order
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-center">
-                    Status
-                  </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cream-100">
-                {categories.map((cat) => (
-                  <tr
-                    key={cat.id}
-                    className="hover:bg-cream-50/50 transition-colors"
-                  >
-                    {/* Category column */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                          {cat.image ? (
-                            <img
-                              src={cat.image}
-                              alt={cat.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <YagyaCategoryIcon
-                              iconName={cat.iconName}
-                              className="w-5 h-5 text-saffron-600"
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <Link
-                            to={`/admin/yagya/categories/${cat.id}`}
-                            className="font-semibold text-charcoal-900 hover:text-saffron-600 transition block truncate"
-                          >
-                            {cat.name}
-                          </Link>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="font-mono text-xs text-charcoal-500 bg-cream-100 px-1.5 py-0.5 rounded">
-                              {cat.slug}
-                            </span>
-                            {cat.iconName && (
-                              <span className="text-xs text-charcoal-400 hidden sm:inline">
-                                • {cat.iconName}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-cream-50/70 border-b border-cream-200 text-xs uppercase font-semibold text-charcoal-500 tracking-wider">
+                  <tr>
+                    <th scope="col" className="pl-4 pr-2 py-3.5 w-10">
+                      <span className="sr-only">Reorder</span>
+                    </th>
+                    <th scope="col" className="px-5 py-3.5">
+                      Category
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 hidden md:table-cell">
+                      Description
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-center">
+                      Order
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-center">
+                      Status
+                    </th>
+                    <th scope="col" className="px-5 py-3.5 text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <SortableContext
+                  items={categories.map((cat) => cat.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <tbody className="divide-y divide-cream-100">
+                    {categories.map((cat) => (
+                      <SortableTableRow
+                        key={cat.id}
+                        id={cat.id}
+                        name={cat.name}
+                        displayOrder={cat.displayOrder ?? 0}
+                        canReorder={canReorder}
+                        disabledReason={reorderDisabledReason}
+                      >
+                        {/* Category column */}
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-11 h-11 rounded-xl bg-saffron-50 border border-saffron-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                              {cat.image ? (
+                                <img
+                                  src={cat.image}
+                                  alt={cat.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <YagyaCategoryIcon
+                                  iconName={cat.iconName}
+                                  className="w-5 h-5 text-saffron-600"
+                                />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <Link
+                                to={`/admin/yagya/categories/${cat.id}`}
+                                className="font-semibold text-charcoal-900 hover:text-saffron-600 transition block truncate"
+                              >
+                                {cat.name}
+                              </Link>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="font-mono text-xs text-charcoal-500 bg-cream-100 px-1.5 py-0.5 rounded">
+                                  {cat.slug}
+                                </span>
+                                {cat.iconName && (
+                                  <span className="text-xs text-charcoal-400 hidden sm:inline">
+                                    • {cat.iconName}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Description column */}
+                        <td className="px-5 py-4 hidden md:table-cell max-w-xs text-charcoal-600">
+                          <p className="line-clamp-2 text-xs leading-relaxed">
+                            {cat.description || (
+                              <span className="text-charcoal-300 italic">
+                                No description provided
                               </span>
                             )}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
+                          </p>
+                        </td>
 
-                    {/* Description column */}
-                    <td className="px-5 py-4 hidden md:table-cell max-w-xs text-charcoal-600">
-                      <p className="line-clamp-2 text-xs leading-relaxed">
-                        {cat.description || (
-                          <span className="text-charcoal-300 italic">
-                            No description provided
+                        {/* Order column */}
+                        <td className="px-5 py-4 text-center">
+                          <span className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-full bg-cream-100 text-charcoal-700">
+                            #{cat.displayOrder}
                           </span>
-                        )}
-                      </p>
-                    </td>
+                        </td>
 
-                    {/* Order column */}
-                    <td className="px-5 py-4 text-center">
-                      <span className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-full bg-cream-100 text-charcoal-700">
-                        #{cat.displayOrder}
-                      </span>
-                    </td>
+                        {/* Status column */}
+                        <td className="px-5 py-4 text-center">
+                          <StatusBadge
+                            status={cat.isActive ? "Active" : "Inactive"}
+                          />
+                        </td>
 
-                    {/* Status column */}
-                    <td className="px-5 py-4 text-center">
-                      <StatusBadge
-                        status={cat.isActive ? "Active" : "Inactive"}
-                      />
-                    </td>
-
-                    {/* Actions column */}
-                    <td className="px-5 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          to={`/admin/yagya/categories/${cat.id}`}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-700 transition"
-                          title="View Category Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          to={`/admin/yagya/categories/${cat.id}/edit`}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition"
-                          title="Edit Category"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(cat)}
-                          className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
-                          title="Delete Category (Move to Trash)"
-                          disabled={actionLoading}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        {/* Actions column */}
+                        <td className="px-5 py-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Link
+                              to={`/admin/yagya/categories/${cat.id}`}
+                              className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-700 transition"
+                              title="View Category Details"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Link>
+                            <Link
+                              to={`/admin/yagya/categories/${cat.id}/edit`}
+                              className="p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition"
+                              title="Edit Category"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(cat)}
+                              className="p-1.5 rounded-lg text-charcoal-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                              title="Delete Category (Move to Trash)"
+                              disabled={actionLoading}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </SortableTableRow>
+                    ))}
+                  </tbody>
+                </SortableContext>
+              </table>
+            </div>
+          </DndContext>
         )}
       </div>
         </>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 const YagyaFaqSection = () => {
-  const [openIndices, setOpenIndices] = useState([0]);
+  const [openIndices, setOpenIndices] = useState([]);
 
   const faqs = [
     {
@@ -59,8 +59,8 @@ const YagyaFaqSection = () => {
   };
 
   return (
-    <section className="border-b border-veda-border bg-[#fffff] px-5 py-5 sm:px-8 sm:py-10 lg:px-12 lg:py-5">
-      <div className="mx-auto max-w-[1200px]">
+    <section className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12">
+      <div className="mx-auto max-w-[1280px]">
         {/* Section Header */}
         <div className="mx-auto max-w-[660px] text-center">
 
@@ -76,7 +76,7 @@ const YagyaFaqSection = () => {
         </div>
 
         {/* Two-Column Desktop / Single-Column Mobile Accordion Grid */}
-        <div className="mt-10 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:gap-5">
+        <div className="mt-10 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:gap-6">
           {faqs.map((faq, idx) => {
             const isOpen = openIndices.includes(idx);
             return (

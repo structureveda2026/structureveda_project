@@ -158,6 +158,23 @@ export const updateCategory = async (
 };
 
 /**
+ * Bulk reorder Path categories (updates displayOrder 1..N in backend transaction).
+ */
+export const reorderCategories = async (
+  orderedIds: string[]
+): Promise<AdminPathCategory[]> => {
+  const response = (await api.put("/admin/path-categories/reorder", {
+    orderedIds,
+  })) as {
+    success: boolean;
+    message: string;
+    count: number;
+    data: AdminPathCategory[];
+  };
+  return response.data || [];
+};
+
+/**
  * Soft delete (move to Trash) a Path category if no child Path services depend on it.
  */
 export const deleteCategory = async (
@@ -203,6 +220,7 @@ export default {
   getCategoryById,
   createCategory,
   updateCategory,
+  reorderCategories,
   deleteCategory,
   restoreCategory,
   permanentDeleteCategory,

@@ -87,8 +87,8 @@ const YagyaPurposeSection = ({ selectedPurpose }) => {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-      <div className="relative mx-auto max-w-[1200px]">
+    <section className="relative overflow-hidden border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12">
+      <div className="relative mx-auto max-w-[1280px]">
 
         {/* Section Heading */}
         <div className="mx-auto max-w-[720px] text-center">
@@ -112,7 +112,7 @@ const YagyaPurposeSection = ({ selectedPurpose }) => {
         </div>
 
         {/* Balanced Two-Column Layout */}
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-9 lg:gap-7">
+        <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:mt-9 lg:gap-6">
 
           {/* Left: Purpose Categories */}
           <div

@@ -8,6 +8,10 @@ import {
   restoreCategoryRecord,
   permanentDeleteCategoryRecord,
 } from "../services/ritualDelete.service.js";
+import {
+  getNextCategoryDisplayOrder,
+  reorderCategoryRecords,
+} from "../services/ritualCategoryReorder.service.js";
 
 export const isValidUUID = (str) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ""));
@@ -130,7 +134,7 @@ export const createAdminJapaCategory = async (req, res) => {
       description,
       image,
       iconName = "Sparkles",
-      displayOrder = 0,
+      displayOrder,
       isActive = true,
     } = req.body;
 
@@ -160,8 +164,8 @@ export const createAdminJapaCategory = async (req, res) => {
       });
     }
 
-    // 3. Display order validation
-    let parsedOrder = 0;
+    // 3. Display order: auto-append (MAX + 1) when omitted so new categories do not displace #1
+    let parsedOrder;
     if (typeof displayOrder !== "undefined" && displayOrder !== null && displayOrder !== "") {
       parsedOrder = parseInt(displayOrder, 10);
       if (isNaN(parsedOrder)) {
@@ -170,6 +174,8 @@ export const createAdminJapaCategory = async (req, res) => {
           message: "displayOrder must be an integer.",
         });
       }
+    } else {
+      parsedOrder = await getNextCategoryDisplayOrder(JapaCategory);
     }
 
     // 4. Create category
@@ -302,6 +308,28 @@ export const updateAdminJapaCategory = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to update Japa category",
+    });
+  }
+};
+
+/**
+ * PUT /api/admin/japa-categories/reorder
+ * Transactional bulk update of Japa category displayOrder (sequential 1..N)
+ */
+export const reorderAdminJapaCategories = async (req, res) => {
+  try {
+    const result = await reorderCategoryRecords({
+      CategoryModel: JapaCategory,
+      orderedIds: req.body?.orderedIds,
+      serializer: serializeAdminJapaCategory,
+      label: "Japa category",
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Admin reorder japa categories error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reorder Japa categories",
     });
   }
 };

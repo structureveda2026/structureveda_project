@@ -32,7 +32,7 @@ interface FormState {
   description: string;
   image: string;
   iconName: string;
-  displayOrder: number;
+  displayOrder: string;
   isActive: boolean;
 }
 
@@ -56,7 +56,7 @@ export default function PathCategoryForm() {
     description: "",
     image: "",
     iconName: "BookOpen",
-    displayOrder: 0,
+    displayOrder: "",
     isActive: true,
   });
 
@@ -73,7 +73,8 @@ export default function PathCategoryForm() {
           description: cat.description || "",
           image: cat.image || "",
           iconName: cat.iconName || "BookOpen",
-          displayOrder: typeof cat.displayOrder === "number" ? cat.displayOrder : 0,
+          displayOrder:
+            typeof cat.displayOrder === "number" ? String(cat.displayOrder) : "1",
           isActive: Boolean(cat.isActive),
         });
         setSlugManuallyEdited(true); // Don't auto-overwrite existing slug
@@ -147,8 +148,14 @@ export default function PathCategoryForm() {
       errs.slug = "Slug must contain only lowercase letters, numbers, and hyphens.";
     }
 
-    if (form.displayOrder < 0) {
-      errs.displayOrder = "Display order must be a non-negative number.";
+    const trimmedOrder = form.displayOrder.trim();
+    if (trimmedOrder !== "") {
+      const parsed = Number(trimmedOrder);
+      if (isNaN(parsed) || !Number.isInteger(parsed) || parsed < 0) {
+        errs.displayOrder = "Display order must be a non-negative integer.";
+      }
+    } else if (isEdit) {
+      errs.displayOrder = "Display order is required when editing.";
     }
 
     setErrors(errs);
@@ -163,13 +170,14 @@ export default function PathCategoryForm() {
     }
 
     setSubmitting(true);
+    const trimmedOrder = form.displayOrder.trim();
     const payload: PathCategoryPayload = {
       name: form.name.trim(),
       slug: form.slug.trim(),
       description: form.description.trim() || null,
       image: form.image.trim() || null,
       iconName: form.iconName || "BookOpen",
-      displayOrder: Number(form.displayOrder) || 0,
+      ...(trimmedOrder !== "" ? { displayOrder: parseInt(trimmedOrder, 10) } : {}),
       isActive: form.isActive,
     };
 
@@ -339,19 +347,38 @@ export default function PathCategoryForm() {
 
             {/* Display Order */}
             <div>
-              <label className="label-field">Display Order</label>
+              <label className="label-field">
+                Display Order{" "}
+                {isEdit ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span className="text-xs font-normal text-charcoal-400">
+                    (Optional)
+                  </span>
+                )}
+              </label>
               <input
                 type="number"
+                step="1"
                 min={0}
                 value={form.displayOrder}
-                onChange={(e) => setForm((p) => ({ ...p, displayOrder: parseInt(e.target.value, 10) || 0 }))}
+                placeholder={isEdit ? "1" : "Auto (appended to end)"}
+                onChange={(e) => {
+                  setForm((p) => ({ ...p, displayOrder: e.target.value }));
+                  if (errors.displayOrder) {
+                    setErrors((prev) => ({ ...prev, displayOrder: "" }));
+                  }
+                }}
                 className="input-field"
+                required={isEdit}
               />
               {errors.displayOrder && (
                 <p className="text-xs text-red-500 mt-1">{errors.displayOrder}</p>
               )}
               <p className="text-[11px] text-charcoal-400 mt-1">
-                Lower values display earlier in category carousels and lists.
+                {isEdit
+                  ? "Lower values display earlier (or drag & drop in the Categories list)."
+                  : "Leave blank to append automatically after existing categories, or enter a position."}
               </p>
             </div>
 

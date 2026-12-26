@@ -1,37 +1,61 @@
 import api from "../../../services/api.js";
 import {
   PATH_PURPOSE_CATEGORIES,
+  PATH_CATEGORIES_DATA,
 } from "../data/pathCatalogueData.js";
 
-// Static fallback image imports to guarantee visual resilience
-import gitaImg from "../../../assets/images/c-gita.jpg";
-import mantraImg from "../../../assets/images/c-mantra.jpg";
-import rudrakshaImg from "../../../assets/images/p-rudraksha.jpg";
-import pujaLakshmiImg from "../../../assets/images/puja-lakshmi.jpg";
-import pujaRudrabhishekImg from "../../../assets/images/puja-rudrabhishek.jpg";
-import pujaVishnuImg from "../../../assets/images/puja-vishnu.jpg";
-import pujaKashiImg from "../../../assets/images/puja-kashi.jpg";
-import pujaMrityunjayaImg from "../../../assets/images/puja-mrityunjaya.jpg";
+// Static WebP image imports (one unique image per Path service)
+import sundarkandImg from "../../../assets/images/path/service-sundarkand.webp";
+import rudriImg from "../../../assets/images/path/service-rudri.webp";
+import gitaImg from "../../../assets/images/path/service-gita.webp";
+import durgaImg from "../../../assets/images/path/service-durga.webp";
+import ramcharitmanasImg from "../../../assets/images/path/service-ramcharitmanas.webp";
+import adityaHridayaImg from "../../../assets/images/path/service-aditya-hridaya.webp";
+import vishnuImg from "../../../assets/images/path/service-vishnu.webp";
+import lakshmiImg from "../../../assets/images/path/service-lakshmi.webp";
+import stepRecitationImg from "../../../assets/images/path/step-recitation.webp";
+import whyKashiGhatImg from "../../../assets/images/path/why-kashi-ghat.webp";
 
 /**
  * Slug to fallback image lookup for Path services
  */
 const SLUG_IMAGE_MAP = {
-  "sundarkand-path": rudrakshaImg,
-  "durga-saptashati-path": pujaLakshmiImg,
+  "sundarkand-path": sundarkandImg,
+  "durga-saptashati-path": durgaImg,
+  "shrimad-bhagavad-gita-recitation": gitaImg,
   "shrimad-bhagavad-gita-path": gitaImg,
-  "shri-rudram-rudri-path": pujaRudrabhishekImg,
-  "vishnu-sahasranama-path": pujaVishnuImg,
-  "ramcharitmanas-akhand-path": rudrakshaImg,
-  "valmiki-ramayana-path": mantraImg,
-  "shiva-mahimna-stotra-path": pujaMrityunjayaImg,
+  "shiva-mahimna-rudri-path": rudriImg,
+  "shri-rudram-rudri-path": rudriImg,
+  "shiva-mahimna-stotra-path": rudriImg,
+  "vishnu-sahasranama-purusha-suktam-path": vishnuImg,
+  "vishnu-sahasranama-path": vishnuImg,
+  "ramcharitmanas-navah-parayan": ramcharitmanasImg,
+  "ramcharitmanas-akhand-path": ramcharitmanasImg,
+  "shri-suktam-kanakadhara-stotra-path": lakshmiImg,
+  "aditya-hridaya-stotra-surya-path": adityaHridayaImg,
+};
+
+export const PATH_SERVICE_CATEGORY_MAPPINGS = {
+  "sundarkand-path": "ramayana-manas-path",
+  "ramcharitmanas-navah-parayan": "ramayana-manas-path",
+  "ramcharitmanas-akhand-path": "ramayana-manas-path",
+  "shiva-mahimna-rudri-path": "shiva-rudri-path",
+  "shri-rudram-rudri-path": "shiva-rudri-path",
+  "shiva-mahimna-stotra-path": "shiva-rudri-path",
+  "durga-saptashati-path": "durga-shakta-path",
+  "shrimad-bhagavad-gita-recitation": "bhagavad-gita-scripture",
+  "shrimad-bhagavad-gita-path": "bhagavad-gita-scripture",
+  "vishnu-sahasranama-purusha-suktam-path": "vishnu-suktam-path",
+  "vishnu-sahasranama-path": "vishnu-suktam-path",
+  "shri-suktam-kanakadhara-stotra-path": "lakshmi-stotra-path",
+  "aditya-hridaya-stotra-surya-path": "surya-solar-path",
 };
 
 /**
  * Resolves a reliable fallback image for a Path service
  */
 export const getPathFallbackImage = (slug) => {
-  return SLUG_IMAGE_MAP[slug] || rudrakshaImg;
+  return SLUG_IMAGE_MAP[slug] || gitaImg;
 };
 
 /**
@@ -43,7 +67,10 @@ export const normalizeRequiredSkills = (skills) => {
   }
   if (typeof skills === "string" && skills.trim()) {
     return skills.includes(",")
-      ? skills.split(",").map((s) => s.trim()).filter(Boolean)
+      ? skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       : [skills.trim()];
   }
   return [];
@@ -105,15 +132,15 @@ export const mapApiPathServiceToUi = (item) => {
     typeof item.isKashiAvailable === "boolean"
       ? item.isKashiAvailable
       : typeof item.kashiAvailable === "boolean"
-      ? item.kashiAvailable
-      : true;
+        ? item.kashiAvailable
+        : true;
 
   const isRemoteAvailable =
     typeof item.isRemoteAvailable === "boolean"
       ? item.isRemoteAvailable
       : typeof item.remoteAvailable === "boolean"
-      ? item.remoteAvailable
-      : true;
+        ? item.remoteAvailable
+        : true;
 
   const isFeatured =
     typeof item.isFeatured === "boolean"
@@ -124,19 +151,19 @@ export const mapApiPathServiceToUi = (item) => {
     typeof item.isActive === "boolean"
       ? item.isActive
       : typeof item.active === "boolean"
-      ? item.active
-      : true;
+        ? item.active
+        : true;
 
   const gallery =
     Array.isArray(item.gallery) && item.gallery.length > 0
       ? item.gallery
       : Array.isArray(item.galleryImages) && item.galleryImages.length > 0
-      ? item.galleryImages
-      : [primaryImage, gitaImg, pujaKashiImg];
+        ? item.galleryImages
+        : [primaryImage, stepRecitationImg, whyKashiGhatImg];
 
   const samagri = Array.isArray(item.samagri)
     ? item.samagri.map((s) =>
-        typeof s === "string" ? { name: s, status: "Included" } : s
+        typeof s === "string" ? { name: s, status: "Included" } : s,
       )
     : [
         { name: "Sacred Pothi / Scripture Granth", status: "Included" },
@@ -148,8 +175,8 @@ export const mapApiPathServiceToUi = (item) => {
   const faqs = Array.isArray(item.faqs)
     ? item.faqs
     : Array.isArray(item.faq)
-    ? item.faq
-    : [];
+      ? item.faq
+      : [];
 
   return {
     ...item,
@@ -179,10 +206,12 @@ export const mapApiPathServiceToUi = (item) => {
     availableDurations,
     availableLocations,
     minimumDays: Number(item.minimumDays) || 1,
-    recommendedDays: Number(item.recommendedDays) || Number(item.minimumDays) || 1,
+    recommendedDays:
+      Number(item.recommendedDays) || Number(item.minimumDays) || 1,
     maximumDays: Number(item.maximumDays) || 9,
     minimumPandits: Number(item.minimumPandits) || 1,
-    recommendedPandits: Number(item.recommendedPandits) || Number(item.minimumPandits) || 2,
+    recommendedPandits:
+      Number(item.recommendedPandits) || Number(item.minimumPandits) || 2,
     maximumPandits: Number(item.maximumPandits) || 5,
     requiredSkills: normalizeRequiredSkills(item.requiredSkills),
     chapterStructure: item.chapterStructure || "Complete Sacred Text",
@@ -210,13 +239,23 @@ export const mapApiPathServiceToUi = (item) => {
     isActive,
     active: isActive,
     categoryId: item.categoryId || (item.category ? item.category.id : null),
-    category: item.category || (item.categoryDetails ? {
-      id: item.categoryDetails.id,
-      name: item.categoryDetails.name,
-      slug: item.categoryDetails.slug,
-      iconName: item.categoryDetails.iconName || "BookOpen",
-      image: item.categoryDetails.image || null,
-    } : null),
+    categorySlug:
+      item.categorySlug ||
+      item.category?.slug ||
+      item.categoryDetails?.slug ||
+      PATH_SERVICE_CATEGORY_MAPPINGS[item.slug] ||
+      null,
+    category:
+      item.category ||
+      (item.categoryDetails
+        ? {
+            id: item.categoryDetails.id,
+            name: item.categoryDetails.name,
+            slug: item.categoryDetails.slug,
+            iconName: item.categoryDetails.iconName || "BookOpen",
+            image: item.categoryDetails.image || null,
+          }
+        : null),
     categoryDetails: item.categoryDetails || null,
     image: primaryImage,
     bannerImage: primaryImage,
@@ -285,7 +324,9 @@ export const getPathServices = async (filterParams = {}) => {
     }
 
     const rawMode =
-      filterParams.mode !== undefined ? filterParams.mode : filterParams.location;
+      filterParams.mode !== undefined
+        ? filterParams.mode
+        : filterParams.location;
     if (rawMode && rawMode !== "all" && rawMode !== "All") {
       const normalizedMode = String(rawMode).trim().toLowerCase();
       if (["kashi", "remote"].includes(normalizedMode)) {
@@ -293,7 +334,10 @@ export const getPathServices = async (filterParams = {}) => {
       }
     }
 
-    if (filterParams.isFeatured === true || filterParams.isFeatured === "true") {
+    if (
+      filterParams.isFeatured === true ||
+      filterParams.isFeatured === "true"
+    ) {
       query.isFeatured = "true";
     }
 
@@ -379,7 +423,7 @@ export const getPathPurposes = async () => {
   } catch (error) {
     console.warn(
       "Failed to fetch Path purposes from API, using fallback categories:",
-      error?.message || error
+      error?.message || error,
     );
   }
 
@@ -387,14 +431,25 @@ export const getPathPurposes = async () => {
 };
 
 let cachedPathCategories = null;
+let pathCategoriesCachedAt = 0;
 let pathCategoriesPromise = null;
+const PATH_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches public Path categories from GET /api/path-categories with caching & deduplication
+ * Fetches public Path categories from GET /api/path-categories with 30s caching & deduplication
  */
 export const getPathCategories = async (forceRefresh = false) => {
-  if (!forceRefresh && cachedPathCategories) {
+  const isCacheValid =
+    cachedPathCategories &&
+    Date.now() - pathCategoriesCachedAt < PATH_CATEGORIES_CACHE_TTL_MS;
+
+  if (!forceRefresh && isCacheValid) {
     return cachedPathCategories;
+  }
+
+  if (forceRefresh || !isCacheValid) {
+    cachedPathCategories = null;
+    pathCategoriesCachedAt = 0;
   }
 
   if (forceRefresh || !pathCategoriesPromise) {
@@ -402,19 +457,30 @@ export const getPathCategories = async (forceRefresh = false) => {
       .get("/path-categories")
       .then((response) => {
         const payload = response.data;
-        if (payload && payload.success && Array.isArray(payload.data)) {
+        if (
+          payload &&
+          payload.success &&
+          Array.isArray(payload.data) &&
+          payload.data.length > 0
+        ) {
           const sorted = [...payload.data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           cachedPathCategories = sorted;
+          pathCategoriesCachedAt = Date.now();
+          pathCategoriesPromise = null;
           return sorted;
         }
+        pathCategoriesPromise = null;
         return [];
       })
       .catch((error) => {
         pathCategoriesPromise = null;
-        console.error("Failed to fetch Path categories:", error);
-        throw error;
+        console.warn(
+          "Failed to fetch Path categories, using canonical fallback:",
+          error?.message || error,
+        );
+        return PATH_CATEGORIES_DATA;
       });
   }
 
@@ -426,15 +492,20 @@ export const getPathCategories = async (forceRefresh = false) => {
  */
 export const getPathCategoryBySlug = async (slug) => {
   if (!slug) return null;
+  const cleanSlug = String(slug).trim().toLowerCase();
+  const staticMatch =
+    PATH_CATEGORIES_DATA.find((c) => c.slug === cleanSlug) || null;
   try {
-    const cleanSlug = String(slug).trim().toLowerCase();
     const response = await api.get(`/path-categories/${cleanSlug}`);
     const payload = response.data;
     if (payload && payload.success && payload.data) {
       return payload.data;
     }
-    return null;
+    return staticMatch;
   } catch (error) {
+    if (staticMatch) {
+      return staticMatch;
+    }
     if (error.response?.status === 404) {
       return null;
     }

@@ -17,11 +17,12 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
   useEffect(() => {
     let isMounted = true;
 
-    yagyaCatalogueService.getYagyaCategories()
+    yagyaCatalogueService
+      .getYagyaCategories()
       .then((data) => {
         if (isMounted && Array.isArray(data)) {
           const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           setCategories(sorted);
         }
@@ -47,9 +48,9 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
   return (
     <section
       id="yagya-categories-showcase"
-      className="relative border-b border-veda-border bg-veda-background px-5 py-10 sm:px-8 sm:py-18 lg:px-12"
+      className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-10 sm:px-8 sm:py-10 lg:px-10 lg:py-10 xl:px-12"
     >
-      <div className="mx-auto max-w-[1240px]">
+      <div className="mx-auto max-w-[1280px]">
         {/* ── Section Header ── */}
         <div className="mb-10 text-center lg:mb-12">
           {/* <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1.5">
@@ -60,11 +61,13 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
           </div> */}
 
           <h2 className="font-serif text-[28px] font-semibold text-veda-text sm:text-[34px] lg:text-[38px]">
-            Explore by <span className="text-veda-primary-hover">Yagya Category</span>
+            Explore by{" "}
+            <span className="text-veda-primary-hover">Yagya Category</span>
           </h2>
 
           <p className="mx-auto mt-2.5 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted">
-            Discover consecrated multi-day Vedic Yagyas arranged by ritual intention, deity tradition, and Shastric purpose.
+            Discover consecrated multi-day Vedic Yagyas arranged by ritual
+            intention, deity tradition, and Shastric purpose.
           </p>
 
           <div
@@ -77,33 +80,9 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
           </div>
         </div>
 
-        {/* ── Counter Bar ── */}
-        {/* <div className="mb-6 flex items-center justify-between text-[13px] text-veda-muted">
-          <span>
-            Showing{" "}
-            <strong className="font-bold text-[15px] text-veda-text">
-              {loading ? "..." : displayedCategories.length}
-            </strong>{" "}
-            {hasMore && (
-              <>
-                of{" "}
-                <strong className="font-bold text-[15px] text-veda-text">
-                  {categories.length}
-                </strong>{" "}
-              </>
-            )}
-            Consecrated Yagya Categories
-            {hasMore && (
-              <span className="ml-2 font-medium text-veda-muted/80">
-                (Previewing first {limit})
-              </span>
-            )}
-          </span>
-        </div> */}
-
         {/* ── Categories Grid ── */}
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
@@ -120,7 +99,7 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
           </div>
         ) : (
           <>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {/* categories.map dynamically renders active category cards */}
               {displayedCategories.map((cat) => (
                 <YagyaCategoryCard key={cat.id || cat.slug} category={cat} />
@@ -129,7 +108,7 @@ const YagyaCategoryDiscovery = ({ limit, showViewAll = true }) => {
 
             {/* ── View All Yagya CTA (Shown when categories exceed limit) ── */}
             {showViewAll && hasMore && (
-              <div className="mt-12 text-center border-t border-veda-border pt-8">
+              <div className="mt-12 text-center pt-4">
                 <Link
                   to="/yagya-puja/yagya/all"
                   className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-8 py-3.5 text-[13.5px] font-bold text-veda-warning shadow-2xs transition-all duration-200 hover:border-veda-primary hover:bg-veda-primary hover:text-veda-text hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"

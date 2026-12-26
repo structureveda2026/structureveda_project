@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import havanFireImg from "../../../assets/images/yagya_sacred_fire_card.jpg";
 import kalashRitualImg from "../../../assets/images/samagri/samagri-purnahuti-coconut.jpg";
 
-const YagyaFinalCta = ({ onExploreClick }) => {
+const YagyaFinalCta = ({ onExploreClick, isLandingPage = false }) => {
   const handleScrollToCatalogue = () => {
     if (onExploreClick) {
       onExploreClick();
@@ -19,9 +19,12 @@ const YagyaFinalCta = ({ onExploreClick }) => {
   };
 
   return (
-    <section className="bg-[#fffff] px-8 py-2 sm:px-6 sm:py-2 lg:px-20 lg:py-5">
+    <section className={isLandingPage
+        ? "bg-veda-surface-tint px-5 py-10 sm:px-8 lg:px-10 xl:px-12"
+        : "px-8 py-2 sm:px-6 sm:py-2 lg:px-20 lg:py-5"
+      }>
       {/* Inset Hero Container */}
-      <div className="relative mx-auto max-w-[1440px] overflow-hidden rounded-2xl border border-[#8F713E]/25 bg-[#21170F] shadow-[0_16px_50px_rgba(43,30,14,0.12)] sm:rounded-3xl">
+      <div className={`relative mx-auto ${isLandingPage ? "max-w-[1280px]" : "max-w-[1440px]"} overflow-hidden rounded-2xl border border-[#8F713E]/25 bg-[#21170F] shadow-[0_16px_50px_rgba(43,30,14,0.12)] sm:rounded-3xl`}>
 
         {/* Left Ritual Image */}
         <div

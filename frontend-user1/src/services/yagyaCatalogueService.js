@@ -301,28 +301,42 @@ export const getYagyaPurposes = async () => {
 };
 
 let cachedYagyaCategories = null;
+let yagyaCategoriesCachedAt = 0;
 let yagyaCategoriesPromise = null;
+const YAGYA_CATEGORIES_CACHE_TTL_MS = 30 * 1000;
 
 /**
- * Fetches active Yagya categories from GET /api/yagya-categories with in-memory session caching
+ * Fetches active Yagya categories from GET /api/yagya-categories with 30s in-memory session caching
  */
 export const getYagyaCategories = async (forceRefresh = false) => {
-  if (cachedYagyaCategories && !forceRefresh) {
+  const isCacheValid =
+    cachedYagyaCategories &&
+    Date.now() - yagyaCategoriesCachedAt < YAGYA_CATEGORIES_CACHE_TTL_MS;
+
+  if (isCacheValid && !forceRefresh) {
     return cachedYagyaCategories;
   }
 
-  if (!yagyaCategoriesPromise || forceRefresh) {
+  if (forceRefresh || !isCacheValid) {
+    cachedYagyaCategories = null;
+    yagyaCategoriesCachedAt = 0;
+  }
+
+  if (forceRefresh || !yagyaCategoriesPromise) {
     yagyaCategoriesPromise = api
       .get("/yagya-categories")
       .then((response) => {
         const payload = response.data;
         if (payload && payload.success && Array.isArray(payload.data)) {
           const sorted = [...payload.data].sort(
-            (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
           );
           cachedYagyaCategories = sorted;
+          yagyaCategoriesCachedAt = Date.now();
+          yagyaCategoriesPromise = null;
           return sorted;
         }
+        yagyaCategoriesPromise = null;
         return [];
       })
       .catch((error) => {

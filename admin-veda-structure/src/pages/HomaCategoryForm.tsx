@@ -32,7 +32,7 @@ interface FormState {
   description: string;
   image: string;
   iconName: string;
-  displayOrder: number;
+  displayOrder: string;
   isActive: boolean;
 }
 
@@ -56,7 +56,7 @@ export default function HomaCategoryForm() {
     description: "",
     image: "",
     iconName: "Flame",
-    displayOrder: 0,
+    displayOrder: "",
     isActive: true,
   });
 
@@ -73,7 +73,8 @@ export default function HomaCategoryForm() {
           description: cat.description || "",
           image: cat.image || "",
           iconName: cat.iconName || "Flame",
-          displayOrder: typeof cat.displayOrder === "number" ? cat.displayOrder : 0,
+          displayOrder:
+            typeof cat.displayOrder === "number" ? String(cat.displayOrder) : "1",
           isActive: Boolean(cat.isActive),
         });
         setSlugManuallyEdited(true); // Don't auto-overwrite existing slug
@@ -152,8 +153,14 @@ export default function HomaCategoryForm() {
       errs.slug = "URL slug is required.";
     }
 
-    if (isNaN(form.displayOrder) || form.displayOrder < 0) {
-      errs.displayOrder = "Display order must be a non-negative number.";
+    const trimmedOrder = form.displayOrder.trim();
+    if (trimmedOrder !== "") {
+      const parsed = Number(trimmedOrder);
+      if (isNaN(parsed) || !Number.isInteger(parsed) || parsed < 0) {
+        errs.displayOrder = "Display order must be a non-negative integer.";
+      }
+    } else if (isEdit) {
+      errs.displayOrder = "Display order is required when editing.";
     }
 
     setErrors(errs);
@@ -169,13 +176,14 @@ export default function HomaCategoryForm() {
 
     setSubmitting(true);
     try {
+      const trimmedOrder = form.displayOrder.trim();
       const payload: HomaCategoryPayload = {
         name: form.name.trim(),
         slug: form.slug.trim(),
         description: form.description.trim() || null,
         image: form.image || null,
         iconName: form.iconName || "Flame",
-        displayOrder: Number(form.displayOrder) || 0,
+        ...(trimmedOrder !== "" ? { displayOrder: parseInt(trimmedOrder, 10) } : {}),
         isActive: form.isActive,
       };
 
@@ -372,29 +380,44 @@ export default function HomaCategoryForm() {
             {/* Display Order */}
             <div>
               <label className="label-field" htmlFor="cat-order">
-                Display Order
+                Display Order{" "}
+                {isEdit ? (
+                  <span className="text-red-500">*</span>
+                ) : (
+                  <span className="text-xs font-normal text-charcoal-400">
+                    (Optional)
+                  </span>
+                )}
               </label>
               <input
                 id="cat-order"
                 type="number"
+                step="1"
                 min={0}
                 value={form.displayOrder}
-                onChange={(e) =>
+                placeholder={isEdit ? "1" : "Auto (appended to end)"}
+                onChange={(e) => {
                   setForm((prev) => ({
                     ...prev,
-                    displayOrder: parseInt(e.target.value, 10) || 0,
-                  }))
-                }
+                    displayOrder: e.target.value,
+                  }));
+                  if (errors.displayOrder) {
+                    setErrors((prev) => ({ ...prev, displayOrder: "" }));
+                  }
+                }}
                 className={`input-field font-mono text-sm ${
                   errors.displayOrder ? "border-red-400" : ""
                 }`}
                 disabled={submitting}
+                required={isEdit}
               />
               {errors.displayOrder ? (
                 <p className="text-xs text-red-500 mt-1">{errors.displayOrder}</p>
               ) : (
                 <p className="text-xs text-charcoal-400 mt-1">
-                  Determines display position on customer discovery grids (1 = first).
+                  {isEdit
+                    ? "Determines display position on customer discovery grids (or drag & drop in the Categories list)."
+                    : "Leave blank to append automatically after existing categories, or enter a position."}
                 </p>
               )}
             </div>

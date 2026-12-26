@@ -1,6 +1,6 @@
 import { Sparkles, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import pujaKashiImg from "../../../../assets/images/puja/puja-kashi.webp.png";
+import kashiStoryImg from "../../../../assets/images/yagya/yagya-kashi.webp.png";
 
 /**
  * SECTION 10: PERFORMED IN THE SACRED LAND OF KASHI
@@ -14,29 +14,29 @@ const UmbrellaKashiStory = () => {
   ];
 
   return (
-    <section className="relative border-b border-[#ebdcc4] bg-[#fffaf0] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-      <div className="mx-auto max-w-[1360px]">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-
+    <section className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20 xl:px-12">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Visual Showcase */}
           <div className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-[22px] border border-[#ead8b8] shadow-[0_8px_30px_rgba(60,40,15,0.08)]">
+            <div className="relative overflow-hidden rounded-[22px] border border-veda-border shadow-[0_8px_30px_rgba(43,36,29,0.08)]">
               <img
-                src={pujaKashiImg}
-                alt="Sacred river banks of Kashi during evening ritual"
-                className="h-[340px] sm:h-[420px] lg:h-[460px] w-full object-cover object-center"
+                src={kashiStoryImg}
+                alt="Sacred river banks of Kashi during Vedic ceremony"
+                className="h-[320px] w-full object-cover object-center sm:h-[400px] lg:h-[440px]"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 text-[#faf4e8]">
-                <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#f5ce6f]">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <div className="absolute right-6 bottom-6 left-6 text-white">
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-veda-secondary">
                   ANCIENT DHAM
                 </span>
-                <h4 className="mt-1 font-serif text-[20px] font-bold">
+                <h3 className="mt-1 font-serif text-[22px] font-bold">
                   Avimukta Kshetra Varanasi
-                </h4>
-                <p className="mt-1 text-[12.5px] text-[#eedcc5]/90">
-                  Continuous Vedic acoustic resonance preserved on the banks of River Ganga.
+                </h3>
+                <p className="mt-1 font-sans text-[13.5px] text-white/90">
+                  Continuous Vedic acoustic resonance preserved on the banks of
+                  River Ganga.
                 </p>
               </div>
             </div>
@@ -44,31 +44,34 @@ const UmbrellaKashiStory = () => {
 
           {/* Right Editorial Copy */}
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-[#b36c1e]">
-              <Sparkles size={13} className="text-[#c77722]" />
-              <span className="font-sans text-[11px] font-bold uppercase tracking-[0.22em] text-[#8e4f0d]">
-                SACRED GEOGRAPHY
-              </span>
-            </div>
-
-            <h2 className="mt-3 font-serif text-[30px] font-semibold leading-tight text-[#2b241d] sm:text-[36px] lg:text-[40px]">
-              Performed in the <span className="text-[#c77722]">Sacred Land of Kashi</span>
+            <h2 className="mt-3 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[34px] lg:text-[40px]">
+              Performed in the{" "}
+              <span className="text-veda-primary">Sacred Land of Kashi</span>
             </h2>
 
-            <p className="mt-4 text-[15px] leading-relaxed text-[#5c4e3f] sm:text-[16px]">
-              Varanasi is the timeless heart of Sanatana Dharma, where sacred acoustic vibrations have continued unbroken for thousands of years. Veda Structure brings this heritage within reachable reach of every devotee worldwide.
+            <p className="mt-4 font-sans text-[15px] leading-relaxed text-veda-text/85 sm:text-[16px]">
+              Varanasi is the timeless heart of Sanatana Dharma, where sacred
+              acoustic vibrations have continued unbroken for thousands of
+              years. Veda Structure brings this living heritage within reach of
+              every devotee worldwide.
             </p>
 
-            <p className="mt-3 text-[14px] leading-relaxed text-[#685c4f]">
-              We facilitate transparent, organized ritual execution by designated Kashi-based scholars versed in Shastric discipline, ensuring pure samagri, precise acoustic chanting, and dedicated gotra sankalpa.
+            <p className="mt-3 font-sans text-[14.5px] leading-relaxed text-veda-muted">
+              We facilitate transparent, organized ritual execution by
+              designated Kashi-based scholars versed in Shastric discipline,
+              ensuring pure samagri, precise mantra chanting, and dedicated
+              gotra sankalpa.
             </p>
 
             {/* Bullet Highlights */}
             <div className="mt-6 space-y-3">
-              {highlights.map((h, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <CheckCircle2 size={16} className="mt-0.5 text-[#b36c1e] shrink-0" />
-                  <span className="text-[13.5px] text-[#473a2e] font-medium leading-normal">
+              {highlights.map((h) => (
+                <div key={h} className="flex items-start gap-3">
+                  <CheckCircle2
+                    size={17}
+                    className="mt-0.5 shrink-0 text-veda-primary-hover"
+                  />
+                  <span className="font-sans text-[14px] font-medium leading-normal text-veda-text">
                     {h}
                   </span>
                 </div>
@@ -76,17 +79,19 @@ const UmbrellaKashiStory = () => {
             </div>
 
             {/* CTA */}
-            <div className="mt-8 pt-4">
+            <div className="mt-8 pt-2">
               <Link
-                to="/yagya-puja/puja"
-                className="inline-flex items-center gap-2 rounded-full bg-[#eab12c] px-7 py-3.5 text-[14px] font-bold text-[#1c1308] shadow-[0_4px_18px_rgba(234,177,44,0.3)] transition-all duration-300 hover:bg-[#dda018] hover:shadow-[0_6px_24px_rgba(234,177,44,0.4)]"
+                to="/yagya-puja/kashi"
+                className="group inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3.5 font-sans text-[14px] font-bold text-veda-text shadow-[0_4px_18px_rgba(252,163,18,0.32)] transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-[0_6px_24px_rgba(252,163,18,0.42)]"
               >
                 <span>Explore Puja in Kashi</span>
-                <ArrowRight size={15} />
+                <ArrowRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                />
               </Link>
             </div>
           </div>
-
         </div>
       </div>
     </section>
