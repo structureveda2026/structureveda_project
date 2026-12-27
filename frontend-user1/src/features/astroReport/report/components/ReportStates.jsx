@@ -2,6 +2,7 @@ import { AlertTriangle, Loader2, SearchX } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import StarField from "../../components/hero/StarField";
+import "../styles/astroReportViewer.css";
 
 const Frame = ({ children }) => (
   <div className="ar-page arv arv-state ar-cosmic-bg">
