@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { resolveMediaUrl, uploadImage } from "@/services/mediaUploadService";
 import {
   categories, destinations, message, pujaAdmin, ritualTypes,
   type Puja, type PujaInput, type PujaPackage,
@@ -32,9 +33,27 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
     form.packages.map((_, index) => index));
   const [nextKey, setNextKey] = useState(packageKeys.length);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof PujaInput>(key: K, value: PujaInput[K]) =>
     setForm((previous) => ({ ...previous, [key]: value }));
+
+  async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const uploaded = await uploadImage(file, { folder: "pooja-booking" });
+      set("image", uploaded.url);
+    } catch (cause) {
+      setError(message(cause));
+    } finally {
+      setUploading(false);
+    }
+  }
 
   function updatePackage(index: number, patch: Partial<PujaPackage>) {
     setForm((previous) => ({
@@ -68,7 +87,7 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
   return (
     <form onSubmit={save} aria-labelledby="puja-editor-heading" className="space-y-5 rounded-xl border border-cream-200 bg-white p-4 sm:p-6">
       <h2 id="puja-editor-heading" className="text-lg font-semibold">{puja ? "Edit puja" : "New puja draft"}</h2>
-      <fieldset disabled={saving} className="min-w-0 space-y-4">
+      <fieldset disabled={saving || uploading} className="min-w-0 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title"><input required maxLength={200} className={fieldClass} value={form.title} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field label="Hindi title"><input maxLength={200} className={fieldClass} value={form.hindiTitle} onChange={(e) => set("hindiTitle", e.target.value)} /></Field>
@@ -92,7 +111,30 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
           {form.pujaType === "festival" && <Field label="Festival date"><input type="date" className={fieldClass} value={form.fixedFestivalDate} onChange={(e) => set("fixedFestivalDate", e.target.value)} /></Field>}
           <Field label="Deity"><input maxLength={120} className={fieldClass} value={form.deity} onChange={(e) => set("deity", e.target.value)} /></Field>
           <Field label="Duration"><input maxLength={80} className={fieldClass} value={form.duration} onChange={(e) => set("duration", e.target.value)} /></Field>
-          <Field label="Image URL or path"><input maxLength={500} className={fieldClass} value={form.image} onChange={(e) => set("image", e.target.value)} /></Field>
+          <div className="sm:col-span-2 space-y-2">
+            <Field label="Image URL or path">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <input maxLength={500} className={`${fieldClass} !mt-0 flex-1 min-w-[220px]`} value={form.image} onChange={(e) => set("image", e.target.value)} placeholder="https://... or /uploads/..." />
+                <input ref={fileInputRef} type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageUpload} />
+                <button type="button" className={buttonClass} disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+                  {uploading ? "Uploading…" : "Upload image"}
+                </button>
+                {form.image && (
+                  <button type="button" className={buttonClass} onClick={() => set("image", "")}>Remove</button>
+                )}
+              </div>
+            </Field>
+            {form.image && (
+              <div className="flex items-center gap-3 rounded-lg border border-cream-200 bg-cream-50 p-2">
+                <img
+                  src={resolveMediaUrl(form.image) || form.image}
+                  alt={form.title || "Puja preview"}
+                  className="h-16 w-24 rounded object-cover border border-cream-200 bg-white"
+                />
+                <span className="min-w-0 truncate text-xs text-charcoal-600">{form.image}</span>
+              </div>
+            )}
+          </div>
         </div>
         <Field label="Description"><textarea rows={4} required maxLength={8000} className={fieldClass} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
         <label className="inline-flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={form.includesPrasad} onChange={(e) => set("includesPrasad", e.target.checked)} />Includes Prasad</label>
@@ -128,8 +170,8 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
       </fieldset>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className={primaryClass} disabled={saving}>{saving ? "Saving…" : puja ? "Save changes" : "Create draft"}</button>
-        <button type="button" className={buttonClass} disabled={saving} onClick={onClose}>Cancel</button>
+        <button type="submit" className={primaryClass} disabled={saving || uploading}>{saving ? "Saving…" : puja ? "Save changes" : "Create draft"}</button>
+        <button type="button" className={buttonClass} disabled={saving || uploading} onClick={onClose}>Cancel</button>
       </div>
     </form>
   );

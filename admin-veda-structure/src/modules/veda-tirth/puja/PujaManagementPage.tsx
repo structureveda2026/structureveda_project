@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveMediaUrl } from "@/services/mediaUploadService";
 import PujaEditor, { buttonClass, Field, fieldClass, primaryClass } from "./PujaEditor";
 import {
-  bookingTransitions, catalogueStatuses, destinations, formatPrice, message, pageSize, pujaAdmin,
+  bookingTransitions, catalogueStatuses, categories, destinations, formatPrice, message, pageSize, pujaAdmin,
   type Booking, type BookingDetail, type Puja,
 } from "./pujaAdmin.service";
 
@@ -101,10 +102,23 @@ function ConfirmChange({ title, description, action, busy, destructive, onConfir
   );
 }
 
-const cardClass = "rounded-xl border border-cream-200 bg-white p-4";
+const cardClass = "rounded-xl border border-cream-200 bg-white p-4 shadow-sm";
+const dangerButtonClass = "inline-flex min-h-11 items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50";
+
+const statusStyles: Record<string, string> = {
+  published: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  draft: "bg-amber-50 text-amber-800 border border-amber-200",
+  archived: "bg-stone-100 text-stone-600 border border-stone-200",
+  confirmed: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  completed: "bg-sky-50 text-sky-700 border border-sky-200",
+  requested: "bg-amber-50 text-amber-800 border border-amber-200",
+  cancelled: "bg-red-50 text-red-700 border border-red-200",
+  closed: "bg-stone-100 text-stone-600 border border-stone-200",
+};
 
 function Status({ status }: { status: string }) {
-  return <span className="w-fit rounded-full bg-cream-100 px-2.5 py-1 text-xs font-medium capitalize text-charcoal-700">{status}</span>;
+  const tone = statusStyles[status] ?? "bg-cream-100 text-charcoal-700 border border-cream-200";
+  return <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${tone}`}>{status}</span>;
 }
 
 export default function PujaManagementPage() {
@@ -116,7 +130,10 @@ export default function PujaManagementPage() {
   const query = useCallback(() => pujaAdmin.list(page, status, destination, search), [page, status, destination, search]);
   const { result, error, loading, reload } = usePage(query);
   const [editing, setEditing] = useState<Puja | null | undefined>(undefined);
-  const [confirm, setConfirm] = useState<{ puja: Puja; status: Puja["status"]; label: string }>();
+  const [confirm, setConfirm] = useState<
+    | { kind: "status"; puja: Puja; status: Puja["status"]; label: string }
+    | { kind: "delete"; puja: Puja }
+  >();
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
@@ -126,13 +143,19 @@ export default function PujaManagementPage() {
     if (editing !== undefined) editorRef.current?.focus();
   }, [editing]);
 
-  async function changeStatus() {
+  async function handleConfirm() {
     if (!confirm) return;
     setSaving(true);
     setActionError("");
     try {
-      await pujaAdmin.setStatus(confirm.puja.recordId, confirm.status);
-      setNotice(`${confirm.puja.title} is now ${confirm.status}.`);
+      if (confirm.kind === "delete") {
+        await pujaAdmin.remove(confirm.puja.recordId);
+        setNotice(`${confirm.puja.title} was deleted.`);
+        if (editing?.recordId === confirm.puja.recordId) setEditing(undefined);
+      } else {
+        await pujaAdmin.setStatus(confirm.puja.recordId, confirm.status);
+        setNotice(`${confirm.puja.title} is now ${confirm.status}.`);
+      }
       reload();
     } catch (cause) {
       setActionError(message(cause));
@@ -178,27 +201,60 @@ export default function PujaManagementPage() {
       {!loading && !error && result && (
         <>
           <ul className="space-y-3">
-            {result.items.map((puja) => (
-              <li key={puja.recordId} className={`${cardClass} flex flex-wrap items-center justify-between gap-3`}>
-                <div className="min-w-0 space-y-1">
-                  <h2 className="break-words font-semibold text-charcoal-900">{puja.title}</h2>
-                  <p className="text-sm text-charcoal-600">{puja.temple} · {puja.packages.length} packages · From {formatPrice(puja.startingPrice)}</p>
-                  <Status status={puja.status} />
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className={buttonClass} onClick={() => setEditing(puja)}>Edit<span className="sr-only"> {puja.title}</span></button>
-                  {puja.status === "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ puja, status: "published", label: "Publish" })}>Publish</button>}
-                  {puja.status !== "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ puja, status: "draft", label: puja.status === "archived" ? "Restore as draft" : "Unpublish" })}>{puja.status === "archived" ? "Restore as draft" : "Unpublish"}</button>}
-                  {puja.status !== "archived" && <button type="button" className={buttonClass} onClick={() => setConfirm({ puja, status: "archived", label: "Archive" })}>Archive</button>}
-                </div>
-              </li>
-            ))}
+            {result.items.map((puja) => {
+              const imageSrc = resolveMediaUrl(puja.image) || puja.image;
+              return (
+                <li key={puja.recordId} className={`${cardClass} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}>
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    {imageSrc ? (
+                      <img
+                        src={imageSrc}
+                        alt={puja.title}
+                        className="h-16 w-20 shrink-0 rounded-lg border border-cream-200 bg-cream-50 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-cream-300 bg-cream-50 text-[11px] font-medium text-charcoal-400">
+                        No image
+                      </div>
+                    )}
+                    <div className="min-w-0 space-y-1.5">
+                      <h2 className="break-words text-base font-semibold text-charcoal-900">{puja.title}</h2>
+                      <p className="text-sm text-charcoal-600">{puja.temple}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal-600">
+                        <Status status={puja.status} />
+                        <span className="rounded-full bg-cream-100 px-2.5 py-0.5 font-medium capitalize text-charcoal-700">{puja.destination}</span>
+                        <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-charcoal-700">{categories[puja.categorySlug] ?? puja.categorySlug}</span>
+                        <span>{puja.packages.length} packages · From {formatPrice(puja.startingPrice)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 sm:shrink-0">
+                    <button type="button" className={buttonClass} onClick={() => setEditing(puja)}>Edit<span className="sr-only"> {puja.title}</span></button>
+                    {puja.status === "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "published", label: "Publish" })}>Publish</button>}
+                    {puja.status !== "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "draft", label: puja.status === "archived" ? "Restore as draft" : "Unpublish" })}>{puja.status === "archived" ? "Restore as draft" : "Unpublish"}</button>}
+                    {puja.status !== "archived" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "archived", label: "Archive" })}>Archive</button>}
+                    <button type="button" className={dangerButtonClass} onClick={() => setConfirm({ kind: "delete", puja })}>Delete<span className="sr-only"> {puja.title}</span></button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           <Pagination page={page} setPage={setPage} total={result.total} />
         </>
       )}
-      {confirm && <ConfirmChange title={`${confirm.label} puja`} description={confirm.puja.title} action={confirm.label}
-        destructive={confirm.status === "archived"} busy={saving} onConfirm={changeStatus} onCancel={() => setConfirm(undefined)} />}
+      {confirm && (
+        <ConfirmChange
+          title={confirm.kind === "delete" ? "Delete puja" : `${confirm.label} puja`}
+          description={confirm.kind === "delete"
+            ? `Permanently delete "${confirm.puja.title}"? Pujas with existing bookings cannot be deleted.`
+            : confirm.puja.title}
+          action={confirm.kind === "delete" ? "Delete" : confirm.label}
+          destructive={confirm.kind === "delete" || confirm.status === "archived"}
+          busy={saving}
+          onConfirm={handleConfirm}
+          onCancel={() => setConfirm(undefined)}
+        />
+      )}
     </section>
   );
 }
