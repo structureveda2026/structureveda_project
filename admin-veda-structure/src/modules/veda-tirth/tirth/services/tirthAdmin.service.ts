@@ -94,7 +94,7 @@ export const tirthAdminService = {
   },
 
   async publish(id: string): Promise<TirthDestination> {
-    const response = await api.patch(`${BASE_PATH}/${encodeURIComponent(id)}/publish`);
+    const response = await api.patch(`${BASE_PATH}/${encodeURIComponent(id)}/publish`, {});
     const result = ensureSuccess(
       response as { success?: boolean; message?: string; data?: TirthDestination },
     );
@@ -103,7 +103,7 @@ export const tirthAdminService = {
   },
 
   async unpublish(id: string): Promise<TirthDestination> {
-    const response = await api.patch(`${BASE_PATH}/${encodeURIComponent(id)}/unpublish`);
+    const response = await api.patch(`${BASE_PATH}/${encodeURIComponent(id)}/unpublish`, {});
     const result = ensureSuccess(
       response as { success?: boolean; message?: string; data?: TirthDestination },
     );
@@ -145,13 +145,10 @@ export const tirthAdminService = {
   },
 
   async uploadImage(file: File): Promise<TirthImage> {
-    const validation = validateImageFile(file);
-    if (!validation.valid) {
-      throw new Error(validation.error || "Unsupported image file.");
-    }
+    validateImageFile(file);
     const formData = new FormData();
     formData.append("file", file);
-    const response = await api.post(`${BASE_PATH}/images`, formData);
+    const response = await api.upload(`${BASE_PATH}/images`, formData);
     const result = ensureSuccess(
       response as { success?: boolean; message?: string; data?: { url: string; publicId?: string } },
     );

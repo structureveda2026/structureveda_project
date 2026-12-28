@@ -193,10 +193,10 @@ export default function BlogListPage() {
   };
 
   return (
-    <div className="space-y-3.5 animate-fade-in pb-8">
+    <div className="space-y-4 pb-8">
       <PageHeader
-        title="Veda Library Articles"
-        subtitle="Curate, publish and manage sacred Vedic knowledge guides, rituals and wisdom articles."
+        title="Blog articles"
+        subtitle="Find, edit, and publish articles in the Veda Library."
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -205,23 +205,22 @@ export default function BlogListPage() {
                 fetchStats();
                 showInfo("Article directory refreshed");
               }}
-              className="p-2 text-charcoal-500 hover:text-charcoal-800 bg-white border border-cream-200 rounded-lg hover:bg-cream-50 transition shadow-2xs"
-              title="Refresh List"
+              className="grid size-10 place-items-center rounded-lg border border-cream-200 bg-white text-charcoal-700 hover:bg-cream-50"
+              aria-label="Refresh articles"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
             <Link
               to="/admin/library/blogs/new"
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-saffron-600 to-saffron-700 hover:from-saffron-500 hover:to-saffron-600 rounded-lg transition shadow-xs hover:shadow-sm duration-200"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-saffron-600 px-4 text-sm font-semibold text-white hover:bg-saffron-700"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Write New Article</span>
+              <span>New article</span>
             </Link>
           </div>
         }
       />
 
-      {/* Top Glassmorphic Stats Section */}
       <BlogStatsCards stats={stats} />
 
       {/* Filter and Search Bar */}
@@ -445,7 +444,7 @@ export default function BlogListPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-cream-200 bg-cream-50/70 text-[10px] uppercase tracking-wider text-charcoal-500 font-bold select-none">
+                <tr className="border-b border-cream-200 bg-cream-50 text-xs font-semibold text-charcoal-700">
                   <th className="py-2.5 px-3 sm:px-4">Article Details</th>
                   <th className="py-2.5 px-2.5">Category</th>
                   <th className="py-2.5 px-2.5">Author</th>

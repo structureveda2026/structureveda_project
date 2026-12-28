@@ -1,0 +1,3183 @@
+{
+  "offerings": [
+    {
+      "id": "ram-lalla-archana",
+      "slug": "ram-lalla-archana",
+      "title": "Shri Ram Lalla Sahasranama Archana & Pushpanjali",
+      "hindiTitle": "श्री राम लला सहस्रनाम अर्चना एवं पुष्पांजलि",
+      "temple": "Shri Ram Janmabhoomi Mandir",
+      "destination": "ayodhya",
+      "categorySlug": "daily-puja-temple-seva",
+      "category": "daily-puja-temple-seva",
+      "duration": "45 Mins",
+      "startingPrice": 1501,
+      "onlinePrice": 1501,
+      "inPersonPrice": 2100,
+      "includesPrasad": true,
+      "description": "1008 holy names of Prabhu Shri Ram chanted with fragrant Tulsi and lotus flowers dedicated with your personal family Sankalp at the newly consecrated Janmabhoomi sanctum.",
+      "deity": "Prabhu Shri Ram (Ram Lalla)",
+      "deityMantra": "॥ ॐ श्री रामचन्द्राय नमः ॥ जय सियाराम ॥",
+      "deityHindiName": "श्री राम लला सरकार",
+      "benefits": [
+        "Shields family from all sudden adversities and removes inner anxieties",
+        "Bestows moral victory, clarity of intellect, and righteousness in conduct",
+        "Invites Ram Rajya prosperity and enduring harmony in relationships",
+        "Consecrated prasad box from Shri Ram Mandir kitchen delivered home"
+      ],
+      "spiritualBenefits": [
+        "Shields family from all sudden adversities and removes inner anxieties",
+        "Bestows moral victory, clarity of intellect, and righteousness in conduct",
+        "Invites Ram Rajya prosperity and enduring harmony in relationships",
+        "Consecrated prasad box from Shri Ram Mandir kitchen delivered home"
+      ],
+      "samagri": [
+        "108 Fresh Tulsi Patra bunches",
+        "Pure Sarayu Jal kalash",
+        "Mishri, dry fruits, and panchamrit",
+        "Haridra Chandan & Kesar",
+        "Red & Yellow consecrated flowers"
+      ],
+      "samagriList": [
+        "108 Fresh Tulsi Patra bunches",
+        "Pure Sarayu Jal kalash",
+        "Mishri, dry fruits, and panchamrit",
+        "Haridra Chandan & Kesar",
+        "Red & Yellow consecrated flowers"
+      ],
+      "rituals": [
+        {
+          "title": "1. Pavitrikaran & Gotra Sankalp",
+          "desc": "Archaka chants your family Gotra, names, and personal prayer before Ram Lalla altar."
+        },
+        {
+          "title": "2. Sahasranama Recitation",
+          "desc": "1008 Vedic divine names chanted while offering fresh Tulsi leaves and lotus petals."
+        },
+        {
+          "title": "3. Rajbhog Naivedyam & Deep Aarti",
+          "desc": "Traditional desi cow ghee sweets and fruits offered with camphor aarti."
+        },
+        {
+          "title": "4. Video Proof & Prasad Dispatch",
+          "desc": "HD video live video recording sent via WhatsApp; authentic prasad dispatched same day."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Pavitrikaran & Gotra Sankalp",
+          "desc": "Archaka chants your family Gotra, names, and personal prayer before Ram Lalla altar."
+        },
+        {
+          "title": "2. Sahasranama Recitation",
+          "desc": "1008 Vedic divine names chanted while offering fresh Tulsi leaves and lotus petals."
+        },
+        {
+          "title": "3. Rajbhog Naivedyam & Deep Aarti",
+          "desc": "Traditional desi cow ghee sweets and fruits offered with camphor aarti."
+        },
+        {
+          "title": "4. Video Proof & Prasad Dispatch",
+          "desc": "HD video live video recording sent via WhatsApp; authentic prasad dispatched same day."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Seva",
+          "hindiName": "व्यक्तिगत सेवा",
+          "price": 1501,
+          "description": "Personal Sankalp for 1 devotee with doorstep prasad and video proof.",
+          "features": [
+            "1 Name & Gotra Sankalp",
+            "Ayodhya Besan Laddoo (250g)",
+            "HD video recording",
+            "Sarayu Jal crystal flask"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Gotra Sankalp",
+          "hindiName": "सपरिवार संकल्प",
+          "price": 2501,
+          "description": "Dedicated puja for up to 6 family members with expanded Mahaprasad box.",
+          "features": [
+            "Up to 6 Family Members Chanted",
+            "Ayodhya Besan Laddoo (500g)",
+            "Ram Lalla Silver Coin replica",
+            "Ram Raksha Sutra for all members"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Sampoorna Archana & Chhatra Arpan",
+          "hindiName": "सम्पूर्ण महापूजा",
+          "price": 4501,
+          "description": "Special comprehensive archana with brass deepam samarpan and VIP darshan token.",
+          "features": [
+            "All family members included",
+            "Grand Mahaprasad hamper",
+            "Consecrated Ram Darbar Frame",
+            "Permanent temple digital record"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Ayodhya Besan Laddoo, Ram Darbar Bhasma, Tulsi leaves & Kalava",
+      "prasadItems": [
+        "Pure Desi Cow Ghee Besan Laddoo (Prasad from Ram Mandir kitchen)",
+        "Sacred Sarayu Jal crystal flask sealed with temple wax",
+        "Sanctified Haridra Chandan & Ram Darbar Tilak",
+        "Energized Ram Raksha Sutra touched to Prabhu's Lotus Feet",
+        "Consecrated Ram Janmabhoomi Commemorative Coin & Darshan Photo"
+      ],
+      "shastriAuthority": "9 Vedic Archaks (Ayodhya Janmabhoomi Teerth Kshetra)",
+      "whatsappProofTime": "Within 2 Hours of Rajbhog Aarti",
+      "mantraCount": "1008 Divine Names of Prabhu Shri Ram with Kamal & Tulsi Pushpanjali",
+      "image": "/hero_ayodhya_mandir.jpg",
+      "tags": [
+        "Ram Janmabhoomi",
+        "Daily Seva",
+        "Ayodhya Dham"
+      ],
+      "tag": "Ram Janmabhoomi",
+      "faqs": [
+        {
+          "q": "How will my family names be included in the archana?",
+          "a": "During the initial Gotra Sankalp, the initiated Archak clearly recites each family member's name, Gotra, and Nakshatra before the sanctum sanctorum."
+        },
+        {
+          "q": "What is included in the Ayodhya prasad package?",
+          "a": "You receive pure cow ghee Besan Laddoo prepared in the temple kitchen, sealed Sarayu Jal, energized Raksha Sutra, and an auspicious Ram Janmabhoomi coin."
+        }
+      ],
+      "aliases": [
+        "ayodhya-ram-lalla-archana"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "kashi-nitya-archana",
+      "slug": "kashi-nitya-archana",
+      "title": "Shri Kashi Vishwanath Nitya Sahasranama Archana",
+      "hindiTitle": "श्री काशी विश्वनाथ नित्य सहस्रनाम अर्चना",
+      "temple": "Shri Kashi Vishwanath Dham",
+      "destination": "kashi",
+      "categorySlug": "daily-puja-temple-seva",
+      "category": "daily-puja-temple-seva",
+      "duration": "45 Mins",
+      "startingPrice": 1201,
+      "onlinePrice": 1201,
+      "inPersonPrice": 1700,
+      "includesPrasad": true,
+      "description": "Daily chanting of Shiva Sahasranama (1000 divine names of Mahadev) with fresh tripartite Bilva leaves and holy Ganga water dedicated in your family Gotra.",
+      "deity": "Lord Shiva (Kashi Vishwanath Jyotirlinga)",
+      "deityMantra": "॥ ॐ नमः शिवाय ॥ हर हर महादेव ॥",
+      "deityHindiName": "श्री काशी विश्वनाथ ज्योतिर्लिंग",
+      "benefits": [
+        "Destroys accumulated negative karma and relieves mental burden",
+        "Shields household from sudden misfortune and evil influences",
+        "Bestows deep meditative tranquility and focus in daily endeavors",
+        "Banarasi Lal Peda and Holy Gangajal box shipped to your doorstep"
+      ],
+      "spiritualBenefits": [
+        "Destroys accumulated negative karma and relieves mental burden",
+        "Shields household from sudden misfortune and evil influences",
+        "Bestows deep meditative tranquility and focus in daily endeavors",
+        "Banarasi Lal Peda and Holy Gangajal box shipped to your doorstep"
+      ],
+      "samagri": [
+        "108 Fresh Bilva Patra",
+        "Pure Dashashwamedh Gangajal",
+        "Sanctified Bhasma & Chandan",
+        "Akshat, Dhoop, and Panchamrit",
+        "Blue lotus and white pushpam"
+      ],
+      "samagriList": [
+        "108 Fresh Bilva Patra",
+        "Pure Dashashwamedh Gangajal",
+        "Sanctified Bhasma & Chandan",
+        "Akshat, Dhoop, and Panchamrit",
+        "Blue lotus and white pushpam"
+      ],
+      "rituals": [
+        {
+          "title": "1. Jal Pavitrikaran & Gotra Sankalp",
+          "desc": "Purification with holy Gangajal and recitation of family lineage by Kashi Vedic scholars."
+        },
+        {
+          "title": "2. Shiva Sahasranama Archana",
+          "desc": "1000 divine names recited while placing Bilva leaves touched with sandalwood on Shivling."
+        },
+        {
+          "title": "3. Bhasma Aarti & Naivedyam",
+          "desc": "Sacred vibhuti offering followed by Banarasi peda dedication at sanctum."
+        },
+        {
+          "title": "4. Digital Proof & Express Dispatch",
+          "desc": "High-definition video recording shared on WhatsApp; prasad kit dispatched immediately."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Jal Pavitrikaran & Gotra Sankalp",
+          "desc": "Purification with holy Gangajal and recitation of family lineage by Kashi Vedic scholars."
+        },
+        {
+          "title": "2. Shiva Sahasranama Archana",
+          "desc": "1000 divine names recited while placing Bilva leaves touched with sandalwood on Shivling."
+        },
+        {
+          "title": "3. Bhasma Aarti & Naivedyam",
+          "desc": "Sacred vibhuti offering followed by Banarasi peda dedication at sanctum."
+        },
+        {
+          "title": "4. Digital Proof & Express Dispatch",
+          "desc": "High-definition video recording shared on WhatsApp; prasad kit dispatched immediately."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Seva",
+          "hindiName": "",
+          "price": 1201,
+          "description": "Gotra Sankalp for 1 individual with video proof and prasad box.",
+          "features": [
+            "1 Devotee Gotra Sankalp",
+            "Banarasi Lal Peda (200g)",
+            "Dashashwamedh Gangajal flask",
+            "HD video recording"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Nitya Seva",
+          "hindiName": "",
+          "price": 2101,
+          "description": "Family archana for up to 6 members with Bhasma vibhuti and Shiva yantra.",
+          "features": [
+            "All family members chanted",
+            "Banarasi Lal Peda (400g)",
+            "Sanctified Jyotirlinga Bhasma",
+            "Copper Shiva Yantra"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Vishesh Bilvarchana",
+          "hindiName": "",
+          "price": 3601,
+          "description": "1008 Bilva Patra archana with special deepdaan and energized Rudraksha.",
+          "features": [
+            "Extended 1008 Bilva Arpan",
+            "5-Mukhi Consecrated Rudraksha",
+            "Grand Mahaprasad Hamper",
+            "VIP priest consultation"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Banarasi Lal Peda (200g), Consecrated Gangajal, Sanctified Bhasma & Chandan",
+      "prasadItems": [
+        "Pure Banarasi Lal Peda prepared in desi ghee (200g)",
+        "Dashashwamedh Ghat Brahma Kund Holy Gangajal (Sealed Vial)",
+        "Sanctified Jyotirlinga Bhasma & Chandan Tilak",
+        "Energized Raksha Kalava thread blessed by Archak",
+        "Laminated Darshan Card & Shiva Yantra"
+      ],
+      "shastriAuthority": "5 Rigvedic Matha Shastris (Kashi Vidwat Parishad)",
+      "whatsappProofTime": "Within 2 Hours of Sandhya Aarti",
+      "mantraCount": "1000 Sacred Names of Mahadev with Bilva Patra Arpan",
+      "image": "/hero_kashi_temple.jpg",
+      "tags": [
+        "Kashi Vishwanath",
+        "Lord Shiva",
+        "Daily Archana"
+      ],
+      "tag": "Sacred Daily Seva",
+      "faqs": [
+        {
+          "q": "Can I perform this daily archana for an ailing family member?",
+          "a": "Yes, you can mention the sick member's name and Janma Nakshatra during the booking. The shastris will pray specifically for their speedy recovery."
+        }
+      ],
+      "aliases": [
+        "kashi-mangala-aarti-seva"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "vrindavan-tulsi-pushpanjali",
+      "slug": "vrindavan-tulsi-pushpanjali",
+      "title": "Vrindavan Radharani Tulsi & Manokamna Pushpanjali Seva",
+      "hindiTitle": "श्री राधा रानी तुलसी एवं मनोकामना पुष्पांजलि सेवा",
+      "temple": "Shri Radha Vallabh / Barsana Mandir",
+      "destination": "vrindavan",
+      "categorySlug": "daily-puja-temple-seva",
+      "category": "daily-puja-temple-seva",
+      "duration": "30-45 Mins",
+      "startingPrice": 1100,
+      "onlinePrice": 1100,
+      "inPersonPrice": 1600,
+      "includesPrasad": true,
+      "description": "Dedicated flower and sacred Tulsi leaf pushpanjali offered at the lotus feet of Shri Radha Rani in Vrindavan for unconditional devotion, domestic peace, and family harmony.",
+      "deity": "Shri Radha Rani & Banke Bihari",
+      "deityMantra": "॥ श्री राधा कृष्णाय नमः ॥ राधे राधे ॥",
+      "deityHindiName": "श्रीमती राधा रानी",
+      "benefits": [
+        "Removes domestic strife and fills the home with loving compassion",
+        "Blesses matrimonial bonds with tender sweetness and loyalty",
+        "Dispels negative mental stress, anxiety, and depression",
+        "Authentic Braj Mathura Peda and Brajraj dust delivered home"
+      ],
+      "spiritualBenefits": [
+        "Removes domestic strife and fills the home with loving compassion",
+        "Blesses matrimonial bonds with tender sweetness and loyalty",
+        "Dispels negative mental stress, anxiety, and depression",
+        "Authentic Braj Mathura Peda and Brajraj dust delivered home"
+      ],
+      "samagri": [
+        "108 Fresh Tulsi leaves",
+        "Fragrant natural Itra (attar)",
+        "Gopi Chandan from Braj",
+        "Lotus flowers and rose petals",
+        "Makhan-mishri bhog"
+      ],
+      "samagriList": [
+        "108 Fresh Tulsi leaves",
+        "Fragrant natural Itra (attar)",
+        "Gopi Chandan from Braj",
+        "Lotus flowers and rose petals",
+        "Makhan-mishri bhog"
+      ],
+      "rituals": [
+        {
+          "title": "1. Braj Bhumi Sankalp",
+          "desc": "Goswami priest initiates the prayer reciting your Gotra at Radha Rani altar."
+        },
+        {
+          "title": "2. Tulsi Pushpanjali Samarpan",
+          "desc": "108 Tulsi leaves and fragrant roses offered with Radha Sahasranama stanzas."
+        },
+        {
+          "title": "3. Makhan-Mishri Bhog Arpan",
+          "desc": "Sweet offering presented during Shringar Darshan with devotional stotras."
+        },
+        {
+          "title": "4. Video Recording & Blessing Parcel",
+          "desc": "Devotee receives WhatsApp video proof and consecrated Mathura peda box."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Braj Bhumi Sankalp",
+          "desc": "Goswami priest initiates the prayer reciting your Gotra at Radha Rani altar."
+        },
+        {
+          "title": "2. Tulsi Pushpanjali Samarpan",
+          "desc": "108 Tulsi leaves and fragrant roses offered with Radha Sahasranama stanzas."
+        },
+        {
+          "title": "3. Makhan-Mishri Bhog Arpan",
+          "desc": "Sweet offering presented during Shringar Darshan with devotional stotras."
+        },
+        {
+          "title": "4. Video Recording & Blessing Parcel",
+          "desc": "Devotee receives WhatsApp video proof and consecrated Mathura peda box."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Seva",
+          "hindiName": "",
+          "price": 1100,
+          "description": "Individual pushpanjali dedicated with your personal prayer.",
+          "features": [
+            "1 Devotee Gotra Sankalp",
+            "Mathura Peda (200g)",
+            "Brajraj dust vial",
+            "WhatsApp Video Proof"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Dampati & Parivar Seva",
+          "hindiName": "",
+          "price": 1900,
+          "description": "Couple or family blessing with Radha Rani chandan and Tulsi mala.",
+          "features": [
+            "Family Names Chanted",
+            "Mathura Peda (400g)",
+            "Radha Rani Chandan tilak",
+            "Consecrated Tulsi Kanthi Mala"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Rasik Shringar Seva",
+          "hindiName": "",
+          "price": 3200,
+          "description": "Special fragrant itra and silk vastra dedication with grand sweet box.",
+          "features": [
+            "Full family dedication",
+            "Natural Itra vial (6ml)",
+            "Silk Radha Angavastram",
+            "VIP temple certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Traditional Mathura Peda (200g), Radha Rani Chandan tilak, Brajraj vial, Consecrated Tulsi mala",
+      "prasadItems": [
+        "Traditional caramelized Mathura Peda (200g)",
+        "Consecrated Radha Rani Gopi Chandan Tilak",
+        "Sacred Vrindavan Brajraj soil in glass vial",
+        "Blessed Tulsi Kanthi bead necklace",
+        "Radha-Krishna Devotional Darshan Card"
+      ],
+      "shastriAuthority": "Hereditary Sevait Goswamis of Vrindavan",
+      "whatsappProofTime": "Within 2 Hours of Shringar Aarti",
+      "mantraCount": "Radha Gayatri & 108 Ashtapadi Slokas",
+      "image": "/prasad_radha_vallabh.jpg",
+      "tags": [
+        "Vrindavan",
+        "Radha Rani",
+        "Prem Bhakti"
+      ],
+      "tag": "Prem Bhakti Seva",
+      "faqs": [
+        {
+          "q": "What is Brajraj sacred dust?",
+          "a": "Brajraj is the sacred sanctified soil from the holy gardens of Vrindavan where Shri Radha Krishna performed their divine leelas. It is traditionally touched to the forehead for devotional peace."
+        }
+      ],
+      "aliases": [
+        "vrindavan-shringar-darshan-seva"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "rudrabhishek-kashi",
+      "slug": "rudrabhishek-kashi",
+      "title": "Maha Rudrabhishek with Ganga Jal & Bilva Patra",
+      "hindiTitle": "श्री काशी विश्वनाथ महा रुद्राभिषेक",
+      "temple": "Shri Kashi Vishwanath Dham",
+      "destination": "kashi",
+      "categorySlug": "abhishek-special-puja",
+      "category": "abhishek-special-puja",
+      "duration": "60-90 Mins",
+      "startingPrice": 2100,
+      "onlinePrice": 2100,
+      "inPersonPrice": 2900,
+      "includesPrasad": true,
+      "description": "Perform potent Vedic Rudrabhishek chanting all 11 Anuvakas of Sri Rudram in your family name and Gotra directly at the Jyotirlinga sanctum. Consecrated stream of Gangajal, cow milk, honey, and panchamrit.",
+      "deity": "Lord Shiva (Jyotirlinga)",
+      "deityMantra": "॥ ॐ नमः शिवाय ॥ हर हर महादेव ॥",
+      "deityHindiName": "श्री काशी विश्वनाथ ज्योतिर्लिंग",
+      "benefits": [
+        "Pacifies adverse planetary transits and destroys severe doshas",
+        "Invokes Mahadev's spiritual strength, inner calm, and protection",
+        "Brings immense peace of mind, sharp intellect, and spiritual elevation",
+        "Pure Desi Cow Ghee Kashi Lal Peda and Holy Gangajal box shipped home"
+      ],
+      "spiritualBenefits": [
+        "Pacifies adverse planetary transits and destroys severe doshas",
+        "Invokes Mahadev's spiritual strength, inner calm, and protection",
+        "Brings immense peace of mind, sharp intellect, and spiritual elevation",
+        "Pure Desi Cow Ghee Kashi Lal Peda and Holy Gangajal box shipped home"
+      ],
+      "samagri": [
+        "Dashashwamedh Ghat Brahma Kund Gangajal",
+        "Raw Desi Cow Milk & Panchamrit",
+        "Pure Honey, Sugarcane juice, and Cow Ghee",
+        "108 Tripartite Bilva Patra",
+        "Sanctified Jyotirlinga Bhasma & Chandan"
+      ],
+      "samagriList": [
+        "Dashashwamedh Ghat Brahma Kund Gangajal",
+        "Raw Desi Cow Milk & Panchamrit",
+        "Pure Honey, Sugarcane juice, and Cow Ghee",
+        "108 Tripartite Bilva Patra",
+        "Sanctified Jyotirlinga Bhasma & Chandan"
+      ],
+      "rituals": [
+        {
+          "title": "1. Pavitrikaran & Gotra Sankalp",
+          "desc": "Archaka cleanses the altar with Ganga water and recites your family Gotra and Manokamna."
+        },
+        {
+          "title": "2. Sri Rudram Panchamrit Snanam",
+          "desc": "Continuous abhishekam with milk, honey, curd, and Gangajal chanting all 11 Rudram Anuvakas."
+        },
+        {
+          "title": "3. Bilva Arpan & Bhasma Shringar",
+          "desc": "Placement of 108 Bilva leaves and application of sacred Bhasma to the Shivalinga."
+        },
+        {
+          "title": "4. Maha Aarti & Prasad Dispatch",
+          "desc": "Camphor deepam aarti performed; HD video video recorded; prasad packed for doorstep delivery."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Pavitrikaran & Gotra Sankalp",
+          "desc": "Archaka cleanses the altar with Ganga water and recites your family Gotra and Manokamna."
+        },
+        {
+          "title": "2. Sri Rudram Panchamrit Snanam",
+          "desc": "Continuous abhishekam with milk, honey, curd, and Gangajal chanting all 11 Rudram Anuvakas."
+        },
+        {
+          "title": "3. Bilva Arpan & Bhasma Shringar",
+          "desc": "Placement of 108 Bilva leaves and application of sacred Bhasma to the Shivalinga."
+        },
+        {
+          "title": "4. Maha Aarti & Prasad Dispatch",
+          "desc": "Camphor deepam aarti performed; HD video video recorded; prasad packed for doorstep delivery."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Rudrabhishek",
+          "hindiName": "",
+          "price": 2100,
+          "inPersonPrice": 2900,
+          "description": "1 Devotee Sankalp with 11 Anuvakas recitation, video proof, and prasad.",
+          "features": [
+            "1 Devotee Gotra Sankalp",
+            "Kashi Lal Peda (250g)",
+            "Dashashwamedh Gangajal vial",
+            "HD video recording"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Maha Rudrabhishek",
+          "hindiName": "",
+          "price": 3500,
+          "inPersonPrice": 4900,
+          "description": "Complete family Gotra sankalp with copper Shiva Yantra and double prasad.",
+          "features": [
+            "Up to 6 Family Members Chanted",
+            "Kashi Lal Peda (500g)",
+            "Sanctified Jyotirlinga Bhasma",
+            "Copper Shiva Yantra"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Maha Rudrabhishek (11 Shastris)",
+          "hindiName": "",
+          "price": 7500,
+          "inPersonPrice": 9500,
+          "description": "Extended Rudrabhishek recited by 11 priests with silver Shiva coin (distinct from standalone Laghu Rudra puja).",
+          "features": [
+            "11 Initiated Priests Chanting",
+            "Silver Shiva Coin & Rudraksha",
+            "Extended 2.5 hr Abhishekam",
+            "Comprehensive blessing certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Kashi Peda, Gangajal crystal vial, Bhasma & energized Raksha Sutra",
+      "prasadItems": [
+        "Pure Desi Cow Ghee Banarasi Lal Peda (250g)",
+        "Dashashwamedh Ghat Brahma Kund Holy Gangajal (Sealed Crystal Vial)",
+        "Sanctified Jyotirlinga Bhasma & Chandan Tilak",
+        "Energized Raksha Kalava thread blessed by Chief Archak",
+        "Laminated Darshan Card & Shiva Yantra"
+      ],
+      "shastriAuthority": "11 Rigvedic Matha Shastris (Kashi Vidwat Parishad)",
+      "whatsappProofTime": "Within 2 Hours of Maha Aarti",
+      "mantraCount": "1008 Sacred Bilva Patra Arpan & Namakam-Chamakam Recitation",
+      "image": "/hero_pandit_puja_source.jpg",
+      "tags": [
+        "Most Popular Puja",
+        "Kashi Vishwanath",
+        "Lord Shiva"
+      ],
+      "tag": "Most Popular Puja",
+      "faqs": [
+        {
+          "q": "Do I need to be physically present in Varanasi?",
+          "a": "No. You can participate remotely from home. The Archaka recites your Gotra and family names live during the Sankalp. You receive a personalized HD video recording on WhatsApp as proof."
+        },
+        {
+          "q": "How many family members can be included in the Gotra Sankalp?",
+          "a": "You can include up to 6 immediate family members under your Gotra. Their names will all be chanted during the Sankalp invocation."
+        }
+      ],
+      "aliases": [
+        "kashi-rudrabhishek"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "haridwar-ganga-jalabhishek",
+      "slug": "haridwar-ganga-jalabhishek",
+      "title": "Haridwar Neelkanth Mahadev Dudhabhishek & Jalabhishek",
+      "hindiTitle": "श्री नीलकंठ महादेव दुग्धाभिषेक एवं गंगा जलाभिषेक",
+      "temple": "Neelkanth Mahadev Mandir / Haridwar",
+      "destination": "haridwar",
+      "categorySlug": "abhishek-special-puja",
+      "category": "abhishek-special-puja",
+      "duration": "60 Mins",
+      "startingPrice": 1800,
+      "onlinePrice": 1800,
+      "inPersonPrice": 2500,
+      "includesPrasad": true,
+      "description": "Continuous sacred stream of pure Himalayan Ganga water, raw desi cow milk, honey, and sacred herbs poured over Neelkanth Mahadev where Mahadev consumed the Halahala poison.",
+      "deity": "Lord Shiva (Neelkanth Mahadev)",
+      "deityMantra": "॥ ॐ नमः शिवाय शुभं शुभं कुरू कुरू शिवाय नमः ॐ ॥",
+      "deityHindiName": "श्री नीलकंठ महादेव",
+      "benefits": [
+        "Promotes deep cellular healing and neutralizes chronic health issues",
+        "Soothes severe throat and respiratory ailments by Lord Neelkanth's mercy",
+        "Shields from venomous envy, negative vibrations, and toxic environments",
+        "Brahma Kund Gangajal crystal flask and Mansa Devi prasad delivered home"
+      ],
+      "spiritualBenefits": [
+        "Promotes deep cellular healing and neutralizes chronic health issues",
+        "Soothes severe throat and respiratory ailments by Lord Neelkanth's mercy",
+        "Shields from venomous envy, negative vibrations, and toxic environments",
+        "Brahma Kund Gangajal crystal flask and Mansa Devi prasad delivered home"
+      ],
+      "samagri": [
+        "Himalayan Gangajal in brass kalash",
+        "A2 Desi Cow Milk",
+        "Pure Raw Honey & Panchamrit",
+        "Bilva leaves, Dhatura, and Akanda flowers",
+        "Sandalwood paste and Bhasma"
+      ],
+      "samagriList": [
+        "Himalayan Gangajal in brass kalash",
+        "A2 Desi Cow Milk",
+        "Pure Raw Honey & Panchamrit",
+        "Bilva leaves, Dhatura, and Akanda flowers",
+        "Sandalwood paste and Bhasma"
+      ],
+      "rituals": [
+        {
+          "title": "1. Gangajal Pavitrikaran",
+          "desc": "Purification of the altar with direct mountain spring Gangajal."
+        },
+        {
+          "title": "2. Neelkanth Dudhabhishek",
+          "desc": "Continuous pouring of raw cow milk and honey chanting Mahamrityunjaya jaap."
+        },
+        {
+          "title": "3. Dhatura & Bilva Samarpan",
+          "desc": "Offering sacred Dhatura and Bilva leaves to pacify cosmic heat."
+        },
+        {
+          "title": "4. Aarti & Sanctified Delivery",
+          "desc": "Camphor aarti; HD video video dispatch; sealed Brahma Kund Gangajal parcel mailed."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Gangajal Pavitrikaran",
+          "desc": "Purification of the altar with direct mountain spring Gangajal."
+        },
+        {
+          "title": "2. Neelkanth Dudhabhishek",
+          "desc": "Continuous pouring of raw cow milk and honey chanting Mahamrityunjaya jaap."
+        },
+        {
+          "title": "3. Dhatura & Bilva Samarpan",
+          "desc": "Offering sacred Dhatura and Bilva leaves to pacify cosmic heat."
+        },
+        {
+          "title": "4. Aarti & Sanctified Delivery",
+          "desc": "Camphor aarti; HD video video dispatch; sealed Brahma Kund Gangajal parcel mailed."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Abhishek",
+          "hindiName": "",
+          "price": 1800,
+          "description": "Individual healing sankalp with mountain Gangajal and dry prasad.",
+          "features": [
+            "1 Devotee Sankalp",
+            "Chandi Devi Khoya Peda (200g)",
+            "Brahma Kund Gangajal flask",
+            "HD video proof"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Arogya Abhishek",
+          "hindiName": "",
+          "price": 2900,
+          "description": "Family health prayer for up to 6 members with 5-Mukhi Rudraksha.",
+          "features": [
+            "All family members included",
+            "Chandi Devi Peda (400g)",
+            "5-Mukhi Himalayan Rudraksha",
+            "Mansa Devi Raksha Sutra"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Mahamrityunjaya Sampoorna Seva",
+          "hindiName": "",
+          "price": 5200,
+          "description": "1008 Mahamrityunjaya recitations with continuous milk stream.",
+          "features": [
+            "5 Senior Priests Chanting",
+            "Copper Mahamrityunjaya Yantra",
+            "Large Gangajal Kalash",
+            "Personalized blessing certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Chandi Devi Khoya peda (200g), Sealed Brahma Kund Gangajal, Mansa Devi Raksha Sutra, 5-Mukhi Rudraksha bead",
+      "prasadItems": [
+        "Pure Chandi Devi Khoya peda (200g)",
+        "Sealed Brahma Kund Gangajal crystal flask (100ml)",
+        "Mansa Devi Siddh Raksha Sutra",
+        "5-Mukhi Natural Himalayan Rudraksha bead",
+        "Neelkanth Mahadev Darshan Photo"
+      ],
+      "shastriAuthority": "Senior Tirth Purohits of Har Ki Pauri & Neelkanth",
+      "whatsappProofTime": "Within 3 Hours of Noon Aarti",
+      "mantraCount": "Mahamrityunjaya Stotram & 108 Shiva Namavali",
+      "image": "/card_puja_shivling.jpg",
+      "tags": [
+        "Haridwar",
+        "Neelkanth",
+        "Healing Puja"
+      ],
+      "tag": "Healing & Amrit Snan",
+      "faqs": [
+        {
+          "q": "Why is Neelkanth Mahadev considered uniquely potent for health?",
+          "a": "According to scripture, this is the exact holy spot where Lord Shiva consumed the Halahala poison during the Samudra Manthan to protect the universe. An abhishekam here is believed to draw out physical and karmic impurities."
+        }
+      ],
+      "aliases": [
+        "shani-shingnapur-tailabhishek"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "kashi-laghu-rudra-abhishek",
+      "slug": "kashi-laghu-rudra-abhishek",
+      "title": "Kashi Vishwanath Laghu Rudra Abhishek (121 Avartan)",
+      "hindiTitle": "श्री काशी विश्वनाथ लघु रुद्र अभिषेक (१२१ आवर्तन)",
+      "temple": "Shri Kashi Vishwanath Dham",
+      "destination": "kashi",
+      "categorySlug": "abhishek-special-puja",
+      "category": "abhishek-special-puja",
+      "duration": "2.5-3 Hours",
+      "startingPrice": 5100,
+      "onlinePrice": 5100,
+      "inPersonPrice": 7000,
+      "includesPrasad": true,
+      "description": "High-order Vedic recitation of Sri Rudram 121 times by 11 Rigvedic priests simultaneously offering continuous abhishekam for overcoming severe life hurdles and generational breakthroughs.",
+      "deity": "Lord Shiva (Jyotirlinga)",
+      "deityMantra": "॥ ॐ हौं जूं सः ॐ भूर्भुवः स्वः ॐ त्र्यम्बकं यजामहे ॥",
+      "deityHindiName": "श्री काशी विश्वनाथ ज्योतिर्लिंग",
+      "benefits": [
+        "Overcomes deep-seated business hurdles and chronic court disputes",
+        "Neutralizes intense doshas across multiple natal horoscope charts",
+        "Brings massive spiritual protection and generational victory for the family",
+        "Grand Kashi Vishwanath prasad box, copper yantra, and 11-Mukhi Rudraksha shipped home"
+      ],
+      "spiritualBenefits": [
+        "Overcomes deep-seated business hurdles and chronic court disputes",
+        "Neutralizes intense doshas across multiple natal horoscope charts",
+        "Brings massive spiritual protection and generational victory for the family",
+        "Grand Kashi Vishwanath prasad box, copper yantra, and 11-Mukhi Rudraksha shipped home"
+      ],
+      "samagri": [
+        "11 Kalash Holy Gangajal",
+        "1008 Bilva Patra leaves",
+        "Saffron milk, pure honey, and sugarcane juice",
+        "Shringar Bhasma & Sandalwood",
+        "Maha Naivedyam thali with 5 varieties of sweets"
+      ],
+      "samagriList": [
+        "11 Kalash Holy Gangajal",
+        "1008 Bilva Patra leaves",
+        "Saffron milk, pure honey, and sugarcane juice",
+        "Shringar Bhasma & Sandalwood",
+        "Maha Naivedyam thali with 5 varieties of sweets"
+      ],
+      "rituals": [
+        {
+          "title": "1. 11-Priest Invocation & Gotra Sankalp",
+          "desc": "11 Vedic scholars formally invoke your complete ancestry and Gotra."
+        },
+        {
+          "title": "2. 121 Avartan Sri Rudram Recitation",
+          "desc": "Simultaneous 121 recitations of Namakam and Chamakam with continuous sacred stream."
+        },
+        {
+          "title": "3. Sahasra Bilvarchana",
+          "desc": "1008 fresh Bilva leaves offered individually on the Jyotirlinga."
+        },
+        {
+          "title": "4. Maha Mangala Aarti & Grand Hamper",
+          "desc": "Comprehensive HD video recording; energized Rudraksha and hamper dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. 11-Priest Invocation & Gotra Sankalp",
+          "desc": "11 Vedic scholars formally invoke your complete ancestry and Gotra."
+        },
+        {
+          "title": "2. 121 Avartan Sri Rudram Recitation",
+          "desc": "Simultaneous 121 recitations of Namakam and Chamakam with continuous sacred stream."
+        },
+        {
+          "title": "3. Sahasra Bilvarchana",
+          "desc": "1008 fresh Bilva leaves offered individually on the Jyotirlinga."
+        },
+        {
+          "title": "4. Maha Mangala Aarti & Grand Hamper",
+          "desc": "Comprehensive HD video recording; energized Rudraksha and hamper dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Laghu Rudra",
+          "hindiName": "",
+          "price": 5100,
+          "description": "Complete family Gotra sankalp by 11 priests with prasad hamper.",
+          "features": [
+            "11 Rigvedic Priests Chanting",
+            "Kashi Lal Peda (400g)",
+            "Copper Shiva Yantra",
+            "HD video Recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Sampoorna Maharudra Vidhi",
+          "hindiName": "",
+          "price": 9500,
+          "description": "Extended Anushthan with 11-Mukhi Rudraksha and silver Shiva coin.",
+          "features": [
+            "11-Mukhi Certified Rudraksha",
+            "Silver Shiva Coin",
+            "Grand Mahaprasad Box (800g)",
+            "Laminated Blessing Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Kashi Vishwanath Lal Peda Box (400g), Copper Shiva Yantra, 11-Mukhi Rudraksha, Holy Gangajal crystal flask",
+      "prasadItems": [
+        "Kashi Vishwanath Special Lal Peda Box (400g)",
+        "Consecrated Copper Shiva Yantra",
+        "Authentic 11-Mukhi Rudraksha bead",
+        "Holy Gangajal crystal flask (100ml)",
+        "Vedic Sanskrit Ashirwad Certificate with Temple Seal"
+      ],
+      "shastriAuthority": "11 Senior Archaks of Kashi Vidwat Parishad",
+      "whatsappProofTime": "Within 3 Hours of Anushthan",
+      "mantraCount": "121 Full Avartans of Sri Rudra Namakam & Chamakam",
+      "image": "/puja_shivratri_rudra_aarti.jpg",
+      "tags": [
+        "Grand Ritual",
+        "Kashi Vishwanath",
+        "Laghu Rudra"
+      ],
+      "tag": "Grand Vedic Ritual",
+      "faqs": [
+        {
+          "q": "What is the difference between simple Rudrabhishek and Laghu Rudra?",
+          "a": "A standard Rudrabhishek recites Sri Rudram once. Laghu Rudra consists of 121 full recitations conducted by 11 scholars in unison, making it 121 times more potent for resolving stubborn hurdles."
+        }
+      ],
+      "aliases": [
+        "mahamrityunjaya-jaap-kashi"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "ganga-aarti-sankalp-haridwar",
+      "slug": "ganga-aarti-sankalp-haridwar",
+      "title": "Maha Ganga Aarti Sankalp & Navagraha Shanti Seva",
+      "hindiTitle": "हर की पौड़ी महा गंगा आरती एवं नवग्रह शांति संकल्प",
+      "temple": "Har Ki Pauri Ghat, Haridwar",
+      "destination": "haridwar",
+      "categorySlug": "aarti-havan",
+      "category": "aarti-havan",
+      "duration": "45-60 Mins",
+      "startingPrice": 1800,
+      "onlinePrice": 1800,
+      "inPersonPrice": 2500,
+      "includesPrasad": true,
+      "description": "Participate in the world-renowned Har Ki Pauri evening Maha Ganga Aarti with personalized family Gotra Sankalp and deepdaan on sacred Ganga waters. Consecrated Gangajal and sweets delivered home.",
+      "deity": "Maa Ganga & Har Ki Pauri Devatas",
+      "deityMantra": "॥ ॐ नमो भगवत्यै गङ्गायै नमः ॥ हर हर गंगे ॥",
+      "deityHindiName": "मोक्षदायिनी माँ गङ्गा",
+      "benefits": [
+        "Cleanses ancestral sins and brings pure radiant clarity to the mind",
+        "Dispels domestic gloom and restores warm tranquility in the household",
+        "Brings planetary pacification through illuminated deepdaan on holy waters",
+        "Har Ki Pauri Mahaprasad and sealed Brahma Kund Gangajal delivered home"
+      ],
+      "spiritualBenefits": [
+        "Cleanses ancestral sins and brings pure radiant clarity to the mind",
+        "Dispels domestic gloom and restores warm tranquility in the household",
+        "Brings planetary pacification through illuminated deepdaan on holy waters",
+        "Har Ki Pauri Mahaprasad and sealed Brahma Kund Gangajal delivered home"
+      ],
+      "samagri": [
+        "108 Brass flower deepams",
+        "Pure camphor and ghee wicks",
+        "Har Ki Pauri holy Brahma Kund water",
+        "Fragrant itra and lotus flowers",
+        "Energized Raksha Kalava"
+      ],
+      "samagriList": [
+        "108 Brass flower deepams",
+        "Pure camphor and ghee wicks",
+        "Har Ki Pauri holy Brahma Kund water",
+        "Fragrant itra and lotus flowers",
+        "Energized Raksha Kalava"
+      ],
+      "rituals": [
+        {
+          "title": "1. Ghat Pavitrikaran & Gotra Sankalp",
+          "desc": "Senior Purohit announces your family Gotra on the steps of Har Ki Pauri."
+        },
+        {
+          "title": "2. Deepdaan Samarpan",
+          "desc": "Devotional brass lamps floating on Ganga stream carrying your family's prayers."
+        },
+        {
+          "title": "3. Maha Ganga Aarti Invocation",
+          "desc": "Participation in the grand evening aarti with resonating bells and shankh sound."
+        },
+        {
+          "title": "4. Live WhatsApp Recording & Prasad",
+          "desc": "Direct video proof shared within 2 hours; consecrated Gangajal dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Ghat Pavitrikaran & Gotra Sankalp",
+          "desc": "Senior Purohit announces your family Gotra on the steps of Har Ki Pauri."
+        },
+        {
+          "title": "2. Deepdaan Samarpan",
+          "desc": "Devotional brass lamps floating on Ganga stream carrying your family's prayers."
+        },
+        {
+          "title": "3. Maha Ganga Aarti Invocation",
+          "desc": "Participation in the grand evening aarti with resonating bells and shankh sound."
+        },
+        {
+          "title": "4. Live WhatsApp Recording & Prasad",
+          "desc": "Direct video proof shared within 2 hours; consecrated Gangajal dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Deepdaan",
+          "hindiName": "",
+          "price": 1800,
+          "description": "Personal Sankalp during evening aarti with video proof and Gangajal.",
+          "features": [
+            "1 Devotee Gotra Recitation",
+            "Har Ki Pauri Prasad (200g)",
+            "Brahma Kund Gangajal vial",
+            "HD video recording"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Maha Aarti & Deepdaan",
+          "hindiName": "",
+          "price": 2800,
+          "description": "Family Gotra sankalp with 108 floating lamps and Ganga Mrittika Chandan.",
+          "features": [
+            "All family members chanted",
+            "108 Deepdaan on Ganga stream",
+            "Har Ki Pauri Prasad (400g)",
+            "Energized Raksha Sutra"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Navagraha Shanti & Aarti",
+          "hindiName": "",
+          "price": 4500,
+          "description": "Special Navagraha shanti oblations combined with evening aarti.",
+          "features": [
+            "Senior Acharyas recitation",
+            "Grand prasad hamper",
+            "Brass Ganga Aarti Diya keepsake",
+            "Certificate of Merit"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Har Ki Pauri Mahaprasad sweets (200g), Brahma Kund Gangajal vial, Ganga Mrittika Chandan, Energized Raksha Sutra",
+      "prasadItems": [
+        "Har Ki Pauri Mahaprasad sweets (200g)",
+        "Brahma Kund Holy Gangajal sealed crystal vial",
+        "Consecrated Ganga Mrittika Chandan tilak",
+        "Energized Raksha Sutra blessed during evening aarti",
+        "Har Ki Pauri Darshan Card & Certificate"
+      ],
+      "shastriAuthority": "11 Senior Purohits (Shri Ganga Sabha, Har Ki Pauri)",
+      "whatsappProofTime": "Within 2 Hours of Evening Aarti",
+      "mantraCount": "Ganga Stotram & 108 Deepdaan Samarpan Chants",
+      "image": "/hero_haridwar_ganga_aarti_altar.jpg",
+      "tags": [
+        "Haridwar",
+        "Maha Aarti",
+        "Deepdaan"
+      ],
+      "tag": "Devbhumi Moksha",
+      "faqs": [
+        {
+          "q": "Will I see my family names being called out during the video?",
+          "a": "Yes. The video clearly captures the senior Purohit reciting your family Gotra, names, and city of residence right at Har Ki Pauri prior to the deepdaan."
+        }
+      ],
+      "aliases": [
+        "haridwar-ganga-aarti"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "navgrah-shanti-havan-kashi",
+      "slug": "navgrah-shanti-havan-kashi",
+      "title": "Navagraha Shanti Maha Havan & Dosha Nivaran Yagya",
+      "hindiTitle": "श्री नवग्रह शांति महाहवन एवं दशा निवारण यज्ञ",
+      "temple": "Kashi Vidwat Parishad Yagya Shala, Kashi",
+      "destination": "kashi",
+      "categorySlug": "aarti-havan",
+      "category": "aarti-havan",
+      "duration": "90-120 Mins",
+      "startingPrice": 3100,
+      "onlinePrice": 3100,
+      "inPersonPrice": 4300,
+      "includesPrasad": true,
+      "description": "Consecrated Vedic sacrificial fire ritual with 9 sacred samidha woods, pure desi cow ghee, and Navagraha mantras for pacifying adverse planetary transits and mahadashas.",
+      "deity": "Navagraha Devatas (Surya, Chandra, Mangal, Budh, Guru, Shukra, Shani, Rahu, Ketu)",
+      "deityMantra": "॥ ब्रह्मा मुरारिस्त्रिपुरान्तकारी भानुः शशी भूमिसुतो बुधश्च गुरुश्च शुक्रः शनि राहु केतवः सर्वे ग्रहाः शान्तिकरा भवन्तु ॥",
+      "deityHindiName": "समस्त नवग्रह देव",
+      "benefits": [
+        "Pacifies adverse Rahu, Ketu, Shani, and Mangal astrological periods",
+        "Removes unexpected career stagnations and financial volatility",
+        "Restores auspiciousness, health recovery, and peace of mind",
+        "Consecrated Havan Bhasma, Navagraha Kavach, and Kashi Peda shipped home"
+      ],
+      "spiritualBenefits": [
+        "Pacifies adverse Rahu, Ketu, Shani, and Mangal astrological periods",
+        "Removes unexpected career stagnations and financial volatility",
+        "Restores auspiciousness, health recovery, and peace of mind",
+        "Consecrated Havan Bhasma, Navagraha Kavach, and Kashi Peda shipped home"
+      ],
+      "samagri": [
+        "9 Sacred Samidha woods (Arka, Khadira, Apamarga, Ashvattha, etc.)",
+        "Navadhanya (9 Sacred Grains)",
+        "Pure Desi Cow Ghee & Havan Samagri",
+        "Dry coconuts, lotus seeds, cloves, and cardamom",
+        "Navagraha Yantra on copper plate"
+      ],
+      "samagriList": [
+        "9 Sacred Samidha woods (Arka, Khadira, Apamarga, Ashvattha, etc.)",
+        "Navadhanya (9 Sacred Grains)",
+        "Pure Desi Cow Ghee & Havan Samagri",
+        "Dry coconuts, lotus seeds, cloves, and cardamom",
+        "Navagraha Yantra on copper plate"
+      ],
+      "rituals": [
+        {
+          "title": "1. Navagraha Avahana & Gotra Sankalp",
+          "desc": "Invocation of all 9 planetary lords reciting your natal Janma Rashi and Gotra."
+        },
+        {
+          "title": "2. Samidha & Ghee Ahuti",
+          "desc": "108 sacred ahutis for each planetary deity using their specific herbal samidha wood."
+        },
+        {
+          "title": "3. Purna Ahuti & Shanti Path",
+          "desc": "Final oblation with dry coconut and silk cloth praying for universal peace."
+        },
+        {
+          "title": "4. Havan Bhasma Consecration & Dispatch",
+          "desc": "Sanctified fire ash and copper protective yantra packed for devotee dispatch."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Navagraha Avahana & Gotra Sankalp",
+          "desc": "Invocation of all 9 planetary lords reciting your natal Janma Rashi and Gotra."
+        },
+        {
+          "title": "2. Samidha & Ghee Ahuti",
+          "desc": "108 sacred ahutis for each planetary deity using their specific herbal samidha wood."
+        },
+        {
+          "title": "3. Purna Ahuti & Shanti Path",
+          "desc": "Final oblation with dry coconut and silk cloth praying for universal peace."
+        },
+        {
+          "title": "4. Havan Bhasma Consecration & Dispatch",
+          "desc": "Sanctified fire ash and copper protective yantra packed for devotee dispatch."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Navagraha Havan",
+          "hindiName": "",
+          "price": 3100,
+          "description": "Family Gotra sankalp with 108 ahutis per planet, video proof, and kavach.",
+          "features": [
+            "All family members chanted",
+            "Consecrated Navagraha Yantra",
+            "Kashi Lal Peda (250g)",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Maha Navagraha Anushthan",
+          "hindiName": "",
+          "price": 6100,
+          "description": "Extended 7-priest yagya with silver Navagraha coin and full prasad hamper.",
+          "features": [
+            "7 Vedic Priests Recitation",
+            "Silver Navagraha Coin",
+            "Kashi Peda (500g)",
+            "Framed Yantra & Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Consecrated Havan Bhasma, Navagraha Raksha Kavach, Banarasi Lal Peda (200g), Kashi Gangajal, Blessed Yantra",
+      "prasadItems": [
+        "Consecrated Navagraha Havan Bhasma for daily tilak",
+        "Energized Navagraha Raksha Kavach amulet",
+        "Pure Banarasi Lal Peda (200g)",
+        "Holy Kashi Gangajal crystal vial",
+        "Copper Navagraha Yantra blessed in fire kund"
+      ],
+      "shastriAuthority": "7 Vedic Yagya Shastris of Varanasi",
+      "whatsappProofTime": "Within 3 Hours of Purna Ahuti",
+      "mantraCount": "Navagraha Suktam & 1008 Total Fire Ahutis",
+      "image": "/hero_vedic_altar_banner.jpg",
+      "tags": [
+        "Kashi",
+        "Navagraha Havan",
+        "Planetary Peace"
+      ],
+      "tag": "Planetary Peace",
+      "faqs": [
+        {
+          "q": "How should I use the Havan Bhasma received in prasad?",
+          "a": "Apply a small pinch of the consecrated fire ash (bhasma) on your forehead after your morning bath while chanting your personal Ishta mantra."
+        }
+      ],
+      "aliases": [
+        "navgrah-shanti-havan"
+      ],
+      "pujaType": "dosh",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "chandi-path-durga-saptashati",
+      "slug": "chandi-path-durga-saptashati",
+      "title": "Maa Chandi Havan & Durga Saptashati Samput Path",
+      "hindiTitle": "माँ चंडी महायज्ञ एवं श्री दुर्गा सप्तशती सम्पुट पाठ",
+      "temple": "Maa Chandi Devi Siddh Peeth, Haridwar",
+      "destination": "haridwar",
+      "categorySlug": "aarti-havan",
+      "category": "aarti-havan",
+      "duration": "2 Hours",
+      "startingPrice": 3500,
+      "onlinePrice": 3500,
+      "inPersonPrice": 4800,
+      "includesPrasad": true,
+      "description": "Sacred recitation of the 700 verses of Sri Durga Saptashati with 108 sacred ahutis in the consecrated Havan Kund for overcoming enemies, court disputes, and deep fears.",
+      "deity": "Maa Chandi Devi & Mahakali",
+      "deityMantra": "॥ सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके । शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥",
+      "deityHindiName": "माँ चंडी देवी सिद्धपीठ",
+      "benefits": [
+        "Creates an impenetrable spiritual shield around your household",
+        "Destroys negative evil eyes, jealousy, and unseen witchcraft influences",
+        "Grants victory in lingering legal disputes and protection during travel",
+        "Chandi Devi Khoya Peda, Mata Sindoor, and red chunri blessing parcel delivered home"
+      ],
+      "spiritualBenefits": [
+        "Creates an impenetrable spiritual shield around your household",
+        "Destroys negative evil eyes, jealousy, and unseen witchcraft influences",
+        "Grants victory in lingering legal disputes and protection during travel",
+        "Chandi Devi Khoya Peda, Mata Sindoor, and red chunri blessing parcel delivered home"
+      ],
+      "samagri": [
+        "Red silk vastra and chunri",
+        "Dry coconut, cloves, cardamom, and lotus seeds",
+        "Pure desi cow ghee and guggul",
+        "Chandi Yantra on copper",
+        "Consecrated Kumkum and Roli"
+      ],
+      "samagriList": [
+        "Red silk vastra and chunri",
+        "Dry coconut, cloves, cardamom, and lotus seeds",
+        "Pure desi cow ghee and guggul",
+        "Chandi Yantra on copper",
+        "Consecrated Kumkum and Roli"
+      ],
+      "rituals": [
+        {
+          "title": "1. Siddh Peeth Gotra Sankalp",
+          "desc": "Siddh Peeth Archakas announce your family Gotra at Maa Chandi Devi altar."
+        },
+        {
+          "title": "2. Durga Saptashati Samput Recitation",
+          "desc": "Chanting of all 700 verses with special samput mantras for obstacle elimination."
+        },
+        {
+          "title": "3. 108 Sacred Chandi Ahutis",
+          "desc": "Offering guggul, cloves, camphor, and cow ghee into the fire altar."
+        },
+        {
+          "title": "4. Pavitra Chunri Arpan & Dispatch",
+          "desc": "Consecrated red chunri touched to deity and mailed along with sweet box."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Siddh Peeth Gotra Sankalp",
+          "desc": "Siddh Peeth Archakas announce your family Gotra at Maa Chandi Devi altar."
+        },
+        {
+          "title": "2. Durga Saptashati Samput Recitation",
+          "desc": "Chanting of all 700 verses with special samput mantras for obstacle elimination."
+        },
+        {
+          "title": "3. 108 Sacred Chandi Ahutis",
+          "desc": "Offering guggul, cloves, camphor, and cow ghee into the fire altar."
+        },
+        {
+          "title": "4. Pavitra Chunri Arpan & Dispatch",
+          "desc": "Consecrated red chunri touched to deity and mailed along with sweet box."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Chandi Havan",
+          "hindiName": "",
+          "price": 3500,
+          "description": "Family Gotra sankalp with 108 ahutis, video proof, and sindoor.",
+          "features": [
+            "Family lineage chanted",
+            "Chandi Devi Khoya Peda (250g)",
+            "Consecrated Mata Sindoor",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Siddh Peeth Maha Chandi Yagya",
+          "hindiName": "",
+          "price": 6500,
+          "description": "Extended samput with 5 initiated priests, brass trident, and silver coin.",
+          "features": [
+            "5 Tantrik & Vedic Priests",
+            "Silver Durga Coin",
+            "Large dry fruit & peda hamper",
+            "Blessed Copper Chandi Yantra"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Chandi Devi Siddh Khoya Peda (250g), Consecrated Mata Sindoor, Protective Raksha Dhaga, Red Chunri blessing token",
+      "prasadItems": [
+        "Chandi Devi Siddh Khoya Peda (250g)",
+        "Consecrated Mata Sindoor Tilak",
+        "Energized Red Raksha Dhaga",
+        "Sanctified Red Chunri blessing token",
+        "Chandi Devi Mandir Darshan Photo Card"
+      ],
+      "shastriAuthority": "Siddh Peeth Tantrik & Vedic Archakas of Chandi Devi",
+      "whatsappProofTime": "Within 3 Hours of Purna Ahuti",
+      "mantraCount": "Complete 700 Slokas of Sri Durga Saptashati",
+      "image": "/puja_durga_maa.jpg",
+      "tags": [
+        "Haridwar",
+        "Chandi Devi",
+        "Protection Havan"
+      ],
+      "tag": "Supreme Protection",
+      "faqs": [
+        {
+          "q": "Who should participate in Chandi Havan?",
+          "a": "Anyone facing persistent unexplained obstacles, fear, anxiety, or legal challenges can seek Maa Chandi's supreme protection through this consecrated havan."
+        }
+      ],
+      "aliases": [
+        "chandi-havan-haridwar"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "dampati-kalyan-sankalp",
+      "slug": "dampati-kalyan-sankalp",
+      "title": "Dampati Kalyan Vivah Sukha & Santan Prapti Sankalp",
+      "hindiTitle": "दंपत्ति कल्याण, विवाह सुख एवं संतान प्राप्ति संकल्प पूजा",
+      "temple": "Shri Radha Krishna / Banke Bihari, Vrindavan",
+      "destination": "vrindavan",
+      "categorySlug": "personalized-sankalp-puja",
+      "category": "personalized-sankalp-puja",
+      "duration": "60 Mins",
+      "startingPrice": 2100,
+      "onlinePrice": 2100,
+      "inPersonPrice": 2900,
+      "includesPrasad": true,
+      "description": "Auspicious ceremony focused exclusively on couples for marital harmony, fertility blessings, and mutual longevity blessed before Radha-Krishna sanctum in Vrindavan.",
+      "deity": "Shri Radha Krishna & Santan Gopal",
+      "deityMantra": "॥ ॐ क्लीं कृष्णाय गोविंदाय गोपीजनवल्लभाय स्वाहा ॥",
+      "deityHindiName": "श्री राधा कृष्ण युगल सरकार",
+      "benefits": [
+        "Removes misunderstandings and strengthens mutual affection between spouses",
+        "Blesses childless couples with Santan Gopal child-bearing grace",
+        "Invites joyous, sweet emotional atmosphere into the marital residence",
+        "Mathura Peda, Radha Rani Sindoor, and Gathbandhan Raksha thread delivered home"
+      ],
+      "spiritualBenefits": [
+        "Removes misunderstandings and strengthens mutual affection between spouses",
+        "Blesses childless couples with Santan Gopal child-bearing grace",
+        "Invites joyous, sweet emotional atmosphere into the marital residence",
+        "Mathura Peda, Radha Rani Sindoor, and Gathbandhan Raksha thread delivered home"
+      ],
+      "samagri": [
+        "Gathbandhan sacred cloth",
+        "Yellow flower garlands",
+        "Sweet saffron milk & mishri",
+        "Santan Gopal Yantra",
+        "Vrindavan Braj soil tilak"
+      ],
+      "samagriList": [
+        "Gathbandhan sacred cloth",
+        "Yellow flower garlands",
+        "Sweet saffron milk & mishri",
+        "Santan Gopal Yantra",
+        "Vrindavan Braj soil tilak"
+      ],
+      "rituals": [
+        {
+          "title": "1. Dampati Gotra Sankalp",
+          "desc": "Goswami recites husband and wife's Gotras, names, and matrimonial wishes."
+        },
+        {
+          "title": "2. Santan Gopal Mantra Chants",
+          "desc": "108 potent slokas recited for progeny blessings and domestic joy."
+        },
+        {
+          "title": "3. Yugal Shringar Pushparpan",
+          "desc": "Yellow lotus and rose garlands offered to Radha-Krishna lotus feet."
+        },
+        {
+          "title": "4. Gathbandhan Thread Blessing & Mail",
+          "desc": "Sacred knot blessed and mailed to the couple with sweet prasad box."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Dampati Gotra Sankalp",
+          "desc": "Goswami recites husband and wife's Gotras, names, and matrimonial wishes."
+        },
+        {
+          "title": "2. Santan Gopal Mantra Chants",
+          "desc": "108 potent slokas recited for progeny blessings and domestic joy."
+        },
+        {
+          "title": "3. Yugal Shringar Pushparpan",
+          "desc": "Yellow lotus and rose garlands offered to Radha-Krishna lotus feet."
+        },
+        {
+          "title": "4. Gathbandhan Thread Blessing & Mail",
+          "desc": "Sacred knot blessed and mailed to the couple with sweet prasad box."
+        }
+      ],
+      "packages": [
+        {
+          "id": "couple",
+          "name": "Dampati Sankalp",
+          "hindiName": "",
+          "price": 2100,
+          "description": "Husband and wife Sankalp with video proof and consecrated prasad.",
+          "features": [
+            "Couple Names & Gotras Chanted",
+            "Mathura Peda (250g)",
+            "Radha Rani Sindoor",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Santan Gopal Mahapuja",
+          "hindiName": "",
+          "price": 4100,
+          "description": "Extended fertility ritual with brass Santan Gopal idol and silver coin.",
+          "features": [
+            "Extended 2-hour Anushthan",
+            "Brass Santan Gopal Idol",
+            "Grand Mahaprasad Hamper",
+            "Consecrated Gathbandhan Shawl"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Mathura Peda (250g), Radha Rani Sindoor, Consecrated Gathbandhan Raksha thread, Tulsi Kanthi bead",
+      "prasadItems": [
+        "Authentic Mathura Peda (250g)",
+        "Consecrated Radha Rani Red Sindoor",
+        "Sanctified Gathbandhan Raksha thread",
+        "Blessed Tulsi Kanthi bead",
+        "Dampati Ashirwad Certificate"
+      ],
+      "shastriAuthority": "Goswami Priests of Banke Bihari & Radha Vallabh Mandir",
+      "whatsappProofTime": "Within 2 Hours of Shringar Darshan",
+      "mantraCount": "Santan Gopal Stotram & 108 Radharani Chants",
+      "image": "/hero_vrindavan_banke_bihari_altar.jpg",
+      "tags": [
+        "Vrindavan",
+        "Marital Blessing",
+        "Santan Gopal"
+      ],
+      "tag": "Marital Harmony",
+      "faqs": [
+        {
+          "q": "Can parents book this on behalf of their newly married children?",
+          "a": "Yes. Parents can provide the couple's names, Gotras, and wedding date. The Goswami will dedicate the prayer specifically for their long married bliss."
+        }
+      ],
+      "aliases": [
+        "santan-gopal-puja-vrindavan"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "sampoorna-parivar-gotra-raksha",
+      "slug": "sampoorna-parivar-gotra-raksha",
+      "title": "Sampoorna Parivar Gotra Raksha & Samriddhi Mahapuja",
+      "hindiTitle": "सम्पूर्ण परिवार गोत्र रक्षा एवं दीर्घायु समृद्धि महापूजा",
+      "temple": "Shri Ram Janmabhoomi & Hanuman Garhi, Ayodhya",
+      "destination": "ayodhya",
+      "categorySlug": "personalized-sankalp-puja",
+      "category": "personalized-sankalp-puja",
+      "duration": "75 Mins",
+      "startingPrice": 2500,
+      "onlinePrice": 2500,
+      "inPersonPrice": 3500,
+      "includesPrasad": true,
+      "description": "Comprehensive joint family Sankalp dedicated for up to 8 family members reciting each individual name, Nakshatra, and Gotra for generational health, unity, and abundance.",
+      "deity": "Prabhu Shri Ram & Sankat Mochan Hanuman Ji",
+      "deityMantra": "॥ आपदामपहर्तारं दातारं सर्वसम्पदाम् । लोकाभिरामं श्रीरामं भूयो भूयो नमाम्यहम् ॥",
+      "deityHindiName": "प्रभु श्री राम एवं संकटमोचन हनुमान जी",
+      "benefits": [
+        "Shields complete lineage from external adversities and disputes",
+        "Strengthens deep bonds of unity among multi-generational family members",
+        "Promotes sustained career progress, financial stability, and good health",
+        "Ayodhya Besan Laddoo, holy Sarayu Jal flask, and Ram Lalla Charan Paduka delivered home"
+      ],
+      "spiritualBenefits": [
+        "Shields complete lineage from external adversities and disputes",
+        "Strengthens deep bonds of unity among multi-generational family members",
+        "Promotes sustained career progress, financial stability, and good health",
+        "Ayodhya Besan Laddoo, holy Sarayu Jal flask, and Ram Lalla Charan Paduka delivered home"
+      ],
+      "samagri": [
+        "8 Consecrated Kalava threads",
+        "Ram Raksha Stotra book",
+        "108 Tulsi leaves & lotus flowers",
+        "Pure Sarayu Jal & Panchamrit",
+        "Copper protective Yantra"
+      ],
+      "samagriList": [
+        "8 Consecrated Kalava threads",
+        "Ram Raksha Stotra book",
+        "108 Tulsi leaves & lotus flowers",
+        "Pure Sarayu Jal & Panchamrit",
+        "Copper protective Yantra"
+      ],
+      "rituals": [
+        {
+          "title": "1. Lineage Gotra Sankalp",
+          "desc": "Chanting of all 8 family members' names, Gotras, and Nakshatras before Ram Lalla altar."
+        },
+        {
+          "title": "2. Ram Raksha Stotra Chanting",
+          "desc": "Complete recitation of Ram Raksha Stotra creating a spiritual armour."
+        },
+        {
+          "title": "3. Hanuman Garhi Archana",
+          "desc": "Sindoor and Laddoo offering at Hanuman Garhi for strength and courage."
+        },
+        {
+          "title": "4. Video Proof & Family Hamper",
+          "desc": "HD video recording shared on WhatsApp; customized family prasad box dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Lineage Gotra Sankalp",
+          "desc": "Chanting of all 8 family members' names, Gotras, and Nakshatras before Ram Lalla altar."
+        },
+        {
+          "title": "2. Ram Raksha Stotra Chanting",
+          "desc": "Complete recitation of Ram Raksha Stotra creating a spiritual armour."
+        },
+        {
+          "title": "3. Hanuman Garhi Archana",
+          "desc": "Sindoor and Laddoo offering at Hanuman Garhi for strength and courage."
+        },
+        {
+          "title": "4. Video Proof & Family Hamper",
+          "desc": "HD video recording shared on WhatsApp; customized family prasad box dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Joint Family Seva (Up to 8)",
+          "hindiName": "",
+          "price": 2500,
+          "description": "Complete Gotra sankalp for up to 8 members with comprehensive prasad.",
+          "features": [
+            "Up to 8 Names Chanted",
+            "Ayodhya Besan Laddoo (300g)",
+            "Sarayu Jal Crystal Flask",
+            "Individual Kalava threads for all 8"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Vansh Raksha Mahapuja",
+          "hindiName": "",
+          "price": 4800,
+          "description": "Special Anushthan with silver Ram Darbar coin and laminated lineage certificate.",
+          "features": [
+            "All family members included",
+            "Silver Ram Darbar Coin",
+            "Grand Ayodhya Prasad Box (600g)",
+            "Laminated Lineage Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Ayodhya Besan Laddoo (300g), Holy Sarayu Jal flask, Ram Lalla Charan Paduka Yantra, Family Blessing Certificate",
+      "prasadItems": [
+        "Pure Cow Ghee Ayodhya Besan Laddoo (300g)",
+        "Holy Sarayu Jal crystal flask sealed with temple wax",
+        "Consecrated Ram Lalla Charan Paduka Yantra",
+        "Individual Energized Raksha Kalava threads",
+        "Custom Family Blessing Certificate with Temple Seal"
+      ],
+      "shastriAuthority": "7 Vedic Priests of Ayodhya Teerth Kshetra",
+      "whatsappProofTime": "Within 2 Hours of Sandhya Aarti",
+      "mantraCount": "Full Ram Raksha Stotra & Hanuman Chalisa 11 Times",
+      "image": "/hero_ayodhya_ram_mandir_altar.jpg",
+      "tags": [
+        "Ayodhya",
+        "Joint Family",
+        "Gotra Raksha"
+      ],
+      "tag": "Complete Family Shield",
+      "faqs": [
+        {
+          "q": "What if some family members have different gotras (e.g. married daughters)?",
+          "a": "You can specify individual Gotras for each person in the form notes, and the priests will address each person according to their exact lineage."
+        }
+      ],
+      "aliases": [
+        "kashi-annapurna-lakshmi-sankalp"
+      ],
+      "pujaType": "standard",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "janmadin-ayushya-homa",
+      "slug": "janmadin-ayushya-homa",
+      "title": "Janmadin Ayushya Homa & Nakshatra Shanti Seva",
+      "hindiTitle": "जन्मदिवस आयुष्य होम एवं नक्षत्र शांति सेवा",
+      "temple": "Shri Kashi Vishwanath Dham, Kashi",
+      "destination": "kashi",
+      "categorySlug": "personalized-sankalp-puja",
+      "category": "personalized-sankalp-puja",
+      "duration": "60 Mins",
+      "startingPrice": 1800,
+      "onlinePrice": 1800,
+      "inPersonPrice": 2500,
+      "includesPrasad": true,
+      "description": "Dedicated birthday or anniversary Vedic blessing ceremony performed on your natal birth star (Janma Nakshatra) praying for 100 years of healthy, prosperous, obstacle-free life.",
+      "deity": "Lord Shiva & Ayur Devatas",
+      "deityMantra": "॥ ॐ शतमानं भवति शतायुः पुरुषः शतेन्द्रिय आयुष्येवेन्द्रिये प्रतितिष्ठति ॥",
+      "deityHindiName": "भगवान शिव एवं आयुष्य देवता",
+      "benefits": [
+        "Bestows spiritual strength, peace of mind, and auspicious blessings",
+        "Sharpens intellectual capacity and removes birthday-year astrological hurdles",
+        "Energizes the personal natal star (Janma Nakshatra) with positive vibrations",
+        "Kashi Lal Peda, sanctified Bhasma, and Birthday Ashirwad Patra shipped home"
+      ],
+      "spiritualBenefits": [
+        "Bestows spiritual strength, peace of mind, and auspicious blessings",
+        "Sharpens intellectual capacity and removes birthday-year astrological hurdles",
+        "Energizes the personal natal star (Janma Nakshatra) with positive vibrations",
+        "Kashi Lal Peda, sanctified Bhasma, and Birthday Ashirwad Patra shipped home"
+      ],
+      "samagri": [
+        "Durva grass & holy Gangajal",
+        "Clarified cow butter & white sesame",
+        "Pure honey & panchamrit",
+        "Golden sandalwood paste",
+        "Ayushya Suktam yagya samagri"
+      ],
+      "samagriList": [
+        "Durva grass & holy Gangajal",
+        "Clarified cow butter & white sesame",
+        "Pure honey & panchamrit",
+        "Golden sandalwood paste",
+        "Ayushya Suktam yagya samagri"
+      ],
+      "rituals": [
+        {
+          "title": "1. Janma Nakshatra Sankalp",
+          "desc": "Archaka chants celebrant's birth date, Nakshatra, Rashi, and Gotra."
+        },
+        {
+          "title": "2. Ayushya Suktam Fire Ahuti",
+          "desc": "Consecrated fire oblations invoking Vedic blessings for 100 years of longevity."
+        },
+        {
+          "title": "3. Shivling Abhishekam & Chandan Arpan",
+          "desc": "Cooling stream of Gangajal and sandalwood paste dedicated to Mahadev."
+        },
+        {
+          "title": "4. Ashirwad Patra & Prasad Mail",
+          "desc": "Vedic seal stamped birthday letter and sweet box dispatched to celebrant."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Janma Nakshatra Sankalp",
+          "desc": "Archaka chants celebrant's birth date, Nakshatra, Rashi, and Gotra."
+        },
+        {
+          "title": "2. Ayushya Suktam Fire Ahuti",
+          "desc": "Consecrated fire oblations invoking Vedic blessings for 100 years of longevity."
+        },
+        {
+          "title": "3. Shivling Abhishekam & Chandan Arpan",
+          "desc": "Cooling stream of Gangajal and sandalwood paste dedicated to Mahadev."
+        },
+        {
+          "title": "4. Ashirwad Patra & Prasad Mail",
+          "desc": "Vedic seal stamped birthday letter and sweet box dispatched to celebrant."
+        }
+      ],
+      "packages": [
+        {
+          "id": "celebrant",
+          "name": "Birthday Celebrant Seva",
+          "hindiName": "",
+          "price": 1800,
+          "description": "Special birthday or anniversary blessing with video recording and prasad.",
+          "features": [
+            "Celebrant Gotra & Birth Star Chanted",
+            "Kashi Lal Peda (200g)",
+            "Dashashwamedh Gangajal vial",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Grand Ayushya Anushthan",
+          "hindiName": "",
+          "price": 3500,
+          "description": "Comprehensive longevity havan with 5-Mukhi Rudraksha and silver coin.",
+          "features": [
+            "Senior Vedic Scholars Chanting",
+            "Natural 5-Mukhi Rudraksha",
+            "Silver Mahadev Coin",
+            "Gold-foiled Birthday Ashirwad Patra"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Kashi Lal Peda (200g), Consecrated Gangajal, Sanctified Bhasma, Birthday Ashirwad Patra with Vedic seal",
+      "prasadItems": [
+        "Pure Desi Ghee Kashi Lal Peda (200g)",
+        "Dashashwamedh Ghat Brahma Kund Gangajal vial",
+        "Sanctified Jyotirlinga Bhasma & Chandan",
+        "Energized Birthday Raksha Kalava",
+        "Vedic Sanskrit Ashirwad Patra with Temple Seal"
+      ],
+      "shastriAuthority": "Rigvedic Purohits of Kashi Vishwanath Temple",
+      "whatsappProofTime": "Within 2 Hours of Morning Aarti",
+      "mantraCount": "Rigvedic Ayushya Suktam & 108 Mahamrityunjaya Ahutis",
+      "image": "/hero_pandit_aarti_source.jpg",
+      "tags": [
+        "Kashi",
+        "Birthday Puja",
+        "Ayushya Homa"
+      ],
+      "tag": "Birthday & Longevity",
+      "faqs": [
+        {
+          "q": "Can this be scheduled exactly on the devotee's birthday?",
+          "a": "Yes! During checkout, select your preferred date. Our priests will perform the ceremony during the auspicious morning muhurat on that very day."
+        }
+      ],
+      "aliases": [
+        "kashi-ayushya-homa"
+      ],
+      "pujaType": "dosh",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "hanuman-garhi-sindoor-seva",
+      "slug": "hanuman-garhi-sindoor-seva",
+      "title": "Shri Hanuman Garhi Sindoor Chola & Sundarkand Path",
+      "hindiTitle": "श्री हनुमान गढ़ी सिन्दूर चोला एवं सुन्दरकाण्ड पाठ",
+      "temple": "Shri Hanuman Garhi Mandir, Ayodhya",
+      "destination": "ayodhya",
+      "categorySlug": "dosh-nivaran-tirth-puja",
+      "category": "dosh-nivaran-tirth-puja",
+      "duration": "60-75 Mins",
+      "startingPrice": 1601,
+      "onlinePrice": 1601,
+      "inPersonPrice": 2300,
+      "includesPrasad": true,
+      "description": "Auspicious offering of pure Chameli oil and sacred Sindoor Chola to Sankat Mochan Hanuman Ji. Complete Sundarkand Samput path recited with personal family Sankalp for planetary dosh nivaran, courage, and health.",
+      "deity": "Shri Sankat Mochan Hanuman Ji",
+      "deityMantra": "॥ ॐ हं हनुमते नमः ॥ जय बजरंगबली ॥",
+      "deityHindiName": "श्री संकटमोचन हनुमान जी महाराज",
+      "benefits": [
+        "Destroys irrational fears, chronic nightmares, and unexplained panic",
+        "Neutralizes Saturn (Shani Sade Sati and Dhaiya) astrological afflictions",
+        "Clears lingering legal court hurdles and unlocks stalled career growth",
+        "Hanuman Garhi Besan Laddoo, sanctified Sindoor, and copper yantra shipped home"
+      ],
+      "spiritualBenefits": [
+        "Destroys irrational fears, chronic nightmares, and unexplained panic",
+        "Neutralizes Saturn (Shani Sade Sati and Dhaiya) astrological afflictions",
+        "Clears lingering legal court hurdles and unlocks stalled career growth",
+        "Hanuman Garhi Besan Laddoo, sanctified Sindoor, and copper yantra shipped home"
+      ],
+      "samagri": [
+        "Pure Chameli oil",
+        "Consecrated orange Sindoor chola",
+        "Boondi Laddoos & dry fruits",
+        "Bajrang Raksha Sutra",
+        "Betel leaf garland (Paan Mala)"
+      ],
+      "samagriList": [
+        "Pure Chameli oil",
+        "Consecrated orange Sindoor chola",
+        "Boondi Laddoos & dry fruits",
+        "Bajrang Raksha Sutra",
+        "Betel leaf garland (Paan Mala)"
+      ],
+      "rituals": [
+        {
+          "title": "1. Sankat Mochan Gotra Sankalp",
+          "desc": "Mahant recites your family Gotra and prayer before the historic deity."
+        },
+        {
+          "title": "2. Chameli Oil & Sindoor Chola Arpan",
+          "desc": "Sacred coating of vermillion and jasmine oil applied to Hanuman Ji."
+        },
+        {
+          "title": "3. Sundarkand Samput Recitation",
+          "desc": "Devotional recitation of Sundarkand verses with 108 Hanuman Chalisas."
+        },
+        {
+          "title": "4. Video Proof & Blessed Delivery",
+          "desc": "HD video recording sent to WhatsApp; sanctified sindoor parcel dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Sankat Mochan Gotra Sankalp",
+          "desc": "Mahant recites your family Gotra and prayer before the historic deity."
+        },
+        {
+          "title": "2. Chameli Oil & Sindoor Chola Arpan",
+          "desc": "Sacred coating of vermillion and jasmine oil applied to Hanuman Ji."
+        },
+        {
+          "title": "3. Sundarkand Samput Recitation",
+          "desc": "Devotional recitation of Sundarkand verses with 108 Hanuman Chalisas."
+        },
+        {
+          "title": "4. Video Proof & Blessed Delivery",
+          "desc": "HD video recording sent to WhatsApp; sanctified sindoor parcel dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Chola Seva",
+          "hindiName": "",
+          "price": 1601,
+          "description": "Personal Sankalp with Sindoor tilak and boondi laddoo prasad.",
+          "features": [
+            "1 Devotee Gotra Sankalp",
+            "Hanuman Garhi Laddoo (250g)",
+            "Sanctified Sindoor Tilak",
+            "HD video recording"
+          ],
+          "recommended": false
+        },
+        {
+          "id": "family",
+          "name": "Parivar Sankat Mochan Seva",
+          "hindiName": "",
+          "price": 2701,
+          "description": "Family Gotra sankalp with copper Hanuman yantra and Sundarkand booklet.",
+          "features": [
+            "All family members chanted",
+            "Hanuman Garhi Laddoo (500g)",
+            "Copper Hanuman Yantra",
+            "Sundarkand Booklet & Raksha Sutra"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Maha Sindoor Anushthan",
+          "hindiName": "",
+          "price": 4901,
+          "description": "Grand Anushthan with silver Bajrangbali locket and special paan arpan.",
+          "features": [
+            "5 Senior Mahants Chanting",
+            "Silver Hanuman Locket",
+            "Grand Mahaprasad Hamper",
+            "Consecrated Bajrang Flag"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Hanuman Garhi Besan Laddoo (250g), Sanctified Sindoor Tilak, Bajrang Kalava, Copper Hanuman Yantra, Sundarkand booklet",
+      "prasadItems": [
+        "Pure Desi Cow Ghee Hanuman Garhi Besan Laddoo (250g)",
+        "Sanctified Orange Sindoor Tilak from Deity Chola",
+        "Energized Bajrang Raksha Sutra",
+        "Consecrated Copper Hanuman Yantra",
+        "Pocket Sundarkand booklet with Ayodhya seal"
+      ],
+      "shastriAuthority": "5 Senior Mahants & Shishyas of Hanuman Garhi Akhara",
+      "whatsappProofTime": "Within 2 Hours of Sandhya Aarti",
+      "mantraCount": "Complete Sundarkand Samput & Hanuman Chalisa 108 Times",
+      "image": "/prasad_hanuman_garhi.jpg",
+      "tags": [
+        "Ayodhya",
+        "Hanuman Garhi",
+        "Sankat Mochan"
+      ],
+      "tag": "Sankat Mochan",
+      "faqs": [
+        {
+          "q": "How does Sindoor Chola help with Shani Sade Sati?",
+          "a": "According to the Ramayana, Hanuman Ji rescued Shani Dev from Ravana's captivity. In gratitude, Shani Dev pledged that sincere devotees offering Sindoor and Chameli oil to Hanuman Ji would be shielded from his malefic wrath."
+        }
+      ],
+      "aliases": [
+        "ayodhya-hanuman-garhi-sindoor"
+      ],
+      "pujaType": "dosh",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "kaal-sarp-dosh-nivaran",
+      "slug": "kaal-sarp-dosh-nivaran",
+      "title": "Kaal Sarp Dosh Shanti & Rahu-Ketu Rahitya Puja",
+      "hindiTitle": "काल सर्प दोष शांति एवं राहु-केतु पीड़ा मुक्ति पूजा",
+      "temple": "Kashi Nageshwar Jyotirlinga / Manikarnika Kshetra, Kashi",
+      "destination": "kashi",
+      "categorySlug": "dosh-nivaran-tirth-puja",
+      "category": "dosh-nivaran-tirth-puja",
+      "duration": "90 Mins",
+      "startingPrice": 3100,
+      "onlinePrice": 3100,
+      "inPersonPrice": 4300,
+      "includesPrasad": true,
+      "description": "Classical Vedic ritual performed on Shiva Kshetra using silver Nag-Nagin pairs, black sesame, and Mahamrityunjaya chants to relieve Kaal Sarp and Rahu-Ketu afflictions.",
+      "deity": "Lord Shiva & Navakula Nagas",
+      "deityMantra": "॥ ॐ नवकुल नागराजाय नमः ॥ ॐ नमो भगवते वासुदेवाय ॥",
+      "deityHindiName": "श्री नागेश्वर महादेव एवं नवकुल नाग",
+      "benefits": [
+        "Unblocks stalled professional promotions, financial blocks, and sudden losses",
+        "Relieves chronic terrifying dreams of snakes and emotional instability",
+        "Neutralizes marriage delays caused by Rahu-Ketu axis afflictions",
+        "Consecrated Nag Yantra, Shiv Bhasma, Kashi Peda, and energized black thread shipped home"
+      ],
+      "spiritualBenefits": [
+        "Unblocks stalled professional promotions, financial blocks, and sudden losses",
+        "Relieves chronic terrifying dreams of snakes and emotional instability",
+        "Neutralizes marriage delays caused by Rahu-Ketu axis afflictions",
+        "Consecrated Nag Yantra, Shiv Bhasma, Kashi Peda, and energized black thread shipped home"
+      ],
+      "samagri": [
+        "Consecrated Silver Nag-Nagin jodi",
+        "Lead coins & black cloth",
+        "Black sesame (Kala Til) & mustard oil",
+        "Pure Gangajal & milk for jalabhishek",
+        "Copper Nag Yantra"
+      ],
+      "samagriList": [
+        "Consecrated Silver Nag-Nagin jodi",
+        "Lead coins & black cloth",
+        "Black sesame (Kala Til) & mustard oil",
+        "Pure Gangajal & milk for jalabhishek",
+        "Copper Nag Yantra"
+      ],
+      "rituals": [
+        {
+          "title": "1. Rahu-Ketu Gotra Sankalp",
+          "desc": "Archaka announces natal chart details and planetary positions before Shiva altar."
+        },
+        {
+          "title": "2. Silver Nag-Nagin Visarjan Vidhi",
+          "desc": "Consecration of silver serpent pair and ritual offering into holy Ganga stream."
+        },
+        {
+          "title": "3. Mahamrityunjaya 1008 Jaap",
+          "desc": "Vedic recitations neutralizing serpentine planetary malefic energies."
+        },
+        {
+          "title": "4. Yantra Energization & Parcel Dispatch",
+          "desc": "Devotee receives consecrated Nag Yantra and protective black thread."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Rahu-Ketu Gotra Sankalp",
+          "desc": "Archaka announces natal chart details and planetary positions before Shiva altar."
+        },
+        {
+          "title": "2. Silver Nag-Nagin Visarjan Vidhi",
+          "desc": "Consecration of silver serpent pair and ritual offering into holy Ganga stream."
+        },
+        {
+          "title": "3. Mahamrityunjaya 1008 Jaap",
+          "desc": "Vedic recitations neutralizing serpentine planetary malefic energies."
+        },
+        {
+          "title": "4. Yantra Energization & Parcel Dispatch",
+          "desc": "Devotee receives consecrated Nag Yantra and protective black thread."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Dosh Shanti",
+          "hindiName": "",
+          "price": 3100,
+          "description": "Gotra Sankalp with silver Nag-Nagin visarjan and Nag Yantra.",
+          "features": [
+            "1 Devotee Horoscope Sankalp",
+            "Silver Nag-Nagin Pair Offered",
+            "Copper Nag Yantra",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "family",
+          "name": "Sampoorna Rahu-Ketu Anushthan",
+          "hindiName": "",
+          "price": 5500,
+          "description": "Extended ritual for up to 4 members with severe dosh afflictions.",
+          "features": [
+            "All family members included",
+            "Silver Nag Kavach to wear",
+            "Grand Kashi Prasad Box (500g)",
+            "Laminated Shanti Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Consecrated Nag Yantra, Shiv Bhasma, Kashi Peda (200g), Gangajal vial, Energized Black Thread",
+      "prasadItems": [
+        "Consecrated Copper Nag Yantra for home altar",
+        "Sanctified Shiva Bhasma from Manikarnika altar",
+        "Banarasi Lal Peda (200g)",
+        "Holy Gangajal crystal flask (100ml)",
+        "Energized Black Thread (Kala Dhaga) for protection"
+      ],
+      "shastriAuthority": "Vedic Jyotish Archaks of Kashi Vidwat Parishad",
+      "whatsappProofTime": "Within 3 Hours of Visarjan Vidhi",
+      "mantraCount": "Rahu-Ketu Bija Mantras & Mahamrityunjaya Stotram",
+      "image": "/banner_puja_hero.jpg",
+      "tags": [
+        "Kashi",
+        "Kaal Sarp Dosh",
+        "Astrology"
+      ],
+      "tag": "Astrological Dosha Shanti",
+      "faqs": [
+        {
+          "q": "Why is Varanasi considered the premier place for Kaal Sarp puja?",
+          "a": "Lord Shiva is Pashupatinath and the adornment of serpents (Nagaraja Vasuki). Performing this ritual in Kashi dissolves planetary curses through Mahadev's absolute supreme authority."
+        }
+      ],
+      "aliases": [
+        "kalsarp-dosh-puja-kashi"
+      ],
+      "pujaType": "dosh",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "mangal-dosh-shanti-seva",
+      "slug": "mangal-dosh-shanti-seva",
+      "title": "Mangal Dosh (Bhauma) Shanti & Vivah Badha Nivaran",
+      "hindiTitle": "मंगल दोष (भौम) शांति एवं विवाह बाधा निवारण सेवा",
+      "temple": "Shri Hanuman Garhi & Mangalnath Kshetra / Ayodhya",
+      "destination": "ayodhya",
+      "categorySlug": "dosh-nivaran-tirth-puja",
+      "category": "dosh-nivaran-tirth-puja",
+      "duration": "60 Mins",
+      "startingPrice": 2100,
+      "onlinePrice": 2100,
+      "inPersonPrice": 2900,
+      "includesPrasad": true,
+      "description": "Special propitiation ceremony for planet Mars (Mangal Dev) using red coral, red lentils, and copper offerings to eradicate Manglik doshas affecting marriage timing and temper.",
+      "deity": "Mangal Dev & Sankat Mochan Hanuman Ji",
+      "deityMantra": "॥ ॐ क्रां क्रीं क्रौं सः भौमाय नमः ॥",
+      "deityHindiName": "भगवान भौम (मंगल देव)",
+      "benefits": [
+        "Eliminates matrimonial delays and attracts highly compatible life partners",
+        "Calms explosive temper, impulsive anger, and family friction",
+        "Promotes peace, emotional balance, and relief from Mangal Dosha obstacles",
+        "Hanuman Garhi Boondi Laddoo, red sindoor, and copper Mangal yantra delivered home"
+      ],
+      "spiritualBenefits": [
+        "Eliminates matrimonial delays and attracts highly compatible life partners",
+        "Calms explosive temper, impulsive anger, and family friction",
+        "Promotes peace, emotional balance, and relief from Mangal Dosha obstacles",
+        "Hanuman Garhi Boondi Laddoo, red sindoor, and copper Mangal yantra delivered home"
+      ],
+      "samagri": [
+        "Red lentils (Masoor Dal)",
+        "Copper idol / coin",
+        "Red oleander and hibiscus flowers",
+        "Sweet roat bhog",
+        "Mangal Gayatri yantra"
+      ],
+      "samagriList": [
+        "Red lentils (Masoor Dal)",
+        "Copper idol / coin",
+        "Red oleander and hibiscus flowers",
+        "Sweet roat bhog",
+        "Mangal Gayatri yantra"
+      ],
+      "rituals": [
+        {
+          "title": "1. Mangal Dev Invocation & Gotra Sankalp",
+          "desc": "Archaka invokes Mangal Dev reciting devotee's Janma Kundali details."
+        },
+        {
+          "title": "2. Masoor Dal & Copper Arpan",
+          "desc": "Vedic donation of red grains and copper to pacify intense fiery energy."
+        },
+        {
+          "title": "3. Hanuman Chalisa & Bhauma Jaap",
+          "desc": "108 chants of Mangal Bija Mantra and Hanuman invocations."
+        },
+        {
+          "title": "4. Yantra Blessing & Prasad Parcel",
+          "desc": "HD video recording shared on WhatsApp; yantra kit dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Mangal Dev Invocation & Gotra Sankalp",
+          "desc": "Archaka invokes Mangal Dev reciting devotee's Janma Kundali details."
+        },
+        {
+          "title": "2. Masoor Dal & Copper Arpan",
+          "desc": "Vedic donation of red grains and copper to pacify intense fiery energy."
+        },
+        {
+          "title": "3. Hanuman Chalisa & Bhauma Jaap",
+          "desc": "108 chants of Mangal Bija Mantra and Hanuman invocations."
+        },
+        {
+          "title": "4. Yantra Blessing & Prasad Parcel",
+          "desc": "HD video recording shared on WhatsApp; yantra kit dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "individual",
+          "name": "Single Devotee Mangal Shanti",
+          "hindiName": "",
+          "price": 2100,
+          "description": "Individual Manglik dosh remedy with video proof and copper yantra.",
+          "features": [
+            "1 Devotee Gotra Sankalp",
+            "Hanuman Garhi Laddoo (200g)",
+            "Copper Mangal Yantra",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "couple",
+          "name": "Vivah Badha Nivaran Seva",
+          "hindiName": "",
+          "price": 3600,
+          "description": "Joint ceremony for prospective bride/groom and family harmony.",
+          "features": [
+            "Both partners/families included",
+            "Hanuman Garhi Laddoo (450g)",
+            "Red Coral blessing bead",
+            "Blessed Marriage Raksha Sutra"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Hanuman Garhi Boondi Laddoo (200g), Consecrated Red Sindoor, Copper Mangal Yantra, Raksha Sutra",
+      "prasadItems": [
+        "Pure Desi Cow Ghee Boondi Laddoo (200g)",
+        "Consecrated Red Sindoor Tilak",
+        "Energized Copper Mangal Yantra",
+        "Blessed Red Raksha Sutra",
+        "Vivah Badha Nivaran Certificate"
+      ],
+      "shastriAuthority": "Senior Archaks of Hanuman Garhi Mandir",
+      "whatsappProofTime": "Within 2 Hours of Tuesday Aarti",
+      "mantraCount": "Mangal Gayatri & 108 Bhauma Bija Mantras",
+      "image": "/banner_chadhava_hero.jpg",
+      "tags": [
+        "Ayodhya",
+        "Mangal Dosh",
+        "Marriage Blessing"
+      ],
+      "tag": "Marriage Obstacle Relief",
+      "faqs": [
+        {
+          "q": "When is the most auspicious time to perform this puja?",
+          "a": "Tuesday mornings during the Shukla Paksha are considered the most effective for Mangal Dosh Nivaran."
+        }
+      ],
+      "aliases": [
+        "mangal-dosh-nivaran-puja"
+      ],
+      "pujaType": "dosh",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "kashi-manikarnika-tarpan",
+      "slug": "kashi-manikarnika-tarpan",
+      "title": "Kashi Manikarnika Teerth Tarpan & Pind Daan Seva",
+      "hindiTitle": "काशी मणिकर्णिका तीर्थ तर्पण एवं पिंडदान सेवा",
+      "temple": "Manikarnika Mahashmashan & Dashashwamedh Ghat, Kashi",
+      "destination": "kashi",
+      "categorySlug": "pind-daan-shraddha",
+      "category": "pind-daan-shraddha",
+      "duration": "90-120 Mins",
+      "startingPrice": 2500,
+      "onlinePrice": 2500,
+      "inPersonPrice": 3500,
+      "includesPrasad": true,
+      "description": "Sacred Tarpan and barley flour (Jau) Pind Daan performed on the banks of holy Ganga in Varanasi guided by senior Tirth Purohits to liberate departed maternal and paternal ancestors.",
+      "deity": "Lord Shiva & Pitru Devatas",
+      "deityMantra": "॥ ॐ देवताभ्यः पितृभ्यश्च महायोगिभ्य एव च । नमः स्वाहायै स्वधायै नित्यमेव नमो नमः ॥",
+      "deityHindiName": "भगवान विश्वनाथ एवं पितृगण",
+      "benefits": [
+        "Delivers three generations of departed ancestors to higher spiritual realms",
+        "Invokes ancestral peace, domestic harmony, and relief from Pitru Dosha",
+        "Restores unblocked financial flow, family health, and healthy progeny",
+        "Consecrated Pitru Ashirwad Gangajal flask, dry fruit panchamrit, and certificate delivered home"
+      ],
+      "spiritualBenefits": [
+        "Delivers three generations of departed ancestors to higher spiritual realms",
+        "Invokes ancestral peace, domestic harmony, and relief from Pitru Dosha",
+        "Restores unblocked financial flow, family health, and healthy progeny",
+        "Consecrated Pitru Ashirwad Gangajal flask, dry fruit panchamrit, and certificate delivered home"
+      ],
+      "samagri": [
+        "Barley flour balls (Pinda)",
+        "Kusha grass ring (Pavitri)",
+        "Black sesame (Kala Til)",
+        "Honey, Gangajal, and raw cow milk",
+        "White flowers and Janeu threads"
+      ],
+      "samagriList": [
+        "Barley flour balls (Pinda)",
+        "Kusha grass ring (Pavitri)",
+        "Black sesame (Kala Til)",
+        "Honey, Gangajal, and raw cow milk",
+        "White flowers and Janeu threads"
+      ],
+      "rituals": [
+        {
+          "title": "1. Manikarnika Tirth Sankalp",
+          "desc": "Senior Tirth Purohit chants names of departed ancestors across maternal and paternal lines."
+        },
+        {
+          "title": "2. Kusha Jal Tarpan",
+          "desc": "Offering sesame seeds and Gangajal through Kusha ring into holy river Ganga."
+        },
+        {
+          "title": "3. Jau Pind Daan Samarpan",
+          "desc": "Consecrated barley balls offered with Vedic Pitru mantras for ultimate liberation."
+        },
+        {
+          "title": "4. Brahmin Bhojan & Video Proof",
+          "desc": "Direct video proof sent on WhatsApp; Pitru Ashirwad parcel dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Manikarnika Tirth Sankalp",
+          "desc": "Senior Tirth Purohit chants names of departed ancestors across maternal and paternal lines."
+        },
+        {
+          "title": "2. Kusha Jal Tarpan",
+          "desc": "Offering sesame seeds and Gangajal through Kusha ring into holy river Ganga."
+        },
+        {
+          "title": "3. Jau Pind Daan Samarpan",
+          "desc": "Consecrated barley balls offered with Vedic Pitru mantras for ultimate liberation."
+        },
+        {
+          "title": "4. Brahmin Bhojan & Video Proof",
+          "desc": "Direct video proof sent on WhatsApp; Pitru Ashirwad parcel dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Pind Daan Seva",
+          "hindiName": "",
+          "price": 2500,
+          "description": "Ancestral liberation for up to 3 generations with video proof and Gangajal.",
+          "features": [
+            "Names of Departed Ancestors Recited",
+            "Manikarnika Gangajal Flask (100ml)",
+            "Dry Fruit Panchamrit Prasad",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Sampoorna Pitru Moksha Vidhi",
+          "hindiName": "",
+          "price": 4900,
+          "description": "Comprehensive Vidhi including Brahmin bhojan dedication and silver coin.",
+          "features": [
+            "Brahmin Bhojan Seva for 5 Pandits",
+            "Silver Pitru Tarpan Coin",
+            "Large Gangajal Kalash",
+            "Ancestral Moksha Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Consecrated Pitru Ashirwad Gangajal flask, Dry Fruit Panchamrit prasad, Kashi Bhasma, Tarpan Certificate",
+      "prasadItems": [
+        "Consecrated Pitru Ashirwad Gangajal flask (100ml)",
+        "Sanctified Dry Fruit Panchamrit Prasad Box",
+        "Kashi Jyotirlinga Bhasma packet",
+        "Authentic Kusha Grass Ring (Pavitri)",
+        "Laminated Ancestral Tarpan Certificate"
+      ],
+      "shastriAuthority": "Senior Tirth Purohits of Manikarnika Ghat, Kashi",
+      "whatsappProofTime": "Within 3 Hours of Tarpan Vidhi",
+      "mantraCount": "Garuda Purana Pitru Suktam & 108 Tarpan Oblations",
+      "image": "/puja_tarpan_pind_daan.jpg",
+      "tags": [
+        "Kashi",
+        "Pind Daan",
+        "Pitru Moksha"
+      ],
+      "tag": "Ancestral Moksha",
+      "faqs": [
+        {
+          "q": "What details are needed to perform Pind Daan?",
+          "a": "Provide the names of your departed father, mother, grandfathers, and maternal elders along with their Gotra. If exact details are unknown, the Purohit performs the rite under the universal 'Kashyap' Gotra."
+        }
+      ],
+      "aliases": [
+        "kashi-manikarnika-tarpana-seva"
+      ],
+      "pujaType": "pitru",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "haridwar-brahma-kund-pitru-moksha",
+      "slug": "haridwar-brahma-kund-pitru-moksha",
+      "title": "Haridwar Brahma Kund Pitru Moksha & Kushavarta Tarpan",
+      "hindiTitle": "हरिद्वार ब्रह्मकुंड पितृ मोक्ष एवं कुशावर्त तर्पण",
+      "temple": "Kushavarta Ghat & Har Ki Pauri, Haridwar",
+      "destination": "haridwar",
+      "categorySlug": "pind-daan-shraddha",
+      "category": "pind-daan-shraddha",
+      "duration": "60-90 Mins",
+      "startingPrice": 2100,
+      "onlinePrice": 2100,
+      "inPersonPrice": 2900,
+      "includesPrasad": true,
+      "description": "Traditional ancestral water oblation (Jal Tarpan) and Vishnu Paduka arpan performed at Haridwar Kushavarta Ghat where sage Dattatreya performed rigorous penance.",
+      "deity": "Lord Vishnu & Pitru Devatas",
+      "deityMantra": "॥ ॐ पितृगणाय विद्महे जगत धारिणाय धीमहि तन्नो पितृ प्रचोदयात् ॥",
+      "deityHindiName": "भगवान विष्णु एवं कुशावर्त तीर्थ",
+      "benefits": [
+        "Delivers lasting peace upon departed souls through holy Ganga stream",
+        "Relieves unexplained domestic melancholy, gloom, and sibling discord",
+        "Brings blessings of long life and prosperity to living descendants",
+        "Haridwar Brahma Kund Gangajal flask and Chandi Devi peda shipped home"
+      ],
+      "spiritualBenefits": [
+        "Delivers lasting peace upon departed souls through holy Ganga stream",
+        "Relieves unexplained domestic melancholy, gloom, and sibling discord",
+        "Brings blessings of long life and prosperity to living descendants",
+        "Haridwar Brahma Kund Gangajal flask and Chandi Devi peda shipped home"
+      ],
+      "samagri": [
+        "Copper tarpan vessel",
+        "Kusha ring (Pavitri)",
+        "Holy Gangajal, barley, and rice",
+        "White sandalwood & black sesame",
+        "White thread & Pushpanjali"
+      ],
+      "samagriList": [
+        "Copper tarpan vessel",
+        "Kusha ring (Pavitri)",
+        "Holy Gangajal, barley, and rice",
+        "White sandalwood & black sesame",
+        "White thread & Pushpanjali"
+      ],
+      "rituals": [
+        {
+          "title": "1. Kushavarta Ghat Sankalp",
+          "desc": "Tirth Purohit announces ancestral names on the ancient stone steps."
+        },
+        {
+          "title": "2. Jal & Til Tarpan",
+          "desc": "Consecrated water poured through copper patra into Maa Ganga."
+        },
+        {
+          "title": "3. Vishnu Paduka Arpan",
+          "desc": "Barley flowers and Chandan offered to Lord Vishnu's lotus feet imprint."
+        },
+        {
+          "title": "4. Video Recording & Delivery",
+          "desc": "Devotee receives WhatsApp video proof and consecrated Gangajal parcel."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Kushavarta Ghat Sankalp",
+          "desc": "Tirth Purohit announces ancestral names on the ancient stone steps."
+        },
+        {
+          "title": "2. Jal & Til Tarpan",
+          "desc": "Consecrated water poured through copper patra into Maa Ganga."
+        },
+        {
+          "title": "3. Vishnu Paduka Arpan",
+          "desc": "Barley flowers and Chandan offered to Lord Vishnu's lotus feet imprint."
+        },
+        {
+          "title": "4. Video Recording & Delivery",
+          "desc": "Devotee receives WhatsApp video proof and consecrated Gangajal parcel."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Ganga Tarpan",
+          "hindiName": "",
+          "price": 2100,
+          "description": "Ancestral water oblations at Brahma Kund with video proof.",
+          "features": [
+            "Names of Pitrus Chanted",
+            "Brahma Kund Gangajal Flask (100ml)",
+            "Chandi Devi Peda (200g)",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Narayan Bali & Shraddha Seva",
+          "hindiName": "",
+          "price": 4500,
+          "description": "Extended Narayan Bali ritual for deep ancestral peace and Brahmin daan.",
+          "features": [
+            "5 Senior Priests of Ganga Sabha",
+            "Brahmin Daan & Dakshina",
+            "Silver Vishnu Charan Token",
+            "Certificate of Completion"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Haridwar Brahma Kund Gangajal flask (100ml), Chandi Devi Peda, Sacred Kalava, Consecrated Darshan Card",
+      "prasadItems": [
+        "Haridwar Brahma Kund Gangajal flask (100ml)",
+        "Chandi Devi Khoya Peda (200g)",
+        "Sacred Kalava thread blessed at Kushavarta",
+        "Consecrated Darshan Card",
+        "Ancestral Shanti Ashirwad Patra"
+      ],
+      "shastriAuthority": "Initiated Purohits of Shri Ganga Sabha",
+      "whatsappProofTime": "Within 2 Hours of Tarpan Ritual",
+      "mantraCount": "Pitru Gayatri & Kushavarta Tarpan Vidhi Slokas",
+      "image": "/hero_haridwar_dham.jpg",
+      "tags": [
+        "Haridwar",
+        "Kushavarta",
+        "Ganga Tarpan"
+      ],
+      "tag": "Ganga Tarpan",
+      "faqs": [
+        {
+          "q": "Why is Kushavarta Ghat sacred for Tarpan?",
+          "a": "According to local tradition, sage Dattatreya bound the turbulent waters of holy Ganga with Kusha grass here to perform rites for his ancestors peacefully."
+        }
+      ],
+      "aliases": [
+        "pitra-dosh-shanti-haridwar",
+        "haridwar-naryan-bali-shraddha"
+      ],
+      "pujaType": "pitru",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "gaya-kshetra-tarpan-package",
+      "slug": "gaya-kshetra-tarpan-package",
+      "title": "Gaya Kshetra Vishnupad Tarpan & Pitru Moksha Seva",
+      "hindiTitle": "श्री गया तीर्थ विष्णुपद तर्पण एवं पितृ तृप्ति सेवा",
+      "temple": "Vishnupad Mandir & Falgu River Kshetra, Gaya",
+      "destination": "kashi",
+      "categorySlug": "pind-daan-shraddha",
+      "category": "pind-daan-shraddha",
+      "duration": "90 Mins",
+      "startingPrice": 3100,
+      "onlinePrice": 3100,
+      "inPersonPrice": 4300,
+      "includesPrasad": true,
+      "description": "Supreme ancestral liberation ceremony performed at the imprint of Lord Vishnu's lotus feet at Gaya, guaranteeing permanent spiritual satisfaction for ancestors.",
+      "deity": "Lord Vishnu (Vishnupad) & Dharmaraj",
+      "deityMantra": "॥ ॐ नमो विष्णवे सर्वलोकानां पित्रे नमः स्वाहा ॥",
+      "deityHindiName": "भगवान विष्णुपद",
+      "benefits": [
+        "Highest scriptural merit for ancestral peace, freeing souls from cycle of rebirth",
+        "Traditional ancestral Tarpan ceremony performed in devotion to ancestors as described in the Puranas",
+        "Removes curses of unfulfilled shraddha rites and ancestral neglect",
+        "Gaya Vishnupad consecrated tilak, sacred pinda token, and certificate delivered home"
+      ],
+      "spiritualBenefits": [
+        "Highest scriptural merit for ancestral peace, freeing souls from cycle of rebirth",
+        "Traditional ancestral Tarpan ceremony performed in devotion to ancestors as described in the Puranas",
+        "Removes curses of unfulfilled shraddha rites and ancestral neglect",
+        "Gaya Vishnupad consecrated tilak, sacred pinda token, and certificate delivered home"
+      ],
+      "samagri": [
+        "Falgu river consecrated sand",
+        "Sesame seeds (Til) and raw cow milk",
+        "Barley Pinda offerings",
+        "Tulsi leaves and sandalwood",
+        "Akshayavat arpan vastra"
+      ],
+      "samagriList": [
+        "Falgu river consecrated sand",
+        "Sesame seeds (Til) and raw cow milk",
+        "Barley Pinda offerings",
+        "Tulsi leaves and sandalwood",
+        "Akshayavat arpan vastra"
+      ],
+      "rituals": [
+        {
+          "title": "1. Falgu Kshetra Sankalp",
+          "desc": "Gayawal Panda formally invokes your family Gotra and names of all departed elders."
+        },
+        {
+          "title": "2. Vishnupad Pind Daan",
+          "desc": "Consecrated Pindas placed upon the divine footprint of Lord Vishnu."
+        },
+        {
+          "title": "3. Akshayavat Arpan",
+          "desc": "Oblations offered at the eternal Banyan tree (Akshayavat) for everlasting peace."
+        },
+        {
+          "title": "4. Video Proof & Blessed Delivery",
+          "desc": "HD video recording sent to WhatsApp; sanctified prasad kit dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Falgu Kshetra Sankalp",
+          "desc": "Gayawal Panda formally invokes your family Gotra and names of all departed elders."
+        },
+        {
+          "title": "2. Vishnupad Pind Daan",
+          "desc": "Consecrated Pindas placed upon the divine footprint of Lord Vishnu."
+        },
+        {
+          "title": "3. Akshayavat Arpan",
+          "desc": "Oblations offered at the eternal Banyan tree (Akshayavat) for everlasting peace."
+        },
+        {
+          "title": "4. Video Proof & Blessed Delivery",
+          "desc": "HD video recording sent to WhatsApp; sanctified prasad kit dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Vishnupad Pind Daan",
+          "hindiName": "",
+          "price": 3100,
+          "description": "Full ancestral liberation at Gaya Vishnupad with video recording.",
+          "features": [
+            "Complete Lineage Names Chanted",
+            "Gaya Vishnupad Consecrated Tilak",
+            "Dry Fruit Prasad Box",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Akshayavat Tri-Sthali Vidhi",
+          "hindiName": "",
+          "price": 5900,
+          "description": "Comprehensive Vidhi covering Vishnupad, Falgu river, and Akshayavat.",
+          "features": [
+            "Authorized Gayawal Panda Vidhi",
+            "Silver Vishnu Charan Paduka",
+            "Large Consecrated Prasad Hamper",
+            "Ancestral Liberation Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Gaya Vishnupad Consecrated Tilak, Sacred Pinda blessing token, Dry fruit prasad box, Ancestral Liberation Certificate",
+      "prasadItems": [
+        "Gaya Vishnupad Consecrated Tilak",
+        "Sacred Pinda blessing token",
+        "Dry fruit prasad box (250g)",
+        "Holy Gangajal crystal flask",
+        "Ancestral Liberation Certificate with Gayawal Panda Seal"
+      ],
+      "shastriAuthority": "Authorized Gayawal Tirth Pandas of Vishnupad Mandir",
+      "whatsappProofTime": "Within 3 Hours of Vishnupad Arpan",
+      "mantraCount": "Gaya Mahatmya Slokas & 108 Pind Daan Mantras",
+      "image": "/hero_consecrated_prasad_thali.jpg",
+      "tags": [
+        "Gaya Kshetra",
+        "Vishnupad",
+        "Supreme Pind Daan"
+      ],
+      "tag": "Supreme Pitru Tirth",
+      "faqs": [
+        {
+          "q": "Is Pind Daan at Gaya required if I already did it elsewhere?",
+          "a": "Scriptures state that Pind Daan at Gaya Vishnupad is the ultimate and crowning ancestral rite, after which ancestors attain permanent satisfaction and no further rites are mandatory."
+        }
+      ],
+      "aliases": [
+        "gaya-pind-daan-shraddha"
+      ],
+      "pujaType": "pitru",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "banke-bihari-chhappan-bhog-seva",
+      "slug": "banke-bihari-chhappan-bhog-seva",
+      "title": "Thakur Banke Bihari Chhappan Bhog & Shringar Seva",
+      "hindiTitle": "बांके बिहारी जी छप्पन भोग एवं विशेष श्रृंगार",
+      "temple": "Shri Banke Bihari Ji Mandir",
+      "destination": "vrindavan",
+      "categorySlug": "festive-auspicious-occasion",
+      "category": "festive-auspicious-occasion",
+      "duration": "Full Day Seva",
+      "startingPrice": 3100,
+      "onlinePrice": 3100,
+      "inPersonPrice": 4300,
+      "includesPrasad": true,
+      "description": "Special dedication of 56 devotional sweet preparations, fresh rose garlands, and natural sandalwood paste offered during Rajbhog Darshan at the historic sanctum in Vrindavan.",
+      "deity": "Thakur Shri Banke Bihari Ji",
+      "deityMantra": "॥ श्री राधा कृष्णाय नमः ॥ राधे राधे ॥",
+      "deityHindiName": "ठाकुर श्री बांके बिहारी जी",
+      "benefits": [
+        "Invokes extraordinary sweet abundance, food security, and financial blessings",
+        "Fills the household with devotional ecstasy, peace, and family happiness",
+        "Deep personal bond with Thakur Ji blessed by hereditary Goswamis",
+        "Grand Chhappan Bhog prasad box, Kasturi chandan, and natural itra shipped home"
+      ],
+      "spiritualBenefits": [
+        "Invokes extraordinary sweet abundance, food security, and financial blessings",
+        "Fills the household with devotional ecstasy, peace, and family happiness",
+        "Deep personal bond with Thakur Ji blessed by hereditary Goswamis",
+        "Grand Chhappan Bhog prasad box, Kasturi chandan, and natural itra shipped home"
+      ],
+      "samagri": [
+        "56 Authentic Braj sweets & dry delicacies",
+        "Natural Vrindavan Kasturi Chandan",
+        "Sugandhit Gulab Itra (rose attar)",
+        "Pitambar silk angavastram",
+        "Fresh Vrindavan lotus & rose garlands"
+      ],
+      "samagriList": [
+        "56 Authentic Braj sweets & dry delicacies",
+        "Natural Vrindavan Kasturi Chandan",
+        "Sugandhit Gulab Itra (rose attar)",
+        "Pitambar silk angavastram",
+        "Fresh Vrindavan lotus & rose garlands"
+      ],
+      "rituals": [
+        {
+          "title": "1. Braj Raj Sankalp",
+          "desc": "Goswami priest initiates the offering reciting your family Gotra at Thakur Ji sanctum."
+        },
+        {
+          "title": "2. Chhappan Bhog Dedication",
+          "desc": "56 traditional preparations presented with silver thali during Rajbhog Darshan."
+        },
+        {
+          "title": "3. Shringar Aarti & Itra Arpan",
+          "desc": "Fragrant sandalwood attar and silk vastra offered during darshan."
+        },
+        {
+          "title": "4. Video Proof & Grand Hamper",
+          "desc": "Direct video proof sent on WhatsApp; consecrated Chhappan Bhog hamper dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Braj Raj Sankalp",
+          "desc": "Goswami priest initiates the offering reciting your family Gotra at Thakur Ji sanctum."
+        },
+        {
+          "title": "2. Chhappan Bhog Dedication",
+          "desc": "56 traditional preparations presented with silver thali during Rajbhog Darshan."
+        },
+        {
+          "title": "3. Shringar Aarti & Itra Arpan",
+          "desc": "Fragrant sandalwood attar and silk vastra offered during darshan."
+        },
+        {
+          "title": "4. Video Proof & Grand Hamper",
+          "desc": "Direct video proof sent on WhatsApp; consecrated Chhappan Bhog hamper dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Chhappan Bhog Seva",
+          "hindiName": "",
+          "price": 3100,
+          "description": "Family Gotra dedication during Rajbhog with rich sweet box.",
+          "features": [
+            "Family Gotra & Names Chanted",
+            "Mathura Peda & Bhog Sweets (400g)",
+            "Natural Gulab Itra (3ml)",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Grand Rajbhog Mahaseva",
+          "hindiName": "",
+          "price": 6100,
+          "description": "Special comprehensive 56 Bhog platter with silver Thakur Ji coin.",
+          "features": [
+            "Hereditary Sevait Goswamis Chanting",
+            "Silver Banke Bihari Coin",
+            "Grand Bhog Box (800g)",
+            "Blessed Pitambar Silk Angavastra"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Mathura Peda, Makhan-Mishri bhog dry sweets, Chandan & Itra",
+      "prasadItems": [
+        "Traditional Braj Mathura Peda prepared in Pure A2 Ghee (250g)",
+        "Consecrated Kasturi Chandan & Vrindavan Braj Raj Holy Soil",
+        "Natural Sugandhit Gulab Itra blessed during Shringar",
+        "Banke Bihari Pitambar Raksha Sutra & Radha Naam Angavastra",
+        "Deity Darshan Photo Card with Goswami Ashirwad Patra"
+      ],
+      "shastriAuthority": "7 Hereditary Goswami Priests (Shri Banke Bihari Mandir)",
+      "whatsappProofTime": "Within 2 Hours of Shringar Aarti",
+      "mantraCount": "Gopal Sahasranama & Ashtachhap 56 Bhog Padavali Samarpan",
+      "image": "/hero_vrindavan_dham.jpg",
+      "tags": [
+        "Vrindavan",
+        "Banke Bihari",
+        "56 Bhog"
+      ],
+      "tag": "Supreme Devotion",
+      "faqs": [
+        {
+          "q": "What does the 56 Bhog prasad box contain?",
+          "a": "The prasad box includes authentic caramelized Mathura Pedas prepared in pure cow ghee, dry consecrated offerings from the 56 Bhog platter, natural fragrant Itra, and holy Brajraj dust."
+        }
+      ],
+      "aliases": [
+        "janmashtami-chhappan-bhog-vrindavan"
+      ],
+      "pujaType": "festival",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "kashi-maha-shivratri-seva",
+      "slug": "kashi-maha-shivratri-seva",
+      "title": "Maha Shivratri Char Prahar Maha Rudrabhishek at Kashi",
+      "hindiTitle": "महाशिवरात्रि चार प्रहर महा रुद्राभिषेक, श्री काशी विश्वनाथ",
+      "temple": "Shri Kashi Vishwanath Dham",
+      "destination": "kashi",
+      "categorySlug": "festive-auspicious-occasion",
+      "category": "festive-auspicious-occasion",
+      "duration": "4 Prahar Overnight Seva",
+      "startingPrice": 4500,
+      "onlinePrice": 4500,
+      "inPersonPrice": 6200,
+      "includesPrasad": true,
+      "description": "Most sacred night of Lord Shiva; four consecutive prahars of milk, curd, honey, and sugarcane abhishekam with round-the-clock Bilva Patra Samarpan at the Jyotirlinga.",
+      "deity": "Lord Shiva (Jyotirlinga)",
+      "deityMantra": "॥ ॐ तत्पुरुषाय विद्महे महादेवाय धीमहि तन्नो रुद्रः प्रचोदयात् ॥",
+      "deityHindiName": "श्री काशी विश्वनाथ ज्योतिर्लिंग",
+      "benefits": [
+        "Multiplies spiritual merit millions of times according to Shiva Purana",
+        "Grants all four Purusharthas: Dharma, Artha, Kama, and Moksha",
+        "Completely eradicates accumulated dark karmas across past lives",
+        "Grand Maha Shivratri Box (500g Peda, Silver Shiva coin, Gangajal, Rudraksha) delivered home"
+      ],
+      "spiritualBenefits": [
+        "Multiplies spiritual merit millions of times according to Shiva Purana",
+        "Grants all four Purusharthas: Dharma, Artha, Kama, and Moksha",
+        "Completely eradicates accumulated dark karmas across past lives",
+        "Grand Maha Shivratri Box (500g Peda, Silver Shiva coin, Gangajal, Rudraksha) delivered home"
+      ],
+      "samagri": [
+        "Sugarcane juice, cow milk, honey, and curd",
+        "Continuous Bhasma arpan from morning aarti",
+        "10,000 Bilva leaves for 4 prahars",
+        "Dhatura, blue lotus, and fragrant Chandan",
+        "Pure Dashashwamedh Gangajal kalash"
+      ],
+      "samagriList": [
+        "Sugarcane juice, cow milk, honey, and curd",
+        "Continuous Bhasma arpan from morning aarti",
+        "10,000 Bilva leaves for 4 prahars",
+        "Dhatura, blue lotus, and fragrant Chandan",
+        "Pure Dashashwamedh Gangajal kalash"
+      ],
+      "rituals": [
+        {
+          "title": "1. Prathama Prahar (Milk)",
+          "desc": "First watch abhishekam with pure cow milk and Rigvedic chants."
+        },
+        {
+          "title": "2. Dwitiya Prahar (Curd)",
+          "desc": "Second watch abhishekam with fresh curd and Yajurvedic Namakam."
+        },
+        {
+          "title": "3. Tritiya Prahar (Ghee & Honey)",
+          "desc": "Third midnight watch abhishekam chanting Mahamrityunjaya Stotram."
+        },
+        {
+          "title": "4. Chaturtha Prahar (Sugarcane & Bhasma)",
+          "desc": "Dawn fourth watch abhishekam with sugarcane juice and grand Bhasma aarti."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Prathama Prahar (Milk)",
+          "desc": "First watch abhishekam with pure cow milk and Rigvedic chants."
+        },
+        {
+          "title": "2. Dwitiya Prahar (Curd)",
+          "desc": "Second watch abhishekam with fresh curd and Yajurvedic Namakam."
+        },
+        {
+          "title": "3. Tritiya Prahar (Ghee & Honey)",
+          "desc": "Third midnight watch abhishekam chanting Mahamrityunjaya Stotram."
+        },
+        {
+          "title": "4. Chaturtha Prahar (Sugarcane & Bhasma)",
+          "desc": "Dawn fourth watch abhishekam with sugarcane juice and grand Bhasma aarti."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Maha Shivratri Seva",
+          "hindiName": "",
+          "price": 4500,
+          "description": "Four prahar Gotra sankalp with full prasad box and video highlights.",
+          "features": [
+            "All family members chanted across 4 Prahars",
+            "Grand Kashi Lal Peda (500g)",
+            "Silver Shiva Coin",
+            "HD video highlights"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Akhand Maha Shivratri Anushthan",
+          "hindiName": "",
+          "price": 8500,
+          "description": "Personal priest dedicated for the night with 11-Mukhi Rudraksha.",
+          "features": [
+            "Dedicated Archak for your Sankalp",
+            "Certified 11-Mukhi Rudraksha",
+            "Kashi Vishwanath Hamper (1kg)",
+            "Vedic Seal Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Grand Kashi Vishwanath Maha Shivratri Box (500g Lal Peda, Silver Shiva Coin, Bhasma Aarti Vibhuti, Sealed Gangajal, Consecrated Rudraksha)",
+      "prasadItems": [
+        "Grand Banarasi Lal Peda Box (500g)",
+        "Consecrated Silver Shiva Coin with Jyotirlinga engraving",
+        "Sacred Bhasma Aarti Vibhuti from Maha Shivratri night",
+        "Dashashwamedh Brahma Kund Gangajal crystal flask (100ml)",
+        "Consecrated 5-Mukhi Rudraksha bead & Certificate"
+      ],
+      "shastriAuthority": "Senior Acharyas of Kashi Vishwanath Mandir Trust",
+      "whatsappProofTime": "Within 3 Hours of Morning Bhasma Aarti",
+      "mantraCount": "Full Sri Rudram 44 Anuvakas across all 4 Prahars",
+      "image": "/temple_kashi_home.jpg",
+      "tags": [
+        "Kashi",
+        "Maha Shivratri",
+        "4 Prahar Seva"
+      ],
+      "tag": "Maha Shivratri Special",
+      "faqs": [
+        {
+          "q": "What are the four prahars of Maha Shivratri?",
+          "a": "The night is divided into four watches (prahars): 6 PM–9 PM (Milk), 9 PM–12 AM (Curd), 12 AM–3 AM (Ghee/Honey), and 3 AM–6 AM (Sugarcane juice/Bhasma). Your family sankalp is repeated in all four."
+        }
+      ],
+      "aliases": [
+        "shivratri-maharudrabhishek-kashi"
+      ],
+      "pujaType": "festival",
+      "fixedFestivalDate": ""
+    },
+    {
+      "id": "ayodhya-ram-navami-janmotsav",
+      "slug": "ayodhya-ram-navami-janmotsav",
+      "title": "Shri Ram Navami Janmotsav Vishesh Archana & Mahaprasad",
+      "hindiTitle": "श्री राम नवमी जन्मोत्सव विशेष अर्चना एवं महाप्रसाद",
+      "temple": "Shri Ram Janmabhoomi Mandir, Ayodhya",
+      "destination": "ayodhya",
+      "categorySlug": "festive-auspicious-occasion",
+      "category": "festive-auspicious-occasion",
+      "duration": "Abhijeet Muhurat (11:00 AM – 1:00 PM)",
+      "startingPrice": 2500,
+      "onlinePrice": 2500,
+      "inPersonPrice": 3500,
+      "includesPrasad": true,
+      "description": "Divine midday celebration of Prabhu Shri Ram's manifestation in Ayodhya with Sun rays tilak ceremony (Surya Tilak), 108 kgs peda bhog, and Ramayana recitations in your family Gotra.",
+      "deity": "Prabhu Shri Ram (Ram Lalla)",
+      "deityMantra": "॥ भये प्रगट कृपाला दीनदयाला कौसल्या हितकारी ॥",
+      "deityHindiName": "श्री राम लला सरकार",
+      "benefits": [
+        "Fills the household with truth, righteousness, and Ram Rajya abundance",
+        "Blesses with radiantly healthy, virtuous, and respectful children",
+        "Removes darkness, depression, and confusion from the heart",
+        "Ayodhya Pure Ghee Besan Laddoo (300g), Ram Darbar Coin, and Sarayu Jal delivered home"
+      ],
+      "spiritualBenefits": [
+        "Fills the household with truth, righteousness, and Ram Rajya abundance",
+        "Blesses with radiantly healthy, virtuous, and respectful children",
+        "Removes darkness, depression, and confusion from the heart",
+        "Ayodhya Pure Ghee Besan Laddoo (300g), Ram Darbar Coin, and Sarayu Jal delivered home"
+      ],
+      "samagri": [
+        "Saffron-infused Sarayu water",
+        "Fresh fragrant Tulsi garlands",
+        "Sun ray chandan tilak",
+        "Panjiri & Panchamrit bhog",
+        "Ramcharitmanas sacred book"
+      ],
+      "samagriList": [
+        "Saffron-infused Sarayu water",
+        "Fresh fragrant Tulsi garlands",
+        "Sun ray chandan tilak",
+        "Panjiri & Panchamrit bhog",
+        "Ramcharitmanas sacred book"
+      ],
+      "rituals": [
+        {
+          "title": "1. Janmotsav Gotra Sankalp",
+          "desc": "Archaka announces your family names at Ram Janmabhoomi sanctum during Abhijeet Muhurat."
+        },
+        {
+          "title": "2. Surya Tilak Abhishek",
+          "desc": "Consecrated saffron and Sarayu water abhishekam coinciding with solar rays."
+        },
+        {
+          "title": "3. Ram Stuti & Bhog Samarpan",
+          "desc": "Singing of 'Bhaye Pragat Kripala' with massive laddu and dry fruit bhog."
+        },
+        {
+          "title": "4. Video Proof & Festive Hamper",
+          "desc": "HD video recording sent to WhatsApp; special festive prasad box dispatched."
+        }
+      ],
+      "ritualSteps": [
+        {
+          "title": "1. Janmotsav Gotra Sankalp",
+          "desc": "Archaka announces your family names at Ram Janmabhoomi sanctum during Abhijeet Muhurat."
+        },
+        {
+          "title": "2. Surya Tilak Abhishek",
+          "desc": "Consecrated saffron and Sarayu water abhishekam coinciding with solar rays."
+        },
+        {
+          "title": "3. Ram Stuti & Bhog Samarpan",
+          "desc": "Singing of 'Bhaye Pragat Kripala' with massive laddu and dry fruit bhog."
+        },
+        {
+          "title": "4. Video Proof & Festive Hamper",
+          "desc": "HD video recording sent to WhatsApp; special festive prasad box dispatched."
+        }
+      ],
+      "packages": [
+        {
+          "id": "family",
+          "name": "Parivar Janmotsav Seva",
+          "hindiName": "",
+          "price": 2500,
+          "description": "Family Gotra sankalp during Abhijeet Muhurat with festive prasad.",
+          "features": [
+            "All family members chanted",
+            "Ayodhya Besan Laddoo (300g)",
+            "Consecrated Ram Darbar Coin",
+            "HD video recording"
+          ],
+          "recommended": true
+        },
+        {
+          "id": "grand",
+          "name": "Maha Janmotsav Chhatra Seva",
+          "hindiName": "",
+          "price": 4900,
+          "inPersonPrice": 6700,
+          "description": "Extended midday archana with silver Ram Janmabhoomi commemorative coin.",
+          "features": [
+            "Senior Archaks recitation",
+            "Silver Ram Mandir Coin",
+            "Grand Ayodhya Hamper (600g)",
+            "Festive Sanskrit Certificate"
+          ],
+          "recommended": false
+        }
+      ],
+      "prasadSummary": "Ayodhya Janmotsav Pure Cow Ghee Besan Laddoo (300g), Consecrated Ram Darbar Coin, Sarayu Jal, Tulsi Kanthi Mala, Festive Certificate",
+      "prasadItems": [
+        "Ayodhya Pure Cow Ghee Besan Laddoo (300g)",
+        "Consecrated Ram Darbar Coin",
+        "Holy Sarayu Jal crystal flask",
+        "Blessed Tulsi Kanthi Mala",
+        "Festive Janmotsav Ashirwad Certificate"
+      ],
+      "shastriAuthority": "Chief Archak of Shri Ram Janmabhoomi Teerth Kshetra",
+      "whatsappProofTime": "Within 2 Hours of Abhijeet Janmotsav",
+      "mantraCount": "Ram Raksha Stotra & 108 Ramcharitmanas Chopais",
+      "image": "/hero_ayodhya_mandir.jpg",
+      "tags": [
+        "Ayodhya",
+        "Ram Navami",
+        "Janmotsav"
+      ],
+      "tag": "Ram Janmotsav",
+      "faqs": [
+        {
+          "q": "What is the Abhijeet Muhurat for Ram Navami?",
+          "a": "Abhijeet Muhurat occurs exactly around midday (11:45 AM – 12:45 PM), which scriptures identify as the precise divine moment Prabhu Shri Ram manifested in Ayodhya."
+        }
+      ],
+      "aliases": [
+        "ayodhya-ram-navami"
+      ],
+      "pujaType": "festival",
+      "fixedFestivalDate": ""
+    }
+  ],
+  "addons": [
+    {
+      "id": "kashi-bilva-gangajal",
+      "destination": "kashi",
+      "name": "Bilva Patra & Ganga Jal Arpan",
+      "price": 151
+    },
+    {
+      "id": "ayodhya-hanuman-sindoor",
+      "destination": "ayodhya",
+      "name": "Chola & Sindoor Arpan",
+      "price": 251
+    },
+    {
+      "id": "haridwar-ganga-deepdaan",
+      "destination": "haridwar",
+      "name": "Ganga Aarti Deep Daan",
+      "price": 101
+    },
+    {
+      "id": "shani-shingnapur-tel-abhishek",
+      "destination": "shani-shingnapur",
+      "name": "Shani Tel Abhishek",
+      "price": 201
+    },
+    {
+      "id": "kashi-belpatra-archana",
+      "destination": "kashi",
+      "name": "108 Bilva Patra & Dhatura Arpan",
+      "price": 251
+    },
+    {
+      "id": "kashi-rudraksha-mala",
+      "destination": "kashi",
+      "name": "Consecrated Rudraksha Mala Arpan",
+      "price": 551
+    },
+    {
+      "id": "kashi-bhasma-chandan",
+      "destination": "kashi",
+      "name": "Mahadev Bhasma & Ashtagandha Chandan",
+      "price": 351
+    },
+    {
+      "id": "kashi-ganga-deepdaan",
+      "destination": "kashi",
+      "name": "Dashashwamedh Ganga Deepdaan (11 Diyas)",
+      "price": 451
+    },
+    {
+      "id": "kashi-annapurna-bhog",
+      "destination": "kashi",
+      "name": "Maa Annapurna Anna Daan Seva",
+      "price": 751
+    },
+    {
+      "id": "ayodhya-tulsi-mala",
+      "destination": "ayodhya",
+      "name": "Sacred Tulsi Mala & Pushpa Arpan",
+      "price": 251
+    },
+    {
+      "id": "ayodhya-pitambar-vastra",
+      "destination": "ayodhya",
+      "name": "Ram Lalla Pitambari Vastra Arpan",
+      "price": 1100
+    },
+    {
+      "id": "ayodhya-hanuman-sindoor",
+      "destination": "ayodhya",
+      "name": "Hanuman Garhi Chola & Sindoor Arpan",
+      "price": 551
+    },
+    {
+      "id": "ayodhya-sarayu-deepdaan",
+      "destination": "ayodhya",
+      "name": "Sarayu Ghat Deepdaan (11 Diyas)",
+      "price": 451
+    },
+    {
+      "id": "vrindavan-makhan-mishri",
+      "destination": "vrindavan",
+      "name": "Thakur Ji Makhan Mishri Bhog",
+      "price": 351
+    },
+    {
+      "id": "vrindavan-morpankh-bansuri",
+      "destination": "vrindavan",
+      "name": "Morpankh & Bansuri Shringar Arpan",
+      "price": 551
+    },
+    {
+      "id": "vrindavan-poshak-vastra",
+      "destination": "vrindavan",
+      "name": "Banke Bihari Seasonal Poshak Seva",
+      "price": 1100
+    },
+    {
+      "id": "vrindavan-gau-seva",
+      "destination": "vrindavan",
+      "name": "Braj Gau Seva (Green Fodder & Jaggery)",
+      "price": 501
+    },
+    {
+      "id": "haridwar-brahma-kund-deepdaan",
+      "destination": "haridwar",
+      "name": "Har Ki Pauri Ganga Deepdaan (11 Diyas)",
+      "price": 451
+    },
+    {
+      "id": "haridwar-chunri-shringar",
+      "destination": "haridwar",
+      "name": "Maa Mansa Devi Chunri & Nariyal Arpan",
+      "price": 351
+    },
+    {
+      "id": "haridwar-kalash-jal",
+      "destination": "haridwar",
+      "name": "Brahma Kund Pavitra Kalash Seva",
+      "price": 551
+    },
+    {
+      "id": "haridwar-gau-annadaan",
+      "destination": "haridwar",
+      "name": "Devbhumi Sadhu & Gau Anna Seva",
+      "price": 751
+    }
+  ]
+}
