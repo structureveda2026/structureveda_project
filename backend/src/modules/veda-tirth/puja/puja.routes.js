@@ -259,6 +259,19 @@ export function createPujaRouters({
     });
     send(res, adminOffering(offering));
   }));
+  adminRouter.delete("/:id", wrap(async (req, res) => {
+    const id = requireId(req.params.id);
+    await database.transaction(async (transaction) => {
+      const row = await Offering.findByPk(id, { transaction, lock: true });
+      if (!row) throw notFound("Puja");
+      const bookingCount = await Booking.count({ where: { offeringId: id }, transaction });
+      if (bookingCount > 0) {
+        throw new PujaError(409, "This puja has existing bookings and cannot be deleted. Archive it instead.");
+      }
+      await row.destroy({ transaction });
+    });
+    send(res, { deleted: true, id });
+  }));
   return { publicRouter, adminRouter };
 }
 

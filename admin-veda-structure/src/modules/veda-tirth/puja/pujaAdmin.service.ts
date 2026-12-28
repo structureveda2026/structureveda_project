@@ -115,6 +115,9 @@ export const pujaAdmin = {
   async setStatus(id: string, status: Puja["status"]) {
     return unwrap<Puja>(await api.patch(`${base}/${id}/status`, { status }));
   },
+  async remove(id: string) {
+    return unwrap<{ deleted: boolean; id: string }>(await api.delete(`${base}/${id}`));
+  },
   async listBookings(page: number, status: string, kind: Booking["kind"], search = "") {
     const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
     if (status) query.set("status", status);
