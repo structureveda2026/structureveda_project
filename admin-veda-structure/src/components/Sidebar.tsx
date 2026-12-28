@@ -1308,6 +1308,26 @@ export default function Sidebar({
                 >
                   All Tirthas
                 </NavLink>
+                {[
+                  { to: "/admin/tirth/pujas", label: "Pujas" },
+                  { to: "/admin/tirth/puja-enquiries", label: "Puja Enquiries" },
+                  { to: "/admin/tirth/puja-bookings", label: "Puja Bookings" },
+                ].map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={handleLinkClick}
+                    className={({ isActive }) =>
+                      `block px-3 py-1.5 rounded-lg text-[13px] transition ${
+                        isActive
+                          ? "text-saffron-700 font-semibold bg-saffron-50/70"
+                          : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
+                      }`
+                    }
+                  >
+                    {label}
+                  </NavLink>
+                ))}
               </div>
             )}
           </div>
