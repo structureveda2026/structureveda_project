@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Archive, EyeOff, Globe, MapPin, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import { resolveMediaUrl } from "@/services/mediaUploadService";
 import PujaEditor, { buttonClass, Field, fieldClass, primaryClass } from "./PujaEditor";
 import {
@@ -56,7 +57,7 @@ function SearchField({ value, active, onChange, onSearch, onClear, label, limit 
             onChange={(event) => onChange(event.target.value)} />
         </Field>
       </div>
-      <button type="submit" className={buttonClass}>Search</button>
+      <button type="submit" className={`${buttonClass} gap-1.5`}><Search className="h-4 w-4" />Search</button>
       {(value || active) && <button type="button" className={buttonClass} onClick={onClear}>Clear search</button>}
     </form>
   );
@@ -103,7 +104,8 @@ function ConfirmChange({ title, description, action, busy, destructive, onConfir
 }
 
 const cardClass = "rounded-xl border border-cream-200 bg-white p-4 shadow-sm";
-const dangerButtonClass = "inline-flex min-h-11 items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50";
+const iconButtonClass = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-cream-200 bg-white px-3 py-1.5 text-xs font-medium text-charcoal-800 transition-colors hover:bg-cream-100 disabled:opacity-50";
+const dangerButtonClass = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50";
 
 const statusStyles: Record<string, string> = {
   published: "bg-emerald-50 text-emerald-700 border border-emerald-200",
@@ -119,6 +121,43 @@ const statusStyles: Record<string, string> = {
 function Status({ status }: { status: string }) {
   const tone = statusStyles[status] ?? "bg-cream-100 text-charcoal-700 border border-cream-200";
   return <span className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${tone}`}>{status}</span>;
+}
+
+function EditorModal({ title, onClose, children }: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="puja-editor-heading"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === dialog.current) onClose(); }}
+      className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-cream-200 bg-white p-0 text-charcoal-900 shadow-2xl backdrop:bg-charcoal-900/60 backdrop:backdrop-blur-xs"
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-cream-200 bg-white px-5 py-4 sm:px-6">
+        <h2 id="puja-editor-heading" className="text-lg font-semibold text-charcoal-900">{title}</h2>
+        <button
+          type="button"
+          aria-label="Close modal"
+          onClick={onClose}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-cream-200 text-charcoal-600 transition-colors hover:bg-cream-100 hover:text-charcoal-900"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="p-5 sm:p-6">
+        {children}
+      </div>
+    </dialog>
+  );
 }
 
 export default function PujaManagementPage() {
@@ -137,11 +176,6 @@ export default function PujaManagementPage() {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
-  const editorRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (editing !== undefined) editorRef.current?.focus();
-  }, [editing]);
 
   async function handleConfirm() {
     if (!confirm) return;
@@ -167,20 +201,34 @@ export default function PujaManagementPage() {
 
   return (
     <section aria-labelledby="tirth-pujas-heading" className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 id="tirth-pujas-heading" className="text-2xl font-semibold text-charcoal-900">Tirth Pujas</h1><p className="mt-1 text-sm text-charcoal-600">Manage puja offerings, packages and publishing.</p></div>
-        <button type="button" className={primaryClass} onClick={() => setEditing(null)}>New puja</button>
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cream-200 bg-white p-4 shadow-sm sm:p-5">
+        <div>
+          <h1 id="tirth-pujas-heading" className="text-2xl font-semibold text-charcoal-900">Tirth Pujas</h1>
+          <p className="mt-1 text-sm text-charcoal-600">Manage puja offerings, images and publishing.</p>
+        </div>
+        <button type="button" className={`${primaryClass} gap-1.5`} onClick={() => setEditing(null)}>
+          <Plus className="h-4 w-4" />
+          New puja
+        </button>
       </header>
       {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
       <ErrorMessage error={actionError} />
       {editing !== undefined && (
-        <div ref={editorRef} tabIndex={-1}>
-          <PujaEditor key={editing?.recordId ?? "new"} puja={editing} onClose={() => setEditing(undefined)} onSaved={() => {
-            setNotice(editing ? "Puja updated." : "Puja draft created.");
-            setEditing(undefined);
-            reload();
-          }} />
-        </div>
+        <EditorModal
+          title={editing ? "Edit puja" : "New puja"}
+          onClose={() => setEditing(undefined)}
+        >
+          <PujaEditor
+            key={editing?.recordId ?? "new"}
+            puja={editing}
+            onClose={() => setEditing(undefined)}
+            onSaved={() => {
+              setNotice(editing ? "Puja updated." : "Puja draft created.");
+              setEditing(undefined);
+              reload();
+            }}
+          />
+        </EditorModal>
       )}
       <div className={`${cardClass} grid items-end gap-3 lg:grid-cols-[minmax(0,2fr)_1fr_1fr]`}>
         <SearchField label="Puja name, temple or slug" limit={120} value={searchText} active={Boolean(search)} onChange={setSearchText}
@@ -204,36 +252,62 @@ export default function PujaManagementPage() {
             {result.items.map((puja) => {
               const imageSrc = resolveMediaUrl(puja.image) || puja.image;
               return (
-                <li key={puja.recordId} className={`${cardClass} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}>
-                  <div className="flex min-w-0 items-start gap-3.5">
+                <li key={puja.recordId} className={`${cardClass} flex flex-col gap-4 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between`}>
+                  <div className="flex min-w-0 items-start gap-4">
                     {imageSrc ? (
                       <img
                         src={imageSrc}
                         alt={puja.title}
-                        className="h-16 w-20 shrink-0 rounded-lg border border-cream-200 bg-cream-50 object-cover"
+                        className="h-20 w-24 shrink-0 rounded-xl border border-cream-200 bg-cream-50 object-cover"
                       />
                     ) : (
-                      <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-cream-300 bg-cream-50 text-[11px] font-medium text-charcoal-400">
+                      <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-cream-300 bg-cream-50 text-xs font-medium text-charcoal-400">
                         No image
                       </div>
                     )}
                     <div className="min-w-0 space-y-1.5">
-                      <h2 className="break-words text-base font-semibold text-charcoal-900">{puja.title}</h2>
-                      <p className="text-sm text-charcoal-600">{puja.temple}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal-600">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="break-words text-base font-semibold text-charcoal-900">{puja.title}</h2>
                         <Status status={puja.status} />
+                      </div>
+                      <p className="flex items-center gap-1.5 text-sm text-charcoal-600">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-saffron-600" />
+                        <span className="truncate">{puja.temple}</span>
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal-600">
                         <span className="rounded-full bg-cream-100 px-2.5 py-0.5 font-medium capitalize text-charcoal-700">{puja.destination}</span>
                         <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-charcoal-700">{categories[puja.categorySlug] ?? puja.categorySlug}</span>
-                        <span>{puja.packages.length} packages · From {formatPrice(puja.startingPrice)}</span>
+                        <span className="font-semibold text-saffron-700">{formatPrice(puja.startingPrice)}</span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 sm:shrink-0">
-                    <button type="button" className={buttonClass} onClick={() => setEditing(puja)}>Edit<span className="sr-only"> {puja.title}</span></button>
-                    {puja.status === "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "published", label: "Publish" })}>Publish</button>}
-                    {puja.status !== "draft" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "draft", label: puja.status === "archived" ? "Restore as draft" : "Unpublish" })}>{puja.status === "archived" ? "Restore as draft" : "Unpublish"}</button>}
-                    {puja.status !== "archived" && <button type="button" className={buttonClass} onClick={() => setConfirm({ kind: "status", puja, status: "archived", label: "Archive" })}>Archive</button>}
-                    <button type="button" className={dangerButtonClass} onClick={() => setConfirm({ kind: "delete", puja })}>Delete<span className="sr-only"> {puja.title}</span></button>
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    <button type="button" className={iconButtonClass} onClick={() => setEditing(puja)}>
+                      <Pencil className="h-3.5 w-3.5" />
+                      Edit<span className="sr-only"> {puja.title}</span>
+                    </button>
+                    {puja.status === "draft" && (
+                      <button type="button" className={iconButtonClass} onClick={() => setConfirm({ kind: "status", puja, status: "published", label: "Publish" })}>
+                        <Globe className="h-3.5 w-3.5 text-emerald-700" />
+                        Publish
+                      </button>
+                    )}
+                    {puja.status !== "draft" && (
+                      <button type="button" className={iconButtonClass} onClick={() => setConfirm({ kind: "status", puja, status: "draft", label: puja.status === "archived" ? "Restore as draft" : "Unpublish" })}>
+                        {puja.status === "archived" ? <RotateCcw className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                        {puja.status === "archived" ? "Restore" : "Unpublish"}
+                      </button>
+                    )}
+                    {puja.status !== "archived" && (
+                      <button type="button" className={iconButtonClass} onClick={() => setConfirm({ kind: "status", puja, status: "archived", label: "Archive" })}>
+                        <Archive className="h-3.5 w-3.5" />
+                        Archive
+                      </button>
+                    )}
+                    <button type="button" className={dangerButtonClass} onClick={() => setConfirm({ kind: "delete", puja })}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete<span className="sr-only"> {puja.title}</span>
+                    </button>
                   </div>
                 </li>
               );
