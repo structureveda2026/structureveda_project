@@ -84,8 +84,7 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
   }
 
   return (
-    <form onSubmit={save} aria-labelledby="puja-editor-heading" className="space-y-5 rounded-xl border border-cream-200 bg-white p-4 sm:p-6">
-      <h2 id="puja-editor-heading" className="text-lg font-semibold">{puja ? "Edit puja" : "New puja draft"}</h2>
+    <form onSubmit={save} className="space-y-5">
       <fieldset disabled={saving || uploading} className="min-w-0 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title"><input required maxLength={200} className={fieldClass} value={form.title} onChange={(e) => set("title", e.target.value)} /></Field>
