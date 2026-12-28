@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import { resolveMediaUrl, uploadImage } from "@/services/mediaUploadService";
 import {
   categories, destinations, message, pujaAdmin, ritualTypes,
-  type Puja, type PujaInput, type PujaPackage,
+  type Puja, type PujaInput,
 } from "./pujaAdmin.service";
 
 export const fieldClass = "mt-1 block min-h-11 w-full rounded-lg border border-cream-200 bg-white px-3 py-2 text-sm text-charcoal-900 focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-200 disabled:bg-cream-100";
@@ -13,14 +13,11 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   return <label className="block min-w-0 text-sm font-medium text-charcoal-800">{label}{children}</label>;
 }
 
-const newPackage = (): PujaPackage => ({
-  id: "", name: "", hindiName: "", price: 0, description: "", features: [], recommended: false,
-});
-
 const emptyPuja = (): PujaInput => ({
   slug: "", title: "", hindiTitle: "", temple: "", destination: "kashi",
   categorySlug: "daily-puja-temple-seva", pujaType: "standard", description: "", deity: "",
-  duration: "", image: "", includesPrasad: false, fixedFestivalDate: "", packages: [newPackage()],
+  duration: "", image: "", includesPrasad: false, fixedFestivalDate: "",
+  packages: [{ id: "standard", name: "Standard", hindiName: "", price: 0, description: "", features: [], recommended: true }],
 });
 
 export default function PujaEditor({ puja, onSaved, onClose }: {
@@ -29,15 +26,27 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
   onClose: () => void;
 }) {
   const [form, setForm] = useState<PujaInput>(() => puja || emptyPuja());
-  const [packageKeys, setPackageKeys] = useState(() =>
-    form.packages.map((_, index) => index));
-  const [nextKey, setNextKey] = useState(packageKeys.length);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof PujaInput>(key: K, value: PujaInput[K]) =>
     setForm((previous) => ({ ...previous, [key]: value }));
+
+  const basePrice = form.packages[0]?.price ?? 0;
+
+  function setPrice(price: number) {
+    setForm((previous) => {
+      const first = previous.packages[0] ?? {
+        id: "standard", name: "Standard", hindiName: "", price: 0, description: "", features: [], recommended: true,
+      };
+      const rest = previous.packages.slice(1);
+      return {
+        ...previous,
+        packages: [{ ...first, id: first.id || "standard", name: first.name || "Standard", price }, ...rest],
+      };
+    });
+  }
 
   async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -53,16 +62,6 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
     } finally {
       setUploading(false);
     }
-  }
-
-  function updatePackage(index: number, patch: Partial<PujaPackage>) {
-    setForm((previous) => ({
-      ...previous,
-      packages: previous.packages.map((pkg, current) => {
-        if (current === index) return { ...pkg, ...patch };
-        return patch.recommended ? { ...pkg, recommended: false } : pkg;
-      }),
-    }));
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -111,6 +110,7 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
           {form.pujaType === "festival" && <Field label="Festival date"><input type="date" className={fieldClass} value={form.fixedFestivalDate} onChange={(e) => set("fixedFestivalDate", e.target.value)} /></Field>}
           <Field label="Deity"><input maxLength={120} className={fieldClass} value={form.deity} onChange={(e) => set("deity", e.target.value)} /></Field>
           <Field label="Duration"><input maxLength={80} className={fieldClass} value={form.duration} onChange={(e) => set("duration", e.target.value)} /></Field>
+          <Field label="Price (₹)"><input type="number" required min={1} max={1000000} className={fieldClass} value={basePrice || ""} onChange={(e) => setPrice(Number(e.target.value))} /></Field>
           <div className="sm:col-span-2 space-y-2">
             <Field label="Image URL or path">
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -137,36 +137,6 @@ export default function PujaEditor({ puja, onSaved, onClose }: {
           </div>
         </div>
         <Field label="Description"><textarea rows={4} required maxLength={8000} className={fieldClass} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
-        <label className="inline-flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={form.includesPrasad} onChange={(e) => set("includesPrasad", e.target.checked)} />Includes Prasad</label>
-        <div className="space-y-3">
-          <h3 className="font-semibold">Packages</h3>
-          {form.packages.map((pkg, index) => (
-            <fieldset key={packageKeys[index]} className="min-w-0 space-y-3 rounded-lg border border-cream-200 p-3 sm:p-4">
-              <legend className="px-2 text-sm font-medium">Package {index + 1}</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Package ID"><input required maxLength={80} pattern="[a-z0-9]+(-[a-z0-9]+)*" className={fieldClass} value={pkg.id} onChange={(e) => updatePackage(index, { id: e.target.value })} /></Field>
-                <Field label="Package name"><input required maxLength={120} className={fieldClass} value={pkg.name} onChange={(e) => updatePackage(index, { name: e.target.value })} /></Field>
-                <Field label="Hindi package name"><input maxLength={120} className={fieldClass} value={pkg.hindiName} onChange={(e) => updatePackage(index, { hindiName: e.target.value })} /></Field>
-                <Field label="Online price (₹)"><input type="number" required min={1} max={1000000} className={fieldClass} value={pkg.price || ""} onChange={(e) => updatePackage(index, { price: Number(e.target.value) })} /></Field>
-                <Field label="In-person price (₹)"><input type="number" min={1} max={1000000} placeholder="Calculated if blank" className={fieldClass} value={pkg.inPersonPrice ?? ""} onChange={(e) => updatePackage(index, { inPersonPrice: e.target.value ? Number(e.target.value) : undefined })} /></Field>
-              </div>
-              <Field label="Package description"><textarea rows={2} maxLength={2000} className={fieldClass} value={pkg.description} onChange={(e) => updatePackage(index, { description: e.target.value })} /></Field>
-              <Field label="Features (one per line)"><textarea rows={2} className={fieldClass} value={pkg.features.join("\n")} onChange={(e) => updatePackage(index, { features: e.target.value.split("\n") })} /></Field>
-              <div className="flex flex-wrap items-center justify-between gap-x-4">
-                <label className="inline-flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={pkg.recommended} onChange={(e) => updatePackage(index, { recommended: e.target.checked })} />Recommended</label>
-                {form.packages.length > 1 && <button type="button" className={buttonClass} onClick={() => {
-                  set("packages", form.packages.filter((_, current) => current !== index));
-                  setPackageKeys((keys) => keys.filter((_, current) => current !== index));
-                }}>Remove package {index + 1}</button>}
-              </div>
-            </fieldset>
-          ))}
-          <button type="button" className={buttonClass} disabled={form.packages.length >= 15} onClick={() => {
-            set("packages", [...form.packages, newPackage()]);
-            setPackageKeys((keys) => [...keys, nextKey]);
-            setNextKey((key) => key + 1);
-          }}>Add package</button>
-        </div>
       </fieldset>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <div className="flex flex-wrap gap-2">
