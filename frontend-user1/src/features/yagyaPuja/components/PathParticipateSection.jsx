@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import participateIndividualImg from "../../../assets/images/path/participate-individual.webp";
 import participateFamilyImg from "../../../assets/images/path/participate-family.webp";
 import participateGroupImg from "../../../assets/images/path/participate-group.webp";
 import participateOnlineImg from "../../../assets/images/path/participate-online.webp";
-import { Reveal, Stagger, StaggerItem, HoverCard, PathImage } from "./motion/PathMotion";
+import { Reveal, Stagger, StaggerItem, PathImage } from "./motion/PathMotion";
 
 const MODES = [
   {
@@ -27,46 +29,62 @@ const MODES = [
 
 const PathParticipateSection = () => {
   return (
-    <section className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
+    <section className="border-b border-veda-border bg-veda-background px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12">
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
-          <div className="max-w-[680px]">
-            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-              Participate in Path
+          <div className="mx-auto max-w-[860px] text-center">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-veda-warning">
+              SANKALPA &amp; PARTICIPATION
+            </p>
+            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+              Participate in <span className="text-veda-primary">Path</span>
             </h2>
+            <div
+              aria-hidden="true"
+              className="mx-auto mt-5 h-px w-28 bg-veda-border"
+            >
+              <span className="mx-auto block size-2 -translate-y-1 rotate-45 bg-veda-primary" />
+            </div>
           </div>
         </Reveal>
 
         {/* 3 Image Cards */}
-        <Stagger className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="mt-10 grid gap-6 md:grid-cols-3">
           {MODES.map((mode) => (
             <StaggerItem key={mode.title}>
-              <HoverCard className="h-full overflow-hidden">
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-t-2xl bg-[#FFF8EB]">
+              <Link
+                to="/yagya-puja/path/all-services"
+                className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-veda-border bg-white shadow-sm transition hover:border-veda-primary hover:shadow-md focus-visible:ring-2 focus-visible:ring-veda-focus motion-safe:hover:-translate-y-1"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-t-2xl bg-veda-surface-tint">
                   <PathImage
                     src={mode.image}
                     alt={mode.alt}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+                    className="h-full w-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-105"
                   />
                 </div>
-                <div className="p-5">
-                  <h3 className="font-sans text-[18px] font-semibold text-[#2B241D]">
+                <div className="flex flex-1 flex-col p-5 text-center">
+                  <h3 className="font-serif text-[21px] font-semibold text-veda-text">
                     {mode.title}
                   </h3>
-                  <p className="mt-2 text-[16px] leading-relaxed text-[#685C4F]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-veda-muted">
                     {mode.desc}
                   </p>
+                  <span className="mt-auto pt-5">
+                    <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-veda-border text-sm font-semibold text-veda-warning group-hover:bg-veda-surface-tint">
+                      Explore Paths <ArrowRight size={15} aria-hidden="true" />
+                    </span>
+                  </span>
                 </div>
-              </HoverCard>
+              </Link>
             </StaggerItem>
           ))}
         </Stagger>
 
-        {/* Online Participation One-Liner with Small Image */}
-        <Reveal delay={0.1}>
-          <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-[#F1E4CC] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
-            <div className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl border border-[#F1E4CC] bg-[#FFF8EB]">
+        {/* <Reveal delay={0.1}>
+          <div className="mt-10 grid items-center gap-6 border-t border-veda-border pt-8 sm:grid-cols-[2fr_3fr] lg:gap-12">
+            <div className="aspect-[2/1] overflow-hidden rounded-2xl rounded-tl-[80px] border border-veda-border">
               <PathImage
                 src={participateOnlineImg}
                 alt="Devotee participating remotely in a Kashi recitation from home"
@@ -75,15 +93,23 @@ const PathParticipateSection = () => {
               />
             </div>
             <div>
-              <h3 className="font-sans text-[18px] font-semibold text-[#2B241D]">
-                Online Participation
+              <h3 className="font-serif text-[28px] leading-tight sm:text-[34px] font-semibold text-veda-text">
+                Online <span className="text-veda-primary">Participation</span>
               </h3>
-              <p className="mt-1 text-[16px] leading-relaxed text-[#685C4F]">
-                Unable to travel to Kashi? Your Sankalpa is consecrated on your behalf in Kashi, and recording or live viewing is shared when included on the selected Path listing.
+              <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-veda-muted">
+                Unable to travel to Kashi? Your Sankalpa is consecrated on your
+                behalf in Kashi, and recording or live viewing is shared when
+                included on the selected Path listing.
               </p>
+              <Link
+                to="/yagya-puja/path/all-services?mode=remote"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-veda-primary px-6 py-3 text-sm font-semibold text-veda-text hover:bg-veda-secondary focus-visible:ring-2 focus-visible:ring-veda-focus"
+              >
+                Explore Online Paths <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </div>
-        </Reveal>
+        </Reveal> */}
       </div>
     </section>
   );

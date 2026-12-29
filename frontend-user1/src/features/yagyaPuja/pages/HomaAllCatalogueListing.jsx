@@ -8,12 +8,12 @@ import {
   RefreshCw,
   ChevronRight as BreadcrumbChevron,
   ChevronDown,
-  BookOpen,
+  Flame,
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
 
-import heroBgImg from "../../../assets/images/yagya/yagya-hero.webp.png";
+import heroBgImg from "../../../assets/images/homa/homa-hero-kashi-ceremony.jpg";
 import ctaBgImg from "../../../assets/images/yagya/yagya-final-cta.webp.png";
 
 // ── Static FAQ Content tailored for Homa ──
@@ -61,7 +61,7 @@ const HomaAllCatalogueListing = () => {
   const [loadingRecommended, setLoadingRecommended] = useState(true);
 
   // FAQ accordion state (first item open by default)
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState([]);
 
   // Set document title & scroll to top on mount
   useEffect(() => {
@@ -79,7 +79,7 @@ const HomaAllCatalogueListing = () => {
         if (!isMounted) return;
         if (Array.isArray(data)) {
           const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           setCategories(sorted);
         } else {
@@ -90,7 +90,9 @@ const HomaAllCatalogueListing = () => {
       .catch((err) => {
         if (!isMounted) return;
         console.error("Could not load all Homa categories:", err);
-        setError("Unable to load Homa categories. Please check your connection and try again.");
+        setError(
+          "Unable to load Homa categories. Please check your connection and try again.",
+        );
         setLoading(false);
       });
 
@@ -124,44 +126,20 @@ const HomaAllCatalogueListing = () => {
   }, []);
 
   return (
-    <div id="all-homa-categories" className="min-h-screen bg-veda-background text-veda-text">
+    <div
+      id="all-homa-categories"
+      className="min-h-screen bg-veda-background text-veda-text"
+    >
       {/* ── FULL-WIDTH EDITORIAL HOMA HERO BANNER ── */}
-      <header className="group relative w-full overflow-hidden border-y border-veda-border bg-[#140c06]">
-        {/* Authentic Background Ritual Imagery */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={heroBgImg}
-            alt="Sacred Vedic Homa Agni fire ritual ceremony"
-            className="h-full w-full object-cover object-[18%_center] sm:object-[22%_center] lg:object-[28%_center] transition-transform duration-1000 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
-            loading="eager"
-          />
-
-          {/* Right-Weighted Warm Gradient Scrim */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-[rgba(20,12,5,0.60)] via-[rgba(20,12,5,0.72)] to-[rgba(20,12,5,0.92)] sm:bg-gradient-to-r sm:from-[rgba(20,12,5,0.18)] sm:via-[rgba(20,12,5,0.52)] sm:via-42% sm:to-[rgba(20,12,5,0.90)] sm:to-75%"
-          />
-
-          {/* Subtle Top & Bottom Vignettes */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[rgba(20,12,5,0.85)] to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[rgba(20,12,5,0.60)] to-transparent"
-          />
-
-          {/* Warm Ambient Radial Glow Behind Right-Side Text */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-veda-primary/10 blur-[130px]"
-          />
-        </div>
-
-        {/* Content Container */}
-        <div className="relative z-10 mx-auto flex min-h-[520px] sm:min-h-[550px] lg:min-h-[580px] xl:min-h-[620px] w-full max-w-[1240px] flex-col justify-between px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-          {/* Top: Breadcrumb positioned top-left over hero image */}
+      <header className="relative isolate overflow-hidden border-y border-veda-border bg-[#170e07] text-white">
+        <img
+          src={heroBgImg}
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-y-0 right-0 h-full w-full object-cover object-center md:w-[70%]"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#170e07] via-[#170e07]/85 to-[#170e07]/55 md:bg-[linear-gradient(90deg,#170e07_30%,rgba(23,14,7,.88)_43%,rgba(23,14,7,.12)_84%)]" />
+        <div className="relative mx-auto max-w-[1240px] px-4 pt-6 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#e8ded1]/90"
@@ -170,76 +148,53 @@ const HomaAllCatalogueListing = () => {
               Home
             </Link>
             <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <Link to="/yagya-puja" className="transition-colors hover:text-white">
+            <Link
+              to="/yagya-puja"
+              className="transition-colors hover:text-white"
+            >
               Yagya &amp; Puja
             </Link>
             <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <Link to="/yagya-puja/homa" className="transition-colors hover:text-white">
+            <Link
+              to="/yagya-puja/homa"
+              className="transition-colors hover:text-white"
+            >
               Homa / Havan
             </Link>
             <BreadcrumbChevron size={12} className="text-[#d4c5b2]/70" />
-            <span className="font-semibold text-veda-secondary">All Homa Categories</span>
+            <span className="font-semibold text-veda-secondary">
+              All Homa Categories
+            </span>
           </nav>
-
-          {/* Middle/Right: Hero Content Block */}
-          <div className="my-auto flex w-full justify-end pt-8 pb-6">
-            <div className="w-full max-w-[580px] text-left lg:max-w-[620px]">
-              {/* Eyebrow */}
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-veda-secondary/35 bg-[#1a1007]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-veda-secondary shadow-xs backdrop-blur-md">
-                <Sparkles size={12} className="text-veda-primary" />
-                <span>SACRED TRADITIONS DIRECTORY</span>
-              </div>
-
-              {/* H1 */}
-              <h1 className="font-serif text-[34px] font-bold tracking-tight text-white sm:text-[44px] lg:text-[52px] xl:text-[58px] leading-[1.14]">
-                All Vedic <span className="text-veda-secondary">Homa</span> Categories
-              </h1>
-
-              {/* Description */}
-              <p className="mt-4 text-[15px] leading-relaxed text-[#ede1d1] sm:text-[16.5px] sm:leading-relaxed">
-                Select a consecrated Agni fire ritual tradition or Shastric purpose to discover authentic Homa ceremonies conducted by verified Pandits in Kashi.
-              </p>
-
-              {/* Tradition Indicators */}
-              <div className="mt-7 flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#d9c9b5]">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
-                  <span>Canonical Homa Traditions</span>
-                </div>
-                <div className="hidden sm:flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-veda-primary" />
-                  <span>Strict Kalpa &amp; Agama Shastra Vidhi</span>
-                </div>
-              </div>
+          <div className="max-w-xl py-10 sm:py-14 lg:py-16">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-veda-secondary">
+              <Flame size={16} aria-hidden="true" />
+              Sacred Traditions Directory
             </div>
+            <h1 className="mt-4 font-serif text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[1.06] tracking-tight">
+              All Vedic <span className="block text-veda-secondary">Homa Categories</span>
+            </h1>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-white/90">
+              Explore Homa ceremonies in Kashi by deity or by the intention behind your Sankalp.
+            </p>
+            <a href="#homa-categories" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-veda-primary px-6 text-sm font-bold text-veda-text transition-colors hover:bg-veda-secondary">
+              Explore Categories <ChevronDown size={16} aria-hidden="true" />
+            </a>
           </div>
-
-          {/* Bottom subtle alignment anchor */}
-          <div aria-hidden="true" className="h-2" />
         </div>
       </header>
 
       {/* ── SECTION 1: ALL HOMA CATEGORIES DIRECTORY ── */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-16 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:px-8">
+      <section id="homa-categories" className="scroll-mt-36 mx-auto max-w-[1240px] px-4 pt-10 pb-10 sm:px-6 sm:pt-10 sm:pb-10 lg:px-8">
         {/* Section Header */}
         <div className="mb-10 text-center sm:mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
-            <Sparkles size={11} className="text-veda-primary" />
-            <span>EXPLORE BY TRADITION</span>
-          </div>
           <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
-            Discover Your Homa Tradition
+            Discover Your <span className="text-veda-primary">Homa Tradition</span>
           </h2>
           <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
-            Explore sacred Agni fire rituals and Havan ceremonies arranged by deity, astrological remediation, and Shastric purpose.
+            Explore sacred Agni fire rituals and Havan ceremonies arranged by
+            deity, astrological remediation, and Shastric purpose.
           </p>
-          <div className="mt-4 text-[13px] font-medium text-veda-muted">
-            Showing all{" "}
-            <strong className="font-bold text-veda-text">
-              {loading ? "..." : categories.length}
-            </strong>{" "}
-            Active Homa Categories
-          </div>
         </div>
 
         {/* Categories Grid / Loading / Error / Empty States */}
@@ -285,7 +240,10 @@ const HomaAllCatalogueListing = () => {
         ) : categories.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
-              <HomaCategoryCard key={category.id || category.slug} category={category} />
+              <HomaCategoryCard
+                key={category.id || category.slug}
+                category={category}
+              />
             ))}
           </div>
         ) : (
@@ -297,25 +255,23 @@ const HomaAllCatalogueListing = () => {
               No Homa Categories Found
             </h3>
             <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-veda-muted">
-              Please check back shortly as active Vedic traditions are being consecrated.
+              Please check back shortly as active Vedic traditions are being
+              consecrated.
             </p>
           </div>
         )}
       </section>
 
       {/* ── SECTION 2: RECOMMENDED HOMA CEREMONIES ── */}
-      <section className="border-t border-veda-border bg-veda-surface-tint py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-veda-surface-tint py-10 sm:py-10 lg:py-10">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
-              <Sparkles size={11} className="text-veda-primary" />
-              <span>SACRED HAVANS</span>
-            </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
-              Recommended Homa Ceremonies
+            <h2 className="font-serif text-[28px] font-bold text-veda-text sm:text-[36px] lg:text-[40px]">
+              Recommended <span className="text-veda-primary">Homa Ceremonies</span>
             </h2>
             <p className="mx-auto mt-3 max-w-[620px] text-[15px] leading-relaxed text-veda-muted sm:text-[16px]">
-              Explore sacred Agni ceremonies including Ganapati Homa, Maha Mrityunjaya Homa, Navagraha Homa, and Vastu Shanti.
+              Explore sacred Agni ceremonies including Ganapati Homa, Maha
+              Mrityunjaya Homa, Navagraha Homa, and Vastu Shanti.
             </p>
           </div>
 
@@ -338,7 +294,10 @@ const HomaAllCatalogueListing = () => {
           ) : recommendedServices.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {recommendedServices.map((service) => (
-                <HomaServiceCard key={service.id || service.slug} service={service} />
+                <HomaServiceCard
+                  key={service.id || service.slug}
+                  service={service}
+                />
               ))}
             </div>
           ) : null}
@@ -346,18 +305,21 @@ const HomaAllCatalogueListing = () => {
           {/* Bottom Explore All Homa CTA linking to /yagya-puja/homa */}
           <div className="mt-12 text-center">
             <Link
-              to="/yagya-puja/homa"
+              to="/yagya-puja/homa/all-services"
               className="group inline-flex items-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-sm transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
-              <span>Explore All Homa</span>
-              <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
+              <span>View All Homa Services</span>
+              <ArrowRight
+                size={15}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </div>
       </section>
 
       {/* ── SECTION 3: NEED GUIDANCE? (CINEMATIC IMAGE CTA BANNER) ── */}
-      <section className="relative w-full overflow-hidden border-y border-veda-border bg-[#1a110a] py-20 sm:py-24 lg:py-28 min-h-[440px] sm:min-h-[480px] lg:min-h-[500px] flex items-center justify-center">
+      <section className="relative w-full overflow-hidden border-y border-veda-border bg-[#1a110a] py-12 sm:py-16 lg:py-20 flex items-center justify-center">
         {/* Background Ritual Imagery */}
         <div className="absolute inset-0 z-0">
           <img
@@ -398,11 +360,13 @@ const HomaAllCatalogueListing = () => {
           </div>
 
           <h2 className="mt-5 font-serif text-[30px] font-bold leading-tight text-white sm:text-[38px] lg:text-[44px]">
-            Not Sure Which Homa Fire Ritual Is Right for You?
+            Not Sure Which Homa <span className="text-veda-secondary">Is Right for You?</span>
           </h2>
 
           <p className="mx-auto mt-4 max-w-[560px] text-[15.5px] leading-relaxed text-[#ded4c5] sm:text-[17px]">
-            Speak with our Vedic scholars to determine the ideal Agni Homa ceremony and ahutis tailored to your planetary horoscope and sankalpa.
+            Speak with our Vedic scholars to determine the ideal Agni Homa
+            ceremony and ahutis tailored to your planetary horoscope and
+            sankalpa.
           </p>
 
           <div className="mt-8 flex justify-center">
@@ -411,25 +375,25 @@ const HomaAllCatalogueListing = () => {
               className="group inline-flex items-center gap-2.5 rounded-full bg-veda-primary px-8 py-3.5 text-[14px] font-bold text-veda-text shadow-md transition-all duration-300 hover:bg-veda-primary-hover hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
             >
               <span>Talk to an Astrologer</span>
-              <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </div>
       </section>
 
       {/* ── SECTION 4: FREQUENTLY ASKED QUESTIONS ── */}
-      <section className="border-t border-veda-border bg-veda-background py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-veda-border bg-veda-background py-10 sm:py-10 lg:py-10">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-veda-border bg-veda-surface-tint px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-veda-warning">
-              <Sparkles size={11} className="text-veda-primary" />
-              <span>FREQUENTLY ASKED QUESTIONS</span>
-            </div>
-            <h2 className="mt-3 font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
-              Frequently Asked Questions
+            <h2 className="font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
+              Frequently Asked <span className="text-veda-primary">Questions</span>
             </h2>
             <p className="mx-auto mt-2.5 max-w-[560px] text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
-              Answers to commonly asked questions about booking and participating in sacred Vedic Homa ceremonies.
+              Answers to commonly asked questions about booking and
+              participating in sacred Vedic Homa ceremonies.
             </p>
           </div>
 
@@ -466,14 +430,6 @@ const HomaAllCatalogueListing = () => {
           </div>
         </div>
       </section>
-
-      {/* ── SECTION 5: VEDIC TRUST ANCHOR NOTE ── */}
-      <div className="border-t border-veda-border bg-veda-surface-tint py-12">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-3 px-4 text-center text-[13px] text-veda-muted">
-          <BookOpen size={16} className="text-veda-warning" />
-          <span>Every Homa is performed strictly per Vedic Kalpa &amp; Agama Shastras in Kashi.</span>
-        </div>
-      </div>
     </div>
   );
 };

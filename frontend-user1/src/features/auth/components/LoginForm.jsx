@@ -22,9 +22,9 @@ const fieldClass = `
   transition-all
   placeholder:text-[#9c9387]
   hover:border-[#d5c4a7]
-  focus:border-[#d6a13b]
+  focus:border-[#F1B93E]
   focus:ring-4
-  focus:ring-[#d6a13b]/10
+  focus:ring-[#F1B93E]/10
 `;
 
 const LoginForm = () => {
@@ -161,14 +161,14 @@ const LoginForm = () => {
             h-[52px]
             w-full
             rounded-[11px]
-            bg-[#e2ad38]
+            bg-[#F1B93E]
             px-5
             text-[14px]
             font-semibold
             text-[#17130f]
             shadow-[0_8px_20px_rgba(190,145,50,0.18)]
             transition-all
-            hover:bg-[#d9a22e]
+            hover:brightness-105
             hover:shadow-[0_10px_24px_rgba(190,145,50,0.24)]
             active:scale-[0.99]
             disabled:cursor-not-allowed
@@ -176,45 +176,6 @@ const LoginForm = () => {
           "
         >
           {isLoading ? "Signing in..." : "Sign in"}
-        </button>
-
-        {/* Divider */}
-        <div className="flex items-center gap-4 py-1">
-          <span className="h-px flex-1 bg-[#e5dac6]" />
-
-          <span className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#81766a]">
-            OR
-          </span>
-
-          <span className="h-px flex-1 bg-[#e5dac6]" />
-        </div>
-
-        {/* Google */}
-        <button
-          type="button"
-          onClick={() => console.log("Google OAuth")}
-          className="
-            flex
-            h-[50px]
-            w-full
-            items-center
-            justify-center
-            gap-3
-            rounded-[11px]
-            border
-            border-[#dfd2bc]
-            bg-[#fffdf9]
-            px-4
-            text-[14px]
-            font-semibold
-            text-[#17130f]
-            transition-all
-            hover:border-[#cdbb9d]
-            hover:bg-[#faf5eb]
-          "
-        >
-          <span className="text-[17px] font-bold text-[#4285F4]">G</span>
-          Continue with Google
         </button>
       </form>
     </>

@@ -4,7 +4,12 @@ import stepPothiImg from "../../../assets/images/path/step-pothi.webp";
 import stepRecitationImg from "../../../assets/images/path/step-recitation.webp";
 import stepAartiImg from "../../../assets/images/path/step-aarti.webp";
 import stepPrasadImg from "../../../assets/images/path/step-prasad.webp";
-import { Reveal, PathImage, PATH_EASE, VIEWPORT_ONCE } from "./motion/PathMotion";
+import {
+  Reveal,
+  PathImage,
+  PATH_EASE,
+  VIEWPORT_ONCE,
+} from "./motion/PathMotion";
 
 const STEPS = [
   {
@@ -50,78 +55,28 @@ const PathStepsSection = () => {
   return (
     <section
       id="how-path-is-performed"
-      className="scroll-mt-16 border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16"
+      className="scroll-mt-44 border-b border-veda-border bg-veda-surface-tint px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12"
     >
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
-          <div className="max-w-[680px]">
-            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-              How Path Is Performed
+          <div className="mx-auto max-w-[860px] text-center">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-veda-warning">
+              STEP-BY-STEP PROCESS
+            </p>
+            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+              How Path Is <span className="text-veda-primary">Performed</span>
             </h2>
+            <div
+              aria-hidden="true"
+              className="mx-auto mt-5 h-px w-28 bg-veda-border"
+            >
+              <span className="mx-auto block size-2 -translate-y-1 rotate-45 bg-veda-primary" />
+            </div>
           </div>
         </Reveal>
 
-        <div className="relative mt-8">
-          {/* Desktop horizontal SVG connecting line (left -> right) */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none hidden lg:block absolute left-[10%] right-[10%] top-[100px] z-0 h-2 w-[80%]"
-            viewBox="0 0 800 4"
-            preserveAspectRatio="none"
-          >
-            <line
-              x1="0"
-              y1="2"
-              x2="800"
-              y2="2"
-              stroke="#F1E4CC"
-              strokeWidth="2"
-            />
-            <motion.line
-              x1="0"
-              y1="2"
-              x2="800"
-              y2="2"
-              stroke="#FCA312"
-              strokeWidth="2"
-              initial={shouldReduce ? { pathLength: 1 } : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: shouldReduce ? 0 : 0.9, ease: PATH_EASE }}
-            />
-          </svg>
-
-          {/* Mobile vertical SVG connecting line */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none block sm:hidden absolute left-6 top-6 bottom-6 z-0 w-1 h-[calc(100%-3rem)]"
-            viewBox="0 0 4 500"
-            preserveAspectRatio="none"
-          >
-            <line
-              x1="2"
-              y1="0"
-              x2="2"
-              y2="500"
-              stroke="#F1E4CC"
-              strokeWidth="2"
-            />
-            <motion.line
-              x1="2"
-              y1="0"
-              x2="2"
-              y2="500"
-              stroke="#FCA312"
-              strokeWidth="2"
-              initial={shouldReduce ? { pathLength: 1 } : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: shouldReduce ? 0 : 0.9, ease: PATH_EASE }}
-            />
-          </svg>
-
-          {/* 5 Steps */}
-          <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-10 lg:pb-4">
+          <div className="relative z-10 flex flex-wrap justify-center gap-5">
             {STEPS.map((item, idx) => (
               <motion.div
                 key={item.title}
@@ -133,9 +88,9 @@ const PathStepsSection = () => {
                   delay: shouldReduce ? 0 : idx * 0.14,
                   ease: PATH_EASE,
                 }}
-                className="overflow-hidden rounded-2xl border border-[#F1E4CC] bg-white shadow-sm"
+                className="relative w-full rounded-2xl border border-veda-border bg-white px-4 py-5 text-center shadow-sm sm:w-[calc(50%-10px)] md:w-[calc(33.333%-14px)] lg:w-[calc(20%-16px)] lg:even:translate-y-4"
               >
-                <div className="aspect-square w-full overflow-hidden rounded-t-2xl bg-[#FFF8EB]">
+                <div className="mx-auto size-28 xl:size-32 overflow-hidden rounded-full border-4 border-white ring-1 ring-veda-border">
                   <PathImage
                     src={item.image}
                     alt={item.alt}
@@ -143,14 +98,14 @@ const PathStepsSection = () => {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="p-4">
-                  <p className="text-[13px] font-semibold uppercase tracking-wider text-[#B45309]">
-                    Step {item.step}
+                <div className="mt-4">
+                  <p className="inline-flex rounded-full bg-veda-surface-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-veda-warning">
+                    Step {String(item.step).padStart(2, "0")}
                   </p>
-                  <h3 className="mt-1 font-sans text-[18px] font-semibold text-[#2B241D]">
+                  <h3 className="mt-3 font-serif text-[20px] font-semibold text-veda-text">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#685C4F]">
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-veda-muted">
                     {item.desc}
                   </p>
                 </div>

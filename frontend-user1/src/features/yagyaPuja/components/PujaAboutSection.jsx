@@ -42,31 +42,39 @@ const PujaAboutSection = () => {
             {/* Single Column Content */}
             <div className="mt-4 flex flex-col gap-4">
               <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
-                Puja is a traditional form of Hindu worship offered to the
-                Divine with devotion, respect, and a spirit of gratitude. It may
-                include the invocation of a deity, offering of flowers, fruits,
-                water, incense, lamps, mantras, and prayers according to the
-                prescribed tradition.
+                Puja is a traditional form of Hindu worship performed to express
+                devotion, gratitude and reverence towards the divine. Following
+                Vedic traditions, it involves sacred mantras, offerings, prayers
+                and prescribed rituals performed with श्रद्धा (devotion) and
+                Sankalp (sacred intention).
+              </p>
+
+              <h3 className="font-serif text-[19px] font-semibold leading-snug text-veda-text sm:text-[21px]">
+                Why Is Puja Performed?
+              </h3>
+              <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
+                Puja is performed to seek divine blessings, express gratitude,
+                mark important occasions and pray for peace, prosperity and
+                well-being. Each Puja follows specific traditional rituals
+                associated with the deity and the devotee's spiritual intention.
+              </p>
+
+              <h3 className="font-serif text-[19px] font-semibold leading-snug text-veda-text sm:text-[21px]">
+                Experience Traditional Puja in Kashi
+              </h3>
+              <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
+                At Veda Structure, we arrange traditional Puja ceremonies in the
+                sacred city of Kashi (Varanasi), performed by experienced Vedic
+                Pandits according to prescribed rituals. Devotees can participate
+                through a personal Sankalp, with arrangements for the Puja and
+                ritual proceedings coordinated by our team.
               </p>
 
               <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
-                Different pujas are performed for different deities, festivals,
-                life occasions, and spiritual intentions. Some are performed
-                regularly, while others are associated with specific tithis,
-                festivals, or family traditions.
-              </p>
-
-              <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
-                At Veda Structure, we help devotees explore traditional puja
-                services performed in Kashi, one of the most revered pilgrimage
-                destinations in Hindu tradition.
-              </p>
-
-              <p className="text-[14px] leading-7 text-veda-muted sm:text-[15px] sm:leading-8">
-                Whether you wish to participate in a daily puja, a festival
-                ceremony, or a special worship dedicated to a particular deity,
-                you can explore the available offerings and choose according to
-                your faith and requirements.
+                <strong className="text-veda-text">
+                  Preserving Vedic traditions. Bringing the spiritual experience
+                  of Kashi closer to you.
+                </strong>
               </p>
             </div>
 
