@@ -4,10 +4,16 @@ import { createBookingRepository } from "./bookingRepository.js";
 import { createBookingService } from "./bookingService.js";
 import { createCashfreeGateway } from "./cashfreeGateway.js";
 import { getAstroReportConfig } from "./config.js";
+import { getNotifyConfig } from "./notify/config.js";
+import { createDeliveryService } from "./notify/deliveryService.js";
+import { createMailer } from "./notify/mailer.js";
+import { createWhatsappSender } from "./notify/whatsapp.js";
+import { createPricingService } from "./pricing/pricingService.js";
 import { ensureAstroReportSchema, rows } from "./db.js";
 import { createReportRepository } from "./report/reportRepository.js";
 import { createReportService } from "./report/reportService.js";
 import { createAdminRouter } from "./routes/admin.routes.js";
+import { createManageAdminRouter, createPricingRouter } from "./routes/manage.routes.js";
 import { createReportAdminRouter } from "./routes/report.admin.routes.js";
 import { createReportPublicRouter } from "./routes/report.public.routes.js";
 import { createPublicRouter } from "./routes/public.routes.js";
@@ -27,13 +33,27 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
   const config = overrides.config ?? getAstroReportConfig();
   const gateway = overrides.gateway ?? createCashfreeGateway(config.cashfree);
   const repo = overrides.repo ?? createBookingRepository();
+  const logger = overrides.logger ?? console;
+  const pricing = overrides.pricing ?? createPricingService({ config });
+  let delivery = null; // created below; only used after a payment is confirmed
   const service =
     overrides.service ??
-    createBookingService({ config, repo, gateway, logger: overrides.logger ?? console });
+    createBookingService({ config, repo, gateway, pricing, logger, onPaid: (b) => delivery?.notifyNewOrder(b) });
 
   const reportRepo = overrides.reportRepo ?? createReportRepository();
   const reportService =
     overrides.reportService ?? createReportService({ config, bookingRepo: repo, reportRepo });
+
+  const notifyConfig = overrides.notifyConfig ?? getNotifyConfig();
+  delivery = createDeliveryService({
+    config,
+    notifyConfig,
+    mailer: overrides.mailer ?? createMailer(notifyConfig),
+    whatsapp: overrides.whatsapp ?? createWhatsappSender(notifyConfig),
+    bookingRepo: repo,
+    reportService,
+    logger,
+  });
 
   const limiters = overrides.limiters ?? {
     create: createRateLimiter({
@@ -90,6 +110,7 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
 
   app.use("/api/astro-report", createPublicRouter({ service, gateway, limiters, ready, checkDatabase }));
   app.use("/api/astro-report", createReportPublicRouter({ reportService, limiters: reportLimiters, ready }));
+  app.use("/api/astro-report", createPricingRouter({ pricing, limiter: reportLimiters.report, ready }));
   app.use(
     "/api/admin/astro-report",
     createAdminRouter({
@@ -98,10 +119,11 @@ export const mountAstroReportRoutes = (app, overrides = {}) => {
       ready,
       reportService,
       reportRouter: createReportAdminRouter({ reportService }),
+      manageRouter: createManageAdminRouter({ pricing, delivery }),
     }),
   );
 
-  return { config, gateway, repo, service, reportService };
+  return { config, gateway, repo, service, reportService, pricing, delivery };
 };
 
 export default mountAstroReportRoutes;
