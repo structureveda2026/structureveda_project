@@ -52,6 +52,9 @@ import CommunityPujaBookingDetail from "@/pages/CommunityPujaBookingDetail";
 import Bookings from "@/pages/Bookings";
 import BookingDetail from "@/pages/BookingDetail";
 import Payments from "@/pages/Payments";
+import AstroOrdersPage from "@/modules/astroReport/OrdersPage";
+import AstroOrderPage from "@/modules/astroReport/OrderPage";
+import AstroSettingsPage from "@/modules/astroReport/SettingsPage";
 import PrasadManagementPage from "@/modules/veda-tirth/prasad/pages/PrasadManagementPage";
 import TirthManagementPage from "@/modules/veda-tirth/tirth/pages/TirthManagementPage";
 
@@ -119,6 +122,11 @@ export default function App() {
 
               {/* Payments & Transactions */}
               <Route path="payments" element={<Payments />} />
+
+              {/* Annual Astrology Report */}
+              <Route path="astro-report" element={<AstroOrdersPage />} />
+              <Route path="astro-report/settings" element={<AstroSettingsPage />} />
+              <Route path="astro-report/orders/:reference" element={<AstroOrderPage />} />
 
               {/* Legacy orders alias */}
               <Route path="orders" element={<Navigate to="/admin/bookings" replace />} />

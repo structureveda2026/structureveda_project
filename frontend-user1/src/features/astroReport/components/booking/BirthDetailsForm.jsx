@@ -13,11 +13,11 @@ import {
   FORM_STATUS_MESSAGES,
   TIME_ACCURACY_WARNINGS,
 } from "../../data/astroReportBooking";
-import { REPORT_PRODUCT } from "../../data/astroReportContent";
 import {
   minBirthDateValue,
   toDateInputValue,
 } from "../../utils/bookingValidation";
+import { useReportPrice } from "../../hooks/useReportPrice";
 
 /**
  * Birth-details form (Phase 4: UI + validation only).
@@ -25,6 +25,7 @@ import {
  * `onBusyChange(boolean)` (optional) is called when a submission starts/ends.
  */
 const BirthDetailsForm = ({ onSubmit, onBusyChange }) => {
+  const price = useReportPrice();
   const {
     values,
     errors,
@@ -322,7 +323,7 @@ const BirthDetailsForm = ({ onSubmit, onBusyChange }) => {
               {FORM_CONTENT.submittingLabel}
             </span>
           ) : (
-            `${FORM_CONTENT.submitLabel} – ${REPORT_PRODUCT.displayPrice}`
+            `${FORM_CONTENT.submitLabel} – ${price.display}`
           )}
         </AstroButton>
 

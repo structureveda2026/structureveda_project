@@ -13,10 +13,12 @@ import {
 import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import { REPORT_PRODUCT, SECTION_IDS } from "../../data/astroReportContent";
 import { useBookingModal } from "../../hooks/useBookingModal";
+import { useReportPrice } from "../../hooks/useReportPrice";
 
 const BADGE_ICONS = [InfinityIcon, CalendarCheck];
 
 const PricingSection = () => {
+  const price = useReportPrice();
   const { openBooking } = useBookingModal();
 
   return (
@@ -56,10 +58,16 @@ const PricingSection = () => {
               <div className="relative mt-7 flex items-end gap-3">
                 <p
                   className="ar-heading ar-gold-text text-[4.2rem] font-bold leading-none sm:text-[5rem]"
-                  aria-label={`Price: ${REPORT_PRODUCT.price} Indian rupees`}
+                  aria-label={`Price: ${price.amount} Indian rupees`}
                 >
-                  {REPORT_PRODUCT.displayPrice}
+                  {price.display}
                 </p>
+                {price.listDisplay && (
+                  <p className="pb-2 text-[15px] text-[#f7f3e9]/55">
+                    {price.offer && <span className="block text-[12px] text-[#e6cc93]">{price.offer}</span>}
+                    <s>{price.listDisplay}</s>
+                  </p>
+                )}
                 <p className="pb-2 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#e6cc93]">
                   {PRICING_CONTENT.currencyLabel}
                 </p>
@@ -91,7 +99,7 @@ const PricingSection = () => {
                 onClick={openBooking}
                 className="relative mt-9"
               >
-                {`GET YOUR REPORT – ${REPORT_PRODUCT.displayPrice}`}
+                {`GET YOUR REPORT – ${price.display}`}
               </AstroButton>
 
               <Link

@@ -9,7 +9,8 @@ import {
   ORDER_REFERENCE_PATTERN,
   fetchBookingStatus,
 } from "../services/astroReportBookingService";
-import { REPORT_PRODUCT, SECTION_IDS } from "../data/astroReportContent";
+import { SECTION_IDS } from "../data/astroReportContent";
+import { useReportPrice } from "../hooks/useReportPrice";
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 40; // ~2 minutes, then we stop and reassure
@@ -20,6 +21,7 @@ const MAX_POLLS = 40; // ~2 minutes, then we stop and reassure
  * the payment with Cashfree.
  */
 const PaymentStatusPage = () => {
+  const price = useReportPrice();
   useAstroReportFonts();
 
   const [searchParams] = useSearchParams();
@@ -184,7 +186,7 @@ const PaymentStatusPage = () => {
                 className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[#f1ddaa]/70 bg-gradient-to-br from-[#ecd69f] via-[#c5a15d] to-[#a8843f] px-7 text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#101a35] shadow-[0_10px_34px_rgba(197,161,93,0.38)] transition hover:-translate-y-0.5"
               >
                 <RotateCcw size={16} aria-hidden="true" />
-                Try again – {REPORT_PRODUCT.displayPrice}
+                Try again – {price.display}
               </Link>
             )}
             <Link

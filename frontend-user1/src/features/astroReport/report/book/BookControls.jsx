@@ -3,9 +3,11 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { TEXT_STEPS } from "./geometry";
-import { REPORT_PRODUCT } from "../../data/astroReportContent";
+import { useReportPrice } from "../../hooks/useReportPrice";
 
-export const BookTopBar = ({ content, cover, mode, onDownload }) => (
+export const BookTopBar = ({ content, cover, mode, onDownload }) => {
+  const price = useReportPrice();
+  return (
   <header className="rb-top">
     <Link to="/astro-report" className="rb-brand">
       {content.brand.name}
@@ -19,12 +21,13 @@ export const BookTopBar = ({ content, cover, mode, onDownload }) => (
       {mode === "sample" && (
         <Link to="/astro-report#birth-details" className="rb-btn is-gold">
           <span className="rb-wide">Get my report&nbsp;</span>
-          {REPORT_PRODUCT.displayPrice}
+          {price.display}
         </Link>
       )}
     </div>
   </header>
 );
+}
 
 export const BookBar = ({ pos, last, place, count, onTurn, onSlide, onContents, step, onStep, full, onFull }) => (
   <nav className="rb-bar" aria-label="Report pages">
