@@ -47,11 +47,13 @@ import JapaAllServicesListing from "../features/yagyaPuja/pages/JapaAllServicesL
 import JapaCategoryListing from "../features/yagyaPuja/pages/JapaCategoryListing";
 import JapaServiceDetails from "../features/yagyaPuja/pages/JapaServiceDetails";
 import JapaBookingStatus from "../features/yagyaPuja/pages/JapaBookingStatus";
+import PathAllServices from "../features/yagyaPuja/pages/PathAllServices";
 import PathCatalogueListing from "../features/yagyaPuja/pages/PathCatalogueListing";
 import PathAllCatalogueListing from "../features/yagyaPuja/pages/PathAllCatalogueListing";
 import PathCategoryListing from "../features/yagyaPuja/pages/PathCategoryListing";
 import PathServiceDetails from "../features/yagyaPuja/pages/PathServiceDetails";
 import PathBookingStatus from "../features/yagyaPuja/pages/PathBookingStatus";
+import HomaAllServices from "../features/yagyaPuja/pages/HomaAllServices";
 import HomaCatalogueListing from "../features/yagyaPuja/pages/HomaCatalogueListing";
 import HomaAllCatalogueListing from "../features/yagyaPuja/pages/HomaAllCatalogueListing";
 import HomaCategoryListing from "../features/yagyaPuja/pages/HomaCategoryListing";
@@ -130,12 +132,14 @@ const AppRoutes = () => {
         <Route path="/yagya-puja/japa/:slug/book" element={<RitualBookingWizard serviceType="JAPA" />} />
         <Route path="/yagya-puja/japa/:slug/booking-status" element={<JapaBookingStatus />} />
         <Route path="/yagya-puja/path" element={<PathCatalogueListing />} />
+        <Route path="/yagya-puja/path/all-services" element={<PathAllServices />} />
         <Route path="/yagya-puja/path/all" element={<PathAllCatalogueListing />} />
         <Route path="/yagya-puja/path/category/:categorySlug" element={<PathCategoryListing />} />
         <Route path="/yagya-puja/path/:slug" element={<PathServiceDetails />} />
         <Route path="/yagya-puja/path/:slug/book" element={<RitualBookingWizard serviceType="PATH" />} />
         <Route path="/yagya-puja/path/:slug/booking-status" element={<PathBookingStatus />} />
         <Route path="/yagya-puja/homa" element={<HomaCatalogueListing />} />
+        <Route path="/yagya-puja/homa/all-services" element={<HomaAllServices />} />
         <Route path="/yagya-puja/homa/all" element={<HomaAllCatalogueListing />} />
         <Route path="/yagya-puja/homa/category/:categorySlug" element={<HomaCategoryListing />} />
         <Route path="/yagya-puja/homa/:slug" element={<HomaServiceDetails />} />

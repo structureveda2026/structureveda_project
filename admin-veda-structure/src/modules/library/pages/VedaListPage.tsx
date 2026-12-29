@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import PageHeader from "@/components/PageHeader";
 import { useToast } from "@/context/ToastContext";
 import type { Veda } from "../types/veda.types";
 import VedaAdminService from "../services/veda.service";
@@ -781,11 +782,21 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
 
   // Determine target route prefix for new / edit
   const newPageRoute = `/admin/library/vedas/new${category ? `?category=${category}` : ""}`;
+  const isVeda = resolvedCategory === "veda";
+  const secondaryAction = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-cream-200 bg-white px-3 text-sm font-medium text-charcoal-700 hover:bg-cream-50";
+  const primaryAction = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-saffron-600 px-3 text-sm font-semibold text-white hover:bg-saffron-700";
 
   return (
     <div className="space-y-4 pb-8">
       {/* Category Hero Banner with Dynamic Visual Themes */}
-      <div
+      {isVeda ? (
+        <PageHeader title={categoryConfig.defaultTitle} subtitle="Manage Vedic texts, their structure, and mantra collections." actions={
+          <>
+            <Link to="/admin/library/mantras" className={secondaryAction}><Scroll aria-hidden="true" className="size-4" />Mantras &amp; Shlokas</Link>
+            <Link to={newPageRoute} className={primaryAction}><Plus aria-hidden="true" className="size-4" />New Veda</Link>
+          </>
+        } />
+      ) : <div
         className={`relative overflow-hidden rounded-2xl ${resolvedCategory === "veda" ? "bg-gradient-to-r from-[#FFF8E8] via-[#FFFCF5] to-[#F5EBD7] text-charcoal-900 p-3 sm:p-4 border-cream-300 shadow-2xs" : `bg-gradient-to-br ${categoryConfig.heroGradient} text-white p-4 sm:p-5 border ${categoryConfig.heroBorder} shadow-soft`}`}
       >
         {/* Sacred Ambient Glow & Watermark */}
@@ -857,10 +868,23 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Compact Stats Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
+      {isVeda ? (
+        <dl className="grid grid-cols-3 overflow-hidden rounded-xl border border-cream-200 bg-white">
+          {[
+            { label: "Vedas", count: vedas.length },
+            { label: "Sections", count: totalNodes },
+            { label: "Mantras", count: totalMantras },
+          ].map(({ label, count }) => (
+            <div key={label} className="border-r border-cream-100 px-4 py-3 last:border-0">
+              <dt className="text-sm text-charcoal-600">{label}</dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums text-charcoal-900">{count.toLocaleString("en-IN")}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-2xs hover:shadow-xs hover:border-saffron-300 transition-all duration-200 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5">
@@ -924,24 +948,25 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
           </div>
         </div>
 
-      </div>
+      </div>}
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-cream-200/90 shadow-2xs">
         <div className="relative flex-1 max-w-md">
           <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            type="text"
+            type="search"
+            aria-label={isVeda ? "Search Vedas" : "Search scriptures"}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={categoryConfig.searchPlaceholder}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs border border-cream-200 focus:border-saffron-500 focus:outline-none transition-colors bg-cream-50/40 focus:bg-white"
+            placeholder={isVeda ? "Search by Veda name" : categoryConfig.searchPlaceholder}
+            className="min-h-10 w-full rounded-lg border border-cream-200 bg-white pl-8 pr-3 text-sm focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-200"
           />
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
           <span className="text-[11px] text-charcoal-500 font-medium hidden md:inline">
-            Showing: <strong>{filteredVedas.length}</strong> scriptures
+            <strong>{filteredVedas.length}</strong> {isVeda ? "Vedas" : "scriptures"}
           </span>
           {resolvedCategory !== "veda" && <button
             type="button"
@@ -977,10 +1002,10 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
           </div>
           <div>
             <h3 className="font-serif text-base font-bold text-charcoal-800">
-              {categoryConfig.emptyTitle}
+              {search.trim() ? "No results found" : categoryConfig.emptyTitle}
             </h3>
             <p className="text-xs text-charcoal-500 mt-1 max-w-md mx-auto">
-              {categoryConfig.emptyDesc}
+              {search.trim() ? "Try a different search." : categoryConfig.emptyDesc}
             </p>
           </div>
           {resolvedCategory !== "veda" && <button
@@ -992,6 +1017,33 @@ export const VedaListPage: React.FC<VedaListPageProps> = ({
             <span>Seed Default Data</span>
           </button>}
         </div>
+      ) : isVeda ? (
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filteredVedas.map((veda) => {
+            const name = veda.enName || veda.name;
+            const base = `/admin/library/vedas/${veda.id}`;
+            return (
+              <li key={veda.id} className="flex min-w-0 flex-col gap-4 rounded-xl border border-cream-200 bg-white p-4">
+                <div className="flex justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <h2 className="break-words font-serif text-lg font-semibold text-charcoal-900">{name}</h2>
+                    {veda.name !== name && <p className="text-sm text-charcoal-600">{veda.name}</p>}
+                    {VEDA_STRUCTURE_GUIDES[veda.id] && <p className="text-sm text-charcoal-600">{VEDA_STRUCTURE_GUIDES[veda.id]}</p>}
+                  </div>
+                  {veda.status && <span className="h-fit shrink-0 rounded-full bg-cream-100 px-2.5 py-1 text-xs font-medium text-charcoal-700">{veda.status === "ACTIVE" ? "Active" : veda.status}</span>}
+                </div>
+                <p className="text-sm tabular-nums text-charcoal-600">{getVedaNodeCount(veda)} sections · {getVedaMantraCount(veda)} mantras</p>
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-cream-100 pt-3">
+                  <Link to={`${base}/structure`} className={primaryAction}><FolderTree aria-hidden="true" className="size-4" />Structure</Link>
+                  <Link to={`/admin/library/mantras?vedaId=${encodeURIComponent(veda.id)}`} className={secondaryAction}>Mantras</Link>
+                  <Link to={`/admin/library/mantras/upload-sukta?vedaId=${encodeURIComponent(veda.id)}`} className={secondaryAction}>Upload Sukta</Link>
+                  <Link to={`${base}/edit${category ? `?category=${category}` : ""}`} className={secondaryAction} aria-label={`Edit ${name}`}><Edit aria-hidden="true" className="size-4" /></Link>
+                  <button type="button" className={`${secondaryAction} hover:text-red-700`} aria-label={`Delete ${name}`} onClick={() => setDeleteTarget(veda)}><Trash2 aria-hidden="true" className="size-4" /></button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3">
           {filteredVedas.map((veda) => {

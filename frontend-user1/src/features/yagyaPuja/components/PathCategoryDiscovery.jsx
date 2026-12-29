@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, ArrowRight } from "lucide-react";
+import { RefreshCw, ArrowRight } from "lucide-react";
 import pathCatalogueService from "../services/pathCatalogueService";
 import PathCategoryCard from "./PathCategoryCard";
 
@@ -23,9 +23,15 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
       .getPathCategories(retryTrigger > 0)
       .then((data) => {
         if (isMounted && Array.isArray(data)) {
-          const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
-          );
+          const sorted = data
+            .filter(
+              (cat) =>
+                cat?.slug &&
+                cat.name &&
+                cat.active !== false &&
+                cat.isActive !== false,
+            )
+            .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
           setCategories(sorted);
           setError(null);
         }
@@ -51,7 +57,7 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
   };
 
   const displayedCategories = limit ? categories.slice(0, limit) : categories;
-  const hasMore = limit ? categories.length > limit : false;
+  const showAllLink = showViewAll && limit > 0 && categories.length >= limit;
 
   if (!loading && !error && categories.length === 0) {
     return null;
@@ -61,27 +67,21 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
     <section
       id="path-categories-showcase"
       aria-labelledby="path-categories-heading"
-      className="relative border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-18 lg:px-12"
+      className="relative border-b border-veda-border bg-veda-surface-tint px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12"
     >
-      <div className="mx-auto max-w-[1240px]">
+      <div className="mx-auto max-w-[1280px]">
         {/* ── Section Header ── */}
         <div className="mb-10 text-center lg:mb-12">
-          <div className="inline-flex items-center gap-2 border-b border-veda-primary/40 pb-1.5">
-            <Sparkles size={11} aria-hidden="true" className="text-veda-primary-hover" />
-            <span className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-veda-warning">
-              Sacred Scripture Traditions
-            </span>
-          </div>
-
           <h2
             id="path-categories-heading"
-            className="mt-3 font-serif text-[28px] font-semibold text-veda-text sm:text-[34px] lg:text-[38px]"
+            className="font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]"
           >
-            Explore by <span className="text-veda-primary-hover">Path Category</span>
+            Explore by <span className="text-veda-primary">Path Category</span>
           </h2>
 
           <p className="mx-auto mt-2.5 max-w-[640px] text-[14.5px] leading-relaxed text-veda-muted">
-            Discover sacred Vedic recitations, scriptural Parayans, and Stotra paths arranged by tradition, scripture, and divine sankalpa.
+            Discover sacred Vedic scriptures, Stotras, and Parayan recitations
+            organized by deity tradition and spiritual purpose.
           </p>
 
           <div
@@ -94,33 +94,6 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
           </div>
         </div>
 
-        {/* ── Counter Bar / Status ── */}
-        {!error && (
-          <div className="mb-6 flex items-center justify-between text-[13px] text-veda-muted">
-            <span>
-              Showing{" "}
-              <strong className="font-bold text-[15px] text-veda-text">
-                {loading ? "..." : displayedCategories.length}
-              </strong>{" "}
-              {hasMore && (
-                <>
-                  of{" "}
-                  <strong className="font-bold text-[15px] text-veda-text">
-                    {categories.length}
-                  </strong>{" "}
-                </>
-              )}
-              Sacred Path Categories
-              {hasMore && (
-                <span className="ml-2 font-medium text-veda-muted">
-                  (Previewing first {limit})
-                </span>
-              )}
-            </span>
-          </div>
-        )}
-
-        {/* ── Error State with Retry ── */}
         {error && (
           <div className="mx-auto my-8 max-w-md rounded-2xl border border-veda-error/30 bg-veda-surface p-6 text-center">
             <p className="text-[14px] font-medium text-veda-error">
@@ -139,8 +112,8 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
 
         {/* ── Categories Grid ── */}
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {Array.from({ length: limit || 3 }, (_, n) => n).map((n) => (
               <div
                 key={n}
                 className="flex flex-col overflow-hidden rounded-[20px] border border-veda-border bg-veda-surface animate-pulse"
@@ -157,21 +130,24 @@ const PathCategoryDiscovery = ({ limit, showViewAll = true }) => {
         ) : (
           !error && (
             <>
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {/* categories.map dynamically renders active category cards */}
                 {displayedCategories.map((cat) => (
-                  <PathCategoryCard key={cat.id || cat.slug} category={cat} />
+                  <PathCategoryCard
+                    preview
+                    key={cat.id || cat.slug}
+                    category={cat}
+                  />
                 ))}
               </div>
 
-              {/* ── View All Path CTA (Shown when categories exceed limit) ── */}
-              {showViewAll && hasMore && (
-                <div className="mt-12 text-center border-t border-veda-border pt-8">
+              {showAllLink && (
+                <div className="mt-12 text-center pt-4">
                   <Link
                     to="/yagya-puja/path/all"
-                    className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-8 py-3.5 text-[13.5px] font-bold text-veda-text shadow-2xs transition-all duration-200 hover:bg-veda-primary hover:text-veda-text hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                    className="group inline-flex items-center gap-2 rounded-full border border-veda-primary bg-veda-surface px-8 py-3.5 text-[13.5px] font-bold text-veda-warning shadow-2xs transition-all duration-200 hover:bg-veda-primary hover:text-veda-text hover:shadow-[0_4px_14px_rgba(252,163,18,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                   >
-                    <span>View All Path</span>
+                    <span>View All Path Categories</span>
                     <ArrowRight
                       size={16}
                       className="transition-transform duration-200 group-hover:translate-x-1"

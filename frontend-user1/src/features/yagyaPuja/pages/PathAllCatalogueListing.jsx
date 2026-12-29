@@ -1,3 +1,4 @@
+import PathDirectoryHero from "../components/PathDirectoryHero";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import pathCatalogueService, {
@@ -13,11 +14,10 @@ import PathFaqSection from "../components/PathFaqSection";
 import PathFinalCta from "../components/PathFinalCta";
 import {
   PageFade,
-  BlurText,
   Stagger,
   StaggerItem,
 } from "../components/motion/PathMotion";
-import { RefreshCw, ChevronRight, ArrowRight } from "lucide-react";
+import { RefreshCw, ArrowRight } from "lucide-react";
 
 const ALL_CATEGORIES_FAQS = [
   {
@@ -43,7 +43,7 @@ const PathAllCatalogueListing = () => {
   const [loading, setLoading] = useState(true);
 
   const [recommendedServices, setRecommendedServices] = useState(() =>
-    PATH_CATALOGUE_LIST.slice(0, 4).map(mapApiPathServiceToUi)
+    PATH_CATALOGUE_LIST.slice(0, 6).map(mapApiPathServiceToUi),
   );
   const [loadingRecommended, setLoadingRecommended] = useState(true);
 
@@ -60,7 +60,7 @@ const PathAllCatalogueListing = () => {
         if (!isMounted) return;
         if (Array.isArray(data) && data.length > 0) {
           const sorted = [...data].sort(
-            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+            (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
           );
           setCategories(sorted);
         }
@@ -80,18 +80,18 @@ const PathAllCatalogueListing = () => {
   useEffect(() => {
     let isMounted = true;
     pathCatalogueService
-      .getPathServices({ limit: 4, sortBy: "featured" })
+      .getPathServices({ limit: 6, sortBy: "featured" })
       .then((res) => {
         if (!isMounted) return;
         if (res && Array.isArray(res.services) && res.services.length > 0) {
-          setRecommendedServices(res.services.slice(0, 4));
+          setRecommendedServices(res.services.slice(0, 6));
         }
         setLoadingRecommended(false);
       })
       .catch(() => {
         if (!isMounted) return;
         setRecommendedServices(
-          PATH_CATALOGUE_LIST.slice(0, 4).map(mapApiPathServiceToUi)
+          PATH_CATALOGUE_LIST.slice(0, 6).map(mapApiPathServiceToUi),
         );
         setLoadingRecommended(false);
       });
@@ -102,46 +102,19 @@ const PathAllCatalogueListing = () => {
   }, []);
 
   return (
-    <PageFade id="all-path-categories" className="veda-path-scope min-h-screen bg-white text-[#2B241D]">
-      {/* Slim Header (no big image) */}
-      <section className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-5 pb-8 sm:px-8 lg:px-12 lg:pt-7 lg:pb-10">
-        <div className="mx-auto max-w-[1280px]">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-3 flex items-center gap-2 text-[14px] text-[#685C4F]"
-          >
-            <Link to="/" className="hover:text-[#2B241D]">
-              Home
-            </Link>
-            <ChevronRight size={14} />
-            <Link to="/yagya-puja/path" className="hover:text-[#2B241D]">
-              Path
-            </Link>
-            <ChevronRight size={14} />
-            <span className="font-semibold text-[#2B241D]">All Categories</span>
-          </nav>
-
-          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-            SCRIPTURE TRADITIONS
-          </p>
-          <h1 className="mt-2 font-serif text-[32px] font-semibold leading-[1.15] text-[#2B241D] lg:text-[42px]">
-            <BlurText text="All Path & Recitation Categories" />
-          </h1>
-          <p className="mt-3 max-w-[680px] text-[16px] leading-relaxed text-[#685C4F]">
-            Explore authentic Vedic scriptures, Stotras, and Puranic Parayans organized by tradition and performed by trained scholars in Kashi.
-          </p>
-        </div>
-      </section>
-
-      {/* Categories Grid: 4 per row on desktop (4 + 3 centred, no lone card) */}
+    <PageFade
+      id="all-path-categories"
+      className="veda-path-scope min-h-screen bg-white text-[#2B241D]"
+    >
+      <PathDirectoryHero categories />
       <section
         id="categories-grid"
-        className="border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16"
+        className="scroll-mt-40 border-b border-[#F1E4CC] bg-[#FFF8EB] px-5 py-10 sm:px-8 lg:px-12 lg:py-16"
       >
         <div className="mx-auto max-w-[1280px]">
-          <div className="max-w-[680px]">
+          <div className="mx-auto max-w-[680px] text-center">
             <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-              Path Categories
+              Path <span className="text-veda-primary">Categories</span>
             </h2>
           </div>
 
@@ -151,13 +124,10 @@ const PathAllCatalogueListing = () => {
                 <RefreshCw size={24} className="animate-spin text-[#B45309]" />
               </div>
             ) : (
-              <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-center">
+              <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((cat) => (
-                  <StaggerItem
-                    key={cat.id || cat.slug}
-                    className="lg:w-[calc(25%-18px)]"
-                  >
-                    <PathCategoryCard category={cat} />
+                  <StaggerItem key={cat.id || cat.slug} className="min-w-0">
+                    <PathCategoryCard preview category={cat} />
                   </StaggerItem>
                 ))}
               </Stagger>
@@ -166,47 +136,40 @@ const PathAllCatalogueListing = () => {
         </div>
       </section>
 
-      {/* Recommended Path Recitations (max 4 cards + View all) */}
+      {/* Recommended Path Recitations (max 6 cards + View all) */}
       <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1280px]">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                FEATURED RECITATIONS
-              </p>
-              <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-                Recommended Path Recitations
-              </h2>
-            </div>
-            <Link
-              to="/yagya-puja/path#path-catalogue-heading"
-              className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#B45309] hover:text-[#2B241D]"
-            >
-              <span>View all</span>
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-
+          <h2 className="text-center font-serif text-[28px] font-semibold leading-tight lg:text-[40px]">
+            Recommended{" "}
+            <span className="text-veda-primary">Path Recitations</span>
+          </h2>
           <div className="mt-8">
             {loadingRecommended ? (
               <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB]">
                 <RefreshCw size={24} className="animate-spin text-[#B45309]" />
               </div>
             ) : (
-              <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {recommendedServices.slice(0, 4).map((service) => (
+              <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+                {recommendedServices.slice(0, 6).map((service) => (
                   <StaggerItem key={service.id || service.slug}>
-                    <PathServiceCard service={service} />
+                    <PathServiceCard showcase service={service} />
                   </StaggerItem>
                 ))}
               </Stagger>
             )}
           </div>
+          <div className="mt-10 text-center">
+            <Link
+              to="/yagya-puja/path/all-services"
+              className="inline-flex items-center gap-2 rounded-full bg-veda-primary px-7 py-3 text-sm font-bold text-veda-text shadow-md hover:bg-veda-secondary"
+            >
+              View All Path Services <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
-
       {/* 4 FAQs */}
-      <PathFaqSection faqs={ALL_CATEGORIES_FAQS} showCustomStrip={false} />
+      <PathFaqSection faqs={ALL_CATEGORIES_FAQS} landing />
 
       {/* Final CTA */}
       <PathFinalCta />

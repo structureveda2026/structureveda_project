@@ -349,7 +349,7 @@ export default function MantraStotraBranchesPage({ defaultCategory }: MantraStot
       <div className="bg-white rounded-xl border border-cream-200/90 shadow-2xs p-3 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={`Search ${categoryLabel.toLowerCase()} branches...`} className="w-full pl-8 pr-7 py-2 text-sm bg-cream-50/40 border border-cream-200 rounded-lg focus:bg-white focus:ring-1.5 focus:ring-saffron-500/30 focus:border-saffron-500" />
+          <input type="text" aria-label={`Search ${categoryLabel} branches`} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={`Search ${categoryLabel.toLowerCase()} branches...`} className="w-full pl-8 pr-7 py-2 text-sm bg-cream-50/40 border border-cream-200 rounded-lg focus:bg-white focus:ring-1.5 focus:ring-saffron-500/30 focus:border-saffron-500" />
           {searchQuery && <button onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-700" aria-label="Clear search"><X className="w-3.5 h-3.5" /></button>}
         </div>
         <div className="flex items-center gap-1 self-end sm:self-auto sm:ml-auto rounded-lg border border-cream-200 bg-cream-50 p-1" role="group" aria-label="Branch display mode">
