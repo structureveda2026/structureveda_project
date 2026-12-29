@@ -6,6 +6,7 @@
 import { ASTRO_REPORT_IMAGES } from "./astroReportImages.js";
 
 export const ABOUT_CONTENT = {
+  eyebrow: "About the Report",
   heading: "Your Personal Astrological Guide for 2027",
   paragraphs: [
     "The Veda Structure Annual Astrology Report 2027 is a personalized Vedic astrology report prepared using your date, time and place of birth.",
@@ -21,7 +22,7 @@ export const ABOUT_CONTENT = {
 };
 
 export const INCLUDED_CONTENT = {
-  
+  eyebrow: "What's Included",
   heading: "Everything You Need to Understand Your Horoscope",
 };
 
@@ -65,6 +66,7 @@ export const REPORT_FEATURES = [
 ];
 
 export const ASPECTS_CONTENT = {
+  eyebrow: "Aspect-Wise Predictions",
   heading: "Insights Into Every Important Area of Your Life",
 };
 
@@ -124,6 +126,7 @@ export const LIFE_ASPECTS = [
 ========================================================= */
 
 export const AUDIENCE_CONTENT = {
+  eyebrow: "Who It's For",
   heading: "Who Should Get This Report?",
   highlightLabel: "Good to know",
   highlight:
@@ -167,6 +170,7 @@ export const AUDIENCE_ITEMS = [
 ];
 
 export const HOW_IT_WORKS_CONTENT = {
+  eyebrow: "How It Works",
   heading: "Get Your Personalized Report in 4 Simple Steps",
 };
 
@@ -174,7 +178,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     id: "order",
     title: "Place Your Order",
-    description: "Purchase the report for ₹149.",
+    description: "Purchase your personalised report online.",
   },
   {
     id: "details",
@@ -195,6 +199,7 @@ export const HOW_IT_WORKS_STEPS = [
 ];
 
 export const SAMPLE_PREVIEW_CONTENT = {
+  eyebrow: "Sample Report Preview",
   heading: "Take a Look Inside Your Annual Report",
 };
 

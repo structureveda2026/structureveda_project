@@ -1063,6 +1063,21 @@ export default function Sidebar({
           </div>
         )}
 
+        {/* Annual Astrology Report */}
+        <NavLink
+          to="/admin/astro-report"
+          onClick={handleLinkClick}
+          title="Astro Report"
+          className={({ isActive }) =>
+            `${collapsed ? "flex justify-center w-10 h-10 mx-auto items-center" : "flex items-center gap-3 px-3 py-2.5"} rounded-lg text-sm font-semibold transition ${
+              isActive ? "bg-saffron-50 text-saffron-700" : "text-charcoal-600 hover:bg-cream-100"
+            }`
+          }
+        >
+          <Sparkles className="w-[18px] h-[18px]" />
+          {!collapsed && <span>Astro Report</span>}
+        </NavLink>
+
         {/* 3. Astrologers Management */}
         {collapsed ? (
           <NavLink

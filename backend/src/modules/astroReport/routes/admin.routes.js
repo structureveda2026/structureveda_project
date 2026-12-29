@@ -15,6 +15,7 @@ const toAdminView = (booking) => ({
   deliveryNote: booking.deliveryNote,
   reviewNote: booking.reviewNote,
   amountInr: booking.amountInr,
+  listPriceInr: booking.listPriceInr,
   customer: booking.customer,
   birthDetails: booking.birthDetails,
   consentAcceptedAt: booking.consentAcceptedAt,
@@ -29,10 +30,11 @@ const toAdminView = (booking) => ({
  * `adminAuth` is the project's own admin guard (authenticate + authorizeAdmin),
  * so admins sign in exactly as they do for every other admin endpoint.
  */
-export const createAdminRouter = ({ repo, adminAuth, ready, reportRouter, reportService }) => {
+export const createAdminRouter = ({ repo, adminAuth, ready, reportRouter, manageRouter, reportService }) => {
   const router = Router();
   router.use(...adminAuth, ready);
   if (reportRouter) router.use(reportRouter);
+  if (manageRouter) router.use(manageRouter);
 
   router.get("/bookings", async (req, res) => {
     const { status, delivery } = req.query;
@@ -48,7 +50,8 @@ export const createAdminRouter = ({ repo, adminAuth, ready, reportRouter, report
       throw new AppError(400, "INVALID_QUERY", "before must be a number.");
     }
 
-    const bookings = await repo.list({ status, deliveryStatus: delivery, limit, beforeId });
+    const search = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
+    const bookings = await repo.list({ status, deliveryStatus: delivery, search, limit, beforeId });
     const reports = reportService ? await reportService.reportStatuses(bookings.map((b) => b.reference)) : {};
     res.json({
       success: true,

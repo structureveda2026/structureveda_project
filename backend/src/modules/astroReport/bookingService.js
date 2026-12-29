@@ -39,7 +39,15 @@ const RECONCILE_MIN_INTERVAL_MS = 4_000;
  * Booking + payment logic. Collaborators are injected, so it is testable with a
  * real database and a fake payment gateway.
  */
-export const createBookingService = ({ config, repo, gateway, logger = console, now = () => new Date() }) => {
+export const createBookingService = ({
+  config,
+  repo,
+  gateway,
+  pricing = null,
+  onPaid = () => {},
+  logger = console,
+  now = () => new Date(),
+}) => {
   const withCustomerLock = createKeyedLock();
 
   /** Validates and normalises a client payload. Never trusts price or time from the client. */
@@ -60,7 +68,6 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
     const country = findCountryByCode(values.country);
     return {
       productId: config.product.id,
-      amountInr: config.product.priceInr, // authoritative price, never from the client
       customer: {
         fullName: cleanText(values.fullName),
         email: String(values.email).trim().toLowerCase(),
@@ -87,6 +94,13 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
     reused,
   });
 
+  const markPaid = async (reference, payment) => {
+    const booking = await repo.markPaid(reference, payment);
+    // Not awaited: an alert email must never slow down or break a payment.
+    if (booking) Promise.resolve(onPaid(booking)).catch((error) => logger.error(`[astro-report] onPaid: ${error.message}`));
+    return booking;
+  };
+
   /** Asks Cashfree what happened to an unpaid booking and records the answer. */
   const reconcile = async (booking) => {
     await repo.touchReconciled(booking.reference);
@@ -111,7 +125,7 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
         );
         return { booking: flagged };
       }
-      return { booking: await repo.markPaid(booking.reference, { cfPaymentId: success.cfPaymentId }) };
+      return { booking: await markPaid(booking.reference, { cfPaymentId: success.cfPaymentId }) };
     }
 
     if (order.orderStatus === "EXPIRED" || order.orderStatus === "TERMINATED") {
@@ -137,7 +151,7 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
       birthTime: parsed.birthDetails.time,
       withinMinutes: config.pendingReuseMinutes,
     });
-    if (pending) {
+    if (pending && pending.amountInr === parsed.amountInr) {
       const { booking } = await reconcile(pending);
       if (booking.status === "PAID") {
         return { statusCode: 200, body: PUBLIC_STATUS_VIEW(booking) };
@@ -179,7 +193,11 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
       const parsed = parseAndValidate(payload);
 
       // Refuse (never guess) if payments or the price are not properly configured.
-      if (!gateway.configured || config.product.priceInr == null) {
+      const price = pricing ? await pricing.quote() : { finalInr: config.product.priceInr, listPriceInr: config.product.priceInr };
+      parsed.amountInr = price.finalInr; // authoritative price, never from the client
+      parsed.listPriceInr = price.listPriceInr;
+
+      if (!gateway.configured || price.finalInr == null) {
         throw new AppError(503, "PAYMENT_NOT_CONFIGURED", "Online payment is not available right now.");
       }
 
@@ -248,7 +266,7 @@ export const createBookingService = ({ config, repo, gateway, logger = console, 
         return { handled: true, reason: "flagged_for_review" };
       }
 
-      await repo.markPaid(booking.reference, {
+      await markPaid(booking.reference, {
         cfPaymentId: payment.cf_payment_id == null ? null : String(payment.cf_payment_id),
       });
       return { handled: true, reason: "paid" };

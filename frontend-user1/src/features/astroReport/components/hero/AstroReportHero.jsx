@@ -10,11 +10,11 @@ import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import {
   HERO_ART_CHIPS,
   HERO_CONTENT,
-  REPORT_PRODUCT,
   SECTION_IDS,
 } from "../../data/astroReportContent";
 import { useBookingModal } from "../../hooks/useBookingModal";
 import { scrollToSection } from "../../utils/scrollToSection";
+import { useReportPrice } from "../../hooks/useReportPrice";
 
 const TRUST_ICONS = {
   pdf: FileText,
@@ -62,6 +62,7 @@ const GoldRule = () => (
 );
 
 const AstroReportHero = () => {
+  const price = useReportPrice();
   const { openBooking } = useBookingModal();
   const handlePrimary = openBooking;
   const handleSecondary = () => scrollToSection(SECTION_IDS.details);
@@ -124,10 +125,16 @@ const AstroReportHero = () => {
           >
             <p
               className="ar-heading ar-gold-text text-[3.4rem] font-bold leading-none sm:text-[3.8rem]"
-              aria-label={`Price: ${REPORT_PRODUCT.price} Indian rupees`}
+              aria-label={`Price: ${price.amount} Indian rupees`}
             >
-              {REPORT_PRODUCT.displayPrice}
+              {price.display}
             </p>
+            {price.listDisplay && (
+              <p className="text-[15px] text-[#f7f3e9]/55">
+                <s>{price.listDisplay}</s>
+                {price.offer && <span className="block text-[12px] text-[#e6cc93]">{price.offer}</span>}
+              </p>
+            )}
             <div className="border-l border-[#c5a15d]/40 pl-4">
               <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e6cc93]">
                 {HERO_CONTENT.priceCaption}
@@ -144,7 +151,7 @@ const AstroReportHero = () => {
             style={{ "--ar-delay": "480ms" }}
           >
             <AstroButton variant="primary" showArrow onClick={handlePrimary}>
-              {HERO_CONTENT.primaryCta}
+              {`GET YOUR REPORT – ${price.display}`}
             </AstroButton>
             <AstroButton variant="secondary" onClick={handleSecondary}>
               {HERO_CONTENT.secondaryCta}

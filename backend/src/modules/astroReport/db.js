@@ -91,6 +91,26 @@ CREATE TABLE IF NOT EXISTS astro_report_content (
   version     INTEGER     NOT NULL DEFAULT 1,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Admin panel: price/discount, send history, order alerts ---------------------
+
+CREATE TABLE IF NOT EXISTS astro_report_settings (
+  key         TEXT PRIMARY KEY CHECK (key = 'pricing'),
+  value       JSONB       NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS astro_report_sends (
+  id                 BIGSERIAL PRIMARY KEY,
+  booking_reference  TEXT        NOT NULL,
+  channel            TEXT        NOT NULL,
+  status             TEXT        NOT NULL,
+  detail             TEXT,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE astro_report_bookings ADD COLUMN IF NOT EXISTS list_price_inr NUMERIC(10,2);
+ALTER TABLE astro_report_bookings ADD COLUMN IF NOT EXISTS admin_notified_at TIMESTAMPTZ;
 `;
 
 let schemaPromise = null;

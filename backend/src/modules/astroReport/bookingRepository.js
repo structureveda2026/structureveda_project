@@ -7,7 +7,7 @@ import { exec, rows } from "./db.js";
 
 const COLUMNS = `
   id, reference, status, delivery_status, delivery_note, review_note, failure_reason,
-  product_id, amount_inr, full_name, email, whatsapp,
+  product_id, amount_inr, list_price_inr, full_name, email, whatsapp,
   to_char(birth_date, 'YYYY-MM-DD') AS birth_date, birth_time, time_accuracy,
   birth_city, country_code, country_name, consent_accepted_at,
   cf_order_id, payment_session_id, cf_payment_id, paid_at, last_reconciled_at,
@@ -24,6 +24,7 @@ const toBooking = (row) =>
     failureReason: row.failure_reason,
     productId: row.product_id,
     amountInr: Number(row.amount_inr),
+    listPriceInr: row.list_price_inr == null ? null : Number(row.list_price_inr),
     customer: {
       fullName: row.full_name,
       email: row.email,
@@ -53,8 +54,8 @@ export const createBookingRepository = () => ({
       `INSERT INTO astro_report_bookings
          (reference, product_id, amount_inr, full_name, email, whatsapp,
           birth_date, birth_time, time_accuracy, birth_city, country_code,
-          country_name, consent_accepted_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+          country_name, consent_accepted_at, list_price_inr)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
        RETURNING ${COLUMNS}`,
       [
         booking.reference,
@@ -70,6 +71,7 @@ export const createBookingRepository = () => ({
         booking.birthDetails.countryCode,
         booking.birthDetails.countryName,
         booking.consentAcceptedAt,
+        booking.listPriceInr ?? null,
       ],
     );
     return toBooking(result[0]);
@@ -162,7 +164,7 @@ export const createBookingRepository = () => ({
     return inserted.length === 1;
   },
 
-  async list({ status, deliveryStatus, limit, beforeId }) {
+  async list({ status, deliveryStatus, search, limit, beforeId }) {
     const where = [];
     const params = [];
     if (status) {
@@ -172,6 +174,11 @@ export const createBookingRepository = () => ({
     if (deliveryStatus) {
       params.push(deliveryStatus);
       where.push(`delivery_status = $${params.length}`);
+    }
+    if (search) {
+      params.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`);
+      const p = `$${params.length}`;
+      where.push(`(reference ILIKE ${p} OR full_name ILIKE ${p} OR email ILIKE ${p} OR whatsapp ILIKE ${p})`);
     }
     if (beforeId) {
       params.push(beforeId);

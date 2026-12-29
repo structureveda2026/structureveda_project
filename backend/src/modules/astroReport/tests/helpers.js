@@ -56,14 +56,14 @@ const fakeAdminAuth = (req, res, next) =>
     : res.status(401).json({ success: false, message: "Unauthorized" });
 
 export const resetTables = () =>
-  sequelize.query("TRUNCATE astro_report_payment_events, astro_report_documents, astro_report_content, astro_report_bookings RESTART IDENTITY");
+  sequelize.query("TRUNCATE astro_report_settings, astro_report_sends, astro_report_payment_events, astro_report_documents, astro_report_content, astro_report_bookings RESTART IDENTITY");
 
 /**
  * Builds an Express app that mirrors the real one where it matters: the same
  * global `express.json` that keeps `req.rawBody`. The module is mounted with
  * the production code path, with only the gateway / limiters / admin guard swapped.
  */
-export const startTestServer = async ({ gateway = createFakeGateway(), limiters, env = {} } = {}) => {
+export const startTestServer = async ({ gateway = createFakeGateway(), limiters, env = {}, extra = {} } = {}) => {
   await ensureAstroReportSchema();
   await resetTables();
 
@@ -80,7 +80,7 @@ export const startTestServer = async ({ gateway = createFakeGateway(), limiters,
   const config = getAstroReportConfig({ ...env });
   const quiet = { error: () => {}, warn: () => {}, log: () => {} };
   const repo = createBookingRepository();
-  const service = createBookingService({ config, repo, gateway, logger: quiet });
+  const service = extra.pricing || extra.mailer ? undefined : createBookingService({ config, repo, gateway, logger: quiet });
   mountAstroReportRoutes(app, {
     config,
     gateway,
@@ -88,6 +88,7 @@ export const startTestServer = async ({ gateway = createFakeGateway(), limiters,
     service,
     limiters: limiters ?? { create: noLimit, status: noLimit },
     adminAuth: [fakeAdminAuth],
+    ...extra,
   });
 
   const server = await new Promise((resolve) => {
