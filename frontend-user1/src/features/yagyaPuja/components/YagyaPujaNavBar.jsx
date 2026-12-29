@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -314,11 +313,7 @@ const YagyaPujaNavBar = () => {
 
     const query = searchQuery.trim();
 
-    if (query) {
-      navigate(`/shop?q=${encodeURIComponent(query)}`);
-    } else {
-      navigate("/shop");
-    }
+    navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
 
     setIsMobileMenuOpen(false);
   };

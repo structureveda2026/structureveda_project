@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import Link from "../common/AppLink";
+import { SITE_LINKS } from "../../features/search/searchIndex";
 import { ShieldCheck, UserRound, Clock } from "lucide-react";
 import vedaLogo from "../../assets/images/brand/veda-logo.png";
 
@@ -101,13 +102,13 @@ const VishalFooter = () => {
                 All Vedic Astrologers
               </Link>
               <Link
-                to="/courses"
+                to={SITE_LINKS.courses}
                 className="w-fit text-[13.5px] font-medium text-[#685c4f] transition-colors hover:text-[#c77722]"
               >
                 Sanatan Courses
               </Link>
               <Link
-                to="/products"
+                to={SITE_LINKS.store}
                 className="w-fit text-[13.5px] font-medium text-[#685c4f] transition-colors hover:text-[#c77722]"
               >
                 Sacred Products & Prasadam

@@ -1,10 +1,11 @@
-const BASE_URL =
-  import.meta.env.VITE_API_URL ||
+const BASE_URL = "https://api.vedastructure.com/api";
+import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://localhost:5000/api"
     : "https://api.vedastructure.com/api");
 
-const getToken = () => (typeof window !== "undefined" ? localStorage.getItem("accessToken") : null);
+const getToken = () =>
+  typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
 
 export class ApiError extends Error {
   status: number;
@@ -43,8 +44,9 @@ const request = async (path: string, options: RequestInit = {}) => {
   } catch (networkErr: any) {
     throw new ApiError(
       0,
-      networkErr?.message || "Network connection error. Please verify the backend is running.",
-      null
+      networkErr?.message ||
+        "Network connection error. Please verify the backend is running.",
+      null,
     );
   }
 
@@ -61,20 +63,21 @@ const request = async (path: string, options: RequestInit = {}) => {
       throw new ApiError(
         401,
         data.message || "Session expired or invalid. Please log in again.",
-        data
+        data,
       );
     }
 
     if (response.status === 403) {
       const forbiddenMsg =
-        data.message || "Admin access required. Your account does not have administrator privileges.";
+        data.message ||
+        "Admin access required. Your account does not have administrator privileges.";
       throw new ApiError(403, forbiddenMsg, data);
     }
 
     throw new ApiError(
       response.status,
       data.message || response.statusText || "API request failed",
-      data
+      data,
     );
   }
 

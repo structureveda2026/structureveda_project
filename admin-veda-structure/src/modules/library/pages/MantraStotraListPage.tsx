@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
@@ -71,30 +71,14 @@ function parsePositivePage(value: string | null): number {
 export default function MantraStotraListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { showSuccess, showError, showInfo } = useToast();
-  const routeType = parseTypeFilter(searchParams.get("type"));
-  const isTypeScoped = Boolean(routeType);
-
-  const [typeFilter, setTypeFilter] = useState<"" | MantraStotraType>(() =>
-    parseTypeFilter(searchParams.get("type"))
-  );
-  const [branchIdFilter, setBranchIdFilter] = useState<string>(
-    () => searchParams.get("branchId") || ""
-  );
-  const [branchSlugFilter, setBranchSlugFilter] = useState<string>(
-    () => searchParams.get("branchSlug") || ""
-  );
-  const [statusFilter, setStatusFilter] = useState<"ALL" | MantraStotraStatus>(
-    () => parseStatusFilter(searchParams.get("status"))
-  );
-  const [searchQuery, setSearchQuery] = useState<string>(
-    () => searchParams.get("search") || ""
-  );
-  const [debouncedSearch, setDebouncedSearch] = useState<string>(
-    () => searchParams.get("search") || ""
-  );
-  const [page, setPage] = useState<number>(() =>
-    parsePositivePage(searchParams.get("page"))
-  );
+  const typeFilter = parseTypeFilter(searchParams.get("type"));
+  const isTypeScoped = Boolean(typeFilter);
+  const branchIdFilter = searchParams.get("branchId") || "";
+  const branchSlugFilter = searchParams.get("branchSlug") || "";
+  const statusFilter = parseStatusFilter(searchParams.get("status"));
+  const appliedSearch = searchParams.get("search") || "";
+  const page = parsePositivePage(searchParams.get("page"));
+  const [searchQuery, setSearchQuery] = useState(appliedSearch);
 
   const [items, setItems] = useState<LibraryMantraStotra[]>([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -108,61 +92,31 @@ export default function MantraStotraListPage() {
   const [deleteTarget, setDeleteTarget] =
     useState<LibraryMantraStotra | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const latestRequest = useRef(0);
+  const [revision, setRevision] = useState(0);
+  const reloadItems = () => setRevision((current) => current + 1);
 
-  // Sync external URL changes (e.g., navigating from Branches "View Items")
-  useEffect(() => {
-    const urlType = parseTypeFilter(searchParams.get("type"));
-    const urlBranchId = searchParams.get("branchId") || "";
-    const urlBranchSlug = searchParams.get("branchSlug") || "";
-    const urlStatus = parseStatusFilter(searchParams.get("status"));
-    const urlSearch = searchParams.get("search") || "";
-    const urlPage = parsePositivePage(searchParams.get("page"));
-
-    setTypeFilter(urlType);
-    setBranchIdFilter(urlBranchId);
-    setBranchSlugFilter(urlBranchSlug);
-    setStatusFilter(urlStatus);
-    setSearchQuery(urlSearch);
-    setDebouncedSearch(urlSearch);
-    setPage(urlPage);
-  }, [searchParams]);
-
-  // 300ms debounced search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch((prev) => {
-        if (prev !== searchQuery) {
-          setPage(1);
-        }
-        return searchQuery;
-      });
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  // Sync filter state back to URL query params
-  useEffect(() => {
-    const next = new URLSearchParams();
-    if (typeFilter) next.set("type", typeFilter);
-    if (branchIdFilter) next.set("branchId", branchIdFilter);
-    if (branchSlugFilter) next.set("branchSlug", branchSlugFilter);
-    if (statusFilter !== "ALL") next.set("status", statusFilter);
-    if (debouncedSearch.trim()) next.set("search", debouncedSearch.trim());
-    if (page > 1) next.set("page", String(page));
-
+  const updateFilters = useCallback((changes: Record<string, string>) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
     if (next.toString() !== searchParams.toString()) {
       setSearchParams(next, { replace: true });
     }
-  }, [
-    typeFilter,
-    branchIdFilter,
-    branchSlugFilter,
-    statusFilter,
-    debouncedSearch,
-    page,
-    searchParams,
-    setSearchParams,
-  ]);
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    setSearchQuery(appliedSearch);
+  }, [appliedSearch]);
+
+  useEffect(() => {
+    const search = searchQuery.trim();
+    if (search === appliedSearch) return;
+    const timer = window.setTimeout(() => updateFilters({ search, page: "" }), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, appliedSearch, updateFilters]);
 
   // Load branches for dropdown and active filter chip
   useEffect(() => {
@@ -181,6 +135,7 @@ export default function MantraStotraListPage() {
   }, [typeFilter]);
 
   const fetchItems = useCallback(async () => {
+    const request = ++latestRequest.current;
     setIsLoading(true);
     setLoadError(null);
     try {
@@ -190,16 +145,23 @@ export default function MantraStotraListPage() {
         branchSlug:
           !branchIdFilter && branchSlugFilter ? branchSlugFilter : undefined,
         status: statusFilter === "ALL" ? undefined : statusFilter,
-        search: debouncedSearch.trim() || undefined,
+        search: appliedSearch.trim() || undefined,
         page,
         limit: ITEMS_PER_PAGE,
       });
 
+      if (request !== latestRequest.current) return;
+      const pages = Math.max(1, response.pagination?.pages ?? 1);
+      if (page > pages) {
+        updateFilters({ page: pages === 1 ? "" : String(pages) });
+        return;
+      }
       setItems(response.items || []);
       setTotalItems(response.pagination?.total ?? response.items.length);
-      setTotalPages(Math.max(1, response.pagination?.pages ?? 1));
+      setTotalPages(pages);
       setBrokenImages({});
     } catch (err: unknown) {
+      if (request !== latestRequest.current) return;
       const message = getErrorMessage(
         err,
         "Failed to load Mantra & Stotra items."
@@ -210,51 +172,41 @@ export default function MantraStotraListPage() {
       setTotalPages(1);
       showError(message);
     } finally {
-      setIsLoading(false);
+      if (request === latestRequest.current) setIsLoading(false);
     }
   }, [
     typeFilter,
     branchIdFilter,
     branchSlugFilter,
     statusFilter,
-    debouncedSearch,
+    appliedSearch,
     page,
+    updateFilters,
     showError,
   ]);
 
   useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
+    void fetchItems();
+    return () => { latestRequest.current += 1; };
+  }, [fetchItems, revision]);
 
   const handleTypeChange = (nextType: "" | MantraStotraType) => {
     if (isTypeScoped) return;
-    setTypeFilter(nextType);
-    setBranchIdFilter("");
-    setBranchSlugFilter("");
-    setPage(1);
+    updateFilters({ type: nextType, branchId: "", branchSlug: "", page: "" });
   };
 
   const handleBranchSelect = (selectedId: string) => {
-    setBranchIdFilter(selectedId);
     const matched = branches.find((b) => b.id === selectedId);
-    setBranchSlugFilter(matched?.slug || "");
-    setPage(1);
+    updateFilters({ branchId: selectedId, branchSlug: matched?.slug || "", page: "" });
   };
 
   const clearBranchFilter = () => {
-    setBranchIdFilter("");
-    setBranchSlugFilter("");
-    setPage(1);
+    updateFilters({ branchId: "", branchSlug: "", page: "" });
   };
 
   const handleClearAllFilters = () => {
-    setTypeFilter(routeType);
-    setBranchIdFilter("");
-    setBranchSlugFilter("");
-    setStatusFilter("ALL");
     setSearchQuery("");
-    setDebouncedSearch("");
-    setPage(1);
+    updateFilters({ branchId: "", branchSlug: "", status: "", search: "", page: "" });
   };
 
   const handleConfirmDelete = async () => {
@@ -264,11 +216,7 @@ export default function MantraStotraListPage() {
       await libraryMantraStotraService.deleteItem(deleteTarget.id);
       showSuccess("Item deleted successfully.");
       setDeleteTarget(null);
-      if (items.length === 1 && page > 1) {
-        setPage((prev) => Math.max(1, prev - 1));
-      } else {
-        await fetchItems();
-      }
+      reloadItems();
     } catch (err: unknown) {
       showError(getErrorMessage(err, "Failed to delete item."));
     } finally {
@@ -293,7 +241,7 @@ export default function MantraStotraListPage() {
       branchIdFilter ||
       branchSlugFilter ||
       statusFilter !== "ALL" ||
-      debouncedSearch.trim()
+      appliedSearch.trim()
   );
 
   const uploadUrl = `/admin/library/mantra-stotra-upload${
@@ -320,7 +268,7 @@ export default function MantraStotraListPage() {
             <button
               type="button"
               onClick={() => {
-                fetchItems();
+                reloadItems();
                 showInfo("Items list refreshed.");
               }}
               className="p-2 text-charcoal-500 hover:text-charcoal-800 bg-white border border-cream-200 rounded-lg hover:bg-cream-50 transition shadow-2xs"
@@ -501,6 +449,7 @@ export default function MantraStotraListPage() {
               <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search Mantra and Stotra items"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by title, Sanskrit text, deity, or slug..."
@@ -511,8 +460,7 @@ export default function MantraStotraListPage() {
                   type="button"
                   onClick={() => {
                     setSearchQuery("");
-                    setDebouncedSearch("");
-                    setPage(1);
+                    updateFilters({ search: "", page: "" });
                   }}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-700"
                   aria-label="Clear search"
@@ -539,10 +487,7 @@ export default function MantraStotraListPage() {
             <select
               value={statusFilter}
               onChange={(e) => {
-                setStatusFilter(
-                  parseStatusFilter(e.target.value)
-                );
-                setPage(1);
+                updateFilters({ status: e.target.value === "ALL" ? "" : e.target.value, page: "" });
               }}
               aria-label="Filter by status"
               className="px-3 py-1.5 text-xs font-medium bg-cream-50/40 border border-cream-200 rounded-lg focus:bg-white focus:ring-1.5 focus:ring-saffron-500/30 focus:border-saffron-500 text-charcoal-700"
@@ -621,7 +566,7 @@ export default function MantraStotraListPage() {
               loadError ? (
                 <button
                   type="button"
-                  onClick={fetchItems}
+                  onClick={reloadItems}
                   className="btn-primary inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -1029,7 +974,7 @@ export default function MantraStotraListPage() {
         <Pagination
           currentPage={page}
           totalPages={totalPages}
-          onPageChange={(nextPage) => setPage(nextPage)}
+          onPageChange={(nextPage) => updateFilters({ page: nextPage === 1 ? "" : String(nextPage) })}
         />
       )}
 

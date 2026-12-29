@@ -1,0 +1,147 @@
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { resolveMediaUrl, uploadImage } from "@/services/mediaUploadService";
+import {
+  categories, destinations, message, pujaAdmin, ritualTypes,
+  type Puja, type PujaInput,
+} from "./pujaAdmin.service";
+
+export const fieldClass = "mt-1 block min-h-11 w-full rounded-lg border border-cream-200 bg-white px-3 py-2 text-sm text-charcoal-900 focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-200 disabled:bg-cream-100";
+export const buttonClass = "inline-flex min-h-11 items-center justify-center rounded-lg border border-cream-200 bg-white px-4 py-2 text-sm font-medium text-charcoal-800 hover:bg-cream-100 disabled:opacity-50";
+export const primaryClass = "inline-flex min-h-11 items-center justify-center rounded-lg bg-saffron-600 px-4 py-2 text-sm font-semibold text-white hover:bg-saffron-700 disabled:opacity-50";
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="block min-w-0 text-sm font-medium text-charcoal-800">{label}{children}</label>;
+}
+
+const emptyPuja = (): PujaInput => ({
+  slug: "", title: "", hindiTitle: "", temple: "", destination: "kashi",
+  categorySlug: "daily-puja-temple-seva", pujaType: "standard", description: "", deity: "",
+  duration: "", image: "", includesPrasad: false, fixedFestivalDate: "",
+  packages: [{ id: "standard", name: "Standard", hindiName: "", price: 0, description: "", features: [], recommended: true }],
+});
+
+export default function PujaEditor({ puja, onSaved, onClose }: {
+  puja: Puja | null;
+  onSaved: () => void;
+  onClose: () => void;
+}) {
+  const [form, setForm] = useState<PujaInput>(() => puja || emptyPuja());
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const set = <K extends keyof PujaInput>(key: K, value: PujaInput[K]) =>
+    setForm((previous) => ({ ...previous, [key]: value }));
+
+  const basePrice = form.packages[0]?.price ?? 0;
+
+  function setPrice(price: number) {
+    setForm((previous) => {
+      const first = previous.packages[0] ?? {
+        id: "standard", name: "Standard", hindiName: "", price: 0, description: "", features: [], recommended: true,
+      };
+      const rest = previous.packages.slice(1);
+      return {
+        ...previous,
+        packages: [{ ...first, id: first.id || "standard", name: first.name || "Standard", price }, ...rest],
+      };
+    });
+  }
+
+  async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const uploaded = await uploadImage(file, { folder: "pooja-booking" });
+      set("image", uploaded.url);
+    } catch (cause) {
+      setError(message(cause));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const { packages, ...fields } = form;
+      await pujaAdmin.save({
+        ...fields, packages: packages.map((pkg) => ({
+          ...pkg, features: pkg.features.map((feature) => feature.trim()).filter(Boolean),
+        })),
+      }, puja?.recordId);
+      onSaved();
+    } catch (cause) {
+      setError(message(cause));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-5">
+      <fieldset disabled={saving || uploading} className="min-w-0 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Title"><input required maxLength={200} className={fieldClass} value={form.title} onChange={(e) => set("title", e.target.value)} /></Field>
+          <Field label="Hindi title"><input maxLength={200} className={fieldClass} value={form.hindiTitle} onChange={(e) => set("hindiTitle", e.target.value)} /></Field>
+          <Field label="URL slug"><input required readOnly={Boolean(puja)} maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" className={fieldClass} value={form.slug} onChange={(e) => set("slug", e.target.value)} /></Field>
+          <Field label="Temple"><input required maxLength={220} className={fieldClass} value={form.temple} onChange={(e) => set("temple", e.target.value)} /></Field>
+          <Field label="Destination">
+            <select className={fieldClass} value={form.destination} onChange={(e) => set("destination", e.target.value as PujaInput["destination"])}>
+              {destinations.map((item) => <option key={item} className="capitalize">{item}</option>)}
+            </select>
+          </Field>
+          <Field label="Category">
+            <select className={fieldClass} value={form.categorySlug} onChange={(e) => set("categorySlug", e.target.value as PujaInput["categorySlug"])}>
+              {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </Field>
+          <Field label="Ritual type">
+            <select className={fieldClass} value={form.pujaType} onChange={(e) => set("pujaType", e.target.value as PujaInput["pujaType"])}>
+              {ritualTypes.map((type) => <option key={type}>{type}</option>)}
+            </select>
+          </Field>
+          {form.pujaType === "festival" && <Field label="Festival date"><input type="date" className={fieldClass} value={form.fixedFestivalDate} onChange={(e) => set("fixedFestivalDate", e.target.value)} /></Field>}
+          <Field label="Deity"><input maxLength={120} className={fieldClass} value={form.deity} onChange={(e) => set("deity", e.target.value)} /></Field>
+          <Field label="Duration"><input maxLength={80} className={fieldClass} value={form.duration} onChange={(e) => set("duration", e.target.value)} /></Field>
+          <Field label="Price (₹)"><input type="number" required min={1} max={1000000} className={fieldClass} value={basePrice || ""} onChange={(e) => setPrice(Number(e.target.value))} /></Field>
+          <div className="sm:col-span-2 space-y-2">
+            <Field label="Image URL or path">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <input maxLength={500} className={`${fieldClass} !mt-0 flex-1 min-w-[220px]`} value={form.image} onChange={(e) => set("image", e.target.value)} placeholder="https://... or /uploads/..." />
+                <input ref={fileInputRef} type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageUpload} />
+                <button type="button" className={buttonClass} disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+                  {uploading ? "Uploading…" : "Upload image"}
+                </button>
+                {form.image && (
+                  <button type="button" className={buttonClass} onClick={() => set("image", "")}>Remove</button>
+                )}
+              </div>
+            </Field>
+            {form.image && (
+              <div className="flex items-center gap-3 rounded-lg border border-cream-200 bg-cream-50 p-2">
+                <img
+                  src={resolveMediaUrl(form.image) || form.image}
+                  alt={form.title || "Puja preview"}
+                  className="h-16 w-24 rounded object-cover border border-cream-200 bg-white"
+                />
+                <span className="min-w-0 truncate text-xs text-charcoal-600">{form.image}</span>
+              </div>
+            )}
+          </div>
+        </div>
+        <Field label="Description"><textarea rows={4} required maxLength={8000} className={fieldClass} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
+      </fieldset>
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className={primaryClass} disabled={saving || uploading}>{saving ? "Saving…" : puja ? "Save changes" : "Create draft"}</button>
+        <button type="button" className={buttonClass} disabled={saving || uploading} onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  );
+}

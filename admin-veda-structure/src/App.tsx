@@ -54,6 +54,7 @@ import BookingDetail from "@/pages/BookingDetail";
 import Payments from "@/pages/Payments";
 import PrasadManagementPage from "@/modules/veda-tirth/prasad/pages/PrasadManagementPage";
 import TirthManagementPage from "@/modules/veda-tirth/tirth/pages/TirthManagementPage";
+import PujaManagementPage, { PujaBookingsPage } from "@/modules/veda-tirth/puja/PujaManagementPage";
 
 
 
@@ -395,6 +396,9 @@ export default function App() {
               {/* Veda-Tirth catalogue management */}
               <Route path="tirth/prasad" element={<PrasadManagementPage />} />
               <Route path="tirth/tirthas" element={<TirthManagementPage />} />
+              <Route path="tirth/pujas" element={<PujaManagementPage />} />
+              <Route path="tirth/puja-bookings" element={<PujaBookingsPage />} />
+              <Route path="tirth/puja-enquiries" element={<PujaBookingsPage enquiriesOnly />} />
 
               {/* Settings */}
               <Route path="settings" element={<Settings />} />

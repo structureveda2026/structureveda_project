@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Archive,
   ArrowDown,
@@ -36,6 +36,14 @@ export default function TirthManagementPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | TirthStatus>("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadedUnfiltered, setLoadedUnfiltered] = useState(false);
+  const [orderBusy, setOrderBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const requestId = useRef(0);
+  const filtered = Boolean(search.trim() || statusFilter);
+  const canReorder = !filtered && loadedUnfiltered && !loading && !error && !orderBusy;
 
   // Drawer Editor state (same page)
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -48,26 +56,41 @@ export default function TirthManagementPage() {
   const [bulkResult, setBulkResult] = useState<TirthBulkResponse | null>(null);
 
   const loadTirthas = useCallback(async () => {
+    const request = ++requestId.current;
     setLoading(true);
+    setLoadedUnfiltered(false);
     setError(null);
     try {
       const response = await tirthAdminService.list({
+        page,
         limit: 100,
         search: search.trim() || undefined,
         status: statusFilter || undefined,
         includeArchived: statusFilter === "archived",
       });
-      setItems(response.data || []);
+      if (request !== requestId.current) return;
+      const rows = response.data || [];
+      const pages = Math.max(1, response.totalPages);
+      if (page > pages) {
+        setPage(pages);
+        return;
+      }
+      setItems(rows);
+      setTotalPages(pages);
+      setLoadedUnfiltered(!filtered && response.total === rows.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load Tirth destinations.");
+      if (request === requestId.current) {
+        setError(err instanceof Error ? err.message : "Unable to load Tirth destinations.");
+      }
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
-  }, [search, statusFilter]);
+  }, [filtered, page, search, statusFilter]);
 
   useEffect(() => {
     void loadTirthas();
-  }, [loadTirthas]);
+    return () => { requestId.current += 1; };
+  }, [loadTirthas, revision]);
 
   const handleTogglePublish = async (item: TirthDestination) => {
     try {
@@ -78,7 +101,7 @@ export default function TirthManagementPage() {
         await tirthAdminService.publish(item.id);
         showToast(`${item.name} published`, "success");
       }
-      await loadTirthas();
+      setRevision((current) => current + 1);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data
@@ -95,7 +118,7 @@ export default function TirthManagementPage() {
         !item.isFeatured ? `${item.name} marked featured` : `${item.name} unfeatured`,
         "success",
       );
-      await loadTirthas();
+      setRevision((current) => current + 1);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Unable to update feature flag", "error");
     }
@@ -106,26 +129,30 @@ export default function TirthManagementPage() {
     try {
       await tirthAdminService.archive(item.id);
       showToast(`${item.name} archived`, "success");
-      await loadTirthas();
+      setRevision((current) => current + 1);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Unable to archive", "error");
     }
   };
 
   const handleMoveOrder = async (index: number, direction: -1 | 1) => {
+    if (!canReorder) return;
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= items.length) return;
     const reordered = [...items];
     const [moved] = reordered.splice(index, 1);
     reordered.splice(targetIndex, 0, moved);
     const payload = reordered.map((entry, idx) => ({ id: entry.id, displayOrder: idx + 1 }));
+    setOrderBusy(true);
     setItems(reordered.map((entry, idx) => ({ ...entry, displayOrder: idx + 1 })));
     try {
       await tirthAdminService.reorder(payload);
       showToast("Display order saved", "success");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Reorder failed", "error");
-      await loadTirthas();
+      setItems(items);
+    } finally {
+      setOrderBusy(false);
     }
   };
 
@@ -147,7 +174,7 @@ export default function TirthManagementPage() {
         `Bulk upload: ${result.createdCount} created, ${result.updatedCount} updated`,
         result.errorCount > 0 ? "warning" : "success",
       );
-      await loadTirthas();
+      setRevision((current) => current + 1);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Bulk upload failed", "error");
     } finally {
@@ -173,6 +200,7 @@ export default function TirthManagementPage() {
           <button
             type="button"
             onClick={() => void loadTirthas()}
+            disabled={orderBusy}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cream-200 bg-white text-sm font-medium text-charcoal-700 hover:bg-cream-50"
           >
             <RefreshCw className="w-4 h-4" />
@@ -210,7 +238,10 @@ export default function TirthManagementPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search Tirth destinations"
+            maxLength={200}
+            disabled={orderBusy}
+            onChange={(e) => { setLoadedUnfiltered(false); setSearch(e.target.value); setPage(1); }}
             placeholder="Search by Dham name, slug, temple, or location..."
             className="w-full pl-9 pr-3 py-2 rounded-lg border border-cream-200 text-sm"
           />
@@ -221,7 +252,14 @@ export default function TirthManagementPage() {
             <button
               key={tab.label}
               type="button"
-              onClick={() => setStatusFilter(tab.value)}
+              aria-pressed={statusFilter === tab.value}
+              disabled={orderBusy}
+              onClick={() => {
+                if (statusFilter === tab.value) return;
+                setLoadedUnfiltered(false);
+                setStatusFilter(tab.value);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 statusFilter === tab.value
                   ? "bg-saffron-500 text-white"
@@ -231,8 +269,16 @@ export default function TirthManagementPage() {
               {tab.label}
             </button>
           ))}
+          {filtered && <button type="button" className="btn-secondary" onClick={() => {
+            setSearch("");
+            setStatusFilter("");
+            setPage(1);
+          }}>Clear filters</button>}
         </div>
       </div>
+
+      {filtered && <p className="text-xs text-charcoal-600">Clear filters to change the display order.</p>}
+      {!filtered && totalPages > 1 && <p className="text-xs text-charcoal-600">Reordering is available when all destinations fit on one page.</p>}
 
       {/* Content */}
       {error && (
@@ -254,12 +300,12 @@ export default function TirthManagementPage() {
             <Loader2 className="w-5 h-5 animate-spin text-saffron-500" />
             Loading Tirth destinations...
           </div>
-        ) : items.length === 0 ? (
+        ) : error ? null : items.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <p className="text-charcoal-600 font-medium">No Tirth destinations found.</p>
-            <p className="text-xs text-charcoal-400">
-              Use &ldquo;Add Tirth&rdquo; or &ldquo;Fast Bulk Upload&rdquo; to add Kashi, Ayodhya, Vrindavan, Haridwar in seconds.
-            </p>
+            <p className="text-charcoal-600 font-medium">{filtered ? "No destinations match these filters." : "No Tirth destinations found."}</p>
+            {!filtered && (
+              <p className="text-xs text-charcoal-500">Use Add Tirth or Fast Bulk Upload to add destinations.</p>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -284,7 +330,8 @@ export default function TirthManagementPage() {
                         </span>
                         <button
                           type="button"
-                          disabled={idx === 0}
+                          aria-label={`Move ${item.name} up`}
+                          disabled={!canReorder || idx === 0}
                           onClick={() => void handleMoveOrder(idx, -1)}
                           className="p-1 rounded hover:bg-cream-200 disabled:opacity-30"
                         >
@@ -292,7 +339,8 @@ export default function TirthManagementPage() {
                         </button>
                         <button
                           type="button"
-                          disabled={idx === items.length - 1}
+                          aria-label={`Move ${item.name} down`}
+                          disabled={!canReorder || idx === items.length - 1}
                           onClick={() => void handleMoveOrder(idx, 1)}
                           className="p-1 rounded hover:bg-cream-200 disabled:opacity-30"
                         >
@@ -396,6 +444,14 @@ export default function TirthManagementPage() {
         )}
       </div>
 
+      {!error && totalPages > 1 && (
+        <nav aria-label="Tirth pagination" className="flex items-center justify-end gap-3 text-sm">
+          <button type="button" className="btn-secondary" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <span>Page {page} of {totalPages}</span>
+          <button type="button" className="btn-secondary" disabled={loading || page >= totalPages} onClick={() => setPage(page + 1)}>Next</button>
+        </nav>
+      )}
+
       {/* Same-page Slide-Over Editor Drawer */}
       <TirthEditorDrawer
         open={drawerOpen}
@@ -403,7 +459,7 @@ export default function TirthManagementPage() {
         onClose={() => setDrawerOpen(false)}
         onSaved={() => {
           showToast("Tirth destination saved", "success");
-          void loadTirthas();
+          setRevision((current) => current + 1);
         }}
       />
 

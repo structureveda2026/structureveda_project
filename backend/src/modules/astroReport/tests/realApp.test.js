@@ -121,7 +121,7 @@ describe("real app.js integration", () => {
   test("admin token (through the project's REAL authenticate + authorizeAdmin) can list and track delivery", async () => {
     await call("/api/astro-report/health");
     await call("/api/astro-report/bookings/AR27-AAAAAAAAAAAAA/status"); // triggers lazy table creation
-    await sequelize.query("TRUNCATE astro_report_payment_events, astro_report_bookings RESTART IDENTITY");
+    await sequelize.query("TRUNCATE astro_report_payment_events, astro_report_documents, astro_report_content, astro_report_bookings RESTART IDENTITY");
 
     const repo = createBookingRepository();
     const p = validPayload();
@@ -159,5 +159,55 @@ describe("real app.js integration", () => {
       headers: { Authorization: `Bearer ${tokenFor("user")}` },
     });
     assert.ok([401, 403].includes(res.status), `got ${res.status}`);
+  });
+
+  test("the public sample report is served by the real app", async () => {
+    const res = await call("/api/astro-report/sample");
+    assert.equal(res.status, 200);
+    assert.equal(res.json.success, true);
+    assert.equal(res.json.report.data.cover.name, "Opal Robinson");
+    assert.equal(res.json.report.data.monthly.length, 12);
+  });
+
+  test("a private report link that doesn't exist is a plain 404", async () => {
+    const res = await call(`/api/astro-report/reports/${"A".repeat(43)}`);
+    assert.equal(res.status, 404);
+  });
+
+  test("report admin endpoints all require the project's admin login", async () => {
+    const paths = [
+      ["GET", "/api/admin/astro-report/content"],
+      ["PUT", "/api/admin/astro-report/content"],
+      ["DELETE", "/api/admin/astro-report/content"],
+      ["GET", "/api/admin/astro-report/sample"],
+      ["PUT", "/api/admin/astro-report/sample"],
+      ["GET", "/api/admin/astro-report/report-schema"],
+      ["GET", "/api/admin/astro-report/reports/AR27-0123456789ABC"],
+      ["POST", "/api/admin/astro-report/reports/AR27-0123456789ABC/publish"],
+    ];
+    for (const [method, path] of paths) {
+      const res = await call(path, { method, headers: { "Content-Type": "application/json" }, body: method === "GET" || method === "DELETE" ? undefined : "{}" });
+      assert.equal(res.status, 401, `${method} ${path}`);
+    }
+  });
+
+  test("with the admin login, content can be read and the sample can be edited and reset", async () => {
+    await call("/api/astro-report/health");
+    const json = { ...asAdmin, "Content-Type": "application/json" };
+
+    const content = await call("/api/admin/astro-report/content", { headers: asAdmin });
+    assert.equal(content.status, 200);
+    assert.equal(content.json.content.brand.name, "Veda Structure");
+
+    const sample = await call("/api/admin/astro-report/sample", { headers: asAdmin });
+    const edited = JSON.parse(JSON.stringify(sample.json.data));
+    edited.cover.name = "Real Guard Test";
+    const put = await call("/api/admin/astro-report/sample", { method: "PUT", headers: json, body: JSON.stringify({ data: edited }) });
+    assert.equal(put.status, 200);
+    assert.equal((await call("/api/astro-report/sample")).json.report.data.cover.name, "Real Guard Test");
+
+    const reset = await call("/api/admin/astro-report/sample", { method: "DELETE", headers: asAdmin });
+    assert.equal(reset.status, 200);
+    assert.equal((await call("/api/astro-report/sample")).json.report.data.cover.name, "Opal Robinson");
   });
 });

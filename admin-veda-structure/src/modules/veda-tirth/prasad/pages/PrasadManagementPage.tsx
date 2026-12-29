@@ -95,8 +95,13 @@ export default function PrasadManagementPage() {
   const [orderEdits, setOrderEdits] = useState<Record<string, number>>({});
   const [orderBusy, setOrderBusy] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
   const importInput = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
+  const filtered = Boolean(searchText || search || selectedPlace || status !== "all" || activeFilter !== "all");
+  const visibleOrderEdits = products
+    .filter(({ id }) => orderEdits[id] !== undefined)
+    .map(({ id }) => ({ id, displayOrder: orderEdits[id] }));
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(searchText.trim()), 300);
@@ -124,6 +129,10 @@ export default function PrasadManagementPage() {
     try {
       const response = await prasadAdminService.list(params);
       if (currentRequest !== requestId.current) return;
+      if (page > Math.max(1, response.totalPages)) {
+        setPage(Math.max(1, response.totalPages));
+        return;
+      }
       setProducts(response.data);
       setTotal(response.total);
       setTotalPages(response.totalPages);
@@ -143,7 +152,7 @@ export default function PrasadManagementPage() {
     return () => {
       requestId.current += 1;
     };
-  }, [loadProducts]);
+  }, [loadProducts, revision]);
 
   const selectedProducts = useMemo(
     () => products.filter((product) => selectedIds.has(product.id)),
@@ -192,7 +201,7 @@ export default function PrasadManagementPage() {
     setEditorOpen(false);
     setEditingProduct(null);
     success(publishAfterSave ? "Prasad product published." : "Prasad product saved.");
-    await loadProducts();
+    setRevision((current) => current + 1);
   };
 
   const archiveProduct = async () => {
@@ -207,7 +216,7 @@ export default function PrasadManagementPage() {
         next.delete(confirmArchive.id);
         return next;
       });
-      await loadProducts();
+      setRevision((current) => current + 1);
     } catch (archiveError) {
       showError(getErrorMessage(archiveError));
     } finally {
@@ -232,7 +241,7 @@ export default function PrasadManagementPage() {
               ? "Product removed from featured."
               : "Product marked as featured.",
       );
-      await loadProducts();
+      setRevision((current) => current + 1);
     } catch (updateError) {
       showError(getErrorMessage(updateError));
     }
@@ -255,7 +264,7 @@ export default function PrasadManagementPage() {
           : `${items.length} product(s) moved to drafts.`,
       );
       setSelectedIds(new Set());
-      await loadProducts();
+      setRevision((current) => current + 1);
     } catch (bulkError) {
       showError(getErrorMessage(bulkError));
     } finally {
@@ -282,7 +291,7 @@ export default function PrasadManagementPage() {
       } else {
         success(`${selectedProducts.length} product(s) archived.`);
       }
-      await loadProducts();
+      setRevision((current) => current + 1);
     } finally {
       setArchiveBusy(false);
     }
@@ -303,17 +312,17 @@ export default function PrasadManagementPage() {
   };
 
   const saveVisibleOrder = async () => {
-    const items = Object.entries(orderEdits).map(([id, displayOrder]) => ({
-      id,
-      displayOrder,
-    }));
-    if (!items.length) return;
+    if (loading || orderBusy || !visibleOrderEdits.length) return;
     setOrderBusy(true);
     try {
-      await prasadAdminService.reorder(items);
-      setOrderEdits({});
+      await prasadAdminService.reorder(visibleOrderEdits);
+      setOrderEdits((current) => {
+        const remaining = { ...current };
+        for (const { id } of visibleOrderEdits) delete remaining[id];
+        return remaining;
+      });
       success("Listing order updated.");
-      await loadProducts();
+      setRevision((current) => current + 1);
     } catch (orderError) {
       showError(getErrorMessage(orderError));
     } finally {
@@ -326,11 +335,11 @@ export default function PrasadManagementPage() {
     try {
       const allProducts = await prasadAdminService.all({ destination });
       downloadFile(
-        `prasad-${selectedPlace}-products.csv`,
+        `prasad-${selectedPlace || "all"}-products.csv`,
         productsToPrasadCsv(allProducts),
         "text/csv;charset=utf-8",
       );
-      success(`${allProducts.length} product(s) exported for ${destinationTitle}.`);
+      success(`${allProducts.length} product(s) exported for ${destinationTitle || "all places"}.`);
     } catch (exportError) {
       showError(getErrorMessage(exportError));
     } finally {
@@ -362,24 +371,28 @@ export default function PrasadManagementPage() {
         const existingDestination = existing?.destination
           ? normalizeDestination(existing.destination)
           : "";
-        if (existing && existingDestination !== destination) {
+        if (destination && existing && existingDestination !== destination) {
           throw new Error(
             `${item.name || item.slug || "An imported row"} belongs to a different place than ${destinationTitle}.`,
           );
         }
-        if (rowDestination && rowDestination !== destination) {
+        if (destination && rowDestination && rowDestination !== destination) {
           throw new Error(
             `${item.name || item.slug || "An imported row"} belongs to a different place than ${destinationTitle}.`,
           );
         }
-        return { ...item, destination };
+        const importDestination = destination || rowDestination || existingDestination;
+        if (!importDestination) {
+          throw new Error(`Choose a place or supply a destination for ${item.name || item.slug || "each new product"}.`);
+        }
+        return { ...item, destination: importDestination };
       });
       const response = await prasadAdminService.bulkUpsert(placeItems);
       setSelectedIds(new Set());
       success(
         `Import complete: ${response.created} created, ${response.updated} updated.`,
       );
-      await loadProducts();
+      setRevision((current) => current + 1);
     } catch (importError) {
       showError(getErrorMessage(importError));
     } finally {
@@ -472,7 +485,7 @@ export default function PrasadManagementPage() {
                 event.currentTarget.value = "";
               }}
             />
-            <button type="button" onClick={downloadTemplate} className="btn-secondary inline-flex items-center gap-2">
+            <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-charcoal-700 hover:bg-cream-100">
               <Download className="h-4 w-4" /> CSV template
             </button>
             <button
@@ -481,18 +494,9 @@ export default function PrasadManagementPage() {
               disabled={fileBusy}
               className="btn-secondary inline-flex items-center gap-2"
             >
-              <Download className="h-4 w-4" /> Export all
+              <Download className="h-4 w-4" /> Export {destinationTitle || "all places"}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadProducts()}
-            disabled={loading}
-            className="rounded-lg p-2 text-charcoal-500 hover:bg-cream-100 disabled:opacity-50"
-            title="Refresh products"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-b border-cream-200 bg-cream-50/50 p-4">
@@ -500,6 +504,7 @@ export default function PrasadManagementPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-400" />
             <input
               value={searchText}
+              aria-label="Search Prasad products"
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search name, slug or temple..."
               className="w-full rounded-lg border border-cream-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-saffron-400 focus:ring-2 focus:ring-saffron-100"
@@ -542,15 +547,25 @@ export default function PrasadManagementPage() {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
-          {Object.keys(orderEdits).length > 0 && (
+          {filtered && <button type="button" className="btn-secondary" onClick={() => {
+            const next = new URLSearchParams(searchParams);
+            next.delete("destination");
+            setSearchParams(next);
+            setSearchText("");
+            setSearch("");
+            setStatus("all");
+            setActiveFilter("all");
+            setPage(1);
+          }}>Clear filters</button>}
+          {visibleOrderEdits.length > 0 && (
             <button
               type="button"
               onClick={() => void saveVisibleOrder()}
-              disabled={orderBusy}
+              disabled={orderBusy || loading}
               className="btn-primary inline-flex items-center gap-2"
             >
               {orderBusy && <LoaderCircle className="h-4 w-4 animate-spin" />}
-              Save page order ({Object.keys(orderEdits).length})
+              Save page order ({visibleOrderEdits.length})
             </button>
           )}
         </div>
@@ -613,11 +628,11 @@ export default function PrasadManagementPage() {
             <Package className="mx-auto h-10 w-10 text-charcoal-300" />
             <h2 className="mt-3 text-base font-semibold text-charcoal-800">No Prasad products found</h2>
             <p className="mt-1 text-sm text-charcoal-500">
-              {search || status !== "all" || destination
+              {filtered
                 ? "Try a different search or filter."
                 : "Create a product or import your catalogue to get started."}
             </p>
-            {!search && status === "all" && !destination && (
+            {!filtered && (
               <button
                 type="button"
                 onClick={() => {
@@ -709,6 +724,7 @@ export default function PrasadManagementPage() {
                             min={0}
                             step={1}
                             value={orderEdits[product.id] ?? product.displayOrder}
+                            disabled={orderBusy}
                             onChange={(event) => changeOrder(product.id, event.target.value)}
                             className="w-14 rounded-md border border-cream-300 px-1.5 py-1 text-xs outline-none focus:border-saffron-400"
                           />

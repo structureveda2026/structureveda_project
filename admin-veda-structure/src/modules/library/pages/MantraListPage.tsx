@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Scroll,
@@ -46,11 +46,15 @@ export const MantraListPage: React.FC = () => {
 
   // View Mode: 'table' or 'grid'
   const [viewMode, setViewMode] = useState<"table" | "grid">(
-    (searchParams.get("view") as "table" | "grid") || "table"
+    searchParams.get("view") === "grid" ? "grid" : "table"
   );
 
   // Filters
   const [search, setSearch] = useState(searchParams.get("search") || "");
+  const [searchInput, setSearchInput] = useState(search);
+  const [reloadCount, setReloadCount] = useState(0);
+  const requestId = useRef(0);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [vedaFilter, setVedaFilter] = useState(searchParams.get("vedaId") || "rigveda");
   const [nodeFilter, setNodeFilter] = useState(searchParams.get("nodeId") || "");
   const [hierarchyReset, setHierarchyReset] = useState(0);
@@ -70,65 +74,78 @@ export const MantraListPage: React.FC = () => {
   const updateQueryParams = useCallback(
     (newVeda: string, newSearch: string, newPage: number, newView: "table" | "grid") => {
       const params: Record<string, string> = {};
-      if (newVeda && newVeda !== "all") params.vedaId = newVeda;
+      if (newVeda) params.vedaId = newVeda;
       if (newSearch) params.search = newSearch;
       if (newPage > 1) params.page = String(newPage);
       if (newView !== "table") params.view = newView;
       if (nodeFilter) params.nodeId = nodeFilter;
       if (sectionRef) params.sectionRef = sectionRef;
-      setSearchParams(params, { replace: true });
+      if (searchParams.get("upload") !== "sukta" && new URLSearchParams(params).toString() !== searchParams.toString()) {
+        setSearchParams(params, { replace: true });
+      }
     },
-    [nodeFilter, sectionRef, setSearchParams]
+    [nodeFilter, sectionRef, searchParams, setSearchParams]
   );
 
-  const fetchMantras = useCallback(async (searchOverride?: string) => {
+  const fetchMantras = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       setLoading(true);
-      const effectiveSearch = typeof searchOverride === "string" ? searchOverride : search;
       const res = await VedaMantraAdminService.getMantras({
         page,
         limit,
         vedaId: vedaFilter !== "all" ? vedaFilter : undefined,
         nodeId: nodeFilter || undefined,
-        search: effectiveSearch.trim() || undefined,
+        search: search.trim() || undefined,
         status: "ALL",
       });
+      if (requestId.current !== id) return;
       setMantras(res.mantras || []);
       setTotal(res.pagination?.total || 0);
       setTotalPages(res.pagination?.totalPages || 1);
     } catch (err: unknown) {
+      if (requestId.current !== id) return;
       const msg = err instanceof Error ? err.message : "Failed to load mantras list";
       showToast(msg || "Failed to load mantras list", "error");
     } finally {
-      setLoading(false);
+      if (requestId.current === id) setLoading(false);
     }
   }, [page, limit, vedaFilter, nodeFilter, search, showToast]);
 
   useEffect(() => {
-    fetchMantras();
+    void fetchMantras();
+    return () => { requestId.current += 1; };
+  }, [fetchMantras, reloadCount]);
+
+  useEffect(() => {
     updateQueryParams(vedaFilter, search, page, viewMode);
-  }, [page, vedaFilter, nodeFilter, viewMode, fetchMantras, updateQueryParams, search]);
+  }, [page, vedaFilter, viewMode, updateQueryParams, search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
-    fetchMantras();
-    updateQueryParams(vedaFilter, search, 1, viewMode);
+    setSearch(searchInput.trim());
   };
 
   const handleClearSearch = () => {
+    setSearchInput("");
     setSearch("");
     setPage(1);
-    updateQueryParams(vedaFilter, "", 1, viewMode);
-    fetchMantras("");
   };
 
-  const handleCopySanskrit = (m: VedaMantra, e?: React.MouseEvent) => {
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+
+  const handleCopySanskrit = async (m: VedaMantra, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    navigator.clipboard.writeText(m.sanskrit);
-    setCopiedId(m.id);
-    showToast(`Mantra (${m.mantraNumber}) Sanskrit text copied!`, "success");
-    setTimeout(() => setCopiedId(null), 2000);
+    try {
+      await navigator.clipboard.writeText(m.sanskrit);
+      setCopiedId(m.id);
+      showToast(`Mantra (${m.mantraNumber}) Sanskrit text copied!`, "success");
+      clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      showToast("Could not copy Sanskrit text.", "error");
+    }
   };
 
   const handleDelete = async () => {
@@ -137,7 +154,7 @@ export const MantraListPage: React.FC = () => {
       await VedaMantraAdminService.deleteMantra(deleteTarget.id);
       showToast(`Mantra "${deleteTarget.mantraNumber}" deleted successfully`, "success");
       setDeleteTarget(null);
-      fetchMantras();
+      setReloadCount((count) => count + 1);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to delete mantra";
       showToast(msg || "Failed to delete mantra", "error");
@@ -150,6 +167,7 @@ export const MantraListPage: React.FC = () => {
     const engCount = mantras.filter((m) => Boolean(m.englishTranslation?.trim())).length;
     const hingCount = mantras.filter((m) => Boolean(m.hinglishTranslation?.trim())).length;
     return {
+      svaraCount: mantras.filter((m) => Boolean(m.svara?.trim())).length,
       hindiCount,
       engCount,
       hingCount,
@@ -203,7 +221,7 @@ export const MantraListPage: React.FC = () => {
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
             <span className="text-[11px] font-medium text-charcoal-500 truncate block">
-              Total Mantras
+              Matching mantras
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl font-bold text-charcoal-900 tracking-tight leading-none">
@@ -223,11 +241,11 @@ export const MantraListPage: React.FC = () => {
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
             <span className="text-[11px] font-medium text-charcoal-500 truncate block">
-              Svara Richas
+              Svara entries on this page
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl font-bold text-charcoal-900 tracking-tight leading-none">
-                {total > 0 ? total.toLocaleString("en-IN") : "10,552"}
+                {loading ? "—" : stats.svaraCount.toLocaleString("en-IN")}
               </span>
               <span className="hidden sm:inline-flex px-1.5 py-0.2 rounded text-[10px] font-semibold border bg-amber-50 text-amber-800 border-amber-200/80">
                 Udatta-Anudatta
@@ -243,17 +261,17 @@ export const MantraListPage: React.FC = () => {
         <div className="group relative overflow-hidden rounded-xl bg-white border border-cream-200/90 px-3 py-2.5 sm:px-3.5 sm:py-3 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
             <span className="text-[11px] font-medium text-charcoal-500 truncate block">
-              3-Language Translations
+              Translations on this page
             </span>
             <div className="flex items-center gap-1 pt-0.5">
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                Hi {stats.hindiCount > 0 ? "✓" : ""}
+                Hindi {loading ? "—" : stats.hindiCount}
               </span>
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200/80">
-                En {stats.engCount > 0 ? "✓" : ""}
+                English {loading ? "—" : stats.engCount}
               </span>
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200/80">
-                Hg {stats.hingCount > 0 ? "✓" : ""}
+                Hinglish {loading ? "—" : stats.hingCount}
               </span>
             </div>
           </div>
@@ -275,6 +293,7 @@ export const MantraListPage: React.FC = () => {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => {
                     setVedaFilter(tab.id);
                     setNodeFilter("");
@@ -302,41 +321,40 @@ export const MantraListPage: React.FC = () => {
 
           {/* Search Bar & View Switcher */}
           <div className="flex items-center gap-2">
-            {/* Real-time search form */}
-            <form onSubmit={handleSearchSubmit} className="relative flex-1 sm:w-72">
-              <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by mantra number, rishi, deity, Sanskrit..."
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs border border-cream-200 focus:border-saffron-500 focus:outline-none bg-cream-50/40 focus:bg-white transition-all shadow-inner"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-charcoal-400 hover:text-charcoal-700 rounded-full hover:bg-cream-200 transition-colors"
-                  title="Clear search"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
+            <form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-2 sm:w-80">
+              <div className="relative min-w-0 flex-1">
+                <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  aria-label="Search Vedic mantras"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search by mantra number, rishi, deity, Sanskrit..."
+                  className="min-h-10 w-full rounded-lg border border-cream-200 bg-white pl-8 pr-8 text-sm focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-200 [&::-webkit-search-cancel-button]:appearance-none"
+                />
+                {(searchInput || search) && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-charcoal-400 hover:text-charcoal-700 rounded-full hover:bg-cream-200 transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+              <button type="submit" className="min-h-10 rounded-lg bg-charcoal-900 px-3 text-sm font-semibold text-white hover:bg-charcoal-800">
+                Search
+              </button>
             </form>
-
-            <button
-              type="button"
-              onClick={handleSearchSubmit}
-              className="px-3 py-1.5 rounded-lg bg-charcoal-900 text-white text-xs font-bold hover:bg-charcoal-800 transition-colors shadow-2xs cursor-pointer"
-            >
-              Search
-            </button>
 
             {/* View Mode Switcher */}
             <div className="flex items-center p-0.5 bg-cream-100 rounded-lg border border-cream-200">
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
+                aria-pressed={viewMode === "table"}
+                aria-label="Table view"
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === "table"
                     ? "bg-white text-saffron-700 shadow-2xs"
@@ -349,6 +367,8 @@ export const MantraListPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
+                aria-pressed={viewMode === "grid"}
+                aria-label="Grid view"
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   viewMode === "grid"
                     ? "bg-white text-saffron-700 shadow-2xs"
@@ -364,15 +384,16 @@ export const MantraListPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setSearchInput("");
                 setSearch("");
                 setVedaFilter("rigveda");
                 setNodeFilter("");
                 setHierarchyReset((key) => key + 1);
                 setPage(1);
-                fetchMantras("");
               }}
               className="p-1.5 text-charcoal-500 hover:text-charcoal-800 rounded-lg hover:bg-cream-100 border border-cream-200 transition-colors cursor-pointer"
               title="Reset Filters"
+              aria-label="Reset filters"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -491,7 +512,7 @@ export const MantraListPage: React.FC = () => {
                           <div className="relative group/sanskrit">
                             <div className="flex items-start justify-between gap-1.5">
                               <p
-                                className="font-devanagari text-xs sm:text-sm font-semibold text-[#2E1808] line-clamp-2 leading-relaxed"
+                                className="font-devanagari text-base font-semibold text-[#2E1808] line-clamp-2 leading-relaxed"
                                 title={m.sanskrit}
                               >
                                 {m.sanskrit}
@@ -499,7 +520,8 @@ export const MantraListPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={(e) => handleCopySanskrit(m, e)}
-                                className="opacity-0 group-hover/sanskrit:opacity-100 shrink-0 p-1 rounded-md bg-cream-100 hover:bg-cream-200 text-charcoal-600 hover:text-saffron-700 transition-all cursor-pointer shadow-2xs"
+                                className="grid size-8 shrink-0 place-items-center rounded-md bg-cream-100 text-charcoal-700 hover:bg-cream-200 focus-visible:outline focus-visible:outline-saffron-700"
+                                aria-label={`Copy Sanskrit for mantra ${m.mantraNumber}`}
                                 title="Copy Sanskrit mantra"
                               >
                                 {copiedId === m.id ? (
@@ -593,6 +615,7 @@ export const MantraListPage: React.FC = () => {
                               to={`/admin/library/mantras/${m.id}`}
                               className="p-1 text-charcoal-500 hover:text-saffron-700 rounded-md hover:bg-cream-100 transition-colors"
                               title="View Details"
+                              aria-label={`View mantra ${m.mantraNumber}`}
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </Link>
@@ -600,6 +623,7 @@ export const MantraListPage: React.FC = () => {
                               to={`/admin/library/mantras/${m.id}/edit`}
                               className="p-1 text-charcoal-500 hover:text-saffron-700 rounded-md hover:bg-cream-100 transition-colors"
                               title={Array.isArray(m.verses) && m.verses.length > 1 ? "Edit complete Sukta" : "Edit mantra"}
+                              aria-label={`Edit ${Array.isArray(m.verses) && m.verses.length > 1 ? "Sukta containing mantra" : "mantra"} ${m.mantraNumber}`}
                             >
                               <Edit className="w-3.5 h-3.5" />
                             </Link>
@@ -608,6 +632,7 @@ export const MantraListPage: React.FC = () => {
                               onClick={() => setDeleteTarget(m)}
                               className="p-1 text-charcoal-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
                               title="Delete"
+                              aria-label={`Delete mantra ${m.mantraNumber}`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -679,7 +704,7 @@ export const MantraListPage: React.FC = () => {
                     {/* Central Sacred Sanskrit Card */}
                     <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
                       <div className="p-2.5 rounded-lg bg-[#FFFDF8] border border-amber-200/70 relative">
-                        <p className="font-devanagari font-bold text-xs sm:text-sm text-[#2E1808] leading-relaxed line-clamp-2">
+                        <p className="font-devanagari font-bold text-base text-[#2E1808] leading-relaxed line-clamp-2">
                           {m.sanskrit}
                         </p>
                         {m.hinglishTranslation && (
@@ -694,6 +719,7 @@ export const MantraListPage: React.FC = () => {
                           onClick={(e) => handleCopySanskrit(m, e)}
                           className="absolute right-1.5 top-1.5 p-1 rounded-md bg-white/80 hover:bg-white text-charcoal-600 hover:text-saffron-700 shadow-2xs border border-amber-200/50 transition-colors cursor-pointer"
                           title="Copy Sanskrit mantra"
+                          aria-label={`Copy Sanskrit for mantra ${m.mantraNumber}`}
                         >
                           {copiedId === m.id ? (
                             <Check className="w-3 h-3 text-emerald-600" />
@@ -772,6 +798,7 @@ export const MantraListPage: React.FC = () => {
                           to={`/admin/library/mantras/${m.id}/edit`}
                           className="p-1 text-charcoal-500 hover:text-saffron-700 rounded-md hover:bg-cream-100 transition-colors"
                           title={Array.isArray(m.verses) && m.verses.length > 1 ? "Edit complete Sukta" : "Edit mantra"}
+                          aria-label={`Edit ${Array.isArray(m.verses) && m.verses.length > 1 ? "Sukta containing mantra" : "mantra"} ${m.mantraNumber}`}
                         >
                           <Edit className="w-3 h-3" />
                         </Link>
@@ -780,6 +807,7 @@ export const MantraListPage: React.FC = () => {
                           onClick={() => setDeleteTarget(m)}
                           className="p-1 text-charcoal-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
                           title="Delete"
+                          aria-label={`Delete mantra ${m.mantraNumber}`}
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
