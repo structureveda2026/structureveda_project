@@ -415,3 +415,51 @@
     animation: none;
   }
 }
+
+/* =========================================================
+   Photos (images added via data/astroReportImages.js)
+========================================================= */
+.ar-page .ar-art-photo {
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ar-page .ar-feature-card:hover .ar-art-photo,
+.ar-page .ar-aspect-card:hover .ar-art-photo {
+  transform: scale(1.06);
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .ar-page .ar-feature-card:hover .ar-art-photo,
+  .ar-page .ar-aspect-card:hover .ar-art-photo {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Birth-details popup
+========================================================= */
+.ar-page .ar-booking-modal:not([hidden]) {
+  animation: arLightboxIn 0.25s ease both;
+}
+
+.ar-page .ar-booking-modal:not([hidden]) .ar-booking-panel {
+  animation: arModalRise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes arModalRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-page .ar-booking-modal:not([hidden]),
+  .ar-page .ar-booking-modal:not([hidden]) .ar-booking-panel {
+    animation: none;
+  }
+}

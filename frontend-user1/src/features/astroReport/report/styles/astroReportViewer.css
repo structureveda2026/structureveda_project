@@ -1,0 +1,171 @@
+/* =========================================================
+   Loading, error and tracking screens of the delivered report.
+   (The report itself is styled in reportBook.css.)
+   Scoped under .arv (the page root also carries .ar-page, which supplies the
+   fonts, gold text and star field from astroReport.css).
+========================================================= */
+
+.ar-page.arv {
+  --g: #c5a15d;
+  --g-deep: #a8843f;
+  --g-light: #e6cc93;
+  --ink: #101a35;
+  --ink-soft: rgba(16, 26, 53, 0.74);
+  --ink-mute: rgba(16, 26, 53, 0.55);
+  --line: rgba(197, 161, 93, 0.42);
+  --sheet: #fffdf8;
+  --paper: #efe8d8;
+  --night-a: #14224d;
+  --night-b: #0a1230;
+
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  scroll-behavior: smooth;
+}
+
+.arv a:focus-visible,
+.arv button:focus-visible,
+.arv [role="button"]:focus-visible,
+.arv [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 3px;
+}
+
+/* ---------- Buttons ---------- */
+.arv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.arv-btn:hover {
+  transform: translateY(-2px);
+}
+.arv-btn-gold {
+  background: linear-gradient(135deg, #ecd69f 0%, #c5a15d 50%, #a8843f 100%);
+  color: var(--ink);
+  border: 1px solid rgba(241, 221, 170, 0.7);
+  box-shadow: 0 8px 24px rgba(197, 161, 93, 0.3);
+}
+.arv-btn-ghost {
+  background: transparent;
+  color: #f7f3e9;
+  border: 1px solid rgba(197, 161, 93, 0.65);
+}
+.arv-btn-ghost:hover {
+  background: rgba(197, 161, 93, 0.18);
+}
+
+/* ---------- Loading / error / track pages ---------- */
+.ar-page.arv.arv-state {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0b1330 0%, #101a35 46%, #0c1530 100%);
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  color: #f7f3e9;
+}
+.arv-state-card {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  padding: 40px 32px;
+  text-align: center;
+  border-radius: 28px;
+  background: rgba(16, 26, 53, 0.82);
+  border: 1px solid rgba(197, 161, 93, 0.5);
+  backdrop-filter: blur(8px);
+}
+.arv-state-card h1 {
+  margin: 14px 0 10px;
+  font-size: 1.7rem;
+  color: var(--g-light);
+}
+.arv-state-card p {
+  margin: 0;
+  line-height: 1.75;
+  color: rgba(247, 243, 233, 0.82);
+}
+.arv-state-icon {
+  margin: 0 auto;
+  color: var(--g);
+}
+.arv-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.arv-btn-dark {
+  color: #f7f3e9;
+  border: 1px solid rgba(197, 161, 93, 0.6);
+  background: transparent;
+}
+.arv-btn-dark:hover {
+  background: rgba(197, 161, 93, 0.14);
+}
+.arv-track-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  text-align: left;
+}
+.arv-track-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--g-light);
+}
+.arv-track-error {
+  margin: 0;
+  font-size: 13.5px;
+  color: #ffb4a8;
+}
+.arv-track-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.arv-track-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: rgba(247, 243, 233, 0.6);
+  border: 1px solid rgba(197, 161, 93, 0.25);
+}
+.arv-track-steps li.is-done {
+  color: #f7f3e9;
+  border-color: var(--g);
+}
+.arv-track-steps li.is-current {
+  color: var(--ink);
+  background: var(--g);
+  font-weight: 700;
+}
+.arv-track-back {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--g-light);
+}

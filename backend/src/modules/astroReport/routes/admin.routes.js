@@ -29,9 +29,10 @@ const toAdminView = (booking) => ({
  * `adminAuth` is the project's own admin guard (authenticate + authorizeAdmin),
  * so admins sign in exactly as they do for every other admin endpoint.
  */
-export const createAdminRouter = ({ repo, adminAuth, ready }) => {
+export const createAdminRouter = ({ repo, adminAuth, ready, reportRouter, reportService }) => {
   const router = Router();
   router.use(...adminAuth, ready);
+  if (reportRouter) router.use(reportRouter);
 
   router.get("/bookings", async (req, res) => {
     const { status, delivery } = req.query;
@@ -48,9 +49,14 @@ export const createAdminRouter = ({ repo, adminAuth, ready }) => {
     }
 
     const bookings = await repo.list({ status, deliveryStatus: delivery, limit, beforeId });
+    const reports = reportService ? await reportService.reportStatuses(bookings.map((b) => b.reference)) : {};
     res.json({
       success: true,
-      bookings: bookings.map(toAdminView),
+      bookings: bookings.map((booking) => ({
+        ...toAdminView(booking),
+        // null until a report has been started for this booking
+        report: reports[booking.reference] ?? null,
+      })),
       nextBefore: bookings.length === limit ? bookings[bookings.length - 1].id : null,
     });
   });

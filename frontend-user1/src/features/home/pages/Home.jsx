@@ -23,7 +23,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Link from "../../../components/common/AppLink";
+import SectionEyebrow from "../../../components/common/SectionEyebrow";
 import templeHeroBg from "../../../assets/images/sacred-vedic-temple-hero-bg.jpg";
 import sacredPujaHeroImg from "../../../assets/images/upcoming_puja_hero.jpg";
 import sacredAartiVideo from "../../../assets/videos/sacred-aarti-hero.webm";
@@ -49,6 +51,7 @@ import vastuCourseImage from "../../../assets/images/c-vastu.jpg";
 import rahulExpertImage from "../../../assets/images/e-1.jpg";
 import meeraExpertImage from "../../../assets/images/e-2.jpg";
 import ananyaExpertImage from "../../../assets/images/e-4.jpg";
+import { SITE_LINKS } from "../../search/searchIndex";
 import PujaCard from "../../puja/components/PujaCard";
 import upcomingPujaService from "../../../services/upcomingPujaService";
 
@@ -120,7 +123,7 @@ const categories = [
     description: "Energized Rudrakshas, sacred yantras, authentic japa malas, and complete puja samagri.",
     icon: Leaf,
     image: catSpiritualProductsImg,
-    path: "/shop",
+    path: SITE_LINKS.store,
     badge: "100% Energized",
     features: ["Lab-Tested Rudraksha", "Sacred Brass Yantras", "Pure Puja Samagri"],
   },
@@ -130,7 +133,7 @@ const categories = [
     description: "Blessed temple offerings and sacred charnamrit directly from holy dhams, delivered to your doorstep.",
     icon: PackageCheck,
     image: catTemplePrasadamImg,
-    path: "/prasadam",
+    path: SITE_LINKS.store,
     badge: "Holy Dhams",
     features: ["Airtight Sanctified Pack", "Direct Temple Source", "Fast Global Dispatch"],
   },
@@ -140,7 +143,7 @@ const categories = [
     description: "Learn Bhagavad Gita, Vedic Astrology, Sanskrit Mantras, and Vastu from verified Gurukul acharyas.",
     icon: BookOpen,
     image: catVedicCoursesImg,
-    path: "/courses",
+    path: SITE_LINKS.courses,
     badge: "Gurukul Wisdom",
     features: ["Lifetime Access", "Authentic Sanskrit Vidhi", "Certified Learning"],
   },
@@ -150,7 +153,7 @@ const categories = [
     description: "1-on-1 private guidance with senior Vedic scholars for life remedies, spiritual counseling & sadhana.",
     icon: UserRound,
     image: catConsultExpertImg,
-    path: "/experts",
+    path: "/astrologers",
     badge: "1-on-1 Private",
     features: ["Verified Gurukul Lineage", "Private Video/Audio Calls", "Personalized Remedies"],
   },
@@ -160,7 +163,7 @@ const categories = [
     description: "Accurate birth chart analysis, Dasha predictions, Muhurat calculation, and gemstone recommendations.",
     icon: Sparkles,
     image: catAstrologyKundliImg,
-    path: "/experts",
+    path: "/astrologers",
     badge: "Vedic Jyotish",
     features: ["In-Depth Kundli Reading", "Planetary Dasha Analysis", "Gotra & Matchmaking"],
   },
@@ -248,81 +251,87 @@ const products = [
 const courses = [
   {
     level: "Beginner",
-    title: "Introduction to Vedic Astrology",
-    instructor: "Acharya Rahul Sharma",
-    duration: "8h 20m",
-    lessons: "24 lessons",
+    title: "Vedic Astrology for Beginners",
+    instructor: "Dr. Meera Sharma",
+    duration: "10 Weeks",
+    lessons: "32 lessons",
     price: "₹2,999",
     mrp: "₹4,999",
     discount: "40% off",
     rating: "4.8",
     reviews: "1,240",
     image: astrologyCourseImage,
-  },
-  {
-    level: "Beginner",
-    title: "Bhagavad Gita for Everyday Life",
-    instructor: "Smt. Meera Iyer",
-    duration: "6h 45m",
-    lessons: "18 lessons",
-    price: "₹1,999",
-    mrp: "₹2,999",
-    discount: "33% off",
-    rating: "4.9",
-    reviews: "2,104",
-    image: gitaCourseImage,
-  },
-  {
-    level: "Beginner",
-    title: "Meditation & Inner Wellness",
-    instructor: "Yogacharya Devendra",
-    duration: "5h 10m",
-    lessons: "20 lessons",
-    price: "₹1,499",
-    mrp: "₹2,499",
-    discount: "40% off",
-    rating: "4.7",
-    reviews: "1,876",
-    image: meditationCourseImage,
-  },
-  {
-    level: "Beginner",
-    title: "Foundations of Vedic Wisdom",
-    instructor: "Acharya Vivek Sharma",
-    duration: "4h 30m",
-    lessons: "16 lessons",
-    price: "₹1,299",
-    mrp: "₹1,999",
-    discount: "35% off",
-    rating: "4.7",
-    reviews: "968",
-    image: basicsCourseImage,
+    link: "https://learn-veda.vercel.app/courses/vedic-astrology-for-beginners", // paste the page URL of this course here; empty = the main courses site
   },
   {
     level: "Intermediate",
-    title: "Sacred Mantra Practice",
-    instructor: "Pandit Keshav Joshi",
-    duration: "5h 40m",
-    lessons: "21 lessons",
-    price: "₹1,799",
-    mrp: "₹2,699",
-    discount: "33% off",
-    rating: "4.8",
-    reviews: "1,126",
-    image: mantraCourseImage,
+    title: "Bhagavad Gita In-Depth Study",
+    instructor: "Acharya Nitin Sharma",
+    duration: "16 Weeks",
+    lessons: "48 lessons",
+    price: "₹1,999",
+    mrp: "₹3,999",
+    discount: "50% off",
+    rating: "4.9",
+    reviews: "2,104",
+    image: gitaCourseImage,
+    link: "https://learn-veda.vercel.app/courses/bhagavad-gita-in-depth-study", // paste the page URL of this course here; empty = the main courses site
   },
   {
     level: "Beginner",
-    title: "Introduction to Vastu Shastra",
-    instructor: "Dr. Ananya Rao",
-    duration: "6h 15m",
-    lessons: "22 lessons",
-    price: "₹2,199",
-    mrp: "₹3,299",
-    discount: "33% off",
+    title: "Mantra Science and Healing",
+    instructor: "Smt. Kavita Devi",
+    duration: "8 Weeks",
+    lessons: "28 lessons",
+    price: "₹2,499",
+    mrp: "₹4,499",
+    discount: "44% off",
+    rating: "4.7",
+    reviews: "1,876",
+    image: meditationCourseImage,
+    link: "https://learn-veda.vercel.app/courses/mantra-science-and-healing", // paste the page URL of this course here; empty = the main courses site
+  },
+  {
+    level: "All Levels",
+    title: "Vastu Shastra Complete Course",
+    instructor: "Acharya Nitin Sharma",
+    duration: "12 Weeks",
+    lessons: "36 lessons",
+    price: "₹3,499",
+    mrp: "₹3,999",
+    discount: "13% off",
+    rating: "4.7",
+    reviews: "968",
+    image: basicsCourseImage,
+    link: "https://learn-veda.vercel.app/courses/vastu-shastra-complete-course", // paste the page URL of this course here; empty = the main courses site
+  },
+  {
+    level: "Beginner",
+    title: "Rudraksha Science & Wearing Guide",
+    instructor: "Acharya Devendra Shastri",
+    duration: "6 Weeks",
+    lessons: "18 lessons",
+    price: "₹1,994",
+    mrp: "₹3,499",
+    discount: "43% off",
+    rating: "4.8",
+    reviews: "1,126",
+    image: mantraCourseImage,
+    link: "https://learn-veda.vercel.app/courses/rudraksha-science-wearing-guide", // paste the page URL of this course here; empty = the main courses site
+  },
+  {
+    level: "All Levels",
+    title: "Ancient Scriptures",
+    instructor: "Acharya Devendra Shastri",
+    duration: "12 Weeks",
+    lessons: "40 lessons",
+    price: "₹2,499",
+    mrp: "₹3,999",
+    discount: "38% off",
     rating: "4.7",
     reviews: "814",
     image: vastuCourseImage,
+    link: "https://learn-veda.vercel.app/courses/ancient-scriptures", // paste the page URL of this course here; empty = the main courses site
   },
 ];
 
@@ -371,11 +380,11 @@ const experts = [
 
 const quickNavLinks = [
   { label: "Book a Puja", path: "/puja/upcoming", icon: Flame, color: "from-amber-500 to-orange-600" },
-  { label: "Vedic Products", path: "/shop", icon: Leaf, color: "from-emerald-500 to-teal-600" },
-  { label: "Temple Prasadam", path: "/prasadam", icon: PackageCheck, color: "from-amber-600 to-yellow-600" },
-  { label: "Vedic Courses", path: "/courses", icon: BookOpen, color: "from-blue-500 to-indigo-600" },
-  { label: "Expert Astrologers", path: "/experts", icon: Sparkles, color: "from-purple-500 to-pink-600" },
-  { label: "Veda Library", path: "https://veda-library-five.vercel.app/library", isExternal: true, icon: Scroll, color: "from-amber-600 to-amber-800" },
+  { label: "Vedic Products", path: SITE_LINKS.store, icon: Leaf, color: "from-emerald-500 to-teal-600" },
+  { label: "Temple Prasadam", path: SITE_LINKS.store, icon: PackageCheck, color: "from-amber-600 to-yellow-600" },
+  { label: "Vedic Courses", path: SITE_LINKS.courses, icon: BookOpen, color: "from-blue-500 to-indigo-600" },
+  { label: "Expert Astrologers", path: "/astrologers", icon: Sparkles, color: "from-purple-500 to-pink-600" },
+  { label: "Veda Library", path: SITE_LINKS.library, isExternal: true, icon: Scroll, color: "from-amber-600 to-amber-800" },
 ];
 
 const HOME_MAX_UPCOMING_PUJAS = 4;
@@ -476,7 +485,7 @@ const Home = () => {
           {/* Action CTA Buttons */}
           <div className="mt-6 flex flex-wrap justify-center items-center gap-3.5">
             <Link
-              to="/shop"
+              to={SITE_LINKS.store}
               className="veda-shimmer-wrap group inline-flex items-center gap-2.5 rounded-full bg-veda-gold-gradient px-7 py-3.5 text-[13.5px] sm:text-[14px] font-bold text-[#1a1106] shadow-[0_10px_30px_rgba(217,148,38,0.4)] border border-[#ffea9f]/80 transition-all duration-300 hover:shadow-[0_16px_40px_rgba(217,148,38,0.6)] hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <span>Explore Products</span>
@@ -531,13 +540,7 @@ const Home = () => {
       <section className="relative bg-gradient-to-b from-[#fffcf7] via-[#fbf5e8] to-[#fffdfa] py-6 sm:py-7 px-4 sm:px-6 lg:px-8 border-b border-[#ebd7b2] shadow-xs">
         <div className="mx-auto max-w-[1240px]">
           <div className="mb-4 sm:mb-5 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-white/90 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.25em] text-[#b36a18] shadow-2xs">
-              <Sparkles size={11} className="text-[#d96716]" />
-              <span>Quick Sanctuary Access</span>
-              <span>✦</span>
-              <span className="font-serif font-bold">त्वरित सेवा चयन</span>
-              <Sparkles size={11} className="text-[#d96716]" />
-            </div>
+            <SectionEyebrow sanskrit="त्वरित सेवा चयन">Quick Sanctuary Access</SectionEyebrow>
           </div>
 
           {/* 6 Royal Interactive Service Cards */}
@@ -592,15 +595,7 @@ const Home = () => {
 
         <div className="relative mx-auto max-w-[1240px]">
           <div className="mb-8 sm:mb-10 text-center">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-white/90 px-3.5 py-1 backdrop-blur-md shadow-xs">
-              <Sparkles size={11} className="text-[#d96716]" />
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.28em] text-[#b36a18]">
-                Where would you like to begin?
-              </span>
-              <span className="text-amber-400">✦</span>
-              <span className="font-serif font-bold text-[#945305]">पावन वैदिक संकलन</span>
-              <Sparkles size={11} className="text-[#d96716]" />
-            </div>
+            <SectionEyebrow sanskrit="पावन वैदिक संकलन">Where would you like to begin?</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Everything sacred, in one calm place
@@ -690,10 +685,7 @@ const Home = () => {
       <section className="relative border-t border-[#ead8b8] bg-gradient-to-b from-[#fcf6ed] to-[#fffdfa] px-6 py-10 sm:py-12 lg:py-14 lg:px-8">
         <div className="mx-auto max-w-[1320px]">
           <div className="mb-8 sm:mb-9">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf0dc]/80 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#b36c1e]">
-              <Sparkles size={11} className="text-[#d4872b]" />
-              UPCOMING PUJA
-            </div>
+            <SectionEyebrow align="left">UPCOMING PUJA</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Sacred Rituals. Authentic Tradition.
@@ -737,10 +729,7 @@ const Home = () => {
         <div className="mx-auto max-w-[1240px]">
           <div className="mb-8 sm:mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf3e4]/80 px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f]">
-                <Sparkles size={11} className="text-[#ef6c1f]" />
-                Handpicked
-              </div>
+              <SectionEyebrow align="left">Handpicked</SectionEyebrow>
 
               <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
                 Featured Spiritual Products
@@ -753,7 +742,7 @@ const Home = () => {
             </div>
 
             <Link
-              to="/shop"
+              to={SITE_LINKS.store}
               className="veda-glass-pill group inline-flex items-center gap-2 self-start rounded-full px-5 py-2.5 text-[12px] font-bold text-[#3e3428] transition-all duration-300 hover:border-[#d99426] hover:bg-white hover:text-[#b36a18] hover:shadow-[0_8px_20px_rgba(217,148,38,0.12)] hover:-translate-y-0.5 sm:self-auto"
             >
               View All Products
@@ -864,10 +853,7 @@ const Home = () => {
           </div>
 
           <div>
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-white/70 px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f] backdrop-blur-md">
-              <Sparkles size={11} className="text-[#ef6c1f]" />
-              Prasadam Delivery
-            </div>
+            <SectionEyebrow align="left">Prasadam Delivery</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Receive Blessings at Your Doorstep
@@ -900,7 +886,7 @@ const Home = () => {
             </div>
 
             <Link
-              to="/prasadam"
+              to={SITE_LINKS.store}
               className="veda-shimmer-wrap group mt-6 inline-flex items-center gap-2 rounded-full bg-veda-gold-gradient px-7 py-3 text-[12.5px] font-bold text-[#1c1308] shadow-[0_10px_28px_rgba(217,148,38,0.28)] border border-[#ffea9f]/60 transition-all duration-300 hover:shadow-[0_14px_34px_rgba(217,148,38,0.42)] hover:-translate-y-0.5"
             >
               Explore Prasadam
@@ -920,10 +906,7 @@ const Home = () => {
         <div className="mx-auto max-w-[1240px]">
           <div className="mb-8 sm:mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf3e4]/80 px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f]">
-                <Sparkles size={11} className="text-[#ef6c1f]" />
-                Courses
-              </div>
+              <SectionEyebrow align="left">Courses</SectionEyebrow>
 
               <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
                 Learn Ancient Wisdom
@@ -935,7 +918,7 @@ const Home = () => {
             </div>
 
             <Link
-              to="/courses"
+              to={SITE_LINKS.courses}
               className="veda-glass-pill group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12px] font-bold text-[#3e3428] transition-all duration-300 hover:border-[#d99426] hover:bg-white hover:text-[#b36a18] hover:shadow-[0_8px_20px_rgba(217,148,38,0.12)] hover:-translate-y-0.5"
             >
               Explore All Courses
@@ -1012,7 +995,7 @@ const Home = () => {
                     </div>
 
                     <Link
-                      to="/courses"
+                      to={course.link || SITE_LINKS.courses}
                       className="rounded-full border border-[#dfc99e] bg-[#fffbf2] px-4 py-1.5 text-[10px] font-bold text-[#3d3228] transition-all duration-300 hover:border-[#d99426] hover:bg-[#d99426] hover:text-white hover:shadow-[0_4px_14px_rgba(217,148,38,0.3)]"
                     >
                       View Course
@@ -1032,10 +1015,7 @@ const Home = () => {
         <div className="mx-auto max-w-[1100px]">
           <div className="mb-8 sm:mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf3e4]/80 px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f]">
-                <Sparkles size={11} className="text-[#ef6c1f]" />
-                Consultations
-              </div>
+              <SectionEyebrow align="left">Consultations</SectionEyebrow>
 
               <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
                 Guidance From Trusted Experts
@@ -1047,7 +1027,7 @@ const Home = () => {
             </div>
 
             <Link
-              to="/experts"
+              to="/astrologers"
               className="veda-glass-pill rounded-full px-5 py-2.5 text-[11.5px] font-bold text-[#3e3428] transition-all duration-300 hover:border-[#d99426] hover:bg-white hover:text-[#b36a18] hover:shadow-[0_8px_20px_rgba(217,148,38,0.12)]"
             >
               View All Experts
@@ -1143,13 +1123,7 @@ const Home = () => {
         <div className="relative mx-auto max-w-[1280px]">
           {/* Section Header */}
           <div className="mb-8 sm:mb-10 text-center">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-white/90 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.28em] text-[#b36a18] shadow-xs backdrop-blur-md">
-              <Sparkles size={11} className="text-[#d96716]" />
-              <span>How It Works</span>
-              <span className="text-amber-400">✦</span>
-              <span className="font-serif font-bold text-[#945305]">सरल कार्यप्रणाली</span>
-              <Sparkles size={11} className="text-[#d96716]" />
-            </div>
+            <SectionEyebrow sanskrit="सरल कार्यप्रणाली">How It Works</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Four Simple Steps to Sacred Guidance
@@ -1224,7 +1198,7 @@ const Home = () => {
                   "Holy Temple Prasadam",
                 ],
                 actionText: "Explore Services",
-                actionLink: "/shop",
+                actionLink: SITE_LINKS.store,
               },
               {
                 number: "02",
@@ -1241,7 +1215,7 @@ const Home = () => {
                   "Certified Energized Rudrakshas",
                 ],
                 actionText: "Meet Acharyas",
-                actionLink: "/experts",
+                actionLink: "/astrologers",
               },
               {
                 number: "03",
@@ -1275,7 +1249,7 @@ const Home = () => {
                   "Sanctified Ritual Certificate",
                 ],
                 actionText: "Track Blessing",
-                actionLink: "/prasadam",
+                actionLink: SITE_LINKS.store,
               },
             ].map((step, idx) => {
               const StepIcon = step.icon;
@@ -1454,13 +1428,7 @@ const Home = () => {
 
         <div className="relative mx-auto max-w-[1240px]">
           <div className="mb-8 sm:mb-10 text-center">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-white/90 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.28em] text-[#b36a18] shadow-xs backdrop-blur-md">
-              <Sparkles size={11} className="text-[#d96716]" />
-              <span>Why Veda Structure</span>
-              <span className="text-amber-400">✦</span>
-              <span className="font-serif font-bold text-[#945305]">विशिष्टता एवं विश्वसनीयता</span>
-              <Sparkles size={11} className="text-[#d96716]" />
-            </div>
+            <SectionEyebrow sanskrit="विशिष्टता एवं विश्वसनीयता">Why Veda Structure</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Why Choose Veda Structure?
@@ -1560,10 +1528,7 @@ const Home = () => {
       <section className="relative border-t border-[#eadfc9] bg-[#fffdfa] px-6 py-10 sm:py-12 lg:py-14 lg:px-8">
         <div className="mx-auto max-w-[1000px]">
           <div className="mb-8 sm:mb-10 text-center">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-[#fbf3e4]/80 px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f]">
-              <Sparkles size={11} className="text-[#ef6c1f]" />
-              Community
-            </div>
+            <SectionEyebrow>Community</SectionEyebrow>
 
             <h2 className="font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Trusted by families worldwide
@@ -1632,12 +1597,7 @@ const Home = () => {
           <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -z-0 h-64 w-96 rounded-full bg-gradient-to-b from-[#f5ce6f]/25 to-transparent blur-2xl" />
 
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#e8ce9b]/70 bg-white/80 px-3.5 py-1 shadow-sm backdrop-blur-md">
-              <Sparkles size={11} className="text-[#ef6c1f]" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#ef6c1f]">
-                Begin your journey
-              </p>
-            </div>
+            <SectionEyebrow>Begin your journey</SectionEyebrow>
 
             <h2 className="mt-3 font-serif text-[26px] font-bold leading-tight text-[#241c15] sm:text-[32px] lg:text-[36px]">
               Wisdom is closer than you think.
@@ -1650,7 +1610,7 @@ const Home = () => {
 
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
-                to="/shop"
+                to={SITE_LINKS.store}
                 className="veda-shimmer-wrap group inline-flex items-center gap-2 rounded-full bg-veda-gold-gradient px-7 py-3.5 text-[12.5px] sm:text-[13px] font-bold text-[#1c1308] shadow-[0_10px_28px_rgba(217,148,38,0.3)] border border-[#ffea9f]/60 transition-all duration-300 hover:shadow-[0_16px_36px_rgba(217,148,38,0.45)] hover:-translate-y-0.5"
               >
                 <span>Explore Veda</span>

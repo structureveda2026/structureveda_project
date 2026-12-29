@@ -65,6 +65,32 @@ CREATE TABLE IF NOT EXISTS astro_report_payment_events (
   received_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (booking_reference, event_type, cf_payment_id)
 );
+
+-- Delivered report content ---------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS astro_report_documents (
+  id                 BIGSERIAL PRIMARY KEY,
+  booking_reference  TEXT UNIQUE REFERENCES astro_report_bookings (reference) ON DELETE CASCADE,
+  is_sample          BOOLEAN     NOT NULL DEFAULT FALSE,
+  status             TEXT        NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED')),
+  data               JSONB       NOT NULL,
+  version            INTEGER     NOT NULL DEFAULT 1,
+  access_token       TEXT UNIQUE,
+  published_at       TIMESTAMPTZ,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((is_sample AND booking_reference IS NULL) OR (NOT is_sample AND booking_reference IS NOT NULL))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS astro_report_documents_one_sample
+  ON astro_report_documents (is_sample) WHERE is_sample;
+
+CREATE TABLE IF NOT EXISTS astro_report_content (
+  key         TEXT PRIMARY KEY CHECK (key = 'site'),
+  value       JSONB       NOT NULL,
+  version     INTEGER     NOT NULL DEFAULT 1,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;
 
 let schemaPromise = null;

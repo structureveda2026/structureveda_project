@@ -1,19 +1,25 @@
 import { Check, CalendarCheck, Infinity as InfinityIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import AstroButton from "../ui/AstroButton";
 import KundaliIcon from "../ui/KundaliIcon";
 import Reveal from "../ui/Reveal";
+import PricingCover from "../ui/PricingCover";
 import SectionHeading from "../ui/SectionHeading";
 import {
   PRICING_CONTENT,
   PRICING_INCLUDES,
 } from "../../data/astroReportBooking";
+import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import { REPORT_PRODUCT, SECTION_IDS } from "../../data/astroReportContent";
-import { scrollToSection } from "../../utils/scrollToSection";
+import { useBookingModal } from "../../hooks/useBookingModal";
 
 const BADGE_ICONS = [InfinityIcon, CalendarCheck];
 
-const PricingSection = () => (
+const PricingSection = () => {
+  const { openBooking } = useBookingModal();
+
+  return (
   <section
     id={SECTION_IDS.booking}
     aria-labelledby="ar-pricing-heading"
@@ -57,6 +63,7 @@ const PricingSection = () => (
                 <p className="pb-2 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#e6cc93]">
                   {PRICING_CONTENT.currencyLabel}
                 </p>
+                <PricingCover image={ASTRO_REPORT_IMAGES.pricing.reportCover} />
               </div>
 
               <ul className="relative mt-6 flex flex-wrap gap-2.5">
@@ -81,11 +88,18 @@ const PricingSection = () => (
               <AstroButton
                 variant="primary"
                 showArrow
-                onClick={() => scrollToSection(SECTION_IDS.birthDetails)}
+                onClick={openBooking}
                 className="relative mt-9"
               >
                 {`GET YOUR REPORT – ${REPORT_PRODUCT.displayPrice}`}
               </AstroButton>
+
+              <Link
+                to="/astro-report/sample"
+                className="relative mt-5 inline-flex min-h-[44px] items-center text-[13.5px] font-semibold text-[#a8843f] underline decoration-[#c5a15d]/50 underline-offset-4 transition hover:text-[#101a35]"
+              >
+                See a sample report first →
+              </Link>
             </div>
 
             {/* Included list */}
@@ -109,6 +123,7 @@ const PricingSection = () => (
       </Reveal>
     </div>
   </section>
-);
+  );
+};
 
 export default PricingSection;
