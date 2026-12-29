@@ -5,16 +5,12 @@ import {
   Sparkles,
   Flame,
   ScrollText,
-  Clock,
-  MapPin,
-  Users,
   CheckCircle2,
   ChevronDown,
   ArrowRight,
   ShieldCheck,
   ChevronRight as BreadcrumbChevron,
   PackageCheck,
-  Calendar,
   Coins,
   Home,
   Heart,
@@ -51,18 +47,12 @@ function resolveIcon(iconName, defaultIcon = Sparkles) {
  * Dynamic 5-Section Editorial Experience applied across ALL Homa categories:
  * - Section 1: Dynamic Category Hero
  * - Section 2: About Category (2-Column Editorial with 3 info cards)
- * - Section 3: Adaptive Service Showcase (1 service = horizontal, 2 services = 2-col, 3+ = grid)
+ * - Section 3: Adaptive Service Showcase (1 service = centered, 2 services = 2-col, 3+ = grid)
  * - Section 4: Ceremony Details & Verified Inclusions
  * - Section 5: Category FAQs & Final Conversion CTA
  */
-export default function HomaCategoryView({
-  category,
-  services = [],
-  servicesLoading = false,
-  categoryLoading = false,
-}) {
+export default function HomaCategoryView({ category, services = [] }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [cardImgErrors, setCardImgErrors] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
 
@@ -74,41 +64,12 @@ export default function HomaCategoryView({
   const visuals = getCategoryVisuals(categorySlug);
   const config = getHomaCategoryConfig(categorySlug);
 
-  const CategoryIcon = resolveIcon(config.iconName, Flame);
+  const CategoryIcon = ICON_MAP[config.iconName] || Flame;
 
   // Representative primary service for single-service showcases & inclusions
   const primaryService = services[0] || null;
 
-  // Safe service parameters resolution
-  const startingDakshina =
-    primaryService?.formattedPrice ||
-    (primaryService?.startingPrice
-      ? `₹${Number(primaryService.startingPrice).toLocaleString("en-IN")}`
-      : "₹9,500");
-
-  const havanCounts =
-    Array.isArray(primaryService?.availableHavanCounts) &&
-    primaryService.availableHavanCounts.length > 0
-      ? primaryService.availableHavanCounts
-      : [1, 3, 5];
-
-  const durationDays =
-    Array.isArray(primaryService?.availableDays) &&
-    primaryService.availableDays.length > 0
-      ? primaryService.availableDays
-      : [1, 2];
-
-  const samagriList =
-    Array.isArray(primaryService?.samagri) && primaryService.samagri.length > 0
-      ? primaryService.samagri
-      : [
-          { name: "Havan Samagri", status: "Included" },
-          { name: "Pure Cow Ghrita", status: "Included" },
-          { name: "Sacred Botanical Samidha", status: "Included" },
-          { name: "Navadhanya Grains", status: "Included" },
-          { name: "Pushpa & Malas", status: "Included" },
-          { name: "Kashi Bhasma Consecration", status: "Included" },
-        ];
+  const samagriList = primaryService?.samagri || [];
 
   // Filtering for categories with multiple services (e.g. Shiva & Rudra)
   const filteredServices = services
@@ -138,10 +99,12 @@ export default function HomaCategoryView({
     const parts = name.split(/(Homa)/i);
     return parts.map((part, i) =>
       part.toLowerCase() === "homa" ? (
-        <span key={i} className="text-veda-secondary">{part}</span>
+        <span key={i} className="text-veda-secondary">
+          {part}
+        </span>
       ) : (
         part
-      )
+      ),
     );
   };
 
@@ -152,7 +115,7 @@ export default function HomaCategoryView({
         aria-label="Breadcrumb"
         className="border-b border-veda-border bg-veda-surface-tint px-5 py-3.5 sm:px-8 lg:px-12"
       >
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 text-[12.5px] text-veda-muted">
+        <div className="mx-auto flex flex-wrap max-w-[1280px] items-center gap-2 text-[12.5px] text-veda-muted">
           <Link
             to="/"
             className="transition hover:text-veda-warning focus:outline-none focus-visible:ring-1 focus-visible:ring-veda-focus"
@@ -178,7 +141,7 @@ export default function HomaCategoryView({
             aria-current="page"
             className="font-semibold text-veda-warning truncate max-w-[220px] sm:max-w-none"
           >
-            {categoryLoading ? "Loading..." : category?.name || "Category"}
+            {category?.name || "Category"}
           </span>
         </div>
       </nav>
@@ -186,7 +149,8 @@ export default function HomaCategoryView({
       {/* ═════════════════════════════════════════════════════════════
           SECTION 1: DYNAMIC CATEGORY HERO
       ══════════════════════════════════════════════════════════════ */}
-      <header className="relative min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] overflow-hidden bg-[#1C120C] text-white flex items-center">
+
+      <header className="relative min-h-[360px] sm:min-h-[400px] lg:min-h-[440px] overflow-hidden bg-[#1C120C] text-white flex items-center">
         {/* Full-width Category Hero Visual */}
         <div className="absolute inset-0 z-0">
           <img
@@ -195,11 +159,11 @@ export default function HomaCategoryView({
             className="h-full w-full object-cover object-[80%_center] lg:object-[85%_center]"
           />
           {/* Multi-directional gradients preserving flame radiance while supporting left text contrast */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1C120C]/95 via-[#231710]/85 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1C120C]/90 via-transparent to-[#1C120C]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#180d05]/95 via-[#180d05]/80 to-[#180d05]/45 lg:via-40% lg:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 py-12 sm:px-8 sm:py-14 lg:px-8 xl:px-12 lg:py-16">
           <div className="max-w-[720px]">
             {/* Eyebrow Badge */}
             <div className="inline-flex items-center gap-2 rounded-full border border-veda-secondary/35 bg-black/50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-veda-secondary backdrop-blur-md shadow-xs">
@@ -209,17 +173,8 @@ export default function HomaCategoryView({
 
             {/* H1 Heading */}
             <h1 className="mt-4 font-serif text-[34px] font-bold leading-[1.15] tracking-tight text-[#FFFDF9] sm:text-[46px] lg:text-[54px]">
-              {categoryLoading ? (
-                <span className="inline-block h-12 w-64 animate-pulse rounded-lg bg-white/20" />
-              ) : (
-                renderHeading(category?.name)
-              )}
+              {renderHeading(category?.name)}
             </h1>
-
-            {/* Subtitle */}
-            <p className="mt-2 text-[14px] font-medium tracking-wide uppercase text-veda-secondary sm:text-[15px]">
-              {config.subtitle}
-            </p>
 
             {/* Description */}
             <p className="mt-4 text-[15px] leading-relaxed text-[#E6DDD3] sm:text-[16.5px]">
@@ -230,9 +185,9 @@ export default function HomaCategoryView({
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#category-services"
-                className="inline-flex items-center gap-2 rounded-xl bg-veda-primary hover:bg-veda-primary-hover px-6 py-3.5 text-[13.5px] font-bold uppercase tracking-wider text-veda-text shadow-lg transition-all duration-300 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                className="inline-flex items-center gap-2 rounded-full bg-veda-primary hover:bg-veda-primary-hover px-6 py-3.5 text-[13.5px] font-bold uppercase tracking-wider text-veda-text shadow-lg transition-all duration-300 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
-                <span>Explore Ceremony</span>
+                <span>Explore Ceremonies</span>
                 <ArrowRight size={15} />
               </a>
 
@@ -259,100 +214,29 @@ export default function HomaCategoryView({
           </div>
         </div>
       </header>
-
       {/* ═════════════════════════════════════════════════════════════
           SECTION 2: ABOUT CATEGORY (TWO-COLUMN EDITORIAL)
       ══════════════════════════════════════════════════════════════ */}
       <section
-        id="about-category"
-        className="scroll-mt-12 border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12"
-      >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 items-center">
-            {/* Left Column: Dedicated Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-[24px] border border-veda-border bg-[#241A12] shadow-md">
-                <img
-                  src={visuals.about}
-                  alt={`${category?.name || "Vedic Homa"} Altar and Sacred Setup`}
-                  className="w-full aspect-[4/3] object-cover transition-transform duration-700 hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11.5px] font-semibold text-veda-secondary backdrop-blur-md">
-                    <Sparkles size={12} className="text-veda-primary" />
-                    Consecrated Vedic Agni Sthapana &amp; Vidhi
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Editorial Explanation & 3 Info Cards */}
-            <div className="lg:col-span-7">
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-warning">
-                SACRED TRADITION
-              </p>
-              <h2 className="mt-2 font-serif text-[28px] font-bold leading-snug text-veda-text sm:text-[34px] lg:text-[38px]">
-                {config.aboutTitle}
-              </h2>
-              <p className="mt-3.5 text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
-                {config.aboutDescription}
-              </p>
-
-              {/* 3 Compact Information Cards */}
-              <div className="mt-7 grid gap-3.5 sm:grid-cols-3">
-                {config.aboutCards.map((card, idx) => {
-                  const CardIcon = resolveIcon(card.iconName, Sparkles);
-                  return (
-                    <div
-                      key={idx}
-                      className="rounded-[18px] border border-veda-border bg-veda-surface p-4 shadow-2xs transition-all hover:border-veda-primary"
-                    >
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-veda-surface-tint border border-veda-border text-veda-warning">
-                        <CardIcon size={18} />
-                      </div>
-                      <h3 className="mt-3 font-serif text-[15px] font-bold text-veda-text">
-                        {card.title}
-                      </h3>
-                      <p className="mt-1.5 text-[12px] leading-relaxed text-veda-muted">
-                        {card.desc}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═════════════════════════════════════════════════════════════
-          SECTION 3: ADAPTIVE SERVICE LISTING
-      ══════════════════════════════════════════════════════════════ */}
-      <section
+        style={{ scrollMarginTop: 170 }}
         id="category-services"
-        className="scroll-mt-12 border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12"
+        className="scroll-mt-44 border-b border-veda-border bg-veda-background px-5 py-14 sm:px-8 sm:py-16 lg:px-12"
       >
         <div className="mx-auto max-w-[1280px]">
-          {/* Header Row */}
-          <div className="flex flex-col justify-between gap-4 border-b border-veda-border pb-6 sm:flex-row sm:items-end">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-veda-warning">
-                <Sparkles size={12} className="text-veda-primary" />
-                <span>Available Consecrated Ceremonies</span>
-              </div>
-              <h2 className="mt-1 font-serif text-[28px] font-bold text-veda-text sm:text-[34px]">
-                {category?.name || "Homa"} Rituals
-              </h2>
-            </div>
-            <div className="text-[13px] text-veda-muted">
-              Showing{" "}
-              <strong className="text-[15px] font-bold text-veda-text">
-                {servicesLoading ? "..." : services.length}
-              </strong>{" "}
-              Consecrated {services.length === 1 ? "Ceremony" : "Ceremonies"}
-            </div>
+          <div className="text-center">
+            <h2 className="font-serif text-3xl font-bold sm:text-4xl">
+              Explore{" "}
+              <span className="text-veda-primary">
+                {category?.name || "Homa"}
+              </span>
+            </h2>
+            {services.length > 1 && (
+              <p role="status" className="mt-2 text-sm text-veda-muted">
+                {filteredServices.length}{" "}
+                {filteredServices.length === 1 ? "ceremony" : "ceremonies"}{" "}
+                available
+              </p>
+            )}
           </div>
 
           {/* Multiple Services Filter Toolbar (Only when > 1 service exists) */}
@@ -382,7 +266,9 @@ export default function HomaCategoryView({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-medium text-veda-muted">Sort:</span>
+                <span className="text-[12px] font-medium text-veda-muted">
+                  Sort:
+                </span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -398,17 +284,18 @@ export default function HomaCategoryView({
           )}
 
           {/* ── CASE A: ZERO SERVICES ── */}
-          {!servicesLoading && services.length === 0 && (
+          {services.length === 0 && (
             <div className="mt-8 rounded-[24px] border border-veda-border bg-veda-surface-tint p-12 text-center">
               <p className="font-serif text-[20px] font-bold text-veda-text">
                 No ceremonies currently scheduled in this category.
               </p>
               <p className="mt-2 text-[14px] text-veda-muted">
-                We are curating authentic Shastric services for this tradition. Explore our complete catalogue in the meantime.
+                We are curating authentic Shastric services for this tradition.
+                Explore our complete catalogue in the meantime.
               </p>
               <Link
                 to="/yagya-puja/homa"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-veda-primary hover:bg-veda-primary-hover px-6 py-3 text-[13px] font-bold uppercase tracking-wider text-veda-text shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-veda-primary hover:bg-veda-primary-hover px-6 py-3 text-[13px] font-bold uppercase tracking-wider text-veda-text shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
               >
                 <span>Browse All Homa &amp; Havan</span>
                 <ArrowRight size={14} />
@@ -416,36 +303,100 @@ export default function HomaCategoryView({
             </div>
           )}
 
-          {/* ── CASE B: EXACTLY ONE SERVICE (HORIZONTAL SHOWCASE) ── */}
-          {!servicesLoading && services.length === 1 && (
-            <div className="mt-8">
-              <HomaServiceCard
-                service={primaryService}
-                mode="horizontal"
-                customImage={visuals.showcase}
-              />
+          {services.length > 0 && filteredServices.length === 0 && (
+            <div className="pt-10 text-center">
+              <p role="status">No matching ceremonies found.</p>
+              <button
+                className="mt-3 font-bold text-veda-warning underline"
+                onClick={() => setSearchQuery("")}
+              >
+                Clear search
+              </button>
             </div>
           )}
-
-          {/* ── CASE C: TWO OR MORE SERVICES (RESPONSIVE GRID) ── */}
-          {!servicesLoading && services.length >= 2 && (
+          {filteredServices.length > 0 && (
             <div
-              className={`mt-8 grid gap-6 lg:gap-8 ${
-                filteredServices.length === 2
-                  ? "md:grid-cols-2"
-                  : "md:grid-cols-2 lg:grid-cols-3"
-              }`}
+              className={`mx-auto mt-8 grid gap-6 lg:gap-8 ${filteredServices.length === 1 ? "max-w-xl md:max-w-5xl" : filteredServices.length === 2 ? "max-w-4xl md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}
             >
               {filteredServices.map((svc) => (
                 <HomaServiceCard
                   key={svc.id || svc.slug}
                   service={svc}
-                  mode="grid"
-                  customImage={!cardImgErrors[svc.slug] && svc.image ? svc.image : visuals.showcase}
+                  mode={filteredServices.length === 1 ? "spotlight" : "grid"}
+                  customImage={services.length === 1 ? visuals.showcase : null}
                 />
               ))}
             </div>
           )}
+        </div>
+        <div className="mt-8 text-center">
+          <Link
+            className="inline-flex items-center gap-2 rounded-full border border-veda-primary bg-white px-6 py-3 text-sm font-bold text-veda-warning hover:bg-veda-surface-tint"
+            to="/yagya-puja/homa/all-services"
+          >
+            View All Homa Services &rarr;
+          </Link>
+        </div>
+      </section>
+      <section
+        id="about-category"
+        className="scroll-mt-44 border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-16 lg:px-12"
+      >
+        <div className="mx-auto max-w-[1280px]">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 items-center">
+            {/* Left Column: Dedicated Visual */}
+            <div className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-[24px] border border-veda-border bg-[#241A12] shadow-md">
+                <img
+                  src={visuals.about}
+                  alt={`${category?.name || "Vedic Homa"} Altar and Sacred Setup`}
+                  className="w-full aspect-[4/3] lg:aspect-[4/5] object-cover transition-transform duration-700 hover:scale-105"
+                  loading="lazy"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11.5px] font-semibold text-veda-secondary backdrop-blur-md">
+                    <Sparkles size={12} className="text-veda-primary" />
+                    Consecrated Vedic Agni Sthapana &amp; Vidhi
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Editorial Explanation & 3 Info Cards */}
+            <div className="lg:col-span-7">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.24em] text-veda-warning">
+                SACRED TRADITION
+              </p>
+              <h2 className="mt-2 font-serif text-[28px] font-bold leading-snug text-veda-text sm:text-[34px] lg:text-[38px]">
+                {config.aboutTitle}
+              </h2>
+              <p className="mt-3.5 text-[14.5px] leading-relaxed text-veda-muted sm:text-[15.5px]">
+                {config.aboutDescription}
+              </p>
+
+              <div className="mt-5 divide-y divide-veda-border">
+                {config.aboutCards.map((card) => {
+                  const CardIcon = resolveIcon(card.iconName, Sparkles);
+                  return (
+                    <div key={card.title} className="flex gap-4 py-4">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full border border-veda-border bg-white text-veda-warning">
+                        <CardIcon size={20} />
+                      </span>
+                      <div>
+                        <h3 className="font-serif text-xl font-bold">
+                          {card.title}
+                        </h3>
+                        <p className="mt-1 text-sm leading-relaxed text-veda-muted">
+                          {card.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -454,7 +405,7 @@ export default function HomaCategoryView({
       ══════════════════════════════════════════════════════════════ */}
       <section
         id="ceremony-details"
-        className="scroll-mt-12 border-b border-veda-border bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-20 lg:px-12"
+        className="scroll-mt-44 border-b border-veda-border bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-12"
       >
         <div className="mx-auto max-w-[1280px]">
           {/* Section Header */}
@@ -463,10 +414,13 @@ export default function HomaCategoryView({
               AUTHENTIC RITUAL SPECIFICATIONS
             </p>
             <h2 className="mt-2 font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
-              Ceremony Details &amp; Sacred Inclusions
+              Ceremony Details &amp;{" "}
+              <span className="text-veda-primary">Sacred Inclusions</span>
             </h2>
             <p className="mx-auto mt-3 max-w-[620px] text-[14.5px] leading-relaxed text-veda-muted">
-              Every ceremony is performed with certified Desi Cow Ghrita, botanical Samidha woods, and consecrated ingredients assembled fresh in the sacred Kshetra of Kashi.
+              Every ceremony is performed with certified Desi Cow Ghrita,
+              botanical Samidha woods, and consecrated ingredients assembled
+              fresh in the sacred Kshetra of Kashi.
             </p>
           </div>
 
@@ -485,7 +439,8 @@ export default function HomaCategoryView({
                     Sacred Material Integrity
                   </p>
                   <p className="mt-1 text-[13px] text-veda-text">
-                    Pure botanical Samidhas and certified Cow Ghrita prepared strictly under Shastric supervision.
+                    Pure botanical Samidhas and certified Cow Ghrita prepared
+                    strictly under Shastric supervision.
                   </p>
                 </div>
               </div>
@@ -496,11 +451,12 @@ export default function HomaCategoryView({
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-veda-surface-tint border border-veda-border text-veda-warning">
                     <ShieldCheck size={16} />
                   </div>
-                  <h4 className="mt-2.5 font-serif text-[14px] font-bold text-veda-text">
+                  <h4 className="mt-2.5 font-serif text-lg font-bold text-veda-text">
                     Initiated Acharyas
                   </h4>
                   <p className="mt-1 text-[11.5px] leading-relaxed text-veda-muted">
-                    Conducted by initiated Vedic scholars proficient in Samhita swaras and Agnihotra vidhi.
+                    Conducted by initiated Vedic scholars proficient in Samhita
+                    swaras and Agnihotra vidhi.
                   </p>
                 </div>
 
@@ -508,11 +464,12 @@ export default function HomaCategoryView({
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-veda-surface-tint border border-veda-border text-veda-warning">
                     <PackageCheck size={16} />
                   </div>
-                  <h4 className="mt-2.5 font-serif text-[14px] font-bold text-veda-text">
+                  <h4 className="mt-2.5 font-serif text-lg font-bold text-veda-text">
                     Dispatched Prasad
                   </h4>
                   <p className="mt-1 text-[11.5px] leading-relaxed text-veda-muted">
-                    Sanctified Homa Bhasma, energized Raksha Sutra, and sacred Akshat delivered post-Purnahuti.
+                    Sanctified Homa Bhasma, energized Raksha Sutra, and sacred
+                    Akshat delivered post-Purnahuti.
                   </p>
                 </div>
               </div>
@@ -526,28 +483,39 @@ export default function HomaCategoryView({
                     Itemized Sacred Samagri
                   </h3>
                   <span className="text-[11.5px] font-medium text-veda-muted">
-                    Verified Shastric Preparation
+                    {primaryService?.name}
                   </span>
                 </div>
 
                 <div className="mt-4 divide-y divide-veda-border">
                   {samagriList.map((item, idx) => {
-                    const itemName = typeof item === "string" ? item : item.name;
+                    const itemName =
+                      typeof item === "string" ? item : item.name;
                     const itemStatus =
-                      typeof item === "string" ? "Included" : item.status || "Included";
-                    const isOptional = itemStatus.toLowerCase().includes("optional");
+                      typeof item === "string"
+                        ? "Included"
+                        : item.status || "Included";
+                    const isOptional = itemStatus
+                      .toLowerCase()
+                      .includes("optional");
 
                     return (
                       <div
                         key={idx}
-                        className="flex items-center justify-between py-3.5 text-[13.5px]"
+                        className="flex items-center justify-between gap-4 py-3.5 text-sm"
                       >
                         <div className="flex items-center gap-3">
                           <CheckCircle2
                             size={16}
-                            className={isOptional ? "text-veda-primary-hover" : "text-veda-success"}
+                            className={
+                              isOptional
+                                ? "text-veda-primary-hover"
+                                : "text-veda-success"
+                            }
                           />
-                          <span className="font-medium text-veda-text">{itemName}</span>
+                          <span className="font-medium text-veda-text">
+                            {itemName}
+                          </span>
                         </div>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
@@ -565,7 +533,12 @@ export default function HomaCategoryView({
 
                 {/* Shastric Discipline Footer */}
                 <div className="mt-6 rounded-xl border border-veda-border bg-veda-surface-tint p-4 text-[12px] text-veda-muted leading-relaxed">
-                  <strong className="text-veda-text">Shastric Discipline:</strong> All materials are sourced fresh in Kashi according to traditional botanical and Vedic calendars, ensuring uncompromising sanctity for Agni Ahutis.
+                  <strong className="text-veda-text">
+                    Shastric Discipline:
+                  </strong>{" "}
+                  All materials are sourced fresh in Kashi according to
+                  traditional botanical and Vedic calendars, ensuring
+                  uncompromising sanctity for Agni Ahutis.
                 </div>
               </div>
             </div>
@@ -578,7 +551,7 @@ export default function HomaCategoryView({
       ══════════════════════════════════════════════════════════════ */}
       <section
         id="category-faqs"
-        className="scroll-mt-12 bg-veda-background px-5 py-14 sm:px-8 sm:py-20 lg:px-12"
+        className="scroll-mt-44 bg-veda-surface-tint px-5 py-14 sm:px-8 sm:py-16 lg:px-12"
       >
         <div className="mx-auto max-w-[1280px]">
           {/* FAQ Section Header */}
@@ -587,10 +560,12 @@ export default function HomaCategoryView({
               COMMON INQUIRIES
             </p>
             <h2 className="mt-2 font-serif text-[28px] font-bold text-veda-text sm:text-[34px] lg:text-[38px]">
-              Frequently Asked Questions
+              Frequently Asked{" "}
+              <span className="text-veda-primary">Questions</span>
             </h2>
             <p className="mx-auto mt-3 max-w-[580px] text-[14.5px] leading-relaxed text-veda-muted">
-              Essential guidance on rituals, Havan counts, remote participation, and Prasad dispatch.
+              Essential guidance on rituals, Havan counts, remote participation,
+              and Prasad dispatch.
             </p>
           </div>
 
@@ -598,80 +573,89 @@ export default function HomaCategoryView({
           <div className="mt-12 grid gap-5 lg:grid-cols-2 lg:items-start">
             {/* Left Column */}
             <div className="space-y-4">
-              {config.faqs.slice(0, Math.ceil(config.faqs.length / 2)).map((faq, idx) => {
-                const isOpen = openFaqIndex === idx;
-                return (
-                  <div
-                    key={idx}
-                    className="overflow-hidden rounded-[18px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-200 hover:border-veda-primary"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleFaq(idx)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-veda-surface-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
+              {config.faqs
+                .slice(0, Math.ceil(config.faqs.length / 2))
+                .map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className="overflow-hidden rounded-[18px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-200 hover:border-veda-primary"
                     >
-                      <span className="font-serif text-[15px] font-bold text-veda-text sm:text-[16px]">
-                        {faq.q}
-                      </span>
-                      <ChevronDown
-                        size={17}
-                        className={`shrink-0 text-veda-warning transition-transform duration-300 ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-veda-border px-5 pb-5 pt-3 text-[13.5px] leading-relaxed text-veda-muted">
-                        {faq.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      <button
+                        type="button"
+                        onClick={() => toggleFaq(idx)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-veda-surface-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
+                      >
+                        <span className="font-serif text-[15px] font-bold text-veda-text sm:text-[16px]">
+                          {faq.q}
+                        </span>
+                        <ChevronDown
+                          size={17}
+                          className={`shrink-0 text-veda-warning transition-transform duration-300 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-veda-border px-5 pb-5 pt-3 text-[15px] leading-relaxed text-veda-muted">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
             </div>
 
             {/* Right Column */}
             <div className="space-y-4">
-              {config.faqs.slice(Math.ceil(config.faqs.length / 2)).map((faq, relIdx) => {
-                const actualIdx = relIdx + Math.ceil(config.faqs.length / 2);
-                const isOpen = openFaqIndex === actualIdx;
-                return (
-                  <div
-                    key={actualIdx}
-                    className="overflow-hidden rounded-[18px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-200 hover:border-veda-primary"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleFaq(actualIdx)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-veda-surface-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
+              {config.faqs
+                .slice(Math.ceil(config.faqs.length / 2))
+                .map((faq, relIdx) => {
+                  const actualIdx = relIdx + Math.ceil(config.faqs.length / 2);
+                  const isOpen = openFaqIndex === actualIdx;
+                  return (
+                    <div
+                      key={actualIdx}
+                      className="overflow-hidden rounded-[18px] border border-veda-border bg-veda-surface shadow-2xs transition-all duration-200 hover:border-veda-primary"
                     >
-                      <span className="font-serif text-[15px] font-bold text-veda-text sm:text-[16px]">
-                        {faq.q}
-                      </span>
-                      <ChevronDown
-                        size={17}
-                        className={`shrink-0 text-veda-warning transition-transform duration-300 ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-veda-border px-5 pb-5 pt-3 text-[13.5px] leading-relaxed text-veda-muted">
-                        {faq.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      <button
+                        type="button"
+                        onClick={() => toggleFaq(actualIdx)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-veda-surface-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus cursor-pointer"
+                      >
+                        <span className="font-serif text-[15px] font-bold text-veda-text sm:text-[16px]">
+                          {faq.q}
+                        </span>
+                        <ChevronDown
+                          size={17}
+                          className={`shrink-0 text-veda-warning transition-transform duration-300 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-veda-border px-5 pb-5 pt-3 text-[15px] leading-relaxed text-veda-muted">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
             </div>
           </div>
 
           {/* ── FINAL CONVERSION CTA BANNER ── */}
           <div className="mt-16 overflow-hidden rounded-[26px] bg-[#241910] text-white shadow-xl relative">
-            <div className="absolute top-0 right-1/4 w-96 h-96 bg-veda-primary/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-veda-secondary/15 rounded-full blur-3xl pointer-events-none" />
+            <img
+              src={visuals.hero}
+              loading="lazy"
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-[#251206]/80 to-black/65" />
 
             <div className="relative z-10 mx-auto max-w-4xl px-6 py-14 sm:px-10 sm:py-16 text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-veda-secondary/30 bg-white/5 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-veda-secondary">
@@ -688,39 +672,19 @@ export default function HomaCategoryView({
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link
-                  to={
-                    primaryService
-                      ? `/yagya-puja/homa/${primaryService.slug}/book`
-                      : "/yagya-puja/homa"
-                  }
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-veda-primary hover:bg-veda-primary-hover px-8 py-3.5 text-[13px] font-bold uppercase tracking-wider text-veda-text shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                <a
+                  href="#category-services"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-veda-primary px-8 py-3.5 text-sm font-bold text-veda-text hover:bg-veda-secondary"
                 >
-                  <span>{config.finalCta.buttonText || "Book Ceremony"}</span>
-                  <ArrowRight size={15} />
-                </Link>
+                  Explore Ceremonies <ArrowRight size={15} />
+                </a>
 
                 <Link
-                  to="/yagya-puja/homa"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-veda-border/30 bg-white/10 px-7 py-3.5 text-[13px] font-semibold text-[#F6ECE0] transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                  to="/yagya-puja/homa/all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-veda-border/30 bg-white/10 px-7 py-3.5 text-[13px] font-semibold text-[#F6ECE0] transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
                 >
                   <span>Explore All Homa Categories</span>
                 </Link>
-              </div>
-
-              <div className="mt-12 flex flex-wrap justify-center items-center gap-6 border-t border-white/10 pt-6 text-[12px] text-[#C7B8A6]">
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
-                  <span>Shastric Agnihotra Discipline</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
-                  <span>Service-Specific Havan Counts</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-veda-primary" />
-                  <span>Kashi &amp; Remote Live Sankalpa</span>
-                </div>
               </div>
             </div>
           </div>
@@ -729,4 +693,3 @@ export default function HomaCategoryView({
     </div>
   );
 }
-

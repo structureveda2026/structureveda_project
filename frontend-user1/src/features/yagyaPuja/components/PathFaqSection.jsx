@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronDown, ArrowRight } from "lucide-react";
+
+import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Reveal, PATH_EASE } from "./motion/PathMotion";
 
@@ -39,48 +39,88 @@ const CLIENT_FAQS = [
   },
 ];
 
-const PathFaqSection = ({ faqs = CLIENT_FAQS, showCustomStrip = true }) => {
-  const [openIndex, setOpenIndex] = useState(0);
+const PathFaqSection = ({ faqs = CLIENT_FAQS, landing = false }) => {
+  const [openIndex, setOpenIndex] = useState(null);
   const shouldReduce = useReducedMotion();
 
   const toggleFaq = (index) => {
-    setOpenIndex(openIndex === index ? null : index);
+    setOpenIndex((current) => (current === index ? null : index));
   };
 
   return (
-    <section className="border-b border-[#F1E4CC] bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
-      <div className="mx-auto max-w-[920px]">
+    <section
+      className={`border-b border-veda-border px-5 py-12 sm:px-8 sm:py-14 lg:px-10 lg:py-16 xl:px-12 ${landing ? "bg-veda-surface-tint" : "bg-white"}`}
+    >
+      <div className="mx-auto max-w-[1280px]">
         <Reveal>
-          <div>
-            <h2 className="font-serif text-[28px] font-semibold leading-tight text-[#2B241D] lg:text-[40px]">
-              Frequently Asked Questions
+          <div
+            className={
+              landing ? "mx-auto max-w-[760px] text-center" : "max-w-[680px]"
+            }
+          >
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-veda-warning">
+              HELP &amp; GUIDANCE
+            </p>
+            <h2 className="mt-2 font-serif text-[28px] font-semibold leading-tight text-veda-text sm:text-[36px] lg:text-[40px]">
+              {landing ? (
+                <>
+                  Frequently Asked{" "}
+                  <span className="text-veda-primary">Questions</span>
+                </>
+              ) : (
+                "Frequently Asked Questions"
+              )}
             </h2>
+            {landing && (
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-4 h-px w-28 bg-veda-border"
+              >
+                <span className="mx-auto block size-2 -translate-y-1 rotate-45 bg-veda-primary" />
+              </div>
+            )}
           </div>
         </Reveal>
 
-        {/* Framer-Motion Accordion */}
+        {/* Responsive 2-Column Desktop / 1-Column Mobile Accordion */}
         <Reveal delay={0.08}>
-          <div className="mt-8 divide-y divide-[#F1E4CC] rounded-2xl border border-[#F1E4CC] bg-white shadow-sm">
+          <div
+            className={
+              landing
+                ? "mt-10 grid items-start gap-4 md:grid-cols-2 lg:gap-6 [&_button]:font-serif [&_button]:text-[18px]"
+                : "mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-2"
+            }
+          >
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index;
               const faqId = `path-faq-ans-${index}`;
               const btnId = `path-faq-btn-${index}`;
 
               return (
-                <div key={faq.q}>
+                <div
+                  key={faq.q}
+                  className={`overflow-hidden rounded-2xl border bg-white transition-colors ${
+                    isOpen
+                      ? "border-veda-primary shadow-sm"
+                      : "border-veda-border/80 hover:border-veda-secondary"
+                  }`}
+                >
                   <button
                     type="button"
                     id={btnId}
                     aria-expanded={isOpen}
-                    aria-controls={faqId}
+                    aria-controls={isOpen ? faqId : undefined}
                     onClick={() => toggleFaq(index)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-sans text-[16px] font-semibold text-[#2B241D] transition-colors hover:bg-[#FFF8EB]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] cursor-pointer"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-sans text-[15px] sm:text-[16px] font-semibold text-veda-text transition-colors hover:bg-veda-surface-tint/50 focus:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-veda-primary cursor-pointer"
                   >
                     <span>{faq.q}</span>
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: shouldReduce ? 0 : 0.25, ease: PATH_EASE }}
-                      className="shrink-0 text-[#B45309]"
+                      transition={{
+                        duration: shouldReduce ? 0 : 0.25,
+                        ease: PATH_EASE,
+                      }}
+                      className="grid size-8 shrink-0 place-items-center rounded-full border border-veda-border bg-veda-surface-tint text-veda-warning"
                     >
                       <ChevronDown size={18} />
                     </motion.span>
@@ -92,13 +132,22 @@ const PathFaqSection = ({ faqs = CLIENT_FAQS, showCustomStrip = true }) => {
                         id={faqId}
                         role="region"
                         aria-labelledby={btnId}
-                        initial={shouldReduce ? false : { height: 0, opacity: 0 }}
+                        initial={
+                          shouldReduce ? false : { height: 0, opacity: 0 }
+                        }
                         animate={{ height: "auto", opacity: 1 }}
-                        exit={shouldReduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                        transition={{ duration: shouldReduce ? 0 : 0.28, ease: PATH_EASE }}
+                        exit={
+                          shouldReduce
+                            ? { opacity: 0 }
+                            : { height: 0, opacity: 0 }
+                        }
+                        transition={{
+                          duration: shouldReduce ? 0 : 0.28,
+                          ease: PATH_EASE,
+                        }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 pb-5 pt-1 text-[16px] leading-relaxed text-[#685C4F]">
+                        <div className="border-t border-veda-border/50 px-5 pb-5 pt-3 text-[15px] leading-relaxed text-veda-muted">
                           {faq.a}
                         </div>
                       </motion.div>
@@ -109,24 +158,6 @@ const PathFaqSection = ({ faqs = CLIENT_FAQS, showCustomStrip = true }) => {
             })}
           </div>
         </Reveal>
-
-        {/* Slim Request Custom Path Strip */}
-        {showCustomStrip && (
-          <Reveal delay={0.12}>
-            <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] px-6 py-4 sm:flex-row sm:items-center">
-              <p className="font-sans text-[16px] font-medium text-[#2B241D]">
-                Have a specific Path in mind?
-              </p>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FCA312] px-5 py-2.5 text-[14px] font-semibold text-[#2B241D] transition-colors duration-200 hover:bg-[#E9950B]"
-              >
-                <span>Request Custom Path</span>
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-        )}
       </div>
     </section>
   );
