@@ -1,126 +1,104 @@
-import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import heroPathImg from "../../../assets/images/path/hero-path.webp";
+import { ArrowRight, BookOpen } from "lucide-react";
+
+import heroPathImg from "../../../assets/images/path/kashi-recitation.jpg";
 import { useHeroBanner } from "../../../hooks/useHeroBanner";
 import { HeroResponsiveImage, HeroCtaAction } from "./heroBannerUtils";
-import { BlurText, Reveal, PATH_EASE } from "./motion/PathMotion";
+
+const accent = "Live from Kashi";
 
 const PATH_HERO_DEFAULTS = {
   desktopImage: heroPathImg,
   mobileImage: heroPathImg,
-  subheading: "KASHI SCRIPTURE RECITATIONS",
-  heading: "Path & Sacred Recitations in Kashi",
+  subheading: "PATH & SACRED RECITATIONS",
+  heading: `Path & Sacred Recitations ${accent}`,
   description:
-    "Traditional scripture, Stotra and Mantra recitations arranged with Sankalpa, trained Vedic scholars and a structured schedule.",
-  overlayTheme: "light",
-  overlayIntensity: 85,
-  imageFocalPosition: "center",
+    "Traditional scripture, Stotra and Mantra recitations arranged with Sankalp, trained Vedic scholars and a structured schedule.",
   primaryCTAText: "Explore Path & Recitations",
   primaryCTALink: "#path-catalogue-heading",
   secondaryCTAText: "How Path Is Performed",
   secondaryCTALink: "#how-path-is-performed",
 };
 
-const PathListingHero = ({ onExploreClick, onHowItWorksClick }) => {
-  const hero = useHeroBanner("path", PATH_HERO_DEFAULTS);
-  const shouldReduce = useReducedMotion();
-  const sectionRef = useRef(null);
+const action =
+  "inline-flex min-h-12 w-full sm:w-auto px-6 py-3 cursor-pointer items-center justify-center gap-2 rounded-full text-center text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white xl:text-[15px]";
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const imageParallaxY = useTransform(scrollYProgress, [0, 1], [0, 20]);
+export default function PathListingHero({ onExploreClick, onHowItWorksClick }) {
+  const hero = useHeroBanner("path", PATH_HERO_DEFAULTS);
 
   return (
-    <section
-      ref={sectionRef}
-      className="border-b border-[#F1E4CC] bg-gradient-to-b from-[#FFF8EB] to-white px-5 pt-7 pb-10 sm:px-8 lg:px-12 lg:pt-10 lg:pb-14"
-    >
-      <div className="mx-auto max-w-[1280px]">
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column */}
-          <div className="text-left lg:col-span-6">
-            {hero.subheading && (
-              <Reveal immediate direction="up" distance={10} delay={0.05}>
-                <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#B45309]">
-                  {hero.subheading}
-                </p>
-              </Reveal>
-            )}
+    <section aria-labelledby="path-hero-heading" className="w-full p-0">
+      <div className="relative isolate w-full overflow-hidden bg-[#0c0b08] text-[#fff3d9]">
+        {/* Full Width Hero Image */}
+        <div className="absolute inset-x-0 top-0 h-[min(89vw,450px)] md:h-full">
+          <HeroResponsiveImage
+            desktopImage={hero.desktopImage}
+            mobileImage={hero.mobileImage}
+            alt=""
+            className="h-full w-full object-cover object-[88%_center] md:object-[49%_top] lg:object-[45%_top]"
+            focalPosition={hero.imageFocalPosition}
+            isDynamic={hero.hasCustomImage}
+          />
 
-            <h1 className="mt-3 font-serif text-[34px] font-semibold leading-[1.14] tracking-tight text-[#2B241D] lg:text-[48px]">
-              <BlurText text={hero.heading} />
+          {/* Existing Image Overlay */}
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,#0c0b08,transparent_38%)] md:bg-[linear-gradient(90deg,rgba(6,6,4,.82)_20%,rgba(6,6,4,.65)_43%,transparent_62%)] xl:bg-[linear-gradient(90deg,rgba(6,6,4,.4)_30%,transparent_47%)]" />
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative mx-auto flex w-full max-w-[1376px] flex-col justify-center px-5 pb-10 pt-[min(76vw,380px)] sm:px-8 md:min-h-[520px] md:py-14 lg:min-h-[560px] lg:px-10 xl:px-12">
+          <div className="max-w-[620px] md:w-[52%]">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-veda-secondary">
+              <BookOpen size={16} aria-hidden="true" />
+              {hero.subheading}
+            </p>
+            <h1
+              id="path-hero-heading"
+              className="mt-4 font-serif text-[36px] font-semibold leading-[1.08] tracking-tight sm:text-[40px] lg:text-[50px] xl:text-[54px]"
+            >
+              {hero.heading === PATH_HERO_DEFAULTS.heading ? (
+                <>
+                  Path &amp; Sacred <span className="block">Recitations</span>{" "}
+                  <span className="block text-veda-secondary">{accent}</span>
+                </>
+              ) : (
+                hero.heading
+              )}
             </h1>
 
-            <Reveal immediate direction="up" distance={14} delay={0.25}>
-              <p className="mt-4 text-[16px] leading-relaxed text-[#685C4F]">
-                {hero.description}
-              </p>
-            </Reveal>
+            <p className="mt-5 max-w-[520px] text-pretty text-[15px] leading-relaxed text-white/90 lg:text-[17px]">
+              {hero.description}
+            </p>
 
-            <Reveal immediate direction="up" distance={14} delay={0.38}>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <HeroCtaAction
-                  href={hero.primaryCTALink}
-                  defaultHref={PATH_HERO_DEFAULTS.primaryCTALink}
-                  onFallbackClick={onExploreClick}
-                  isDynamic={hero.isDynamic}
-                  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#FCA312] px-7 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors duration-200 hover:bg-[#E9950B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] cursor-pointer"
-                >
-                  {!shouldReduce && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
-                    />
-                  )}
-                  <span className="relative z-10">{hero.primaryCTAText}</span>
-                  <ArrowRight
-                    size={16}
-                    className="relative z-10 transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </HeroCtaAction>
-
-                <HeroCtaAction
-                  href={hero.secondaryCTALink}
-                  defaultHref={PATH_HERO_DEFAULTS.secondaryCTALink}
-                  onFallbackClick={onHowItWorksClick}
-                  isDynamic={hero.isDynamic}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#EAD8B8] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#2B241D] shadow-sm transition-colors duration-200 hover:border-[#FCA312] hover:bg-[#FFF8EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA312] cursor-pointer"
-                >
-                  <span>{hero.secondaryCTAText}</span>
-                </HeroCtaAction>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Right Column: Clean 4:3 Image (scale 1.05 -> 1 on load + subtle scroll parallax) */}
-          <div className="lg:col-span-6">
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#F1E4CC] bg-[#FFF8EB] shadow-sm">
-              <motion.div
-                initial={shouldReduce ? false : { scale: 1.05, opacity: 0.92 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: shouldReduce ? 0 : 1.2, ease: PATH_EASE }}
-                style={shouldReduce ? undefined : { y: imageParallaxY }}
-                className="h-full w-full"
+            {/* CTA Buttons */}
+            <div className="mt-6 flex flex-wrap items-center gap-3 xl:gap-4">
+              <HeroCtaAction
+                href={hero.primaryCTALink}
+                defaultHref={PATH_HERO_DEFAULTS.primaryCTALink}
+                onFallbackClick={onExploreClick}
+                isDynamic={hero.isDynamic}
+                className={`group bg-veda-primary text-veda-text shadow-sm hover:bg-veda-secondary ${action}`}
               >
-                <HeroResponsiveImage
-                  desktopImage={hero.desktopImage}
-                  mobileImage={hero.mobileImage}
-                  alt="Priest hands turning pages of a traditional Sanskrit Granth on a wooden stand beside a brass diya in Kashi"
-                  className="h-full w-full object-cover"
-                  focalPosition={hero.imageFocalPosition}
-                  isDynamic={hero.isDynamic && hero.hasCustomImage}
-                  loading="eager"
+                {hero.primaryCTAText}
+
+                <ArrowRight
+                  size={18}
+                  aria-hidden="true"
+                  className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
                 />
-              </motion.div>
+              </HeroCtaAction>
+
+              <HeroCtaAction
+                href={hero.secondaryCTALink}
+                defaultHref={PATH_HERO_DEFAULTS.secondaryCTALink}
+                onFallbackClick={onHowItWorksClick}
+                isDynamic={hero.isDynamic}
+                className={`border border-white/50 bg-black/20 text-white hover:bg-white/15 ${action}`}
+              >
+                {hero.secondaryCTAText}
+              </HeroCtaAction>
             </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default PathListingHero;
+}

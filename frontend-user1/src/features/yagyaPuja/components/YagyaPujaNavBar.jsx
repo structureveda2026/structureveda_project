@@ -504,7 +504,7 @@ const YagyaPujaNavBar = () => {
           <div className="hidden md:flex flex-1 max-w-[560px] mx-auto px-3">
             <form
               onSubmit={handleSearchSubmit}
-              className="relative flex h-[46px] w-full items-center rounded-full border border-[#EBDCC2] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all focus-within:border-[#D99426] focus-within:ring-2 focus-within:ring-[#D99426]/10"
+              className="relative flex h-[46px] w-full items-center rounded-full border border-[#EBDCC2] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all focus-within:border-[#F1B93E] focus-within:ring-2 focus-within:ring-[#F1B93E]/10"
             >
               <Search
                 size={19}
@@ -523,7 +523,7 @@ const YagyaPujaNavBar = () => {
 
               <button
                 type="submit"
-                className="mr-1.5 flex h-[34px] shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#D99426] to-[#C98218] px-4 text-[11px] font-bold uppercase tracking-wider text-[#1A1106] transition-all hover:brightness-105 active:scale-95 cursor-pointer"
+                className="mr-1.5 flex h-[34px] shrink-0 items-center justify-center rounded-full bg-[#F1B93E] px-4 text-[11px] font-bold uppercase tracking-wider text-[#1A1106] transition-all hover:brightness-105 active:scale-95 cursor-pointer"
               >
                 Search
               </button>
@@ -567,7 +567,7 @@ const YagyaPujaNavBar = () => {
                   <ChevronDown
                     size={14}
                     className={`transition-transform duration-200 ${
-                      isAccountDropdownOpen ? "rotate-180 text-[#B36A18]" : "text-[#8A7C6B]"
+                      isAccountDropdownOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
@@ -621,12 +621,12 @@ const YagyaPujaNavBar = () => {
               <Link
                 to="/login"
                 state={{ from: currentReturnPath }}
-                className="group flex h-[46px] items-center gap-2 rounded-full border border-[#EBDCC2] bg-white px-4 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#D99426] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                className="group flex h-[46px] items-center gap-2 rounded-full border border-[#EBDCC2] bg-white px-4 text-[13px] font-semibold text-[#2C2217] transition-all hover:border-[#F1B93E] hover:text-[#F1B93E]"
               >
                 <UserRound
                   size={19}
                   strokeWidth={2}
-                  className="transition-colors group-hover:text-[#B36A18]"
+                  className="transition-colors group-hover:text-[#F1B93E]"
                 />
 
                 <span>Login</span>
@@ -668,7 +668,7 @@ const YagyaPujaNavBar = () => {
                 to="/login"
                 state={{ from: currentReturnPath }}
                 aria-label="Login"
-                className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217]"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#EBDCC2] bg-white text-[#2C2217] hover:text-[#F1B93E]"
               >
                 <UserRound size={18} />
               </Link>
@@ -709,8 +709,8 @@ const YagyaPujaNavBar = () => {
               className={`flex shrink-0 items-center rounded-full px-2.5 xl:px-3 py-2 whitespace-nowrap ${NAV_TEXT} transition-all duration-200 ${location.pathname.startsWith(
                 "/yagya-puja/puja/upcoming"
               )
-                ? "bg-[#F8EBD6] text-[#B36A18] shadow-[inset_0_-2px_0_#C77722]"
-                : "text-[#3C3125] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                ? "text-[#F1B93E]"
+                : "text-[#3C3125] hover:text-[#F1B93E] active:text-[#F1B93E]"
                 }`}
             >
               UPCOMING PUJA
@@ -735,10 +735,10 @@ const YagyaPujaNavBar = () => {
                 <div
                   key={tab.id}
                   className={`relative flex shrink-0 items-center rounded-full whitespace-nowrap transition-all duration-200 ${isActive
-                    ? "bg-[#F8EBD6] text-[#B36A18] shadow-[inset_0_-2px_0_#C77722]"
+                    ? "text-[#F1B93E]"
                     : isOpen
-                      ? "bg-[#FAF2DF] text-[#B36A18]"
-                      : "text-[#3C3125] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                      ? "text-[#F1B93E]"
+                      : "text-[#3C3125] hover:text-[#F1B93E] active:text-[#F1B93E]"
                     }`}
                   onMouseEnter={() =>
                     handleMouseEnterTab(tab.id)
@@ -769,8 +769,7 @@ const YagyaPujaNavBar = () => {
                       size={12}
                       strokeWidth={2}
                       className={`transition-transform duration-200 ${isOpen
-                        ? "rotate-180 text-[#B36A18]"
-                        : "text-[#8A7C6B]"
+                        ? "rotate-180" : ""
                         }`}
                     />
                   </button>
@@ -827,8 +826,8 @@ const YagyaPujaNavBar = () => {
                                     to={itemUrl}
                                     onClick={() => setOpenDropdown(null)}
                                     className={`flex min-w-0 items-center rounded-lg px-3 py-1.5 text-[13px] leading-snug whitespace-normal break-words transition-colors duration-150 ${isCurrent
-                                      ? "bg-[#F8F1E6] font-semibold text-[#B36A18]"
-                                      : "font-medium text-[#30251C] hover:bg-[#FAF4E6] hover:text-[#B36A18]"
+                                      ? "font-semibold text-[#F1B93E]"
+                                      : "font-medium text-[#30251C] hover:text-[#F1B93E] active:text-[#F1B93E]"
                                       }`}
                                   >
                                     {item.name}
@@ -872,7 +871,7 @@ const YagyaPujaNavBar = () => {
 
           <button
             type="submit"
-            className="absolute right-1 flex h-[32px] items-center rounded-full bg-[#D99426] px-3 text-[10px] font-bold uppercase text-[#1A1106]"
+            className="absolute right-1 flex h-[32px] items-center rounded-full bg-[#F1B93E] px-3 text-[10px] font-bold uppercase text-[#1A1106]"
           >
             Search
           </button>
@@ -897,10 +896,10 @@ const YagyaPujaNavBar = () => {
             <Link
               to="/yagya-puja/puja/upcoming"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex min-h-[48px] items-center justify-between px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em] text-[#30251C] hover:bg-[#FAF4E6]"
+              className={`flex min-h-[48px] items-center justify-between px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em] ${location.pathname.startsWith("/yagya-puja/puja/upcoming") ? "text-[#F1B93E]" : "text-[#30251C] hover:text-[#F1B93E] active:text-[#F1B93E]"}`}
             >
               UPCOMING PUJA
-              <ArrowRight size={14} className="text-[#8A7C6B]" />
+              <ArrowRight size={14} />
             </Link>
 
             {/* RITUAL NAVIGATION */}
@@ -913,15 +912,12 @@ const YagyaPujaNavBar = () => {
               return (
                 <div key={tab.id}>
 
-                  <div className="flex min-h-[48px] items-center justify-between">
+                  <div className={`flex min-h-[48px] items-center justify-between ${isActive || isExpanded ? "text-[#F1B93E]" : "text-[#30251C] hover:text-[#F1B93E] active:text-[#F1B93E]"}`}>
 
                     <Link
                       to={tab.path}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className={`flex flex-1 items-center px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em] ${isActive
-                        ? "text-[#B36A18]"
-                        : "text-[#30251C]"
-                        }`}
+                      className="flex flex-1 items-center px-4 py-3 text-[13px] font-bold uppercase tracking-[0.02em]"
                     >
                       {tab.label}
                     </Link>
@@ -948,8 +944,7 @@ const YagyaPujaNavBar = () => {
                       <ChevronDown
                         size={15}
                         className={`transition-transform duration-200 ${isExpanded
-                          ? "rotate-180 text-[#B36A18]"
-                          : "text-[#8A7C6B]"
+                          ? "rotate-180" : ""
                           }`}
                       />
                     </button>
@@ -1001,8 +996,8 @@ const YagyaPujaNavBar = () => {
                                   setIsMobileMenuOpen(false)
                                 }
                                 className={`flex min-h-[40px] items-center rounded-lg px-3 py-2 text-[13px] ${isCurrent
-                                  ? "bg-[#F8EBD6] font-bold text-[#B36A18]"
-                                  : "font-medium text-[#30251C] hover:bg-[#FAF4E6]"
+                                  ? "font-bold text-[#F1B93E]"
+                                  : "font-medium text-[#30251C] hover:text-[#F1B93E] active:text-[#F1B93E]"
                                   }`}
                               >
                                 {item.name}

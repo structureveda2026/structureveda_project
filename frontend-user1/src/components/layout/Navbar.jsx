@@ -154,7 +154,7 @@ const Navbar = () => {
               </div>
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7.5 px-3.5 rounded-full bg-gradient-to-r from-[#d99426] to-[#c98218] text-[#1a1106] text-[11px] font-bold uppercase tracking-wider hover:brightness-105 active:scale-95 transition-all cursor-pointer shadow-xs"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7.5 px-3.5 rounded-full bg-[#F1B93E] text-[#1a1106] text-[11px] font-bold uppercase tracking-wider hover:brightness-105 active:scale-95 transition-all cursor-pointer shadow-xs"
               >
                 Search
               </button>
@@ -252,7 +252,7 @@ const Navbar = () => {
               <Link
                 to="/login"
                 state={{ from: currentReturnPath }}
-                className="flex h-10 items-center whitespace-nowrap rounded-full border border-[#ebdcc2] bg-white px-4 text-[12.5px] font-semibold text-[#2c2217] transition-all hover:border-[#b36a18] hover:bg-[#faf4e6] hover:text-[#b36a18] shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer"
+                className="flex h-10 items-center whitespace-nowrap rounded-full border border-[#ebdcc2] bg-white px-4 text-[12.5px] font-semibold text-[#2c2217] transition-all hover:border-[#F1B93E] hover:text-[#F1B93E] shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer"
               >
                 Login / Sign Up
               </Link>
@@ -272,7 +272,7 @@ const Navbar = () => {
             <Link
               to="/shop"
               aria-label="Search"
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#b36a18] hover:text-[#b36a18]"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#ebdcc2] bg-white text-[#2c2217] transition-all hover:border-[#F1B93E] hover:text-[#F1B93E]"
             >
               <Search size={16} strokeWidth={2.2} />
             </Link>
@@ -643,7 +643,7 @@ const Navbar = () => {
                 to="/login"
                 state={{ from: currentReturnPath }}
                 onClick={() => setIsMenuOpen(false)}
-                className="mt-4 block rounded-full bg-veda-gold-gradient px-5 py-3 text-center text-[14px] font-bold text-[#1a1106] shadow-md border border-[#ffea9f]/60"
+                className="mt-4 block rounded-full bg-[#F1B93E] px-5 py-3 text-center text-[14px] font-bold text-[#1a1106] shadow-md border border-[#ffea9f]/60"
               >
                 Login / Sign Up
               </Link>
