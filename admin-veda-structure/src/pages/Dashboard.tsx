@@ -1,247 +1,330 @@
-import { useState } from 'react';
-import {
-  IndianRupee, ShoppingBag, Users, CalendarCheck, Package, GraduationCap,
-  TrendingUp, ArrowUpRight, ArrowDownRight, Clock, CheckCircle, XCircle, Calendar,
-} from 'lucide-react';
-import {
-  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, PieChart, Pie, Cell, Legend, Area, AreaChart,
-} from 'recharts';
-import StatCard from '@/components/StatCard';
-import StatusBadge from '@/components/StatusBadge';
-import PageHeader from '@/components/PageHeader';
-import { revenueData, bookingTypeData, orders, bookings } from '@/data/mockData';
-import { Link } from 'react-router-dom';
-import { Eye } from 'lucide-react';
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Plus } from "lucide-react";
 
-const filterOptions = ['Today', '7 Days', '30 Days', '3 Months', '1 Year'] as const;
+import NavIcon, { type NavIconName } from "@/components/sidebar/NavIcon";
+import {
+  getDashboard,
+  type DashboardData,
+  type DashboardPeriod,
+  type DashboardService,
+  type UpcomingBooking,
+} from "@/services/dashboardService";
+import { getBookingDetailRoute } from "@/utils/bookingUtils";
+import PaymentsChart from "./dashboard/PaymentsChart";
+import { count, longDate, money, relativeDate } from "./dashboard/format";
+import "./dashboard/dashboard.css";
+
+const SERVICES: Record<DashboardService, { name: string; icon: NavIconName; to: string }> = {
+  PUJA: { name: "Puja", icon: "puja", to: "/admin/puja-services" },
+  YAGYA: { name: "Yagya", icon: "yagya", to: "/admin/yagya-services" },
+  HOMA: { name: "Homa", icon: "homa", to: "/admin/homa-services" },
+  JAPA: { name: "Japa", icon: "japa", to: "/admin/japa-services" },
+  PATH: { name: "Path", icon: "path", to: "/admin/path-services" },
+  CONSULTATION: { name: "Astrologers", icon: "astrologers", to: "/admin/astrologers" },
+};
+
+const PERIODS: { value: DashboardPeriod; label: string }[] = [
+  { value: "7d", label: "7 days" },
+  { value: "30d", label: "30 days" },
+  { value: "year", label: "This year" },
+];
+
+const ADD_NEW: { label: string; icon: NavIconName; to: string }[] = [
+  { label: "Puja", icon: "puja", to: "/admin/puja-services/new" },
+  { label: "Upcoming puja", icon: "upcomingPuja", to: "/admin/upcoming-pujas/new" },
+  { label: "Prasad", icon: "prasad", to: "/admin/tirth/prasad" },
+  { label: "Astrologer", icon: "astrologers", to: "/admin/astrologers/new" },
+  { label: "Blog post", icon: "blog", to: "/admin/library/blogs/new" },
+];
+
+const TASKS: { key: keyof DashboardData["attention"]; title: string; note: string; action: string; to: string }[] = [
+  {
+    key: "toReview",
+    title: "Time slot clashes",
+    note: "Paid, but the slot was already taken",
+    action: "Resolve",
+    to: `/admin/bookings?bookingStatus=${encodeURIComponent("Payment Review Required")}`,
+  },
+  {
+    key: "toConfirm",
+    title: "Bookings to confirm",
+    note: "Paid, waiting for your confirmation",
+    action: "Review",
+    to: "/admin/bookings?bookingStatus=Pending&paymentStatus=Paid",
+  },
+  {
+    key: "astroReports",
+    title: "Astro reports to prepare",
+    note: "Paid, customer is waiting",
+    action: "Prepare",
+    to: "/admin/astro-report",
+  },
+  {
+    key: "tirthRequests",
+    title: "Tirth puja bookings",
+    note: "New requests",
+    action: "Review",
+    to: "/admin/tirth/puja-bookings",
+  },
+  {
+    key: "tirthEnquiries",
+    title: "Tirth puja enquiries",
+    note: "No reply marked yet",
+    action: "Reply",
+    to: "/admin/tirth/puja-enquiries",
+  },
+  {
+    key: "unpaid",
+    title: "Payments pending",
+    note: "Booked but not paid",
+    action: "Check",
+    to: "/admin/bookings?paymentStatus=Pending",
+  },
+];
+
+const bookingIcon = (booking: UpcomingBooking): NavIconName =>
+  booking.service === "COMMUNITY_PUJA" ? "upcomingPuja" : (SERVICES[booking.service]?.icon ?? "bookings");
+
+/** The one thing the admin should know about a booking: unpaid and unconfirmed come before "Confirmed". */
+const bookingState = ({ status, payment }: UpcomingBooking) => {
+  if (status === "Payment Review Required") return { label: "Slot clash", waiting: true };
+  if (status === "Pending") return { label: "To confirm", waiting: true };
+  if (payment === "Pending") return { label: "Not paid", waiting: true };
+  return { label: status, waiting: false };
+};
 
 export default function Dashboard() {
-  const [filter, setFilter] = useState<typeof filterOptions[number]>('7 Days');
-  const chartData = revenueData[filter];
+  const [period, setPeriod] = useState<DashboardPeriod>("30d");
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    getDashboard(period)
+      .then((result) => active && setData(result))
+      .catch((reason: Error) => active && setError(reason.message || "The dashboard could not be loaded."))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [period, attempt]);
+
+  const problem = error && (
+    <div className="db-panel db-error" role="alert">
+      <p>{error}</p>
+      <button type="button" className="db-open" onClick={retry}>
+        Try again
+      </button>
+    </div>
+  );
+
+  if (!data) {
+    return (
+      <div className="db" aria-busy={loading}>
+        <h1>Dashboard</h1>
+        {problem || (
+          <>
+            <p className="sr-only" role="status">
+              Loading the dashboard
+            </p>
+            <div className="db-services" aria-hidden="true">
+              {Object.keys(SERVICES).map((key) => (
+                <div key={key} className="db-blank" />
+              ))}
+            </div>
+            <div className="db-blank is-tall" aria-hidden="true" />
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const { today, services, attention, upcoming, totals, payments } = data;
+  const tasks = TASKS.filter((task) => attention[task.key] > 0);
+  const figures = [
+    { label: "Total revenue", value: money(totals.revenue), note: `${money(totals.revenueMonth)} this month` },
+    { label: "Total bookings", value: count(totals.bookings), note: `${count(totals.bookingsMonth)} this month` },
+    {
+      label: "Paid bookings",
+      value: count(totals.paidBookings),
+      note: totals.bookings ? `${Math.round((totals.paidBookings / totals.bookings) * 100)}% of all bookings` : "None yet",
+    },
+    { label: "Customers", value: count(totals.customers), note: `${count(totals.customersMonth)} new this month` },
+    {
+      label: "Astro reports sold",
+      value: count(totals.astroReports),
+      note: `${count(totals.astroReportsMonth)} this month`,
+    },
+    { label: "Prasad products", value: count(totals.prasadProducts), note: `${count(totals.prasadLive)} live on website` },
+  ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Dashboard"
-        subtitle="Welcome back, Admin. Here's what's happening with Veda Structure today."
-      />
+    <div className="db" aria-busy={loading}>
+      <header>
+        <h1>Dashboard</h1>
+        <p className="db-date">{longDate(today)}</p>
+      </header>
+      {problem}
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <StatCard title="Total Revenue" value="₹4,82,500" change="+12.5%" trend="up" icon={IndianRupee} iconColor="text-saffron-600" iconBg="bg-saffron-50" />
-        <StatCard title="Total Orders" value="1,284" change="+8.2%" trend="up" icon={ShoppingBag} iconColor="text-purple-600" iconBg="bg-purple-50" />
-        <StatCard title="Total Customers" value="8,420" change="+15.3%" trend="up" icon={Users} iconColor="text-blue-600" iconBg="bg-blue-50" />
-        <StatCard title="Total Bookings" value="356" change="+5.7%" trend="up" icon={CalendarCheck} iconColor="text-green-600" iconBg="bg-green-50" />
-        <StatCard title="Products" value="128" change="+3.1%" trend="up" icon={Package} iconColor="text-gold-500" iconBg="bg-gold-400/10" />
-        <StatCard title="Courses" value="24" change="-2.0%" trend="down" icon={GraduationCap} iconColor="text-charcoal-600" iconBg="bg-charcoal-100" />
-      </div>
-
-      {/* Revenue chart + Booking overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Revenue Overview */}
-        {/* <div className="card p-5 lg:col-span-2">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-            <div>
-              <h3 className="text-lg font-semibold text-charcoal-800">Revenue Overview</h3>
-              <p className="text-sm text-charcoal-400">Revenue and orders trend</p>
-            </div>
-            <div className="flex items-center gap-1 bg-cream-100 rounded-lg p-1">
-              {filterOptions.map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => setFilter(opt)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
-                    filter === opt ? 'bg-white text-saffron-600 shadow-soft' : 'text-charcoal-400 hover:text-charcoal-600'
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={chartData}>
-              <defs>
-                <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F97316" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#F97316" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="ordGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#7A4F8E" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="#7A4F8E" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F3E9D2" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#A39B8E' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: '#A39B8E' }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #F3E9D2',
-                  borderRadius: '12px',
-                  fontSize: '13px',
-                }}
-              />
-              <Area type="monotone" dataKey="revenue" stroke="#F97316" strokeWidth={2.5} fill="url(#revGrad)" name="Revenue" />
-              <Area type="monotone" dataKey="orders" stroke="#7A4F8E" strokeWidth={2.5} fill="url(#ordGrad)" name="Orders" />
-            </AreaChart>
-          </ResponsiveContainer>
-          <div className="flex items-center gap-6 mt-3 justify-center">
-            <span className="flex items-center gap-2 text-sm text-charcoal-500">
-              <span className="w-3 h-3 rounded-full bg-saffron-500" /> Revenue
-            </span>
-            <span className="flex items-center gap-2 text-sm text-charcoal-500">
-              <span className="w-3 h-3 rounded-full bg-purple-500" /> Orders
-            </span>
-          </div>
-        </div> */}
-
-        {/* Booking Overview */}
-        {/* <div className="card p-5">
-          <h3 className="text-lg font-semibold text-charcoal-800 mb-1">Booking Overview</h3>
-          <p className="text-sm text-charcoal-400 mb-4">Distribution by service type</p>
-
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="bg-saffron-50 rounded-xl p-3">
-              <Clock className="w-5 h-5 text-saffron-600 mb-1.5" />
-              <p className="text-xs text-charcoal-400">Today's Bookings</p>
-              <p className="text-xl font-bold text-charcoal-800">12</p>
-            </div>
-            <div className="bg-purple-50 rounded-xl p-3">
-              <Calendar className="w-5 h-5 text-purple-600 mb-1.5" />
-              <p className="text-xs text-charcoal-400">Upcoming</p>
-              <p className="text-xl font-bold text-charcoal-800">28</p>
-            </div>
-            <div className="bg-green-50 rounded-xl p-3">
-              <CheckCircle className="w-5 h-5 text-green-600 mb-1.5" />
-              <p className="text-xs text-charcoal-400">Completed</p>
-              <p className="text-xl font-bold text-charcoal-800">298</p>
-            </div>
-            <div className="bg-red-50 rounded-xl p-3">
-              <XCircle className="w-5 h-5 text-red-500 mb-1.5" />
-              <p className="text-xs text-charcoal-400">Cancelled</p>
-              <p className="text-xl font-bold text-charcoal-800">18</p>
-            </div>
-          </div>
-
-          <ResponsiveContainer width="100%" height={180}>
-            <PieChart>
-              <Pie data={bookingTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={3}>
-                {bookingTypeData.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #F3E9D2', borderRadius: '12px', fontSize: '13px' }} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="space-y-1.5 mt-2">
-            {bookingTypeData.map((item) => (
-              <div key={item.name} className="flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2 text-charcoal-500">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                  {item.name}
-                </span>
-                <span className="font-medium text-charcoal-700">{item.value}</span>
-              </div>
+      <section aria-labelledby="db-services">
+        <div className="db-sec">
+          <h2 id="db-services">Services</h2>
+          <div className="db-seg" role="group" aria-label="Show services for">
+            {PERIODS.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
+                {label}
+              </button>
             ))}
           </div>
-        </div> */}
+        </div>
+        <div className={`db-services${loading ? " is-loading" : ""}`}>
+          {services.map(({ service, bookings, received, toConfirm }) => {
+            const { name, icon, to } = SERVICES[service];
+            return (
+              <Link key={service} to={to} className="db-service">
+                <div className="db-service-top">
+                  <span className="db-disc">
+                    <NavIcon name={icon} size={36} />
+                  </span>
+                  <h3>{name}</h3>
+                </div>
+                <p className="db-count">
+                  <strong>{count(bookings)}</strong> <span>{bookings === 1 ? "booking" : "bookings"}</span>
+                </p>
+                <p className="db-money">{money(received)} received</p>
+                <p className={`db-todo${toConfirm ? "" : " is-clear"}`}>
+                  {toConfirm ? `${count(toConfirm)} to confirm` : "Nothing to confirm"}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="db-row">
+        <section className="db-panel db-attention" aria-labelledby="db-attention">
+          <h2 id="db-attention">Needs your attention</h2>
+          {tasks.length === 0 ? (
+            <p className="db-empty">All done. Nothing is waiting for you.</p>
+          ) : (
+            <ul className="db-tasks">
+              {tasks.map(({ key, title, note, action, to }) => (
+                <li key={key}>
+                  <Link to={to}>
+                    <strong>{count(attention[key])}</strong>
+                    <div>
+                      <b>{title}</b>
+                      <small>{note}</small>
+                    </div>
+                    <span className="db-open">{action}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="db-panel" aria-labelledby="db-upcoming">
+          <div className="db-panel-head">
+            <h2 id="db-upcoming">Upcoming bookings</h2>
+            <Link className="db-link" to="/admin/bookings">
+              All bookings
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <p className="db-empty">No bookings are coming up.</p>
+          ) : (
+            <div className="db-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Service</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">When</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {upcoming.map((booking) => {
+                    const state = bookingState(booking);
+                    return (
+                      <tr key={`${booking.source}-${booking.id}`}>
+                        <td>
+                          <Link className="db-what" to={getBookingDetailRoute(booking.source, booking.id)}>
+                            <NavIcon name={bookingIcon(booking)} size={24} />
+                            <b>{booking.name}</b>
+                          </Link>
+                        </td>
+                        <td>
+                          {booking.customer || "No name"}
+                          {booking.phone && <small>{booking.phone}</small>}
+                        </td>
+                        <td>
+                          <b>{relativeDate(booking.date, today)}</b>
+                          {booking.time && <small>{booking.time}</small>}
+                        </td>
+                        <td>
+                          <span className={`db-chip${state.waiting ? " is-wait" : ""}`}>{state.label}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Recent Orders */}
-      <div className="card overflow-hidden">
-        {/* <div className="flex items-center justify-between px-5 py-4 border-b border-cream-200">
-          <div>
-            <h3 className="text-lg font-semibold text-charcoal-800">Recent Orders</h3>
-            <p className="text-sm text-charcoal-400">Latest customer orders</p>
-          </div>
-          <Link to="/admin/orders" className="text-sm text-saffron-600 hover:text-saffron-700 font-medium flex items-center gap-1">
-            View All <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
+      <nav className="db-panel db-addbar" aria-labelledby="db-add">
+        <h2 id="db-add">Add new</h2>
+        <div>
+          {ADD_NEW.map(({ label, icon, to }) => (
+            <Link key={to} to={to}>
+              <NavIcon name={icon} size={25} />
+              {label}
+              <Plus size={17} aria-hidden="true" />
+            </Link>
+          ))}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-cream-50 text-charcoal-400 text-xs uppercase tracking-wider">
-                <th className="text-left px-5 py-3 font-medium">Order ID</th>
-                <th className="text-left px-5 py-3 font-medium">Customer</th>
-                <th className="text-left px-5 py-3 font-medium">Product</th>
-                <th className="text-left px-5 py-3 font-medium">Amount</th>
-                <th className="text-left px-5 py-3 font-medium">Payment</th>
-                <th className="text-left px-5 py-3 font-medium">Status</th>
-                <th className="text-left px-5 py-3 font-medium">Date</th>
-                <th className="text-right px-5 py-3 font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-cream-100">
-              {orders.slice(0, 5).map((order) => (
-                <tr key={order.id} className="table-row-hover">
-                  <td className="px-5 py-3.5 font-medium text-charcoal-700">#{order.id}</td>
-                  <td className="px-5 py-3.5 text-charcoal-600">{order.customerName}</td>
-                  <td className="px-5 py-3.5 text-charcoal-600 max-w-[180px] truncate">{order.items[0].name}</td>
-                  <td className="px-5 py-3.5 font-medium text-charcoal-700">₹{order.total.toLocaleString('en-IN')}</td>
-                  <td className="px-5 py-3.5"><StatusBadge status={order.paymentStatus} /></td>
-                  <td className="px-5 py-3.5"><StatusBadge status={order.orderStatus} /></td>
-                  <td className="px-5 py-3.5 text-charcoal-500">{order.date}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    <Link to={`/admin/orders/${order.id}`} className="inline-flex p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition">
-                      <Eye className="w-4 h-4" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div> */}
-      </div>
+      </nav>
 
-      {/* Upcoming Bookings */}
-      <div className="card overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-cream-200">
+      <section className="db-overview" aria-labelledby="db-overview">
+        <div className="db-sec">
           <div>
-            <h3 className="text-lg font-semibold text-charcoal-800">Upcoming Bookings</h3>
-            <p className="text-sm text-charcoal-400">Next scheduled consultations and sessions</p>
+            <h2 id="db-overview">Business overview</h2>
+            <p>Everything since the website started</p>
           </div>
-          <Link to="/admin/bookings" className="text-sm text-saffron-600 hover:text-saffron-700 font-medium flex items-center gap-1">
-            View All <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-cream-50 text-charcoal-400 text-xs uppercase tracking-wider">
-                <th className="text-left px-5 py-3 font-medium">Booking ID</th>
-                <th className="text-left px-5 py-3 font-medium">Customer</th>
-                <th className="text-left px-5 py-3 font-medium">Service</th>
-                <th className="text-left px-5 py-3 font-medium">Expert</th>
-                <th className="text-left px-5 py-3 font-medium">Date</th>
-                <th className="text-left px-5 py-3 font-medium">Time</th>
-                <th className="text-left px-5 py-3 font-medium">Status</th>
-                <th className="text-right px-5 py-3 font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-cream-100">
-              {bookings.filter(b => b.status === 'Confirmed' || b.status === 'Pending').slice(0, 5).map((booking) => (
-                <tr key={booking.id} className="table-row-hover">
-                  <td className="px-5 py-3.5 font-medium text-charcoal-700">#{booking.id}</td>
-                  <td className="px-5 py-3.5 text-charcoal-600">{booking.customerName}</td>
-                  <td className="px-5 py-3.5 text-charcoal-600">{booking.service}</td>
-                  <td className="px-5 py-3.5 text-charcoal-600">{booking.expert}</td>
-                  <td className="px-5 py-3.5 text-charcoal-500">{booking.bookingDate}</td>
-                  <td className="px-5 py-3.5 text-charcoal-500">{booking.bookingTime}</td>
-                  <td className="px-5 py-3.5"><StatusBadge status={booking.status} /></td>
-                  <td className="px-5 py-3.5 text-right">
-                    <Link to={`/admin/bookings/${booking.id}`} className="inline-flex p-1.5 rounded-lg text-charcoal-400 hover:bg-cream-100 hover:text-saffron-600 transition">
-                      <Eye className="w-4 h-4" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="db-panel db-business">
+          <dl>
+            {figures.map(({ label, value, note }, index) => (
+              <div key={label} className={index === 0 ? "is-main" : ""}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+                <dd className="db-note">{note}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="db-business-chart">
+            <div className="db-panel-head">
+              <h3>Payments received, last 14 days</h3>
+              <Link className="db-link" to="/admin/payments">
+                All payments
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <PaymentsChart days={payments} />
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

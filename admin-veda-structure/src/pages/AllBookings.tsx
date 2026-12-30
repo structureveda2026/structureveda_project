@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Search,
   Filter,
@@ -48,6 +48,7 @@ const BOOKING_STATUS_OPTIONS = [
   { label: "Confirmed", value: "Confirmed" },
   { label: "Completed", value: "Completed" },
   { label: "Cancelled", value: "Cancelled" },
+  { label: "Slot clash (review)", value: "Payment Review Required" },
 ];
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -79,8 +80,10 @@ export default function AllBookings() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sourceType, setSourceType] = useState("");
   const [serviceCategory, setServiceCategory] = useState("");
-  const [bookingStatus, setBookingStatus] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState("");
+  // The dashboard links here with a filter already chosen, e.g. ?bookingStatus=Pending&paymentStatus=Paid
+  const [linked] = useSearchParams();
+  const [bookingStatus, setBookingStatus] = useState(() => linked.get("bookingStatus") ?? "");
+  const [paymentStatus, setPaymentStatus] = useState(() => linked.get("paymentStatus") ?? "");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [sortBy, setSortBy] = useState("createdAt-desc");
@@ -493,4 +496,3 @@ export default function AllBookings() {
     </div>
   );
 }
-
