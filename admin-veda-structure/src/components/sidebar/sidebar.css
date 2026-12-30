@@ -1,0 +1,282 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap");
+
+/* Same colours and typefaces as the public website (frontend-user1/src/index.css). */
+.sb,
+.page-tabs {
+  --veda-primary: #fca312;
+  --veda-secondary: #fdc05d;
+  --veda-tint: #fff8eb;
+  --veda-text: #2b241d;
+  --veda-muted: #685c4f;
+  --veda-border: #ead8b8;
+  --veda-line: #5a3d0c;
+  font-family: "Manrope", "Inter", sans-serif;
+}
+.sb {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  color: var(--veda-text);
+  background: #fff;
+  border-right: 1px solid var(--veda-border);
+}
+.sb :focus-visible,
+.page-tabs :focus-visible {
+  outline: 2.5px solid #8a5300;
+  outline-offset: 1px;
+}
+
+/* Brand */
+.sb-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 72px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--veda-border);
+  background: var(--veda-tint);
+}
+.sb-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  border-radius: 10px;
+}
+.sb-brand img,
+.sb-brand .sb-mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.sb-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--veda-primary);
+}
+.sb-brand strong {
+  display: block;
+  font: 700 21px/1.05 "Cormorant Garamond", Georgia, serif;
+  white-space: nowrap;
+}
+.sb-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--veda-muted);
+}
+
+/* Pages */
+.sb-nav {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--veda-border) transparent;
+}
+.sb-title {
+  margin: 0;
+  padding: 16px 12px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--veda-muted);
+}
+.sb-nav ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sb-nav li {
+  position: relative;
+  min-width: 0;
+}
+.sb-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--veda-text);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.sb-link > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-link:hover {
+  background: var(--veda-tint);
+}
+.sb-link.is-active {
+  background: var(--veda-primary);
+  font-weight: 700;
+}
+.sb-link.is-quiet {
+  color: #8a5300;
+}
+.sb-icon {
+  flex: none;
+  fill: none;
+  stroke: var(--veda-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sb-icon .tint {
+  fill: var(--veda-secondary);
+}
+.sb-icon .solid {
+  fill: var(--veda-line);
+  stroke: none;
+}
+.sb-link.is-active .sb-icon {
+  stroke: var(--veda-text);
+}
+.sb-link.is-active .tint {
+  fill: #fff3d9;
+}
+.sb-link.is-active .solid {
+  fill: var(--veda-text);
+}
+
+/* Remove / restore buttons beside a library section */
+.sb-has-action .sb-link {
+  padding-right: 44px;
+}
+.sb-action {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--veda-muted);
+  cursor: pointer;
+}
+.sb-action:hover {
+  color: #b91c1c;
+  background: #fff;
+}
+.sb-action.is-restore:hover {
+  color: #8a5300;
+}
+.sb-has-action .is-active + .sb-action {
+  color: var(--veda-text);
+}
+.sb-hidden {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 44px 0 12px;
+  font-size: 14px;
+  color: var(--veda-muted);
+}
+
+.sb-foot {
+  flex: none;
+  padding: 10px 12px;
+  border-top: 1px solid var(--veda-border);
+}
+.sb-foot .sb-link:hover {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+.sb-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--veda-text);
+  cursor: pointer;
+}
+@media (min-width: 1024px) {
+  .sb-close {
+    display: none;
+  }
+}
+/* Finger-sized rows in the phone drawer */
+@media (max-width: 1023.98px) {
+  .sb-link {
+    min-height: 46px;
+    font-size: 15.5px;
+  }
+  .sb-action {
+    top: 3px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Narrow sidebar: icons only, names appear as tooltips */
+.sb.is-narrow .sb-head {
+  justify-content: center;
+  padding: 0;
+}
+.sb.is-narrow .sb-brand {
+  flex: none;
+}
+.sb.is-narrow .sb-link {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+}
+.sb.is-narrow .sb-group + .sb-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--veda-border);
+}
+
+/* Tabs at the top of a page */
+.page-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--veda-border);
+}
+.page-tabs a {
+  flex: none;
+  padding: 11px 14px;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--veda-muted);
+}
+.page-tabs a:hover {
+  color: var(--veda-text);
+  background: var(--veda-tint);
+}
+.page-tabs a.is-active {
+  color: var(--veda-text);
+  border-color: var(--veda-primary);
+}
+.page-tabs a:focus-visible {
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-link {
+    transition: none;
+  }
+}

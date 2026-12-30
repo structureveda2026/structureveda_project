@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import PageTabs from "./sidebar/PageTabs";
 import authService from "@/services/authService";
 
 export default function AdminLayout() {
@@ -31,6 +32,7 @@ export default function AdminLayout() {
           collapsed={collapsed}
         />
         <main className="p-4 sm:p-6 max-w-[1600px] mx-auto animate-fade-in">
+          <PageTabs />
           <Outlet />
         </main>
       </div>

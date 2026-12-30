@@ -6,6 +6,7 @@ import { buildBlocks } from "../book/bookBlocks";
 import { screenGeometry, TEXT_STEPS } from "../book/geometry";
 import { assemble, pageOfKey } from "../book/paginate";
 import Paginator from "../book/Paginator";
+import PrintBlocked from "../book/PrintBlocked";
 import PrintEdition from "../book/PrintEdition";
 import { buildToc } from "../book/toc";
 import { buildChapters } from "../utils/reportModel";
@@ -19,10 +20,12 @@ const posOfPage = (index, single) => (single ? index : Math.ceil(index / 2));
  * the API; `mode` is "sample" (public example) or "customer" (a private report).
  *
  * On screen: pages that turn (book/BookStage.jsx). "Download PDF" prints a separate,
- * ordinary book layout (book/PrintEdition.jsx).
+ * ordinary book layout (book/PrintEdition.jsx). The sample is view-only: it has no
+ * download button, and printing it (Ctrl+P) gives a one-line notice, not the report.
  */
 const ReportViewer = ({ report, mode = "customer" }) => {
   const { content, data } = report;
+  const viewOnly = mode === "sample";
   const [now] = useState(() => new Date());
   const chapters = useMemo(() => buildChapters(data, content), [data, content]);
 
@@ -169,7 +172,7 @@ const ReportViewer = ({ report, mode = "customer" }) => {
   return (
     <div ref={rootRef} className="ar-page rb rb--screen rb-root">
       <StarField />
-      <BookTopBar content={content} cover={data.cover} mode={mode} onDownload={download} />
+      <BookTopBar content={content} cover={data.cover} mode={mode} onDownload={viewOnly ? null : download} />
 
       <main ref={deskRef} className="rb-desk">
         {book && (
@@ -204,7 +207,7 @@ const ReportViewer = ({ report, mode = "customer" }) => {
       <ContentsDrawer open={drawer} toc={toc} currentKey={current?.key} onOpen={openKey} onClose={closeDrawer} />
 
       {blocks && <Paginator blocks={blocks} geom={wanted} variant="screen" onPages={receive} />}
-      <PrintEdition report={report} chapters={chapters} now={now} />
+      {viewOnly ? <PrintBlocked /> : <PrintEdition report={report} chapters={chapters} now={now} />}
     </div>
   );
 };
