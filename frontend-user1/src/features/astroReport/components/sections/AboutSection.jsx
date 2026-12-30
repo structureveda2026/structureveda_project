@@ -1,9 +1,8 @@
-import { CalendarDays, Clock3, FileText, MapPin } from "lucide-react";
+import { CalendarDays, Clock3, MapPin } from "lucide-react";
 
-import AboutVisual from "../ui/AboutVisual";
+import ReportBook3D from "../ui/ReportBook3D";
 import Reveal from "../ui/Reveal";
 import SectionHeading from "../ui/SectionHeading";
-import KundaliIcon from "../ui/KundaliIcon";
 import { ASTRO_REPORT_IMAGES } from "../../data/astroReportImages";
 import { ABOUT_CONTENT } from "../../data/astroReportSections";
 import { SECTION_IDS } from "../../data/astroReportContent";
@@ -30,40 +29,9 @@ const AboutSection = () => {
       />
 
       <div className="relative mx-auto grid max-w-[1280px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-20 lg:px-12">
-        {/* Artwork */}
-        <Reveal className="mx-auto w-full max-w-[300px] min-[420px]:max-w-[340px] sm:max-w-[420px] lg:max-w-[460px]">
-          <div className="relative">
-            <div
-              className="absolute -inset-4 rounded-t-[999px] rounded-b-[28px] border border-[#c5a15d]/35"
-              aria-hidden="true"
-            />
-            <div className="relative aspect-[400/480] drop-shadow-[0_28px_44px_rgba(16,26,53,0.28)]">
-              <AboutVisual image={ASTRO_REPORT_IMAGES.about.art} />
-            </div>
-
-            {/* Floating "report page" card */}
-            {/* <div className="ar-float-slow absolute -bottom-6 -right-2 w-[168px] rounded-2xl border border-[#c5a15d]/45 bg-white p-4 shadow-[0_20px_44px_rgba(16,26,53,0.22)] sm:-right-8 sm:w-[190px]">
-              <div className="flex items-center gap-2.5">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#101a35] text-[#e6cc93]">
-                  <FileText size={15} strokeWidth={1.7} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#a8843f]">
-                    Personalized PDF
-                  </p>
-                  <p className="ar-heading text-[13px] leading-tight text-[#101a35]">
-                    Annual Report 2027
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3.5 space-y-1.5" aria-hidden="true">
-                <span className="block h-1.5 w-full rounded-full bg-[#101a35]/10" />
-                <span className="block h-1.5 w-[82%] rounded-full bg-[#101a35]/10" />
-                <span className="block h-1.5 w-[64%] rounded-full bg-[#c5a15d]/45" />
-              </div>
-              <KundaliIcon size={22} className="mt-3 text-[#c5a15d]" />
-            </div> */}
-          </div>
+        {/* The report, as a 3D book */}
+        <Reveal className="mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[520px]">
+          <ReportBook3D image={ASTRO_REPORT_IMAGES.about.art} />
         </Reveal>
 
         {/* Copy */}

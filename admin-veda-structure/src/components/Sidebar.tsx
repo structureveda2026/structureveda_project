@@ -1,36 +1,11 @@
 import { useState, useEffect } from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Flame,
-  BookOpen,
-  LogOut,
-  ChevronDown,
-  X,
-  Sparkles,
-  CalendarCheck,
-  Plus,
-  Image as ImageIcon,
-  MapPin,
-} from "lucide-react";
-import Logo from "./Logo";
+import { Link, useLocation } from "react-router-dom";
+import { BookOpen, LogOut, Plus, RotateCcw, X } from "lucide-react";
+import NavIcon, { type NavIconName } from "./sidebar/NavIcon";
+import { NAV_GROUPS, WEBSITE_GROUP, isUnder, type NavGroup } from "./sidebar/navItems";
+import "./sidebar/sidebar.css";
 import LibrarySectionService from "../modules/library/services/librarySection.service";
 import ConfirmDialog from "./ConfirmDialog";
-
-interface RitualSubItem {
-  label: string;
-  path?: string;
-  disabled?: boolean;
-  badge?: string;
-}
-
-interface RitualSection {
-  id: string;
-  label: string;
-  aliasComment?: string;
-  basePath?: string;
-  items: RitualSubItem[];
-}
 
 interface LibrarySubItem {
   id?: string;
@@ -42,96 +17,7 @@ interface LibrarySubItem {
   contentType?: string;
 }
 
-interface LibraryNavigationGroup {
-  id: string;
-  label: string;
-  items?: LibrarySubItem[];
-  groups?: LibraryNavigationGroup[];
-}
-
-/**
- * Disciplines grouped under Yagya & Puja:
- * - Upcoming Puja (/admin/upcoming-pujas)
- * - Puja Catalogue (/admin/puja-services, /admin/puja/categories)
- * - Yagya Catalogue (/admin/yagya-services, /admin/yagya/categories)
- * - Japa Catalogue (/admin/japa-services, /admin/japa/categories)
- * - Path Catalogue (/admin/path-services, /admin/path/categories)
- * - Homa Catalogue (/admin/homa-services, /admin/homa/categories)
- * - Puja in Kashi (Disabled / Coming Soon)
- */
-const RITUAL_SECTIONS: RitualSection[] = [
-  {
-    id: "upcoming",
-    label: "Upcoming Puja",
-    basePath: "/admin/upcoming-puja",
-    items: [
-      { label: "View All Upcoming Pujas", path: "/admin/upcoming-pujas" },
-    ],
-  },
-  {
-    id: "puja",
-    label: "Puja", // Puja Catalogue
-    aliasComment: "Puja Catalogue",
-    basePath: "/admin/puja",
-    items: [
-      { label: "Puja Categories", path: "/admin/puja/categories" },
-      { label: "All Pujas", path: "/admin/puja-services" },
-    ],
-  },
-  {
-    id: "yagya",
-    label: "Yagya",
-    basePath: "/admin/yagya",
-    items: [
-      { label: "Yagya Categories", path: "/admin/yagya/categories" },
-      { label: "All Yagya", path: "/admin/yagya-services" },
-    ],
-  },
-  {
-    id: "japa",
-    label: "Japa / Chanting",
-    basePath: "/admin/japa",
-    items: [
-      { label: "Japa Categories", path: "/admin/japa/categories" },
-      { label: "All Japa", path: "/admin/japa-services" },
-    ],
-  },
-  {
-    id: "path",
-    label: "Path / Recitation",
-    aliasComment: "Path Catalogue",
-    basePath: "/admin/path",
-    items: [
-      { label: "Path Categories", path: "/admin/path/categories" },
-      { label: "All Path", path: "/admin/path-services" },
-    ],
-  },
-  {
-    id: "homa",
-    label: "Homa / Havan",
-    basePath: "/admin/homa",
-    items: [
-      { label: "Homa Categories", path: "/admin/homa/categories" },
-      { label: "All Homa", path: "/admin/homa-services" },
-    ],
-  },
-  {
-    id: "kashi",
-    label: "Puja in Kashi",
-    items: [
-      {
-        label: "Explore Puja in Kashi",
-        disabled: true,
-        badge: "Coming Soon",
-      },
-    ],
-  },
-];
-
-/**
- * Default Library navigation items (Scriptures & Sacred Texts):
- * Vedas | Mantra | Stotra | Sukti
- */
+/** Library pages every admin has. Sections added by the admin follow them. */
 const DEFAULT_SCRIPTURE_ITEMS: LibrarySubItem[] = [
   {
     label: "Vedas",
@@ -156,22 +42,6 @@ const DEFAULT_SCRIPTURE_ITEMS: LibrarySubItem[] = [
     path: "/admin/library/stotra-branches",
     aliases: ["/admin/stotra-branches"],
     contentType: "stotra",
-  },
-];
-
-const LIBRARY_NAVIGATION_GROUPS: LibraryNavigationGroup[] = [
-  {
-    id: "vedas",
-    label: "Vedas",
-    items: [
-      { label: "All Vedas", path: "/admin/library/vedas" },
-      { label: "Vedic Mantras", path: "/admin/library/mantras" },
-    ],
-  },
-  {
-    id: "mantra-stotra",
-    label: "Mantra & Stotra",
-    items: DEFAULT_SCRIPTURE_ITEMS.filter((item) => item.label !== "Vedas"),
   },
 ];
 
@@ -202,27 +72,12 @@ const CUSTOM_SECTIONS_STORAGE_KEY = "admin_custom_library_sections";
 const HIDDEN_DEFAULT_SECTIONS_KEY = "admin_hidden_default_library_sections";
 
 
-interface BookingSubItem {
-  label: string;
-  path: string;
-  exact?: boolean;
-}
-
-/**
- * Centralized Booking Management Navigation
- */
-const BOOKING_ITEMS: BookingSubItem[] = [
-  { label: "Booking Overview", path: "/admin/booking-overview" },
-  { label: "All Bookings", path: "/admin/bookings", exact: true },
-  { label: "Ritual Bookings", path: "/admin/bookings/rituals" },
-  { label: "Community Puja Bookings", path: "/admin/bookings/community-puja" },
-  { label: "Astrologer Consultations", path: "/admin/bookings/consultations" },
-  { label: "Payments", path: "/admin/payments" },
-];
-
-const TIRTH_PRASAD_ITEMS = [
-  { label: "All Prasad", destination: "all" },
-];
+const LIBRARY_ICONS: Record<string, NavIconName> = {
+  vedas: "vedas",
+  mantra: "mantra",
+  stotra: "stotra",
+  sukti: "sukti",
+};
 
 interface SidebarProps {
   collapsed: boolean;
@@ -238,29 +93,6 @@ export default function Sidebar({
   onLogout,
 }: SidebarProps) {
   const location = useLocation();
-  const isTirthActive = location.pathname.startsWith("/admin/tirth");
-
-  // Route matches for Yagya & Puja umbrella
-  const isYagyaPujaActive =
-    location.pathname.startsWith("/admin/upcoming-puja") ||
-    location.pathname.startsWith("/admin/upcoming-pujas") ||
-    location.pathname.startsWith("/admin/puja-services") ||
-    location.pathname.startsWith("/admin/puja/categories") ||
-    location.pathname.startsWith("/admin/puja-categories") ||
-    location.pathname.startsWith("/admin/yagya-services") ||
-    location.pathname.startsWith("/admin/yagya/categories") ||
-    location.pathname.startsWith("/admin/yagya-categories") ||
-    location.pathname.startsWith("/admin/japa/categories") ||
-    location.pathname.startsWith("/admin/japa-categories") ||
-    location.pathname.startsWith("/admin/japa-services") ||
-    location.pathname.startsWith("/admin/homa/categories") ||
-    location.pathname.startsWith("/admin/homa-categories") ||
-    location.pathname.startsWith("/admin/homa-services") ||
-    location.pathname.startsWith("/admin/path-services") ||
-    location.pathname.startsWith("/admin/path/categories") ||
-    location.pathname.startsWith("/admin/path-categories") ||
-    location.pathname.startsWith("/admin/hero-banners");
-
   // Dynamic custom library sections loaded from API with localStorage fallback
   const [customLibraryItems, setCustomLibraryItems] = useState<LibrarySubItem[]>(() => {
     try {
@@ -415,6 +247,9 @@ export default function Sidebar({
     }
   }, [customLibraryItems]);
 
+  // The website logo, copied to public/veda-logo.png; an Om mark stands in if it is missing
+  const [logoFailed, setLogoFailed] = useState(false);
+
   // Modal state for adding a new library section
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newSectionName, setNewSectionName] = useState("");
@@ -525,11 +360,6 @@ export default function Sidebar({
     };
 
     setCustomLibraryItems((prev) => [...prev, newItem]);
-    setIsLibraryOpen(true);
-    setOpenLibraryGroups((prev) => ({
-      ...prev,
-      "mantra-stotra": true,
-    }));
     handleCloseAddModal();
 
     // Persist to backend database API
@@ -639,235 +469,6 @@ export default function Sidebar({
     }
   };
 
-  // Route matches for Library umbrella (recognizes Vedas, Mantras, Blogs & direct aliases & custom sections)
-  const isLibraryActive =
-    location.pathname.startsWith("/admin/library") ||
-    location.pathname.startsWith("/admin/vedas") ||
-    location.pathname.startsWith("/admin/mantra-branches") ||
-    location.pathname.startsWith("/admin/stotra-branches") ||
-    location.pathname.startsWith("/admin/sukti-branches") ||
-    location.pathname.startsWith("/admin/mantra-stotra-items") ||
-    location.pathname.startsWith("/admin/mantra-stotra-upload") ||
-    location.pathname.startsWith("/admin/blogs") ||
-    customLibraryItems.some((item) => {
-      const basePath = item.path.split("?")[0];
-      return location.pathname === basePath || location.pathname.startsWith(basePath + "/");
-    });
-
-
-  // Route matches for Booking Management umbrella
-  const isBookingActive =
-    location.pathname.startsWith("/admin/booking-overview") ||
-    location.pathname.startsWith("/admin/bookings") ||
-    location.pathname.startsWith("/admin/payments");
-
-  // Accordion state for Booking Management
-  const [isBookingOpen, setIsBookingOpen] = useState(true);
-
-  // Auto-expand Booking Management whenever a booking route is active
-  useEffect(() => {
-    if (isBookingActive) {
-      setIsBookingOpen(true);
-    }
-  }, [location.pathname, isBookingActive]);
-
-  const isBookingItemActive = (item: BookingSubItem) => {
-    if (item.exact) {
-      return location.pathname === item.path;
-    }
-    return (
-      location.pathname === item.path ||
-      location.pathname.startsWith(item.path + "/")
-    );
-  };
-
-  // Accordion state for Yagya & Puja parent
-  const [isYagyaPujaOpen, setIsYagyaPujaOpen] = useState(true);
-
-  // Accordion state for sub-sections under Yagya & Puja
-  const [openSubSections, setOpenSubSections] = useState<Record<string, boolean>>({
-    upcoming: true,
-    puja: true,
-    yagya: true,
-    japa: true,
-    path: true,
-    homa: true,
-    kashi: false,
-  });
-
-  // Accordion state for Library
-  const [isLibraryOpen, setIsLibraryOpen] = useState(true);
-  const [isTirthOpen, setIsTirthOpen] = useState(true);
-  const [openLibraryGroups, setOpenLibraryGroups] = useState<
-    Record<string, boolean>
-  >({ vedas: true });
-
-  // Auto-expand Yagya & Puja and active sub-section whenever route changes or page refreshes
-  useEffect(() => {
-    if (isYagyaPujaActive) {
-      setIsYagyaPujaOpen(true);
-      if (
-        location.pathname.startsWith("/admin/upcoming-puja") ||
-        location.pathname.startsWith("/admin/upcoming-pujas")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, upcoming: true }));
-      } else if (
-        location.pathname.startsWith("/admin/puja-services") ||
-        location.pathname.startsWith("/admin/puja/categories") ||
-        location.pathname.startsWith("/admin/puja-categories")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, puja: true }));
-      } else if (
-        location.pathname.startsWith("/admin/yagya-services") ||
-        location.pathname.startsWith("/admin/yagya/categories") ||
-        location.pathname.startsWith("/admin/yagya-categories")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, yagya: true }));
-      } else if (
-        location.pathname.startsWith("/admin/japa-services") ||
-        location.pathname.startsWith("/admin/japa/categories") ||
-        location.pathname.startsWith("/admin/japa-categories")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, japa: true }));
-      } else if (
-        location.pathname.startsWith("/admin/path-services") ||
-        location.pathname.startsWith("/admin/path/categories") ||
-        location.pathname.startsWith("/admin/path-categories")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, path: true }));
-      } else if (
-        location.pathname.startsWith("/admin/homa-services") ||
-        location.pathname.startsWith("/admin/homa/categories") ||
-        location.pathname.startsWith("/admin/homa-categories")
-      ) {
-        setOpenSubSections((prev) => ({ ...prev, homa: true }));
-      }
-    }
-  }, [location.pathname, isYagyaPujaActive]);
-
-  // Auto-expand Library accordion whenever a Library route is visited directly or refreshed
-  useEffect(() => {
-    if (isLibraryActive) {
-      setIsLibraryOpen(true);
-    }
-  }, [location.pathname, isLibraryActive]);
-
-  useEffect(() => {
-    if (isTirthActive) setIsTirthOpen(true);
-  }, [location.pathname, isTirthActive]);
-
-  const toggleSubSection = (id: string) => {
-    setOpenSubSections((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const isSubItemActive = (path?: string) => {
-    if (!path) return false;
-    const basePath = path.split("?")[0];
-    if (
-      basePath === "/admin/puja/categories" ||
-      basePath === "/admin/puja-categories"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/puja/categories") ||
-        location.pathname.startsWith("/admin/puja-categories")
-      );
-    }
-    if (
-      basePath === "/admin/upcoming-pujas" ||
-      basePath === "/admin/upcoming-puja"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/upcoming-pujas") ||
-        location.pathname.startsWith("/admin/upcoming-puja")
-      );
-    }
-    if (
-      basePath === "/admin/yagya/categories" ||
-      basePath === "/admin/yagya-categories"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/yagya/categories") ||
-        location.pathname.startsWith("/admin/yagya-categories")
-      );
-    }
-    if (
-      basePath === "/admin/japa/categories" ||
-      basePath === "/admin/japa-categories"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/japa/categories") ||
-        location.pathname.startsWith("/admin/japa-categories")
-      );
-    }
-    if (
-      basePath === "/admin/homa/categories" ||
-      basePath === "/admin/homa-categories"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/homa/categories") ||
-        location.pathname.startsWith("/admin/homa-categories")
-      );
-    }
-    if (
-      basePath === "/admin/path/categories" ||
-      basePath === "/admin/path-categories"
-    ) {
-      return (
-        location.pathname.startsWith("/admin/path/categories") ||
-        location.pathname.startsWith("/admin/path-categories")
-      );
-    }
-    return (
-      location.pathname === basePath ||
-      location.pathname.startsWith(basePath + "/")
-    );
-  };
-
-  const isSectionActive = (section: RitualSection) => {
-    if (section.id === "upcoming") {
-      return (
-        location.pathname.startsWith("/admin/upcoming-puja") ||
-        location.pathname.startsWith("/admin/upcoming-pujas")
-      );
-    }
-    if (section.id === "puja") {
-      return (
-        location.pathname.startsWith("/admin/puja-services") ||
-        location.pathname.startsWith("/admin/puja/categories") ||
-        location.pathname.startsWith("/admin/puja-categories")
-      );
-    }
-    if (section.id === "yagya") {
-      return (
-        location.pathname.startsWith("/admin/yagya-services") ||
-        location.pathname.startsWith("/admin/yagya/categories") ||
-        location.pathname.startsWith("/admin/yagya-categories")
-      );
-    }
-    if (section.id === "japa") {
-      return (
-        location.pathname.startsWith("/admin/japa-services") ||
-        location.pathname.startsWith("/admin/japa/categories") ||
-        location.pathname.startsWith("/admin/japa-categories")
-      );
-    }
-    if (section.id === "path") {
-      return (
-        location.pathname.startsWith("/admin/path-services") ||
-        location.pathname.startsWith("/admin/path/categories") ||
-        location.pathname.startsWith("/admin/path-categories")
-      );
-    }
-    if (section.id === "homa") {
-      return (
-        location.pathname.startsWith("/admin/homa-services") ||
-        location.pathname.startsWith("/admin/homa/categories") ||
-        location.pathname.startsWith("/admin/homa-categories")
-      );
-    }
-    return section.items.some((item) => isSubItemActive(item.path));
-  };
-
   const isLibraryItemActive = (item: LibrarySubItem) => {
     const contentType = new URLSearchParams(location.search).get("type");
     const isContentRoute =
@@ -893,6 +494,7 @@ export default function Sidebar({
       ) {
         return true;
       }
+      return false;
     }
 
     if (
@@ -911,788 +513,204 @@ export default function Sidebar({
     return false;
   };
 
-  const isLibraryGroupActive = (group: LibraryNavigationGroup): boolean =>
-    Boolean(
-      group.items?.some(isLibraryItemActive) ||
-        group.groups?.some(isLibraryGroupActive) ||
-        (group.id === "mantra-stotra" &&
-          customLibraryItems.some(isLibraryItemActive))
-    );
-
-  useEffect(() => {
-    const activeGroup = LIBRARY_NAVIGATION_GROUPS.find((group) =>
-      isLibraryGroupActive(group)
-    );
-    if (activeGroup) {
-      const activeSubGroup = activeGroup.groups?.find(isLibraryGroupActive);
-      setOpenLibraryGroups((prev) => ({
-        ...prev,
-        [activeGroup.id]: true,
-        ...(activeSubGroup ? { [activeSubGroup.id]: true } : {}),
-      }));
-    }
-  }, [location.pathname, location.search]);
-
   const handleLinkClick = () => {
     if (mobileOpen) {
       onClose();
     }
   };
 
-  const sidebarContent = (
-    <>
-      <div
-        className={`flex items-center px-4 py-5 border-b border-cream-200 ${
-          collapsed ? "justify-center" : "justify-between"
-        }`}
-      >
-        {collapsed ? <Logo collapsed /> : <Logo />}
-        <button
-          onClick={onClose}
-          className="lg:hidden text-charcoal-400 hover:text-charcoal-600 cursor-pointer"
-          aria-label="Close sidebar"
-        >
-          <X className="w-5 h-5" />
+  // Bring the open page into view when it is further down the list
+  useEffect(() => {
+    document
+      .querySelectorAll(".sb-nav [aria-current='page']")
+      .forEach((link) => link.scrollIntoView({ block: "nearest" }));
+  }, [location.pathname, location.search, mobileOpen]);
+
+  // Phone drawer: Escape closes it
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen, onClose]);
+
+  const addedSections = customLibraryItems.filter(
+    (item) =>
+      !hiddenDefaultSections.has(item.label) &&
+      !DEFAULT_SCRIPTURE_ITEMS.some(
+        (defaultItem) =>
+          defaultItem.label.toLowerCase() === item.label.toLowerCase() || defaultItem.path === item.path
+      )
+  );
+  // "Stuti" lives at the Stotra address plus ?type=stuti: only the more exact one is highlighted.
+  const exactSectionOpen = addedSections.some((item) => item.path.includes("?") && isLibraryItemActive(item));
+
+  const renderPage = (label: string, icon: NavIconName, to: string, active: boolean, narrow: boolean) => (
+    <Link
+      to={to}
+      onClick={handleLinkClick}
+      className={`sb-link${active ? " is-active" : ""}`}
+      aria-current={active ? "page" : undefined}
+      aria-label={narrow ? label : undefined}
+      title={narrow ? label : undefined}
+    >
+      <NavIcon name={icon} size={narrow ? 26 : 23} />
+      {!narrow && <span>{label}</span>}
+    </Link>
+  );
+
+  const renderGroup = (group: NavGroup, narrow: boolean) => (
+    <div className="sb-group" key={group.title ?? "top"}>
+      {group.title && !narrow && <h2 className="sb-title">{group.title}</h2>}
+      <ul>
+        {group.items.map((item) => (
+          <li key={item.to}>
+            {renderPage(
+              item.label,
+              item.icon,
+              item.to,
+              item.match.some((base) => isUnder(location.pathname, base)),
+              narrow
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  const renderLibrary = (narrow: boolean) => (
+    <div className="sb-group">
+      {!narrow && <h2 className="sb-title">Library</h2>}
+      <ul>
+        {DEFAULT_SCRIPTURE_ITEMS.map((item) => {
+          const active =
+            (isLibraryItemActive(item) && !exactSectionOpen) ||
+            (item.label === "Vedas" &&
+              ["/admin/library/mantras", "/admin/mantras"].some((base) => isUnder(location.pathname, base)));
+          return (
+            <li key={item.path}>
+              {renderPage(item.label, LIBRARY_ICONS[item.label.toLowerCase()] ?? "granth", item.path, active, narrow)}
+            </li>
+          );
+        })}
+        {addedSections.map((item) => (
+          <li key={item.id || item.label} className={narrow ? undefined : "sb-has-action"}>
+            {renderPage(
+              item.label,
+              LIBRARY_ICONS[item.label.toLowerCase()] ?? "granth",
+              item.path,
+              isLibraryItemActive(item),
+              narrow
+            )}
+            {!narrow && (
+              <button
+                type="button"
+                className="sb-action"
+                onClick={() => setDeleteSectionId(item.id || item.label.toLowerCase())}
+                aria-label={`Remove ${item.label}`}
+                title={`Remove ${item.label}`}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            )}
+          </li>
+        ))}
+        {ARTICLE_LIBRARY_ITEMS.map((item) => (
+          <li key={item.path}>{renderPage("Blog", "blog", item.path, isLibraryItemActive(item), narrow)}</li>
+        ))}
+        {!narrow &&
+          [...hiddenDefaultSections].map((label) => (
+            <li key={`hidden-${label}`} className="sb-hidden">
+              {label} (hidden)
+              <button
+                type="button"
+                className="sb-action is-restore"
+                onClick={() =>
+                  setHiddenDefaultSections((prev) => {
+                    const next = new Set(prev);
+                    next.delete(label);
+                    return next;
+                  })
+                }
+                aria-label={`Show ${label} again`}
+                title={`Show ${label} again`}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        {!narrow && (
+          <li>
+            <button type="button" className="sb-link is-quiet" onClick={handleOpenAddModal}>
+              <Plus size={20} aria-hidden="true" />
+              <span>Add section</span>
+            </button>
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+
+  const renderSidebar = (narrow: boolean) => (
+    <div className={`sb${narrow ? " is-narrow" : ""}`}>
+      <div className="sb-head">
+        <Link to="/admin/dashboard" className="sb-brand" onClick={handleLinkClick} aria-label="Veda Structure admin">
+          {logoFailed ? (
+            <span className="sb-mark">
+              <NavIcon name="mantra" size={25} />
+            </span>
+          ) : (
+            <img src="/veda-logo.png" alt="" onError={() => setLogoFailed(true)} />
+          )}
+          {!narrow && (
+            <span>
+              <strong>Veda Structure</strong>
+              <small>Admin panel</small>
+            </span>
+          )}
+        </Link>
+        <button type="button" onClick={onClose} className="sb-close" aria-label="Close menu">
+          <X size={22} aria-hidden="true" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-        {/* 1. Dashboard */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/dashboard"
-            className={({ isActive }) =>
-              `flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-                isActive
-                  ? "bg-saffron-500 text-white"
-                  : "text-charcoal-500 hover:bg-cream-100"
-              }`
-            }
-            title="Dashboard"
-          >
-            <LayoutDashboard className="w-5 h-5" />
-            {location.pathname === "/admin/dashboard" && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <NavLink
-            to="/admin/dashboard"
-            onClick={handleLinkClick}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                isActive
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`
-            }
-          >
-            <LayoutDashboard
-              className={`w-[18px] h-[18px] ${
-                location.pathname === "/admin/dashboard"
-                  ? "text-saffron-600"
-                  : "text-charcoal-400"
-              }`}
-            />
-            <span className="flex-1">Dashboard</span>
-          </NavLink>
-        )}
-
-
-        {/* 2. Booking Management */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/bookings"
-            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-              isBookingActive
-                ? "bg-saffron-500 text-white"
-                : "text-charcoal-500 hover:bg-cream-100"
-            }`}
-            title="Booking Management"
-          >
-            <CalendarCheck className="w-5 h-5" />
-            {isBookingActive && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <div>
-            <button
-              type="button"
-              onClick={() => setIsBookingOpen((prev) => !prev)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
-                isBookingActive
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`}
-              aria-expanded={isBookingOpen}
-            >
-              <CalendarCheck
-                className={`w-[18px] h-[18px] ${
-                  isBookingActive ? "text-saffron-600" : "text-charcoal-400"
-                }`}
-              />
-              <span className="flex-1 text-left font-semibold">Booking Management</span>
-              <ChevronDown
-                className={`w-4 h-4 text-charcoal-400 transition-transform ${
-                  isBookingOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            {isBookingOpen && (
-              <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
-                {BOOKING_ITEMS.map((item) => {
-                  const active = isBookingItemActive(item);
-                  return (
-                    <NavLink
-                      key={item.label}
-                      to={item.path}
-                      onClick={handleLinkClick}
-                      className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                        active
-                          ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                          : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                      }`}
-                    >
-                      {item.label}
-                    </NavLink>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Annual Astrology Report */}
-        <NavLink
-          to="/admin/astro-report"
-          onClick={handleLinkClick}
-          title="Astro Report"
-          className={({ isActive }) =>
-            `${collapsed ? "flex justify-center w-10 h-10 mx-auto items-center" : "flex items-center gap-3 px-3 py-2.5"} rounded-lg text-sm font-semibold transition ${
-              isActive ? "bg-saffron-50 text-saffron-700" : "text-charcoal-600 hover:bg-cream-100"
-            }`
-          }
-        >
-          <Sparkles className="w-[18px] h-[18px]" />
-          {!collapsed && <span>Astro Report</span>}
-        </NavLink>
-
-        {/* 3. Astrologers Management */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/astrologers"
-            className={({ isActive }) =>
-              `flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-                isActive || location.pathname.startsWith("/admin/astrologers")
-                  ? "bg-saffron-500 text-white"
-                  : "text-charcoal-500 hover:bg-cream-100"
-              }`
-            }
-            title="Astrologers"
-          >
-            <Sparkles className="w-5 h-5" />
-            {location.pathname.startsWith("/admin/astrologers") && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <NavLink
-            to="/admin/astrologers"
-            onClick={handleLinkClick}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                isActive || location.pathname.startsWith("/admin/astrologers")
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`
-            }
-          >
-            <Sparkles
-              className={`w-[18px] h-[18px] ${
-                location.pathname.startsWith("/admin/astrologers")
-                  ? "text-saffron-600"
-                  : "text-charcoal-400"
-              }`}
-            />
-            <span className="flex-1">Astrologers</span>
-          </NavLink>
-        )}
-
-        {/* 3. Yagya & Puja (Umbrella Navigation) */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/upcoming-pujas"
-            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-              isYagyaPujaActive
-                ? "bg-saffron-500 text-white"
-                : "text-charcoal-500 hover:bg-cream-100"
-            }`}
-            title="Yagya & Puja"
-          >
-            <Flame className="w-5 h-5" />
-            {isYagyaPujaActive && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <div>
-            <button
-              type="button"
-              onClick={() => setIsYagyaPujaOpen((prev) => !prev)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
-                isYagyaPujaActive
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`}
-              aria-expanded={isYagyaPujaOpen}
-            >
-              <Flame
-                className={`w-[18px] h-[18px] ${
-                  isYagyaPujaActive ? "text-saffron-600" : "text-charcoal-400"
-                }`}
-              />
-              <span className="flex-1 text-left font-semibold">Yagya & Puja</span>
-              <ChevronDown
-                className={`w-4 h-4 text-charcoal-400 transition-transform ${
-                  isYagyaPujaOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {/* Nested Disciplines */}
-            {isYagyaPujaOpen && (
-              <div className="mt-1 ml-3.5 pl-2.5 border-l border-cream-200 space-y-1">
-                {RITUAL_SECTIONS.map((section) => {
-                  const sectionActive = isSectionActive(section);
-                  const isOpen = !!openSubSections[section.id];
-
-                  return (
-                    <div key={section.id} className="py-0.5">
-                      {/* Section Toggle Header */}
-                      <button
-                        type="button"
-                        onClick={() => toggleSubSection(section.id)}
-                        className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
-                          sectionActive
-                            ? "text-saffron-700 bg-saffron-50/60 font-bold"
-                            : "text-charcoal-500 hover:text-charcoal-800 hover:bg-cream-50"
-                        }`}
-                        aria-expanded={isOpen}
-                      >
-                        <span>{section.label}</span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 text-charcoal-400 transition-transform ${
-                            isOpen ? "rotate-180 text-saffron-600" : ""
-                          }`}
-                        />
-                      </button>
-
-                      {/* Section Child Items */}
-                      {isOpen && (
-                        <div className="ml-2 pl-2 border-l border-cream-200/80 space-y-0.5 mt-0.5 mb-1">
-                          {section.items.map((item, idx) => {
-                            if (item.disabled) {
-                              return (
-                                <div
-                                  key={item.label}
-                                  className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-[12.5px] text-charcoal-400 cursor-not-allowed opacity-70 select-none"
-                                  title="Admin module is not yet implemented"
-                                >
-                                  <span>{item.label}</span>
-                                  {item.badge && (
-                                    <span className="text-[9.5px] bg-cream-200/80 text-charcoal-500 px-1.5 py-0.5 rounded font-medium">
-                                      {item.badge}
-                                    </span>
-                                  )}
-                                </div>
-                              );
-                            }
-
-                            const active = isSubItemActive(item.path);
-
-                            return (
-                              <NavLink
-                                key={`${item.label}-${idx}`}
-                                to={item.path || "#"}
-                                onClick={handleLinkClick}
-                                className={`block px-2.5 py-1.5 rounded-md text-[13px] transition ${
-                                  active
-                                    ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                                    : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                                }`}
-                              >
-                                {item.label}
-                              </NavLink>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Hero Banner Management (Nested under Yagya & Puja) */}
-                <div className="pt-1 mt-1 border-t border-cream-200/70">
-                  <NavLink
-                    to="/admin/hero-banners"
-                    onClick={handleLinkClick}
-                    className={`flex items-center gap-2 px-2.5 py-2 rounded-md text-[12.5px] transition ${
-                      location.pathname.startsWith("/admin/hero-banners")
-                        ? "text-saffron-700 font-semibold bg-saffron-50/80"
-                        : "text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-50 font-medium"
-                    }`}
-                  >
-                    <ImageIcon
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        location.pathname.startsWith("/admin/hero-banners")
-                          ? "text-saffron-600"
-                          : "text-charcoal-400"
-                      }`}
-                    />
-                    <span className="truncate">Hero Banner Management</span>
-                  </NavLink>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 4. Tirth catalogues */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/tirth/prasad"
-            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-              isTirthActive
-                ? "bg-saffron-500 text-white"
-                : "text-charcoal-500 hover:bg-cream-100"
-            }`}
-            title="Tirth"
-          >
-            <MapPin className="w-5 h-5" />
-            {isTirthActive && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <div>
-            <button
-              type="button"
-              onClick={() => setIsTirthOpen((previous) => !previous)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                isTirthActive
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`}
-              aria-expanded={isTirthOpen}
-            >
-              <MapPin className={`w-[18px] h-[18px] ${isTirthActive ? "text-saffron-600" : "text-charcoal-400"}`} />
-              <span className="flex-1 text-left font-semibold">Tirth</span>
-              <ChevronDown className={`w-4 h-4 text-charcoal-400 transition-transform ${isTirthOpen ? "rotate-180" : ""}`} />
-            </button>
-            {isTirthOpen && (
-              <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
-                {TIRTH_PRASAD_ITEMS.map((item) => {
-                  return (
-                    <NavLink
-                      key={item.destination}
-                      to="/admin/tirth/prasad"
-                      onClick={handleLinkClick}
-                      className={({ isActive }) =>
-                        `block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                          isActive
-                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                            : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
-                        }`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  );
-                })}
-                <NavLink
-                  to="/admin/tirth/tirthas"
-                  onClick={handleLinkClick}
-                  className={({ isActive }) =>
-                    `block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                      isActive
-                        ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                        : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
-                    }`
-                  }
-                >
-                  All Tirthas
-                </NavLink>
-                {[
-                  { to: "/admin/tirth/pujas", label: "Pujas" },
-                  { to: "/admin/tirth/puja-enquiries", label: "Puja Enquiries" },
-                  { to: "/admin/tirth/puja-bookings", label: "Puja Bookings" },
-                ].map(({ to, label }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    onClick={handleLinkClick}
-                    className={({ isActive }) =>
-                      `block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                        isActive
-                          ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                          : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50"
-                      }`
-                    }
-                  >
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 5. Library (Vedas, Mantras, Sukti, Custom Sections, Blog Posts) */}
-        {collapsed ? (
-          <NavLink
-            to="/admin/library/vedas"
-            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition group relative ${
-              isLibraryActive
-                ? "bg-saffron-500 text-white"
-                : "text-charcoal-500 hover:bg-cream-100"
-            }`}
-            title="Library"
-          >
-            <BookOpen className="w-5 h-5" />
-            {isLibraryActive && (
-              <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-6 bg-saffron-500 rounded-r-full" />
-            )}
-          </NavLink>
-        ) : (
-          <div>
-            <div
-              onClick={() => setIsLibraryOpen((prev) => !prev)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer select-none ${
-                isLibraryActive && !isLibraryOpen
-                  ? "bg-saffron-50 text-saffron-700 font-semibold"
-                  : "text-charcoal-600 hover:bg-cream-100"
-              }`}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setIsLibraryOpen((prev) => !prev);
-                }
-              }}
-              aria-expanded={isLibraryOpen}
-            >
-              <div className="flex items-center gap-3">
-                <BookOpen
-                  className={`w-[18px] h-[18px] ${
-                    isLibraryActive && !isLibraryOpen
-                      ? "text-saffron-600"
-                      : "text-charcoal-400"
-                  }`}
-                />
-                <span className="font-semibold">Library</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <ChevronDown
-                  className={`w-4 h-4 text-charcoal-400 transition-transform ${
-                    isLibraryOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </div>
-            </div>
-
-            {isLibraryOpen && (
-              <div className="mt-1 ml-6 pl-3 border-l border-cream-200 space-y-0.5">
-                {LIBRARY_NAVIGATION_GROUPS.map((group) => {
-                  const isOpen = Boolean(openLibraryGroups[group.id]);
-                  const groupActive = isLibraryGroupActive(group);
-                  return (
-                    <div key={group.id}>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenLibraryGroups((prev) => ({
-                              ...prev,
-                              [group.id]: !prev[group.id],
-                            }))
-                          }
-                          className={`flex-1 flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition ${
-                            groupActive && !isOpen
-                              ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                              : isOpen
-                                ? "bg-cream-100/80 text-charcoal-700 font-semibold"
-                                : "bg-cream-50/70 text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-100/80 font-medium"
-                          }`}
-                          aria-expanded={isOpen}
-                        >
-                          <span>{group.label}</span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 text-charcoal-400 transition-transform ${
-                              isOpen ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                        {group.id === "mantra-stotra" && (
-                          <button
-                            type="button"
-                            onClick={handleOpenAddModal}
-                            className="p-1 rounded-md text-charcoal-400 hover:text-saffron-700 hover:bg-saffron-200/60 transition cursor-pointer"
-                            title="Add New Section"
-                            aria-label="Add New Section"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-
-                      {isOpen && group.items && (
-                        <div className="ml-3 pl-2 border-l border-cream-200/80">
-                          {group.items.map((item) => {
-                            const active = isLibraryItemActive(item);
-                            return (
-                              <NavLink
-                                key={item.label}
-                                to={item.path}
-                                onClick={handleLinkClick}
-                                className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                                  active
-                                    ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                                    : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                                }`}
-                              >
-                                {item.label}
-                              </NavLink>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {isOpen && group.groups && (
-                        <div className="mt-1 ml-3 pl-2 border-l border-cream-200/80 space-y-0.5">
-                          {group.groups
-                            .filter(
-                              (subGroup) =>
-                                !hiddenDefaultSections.has(subGroup.label)
-                            )
-                            .map((subGroup) => {
-                              const subGroupOpen = Boolean(
-                                openLibraryGroups[subGroup.id]
-                              );
-                              const subGroupActive =
-                                isLibraryGroupActive(subGroup);
-                              return (
-                                <div key={subGroup.id}>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setOpenLibraryGroups((prev) => ({
-                                        ...prev,
-                                        [subGroup.id]: !prev[subGroup.id],
-                                      }))
-                                    }
-                                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition ${
-                                      subGroupActive && !subGroupOpen
-                                        ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                                        : subGroupOpen
-                                          ? "bg-cream-100/80 text-charcoal-700 font-semibold"
-                                          : "bg-cream-50/70 text-charcoal-600 hover:text-charcoal-800 hover:bg-cream-100/80 font-medium"
-                                    }`}
-                                    aria-expanded={subGroupOpen}
-                                  >
-                                    <span>{subGroup.label}</span>
-                                    <ChevronDown
-                                      className={`w-3.5 h-3.5 text-charcoal-400 transition-transform ${
-                                        subGroupOpen ? "rotate-180" : ""
-                                      }`}
-                                    />
-                                  </button>
-                                  {subGroupOpen && (
-                                    <div className="ml-3 pl-2 border-l border-cream-200/80">
-                                      {(subGroup.items || []).map((item) => {
-                                        const active =
-                                          isLibraryItemActive(item);
-                                        return (
-                                          <NavLink
-                                            key={item.label}
-                                            to={item.path}
-                                            onClick={handleLinkClick}
-                                            className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                                              active
-                                                ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                                                : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                                            }`}
-                                          >
-                                            {item.label}
-                                          </NavLink>
-                                        );
-                                      })}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                        </div>
-                      )}
-
-                      {isOpen && group.id === "mantra-stotra" && (
-                        <>
-                          {customLibraryItems
-                            .filter(
-                              (item) =>
-                                !hiddenDefaultSections.has(item.label) &&
-                                !DEFAULT_SCRIPTURE_ITEMS.some(
-                                  (defaultItem) =>
-                                    defaultItem.label.toLowerCase() ===
-                                      item.label.toLowerCase() ||
-                                    defaultItem.path === item.path
-                                )
-                            )
-                            .map((item) => {
-                              const active = isLibraryItemActive(item);
-                              return (
-                                <div
-                                  key={item.id || item.label}
-                                  className="group relative ml-3 flex items-center justify-between rounded-lg border-l border-cream-200/80 pl-2 pr-1 transition hover:bg-cream-50/80"
-                                >
-                                  <NavLink
-                                    to={item.path}
-                                    onClick={handleLinkClick}
-                                    className={`flex-1 truncate rounded-lg px-3 py-1.5 text-[13px] transition ${
-                                      active
-                                        ? "bg-saffron-50/70 font-semibold text-saffron-700"
-                                        : "font-normal text-charcoal-500 hover:text-charcoal-700"
-                                    }`}
-                                    title={item.label}
-                                  >
-                                    {item.label}
-                                  </NavLink>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      setDeleteSectionId(
-                                        item.id || item.label.toLowerCase()
-                                      );
-                                    }}
-                                    className="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1.5 text-charcoal-400 transition hover:bg-red-50 hover:text-red-600"
-                                    title={`Remove ${item.label}`}
-                                    aria-label={`Remove ${item.label}`}
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          <button
-                            type="button"
-                            onClick={handleOpenAddModal}
-                            className="ml-3 mt-1 flex w-[calc(100%-0.75rem)] items-center gap-1.5 rounded-md px-3 py-1.5 text-left text-[12px] font-medium text-saffron-600 transition hover:bg-saffron-50/60 hover:text-saffron-800"
-                            title="Add New Section"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add Section</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Restore Hidden Default Sections */}
-                {hiddenDefaultSections.size > 0 && (
-                  <div className="pt-2 border-t border-cream-200 mt-1">
-                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-charcoal-400 mb-1">
-                      Hidden Sections
-                    </p>
-                    {[...hiddenDefaultSections].map((label) => (
-                      <div
-                        key={label}
-                        className="flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] text-charcoal-500 hover:bg-cream-50 transition"
-                      >
-                        <span>{label}</span>
-                        <button
-                          type="button"
-                          onClick={() => setHiddenDefaultSections((prev) => { const next = new Set(prev); next.delete(label); return next; })}
-                          className="p-1 text-saffron-600 hover:text-saffron-800 hover:bg-saffron-50 rounded transition cursor-pointer"
-                          title={`Restore ${label}`}
-                          aria-label={`Restore ${label}`}
-                        >
-                          <span className="text-[11px] font-bold">+</span>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Articles / Blog */}
-                <div className="pt-2">
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-charcoal-400 mb-1">
-                    Articles
-                  </p>
-                  {ARTICLE_LIBRARY_ITEMS.map((item) => {
-                    const active = isLibraryItemActive(item);
-                    return (
-                      <NavLink
-                        key={item.label}
-                        to={item.path}
-                        onClick={handleLinkClick}
-                        className={`block px-3 py-1.5 rounded-lg text-[13px] transition ${
-                          active
-                            ? "text-saffron-700 font-semibold bg-saffron-50/70"
-                            : "text-charcoal-500 hover:text-charcoal-700 hover:bg-cream-50 font-normal"
-                        }`}
-                      >
-                        {item.label}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+      <nav className="sb-nav" aria-label="Admin pages">
+        {NAV_GROUPS.map((group) => renderGroup(group, narrow))}
+        {renderLibrary(narrow)}
+        {renderGroup(WEBSITE_GROUP, narrow)}
       </nav>
 
-      {/* 4. Logout */}
-      <div className="px-3 py-4 border-t border-cream-200">
+      <div className="sb-foot">
         <button
+          type="button"
           onClick={onLogout}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition w-full cursor-pointer ${
-            collapsed ? "justify-center" : ""
-          }`}
-          title="Logout"
+          className="sb-link"
+          aria-label={narrow ? "Log out" : undefined}
+          title={narrow ? "Log out" : undefined}
         >
-          <LogOut className="w-[18px] h-[18px]" />
-          {!collapsed && <span>Logout</span>}
+          <LogOut size={20} aria-hidden="true" />
+          {!narrow && <span>Log out</span>}
         </button>
       </div>
-    </>
+    </div>
   );
 
   return (
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col fixed left-0 top-0 h-screen bg-white border-r border-cream-200 transition-all duration-300 z-30 ${
+        className={`hidden lg:block fixed left-0 top-0 z-30 transition-[width] duration-300 ${
           collapsed ? "w-20" : "w-64"
         }`}
       >
-        {sidebarContent}
+        {renderSidebar(collapsed)}
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Phone drawer */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 animate-fade-in">
-          <div
-            className="absolute inset-0 bg-charcoal-900/40 backdrop-blur-sm"
-            onClick={onClose}
-          />
-          <aside className="absolute left-0 top-0 h-screen w-64 bg-white animate-slide-in flex flex-col">
-            {sidebarContent}
-          </aside>
+        <div className="lg:hidden fixed inset-0 z-50 animate-fade-in" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="absolute inset-0 bg-charcoal-900/50" onClick={onClose} />
+          <aside className="absolute left-0 top-0 w-72 max-w-[85vw] animate-slide-in">{renderSidebar(false)}</aside>
         </div>
       )}
 

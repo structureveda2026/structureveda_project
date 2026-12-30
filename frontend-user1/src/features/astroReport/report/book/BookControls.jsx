@@ -14,10 +14,12 @@ export const BookTopBar = ({ content, cover, mode, onDownload }) => {
     </Link>
     <p>{mode === "sample" ? "Sample report" : cover.name}</p>
     <div>
-      <button type="button" className="rb-btn" onClick={onDownload}>
-        <Download size={17} aria-hidden="true" />
-        <span>Download PDF</span>
-      </button>
+      {onDownload && (
+        <button type="button" className="rb-btn" onClick={onDownload}>
+          <Download size={17} aria-hidden="true" />
+          <span>Download PDF</span>
+        </button>
+      )}
       {mode === "sample" && (
         <Link to="/astro-report#birth-details" className="rb-btn is-gold">
           <span className="rb-wide">Get my report&nbsp;</span>
