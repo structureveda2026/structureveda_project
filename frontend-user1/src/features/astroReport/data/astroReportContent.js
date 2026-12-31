@@ -59,7 +59,7 @@ export const HERO_ART_CHIPS = [
   },
   {
     id: "gems",
-    title: "Gemstones & Rudraksha",
+    title: "Gemstones",
     caption: "Recommendations",
     icon: "gem",
     visibility: "hidden xl:flex",

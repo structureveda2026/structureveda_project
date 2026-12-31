@@ -89,13 +89,6 @@ const ritualTabs = (all: string, id: string): PageTab[] => [
 
 /** Pages that used to sit inside a sidebar dropdown: now tabs at the top of the page. */
 export const PAGE_TABS: PageTab[][] = [
-  [
-    { label: "All bookings", to: "/admin/bookings", aliases: ["/admin/bookings/all"] },
-    { label: "Overview", to: "/admin/booking-overview" },
-    { label: "Ritual", to: "/admin/bookings/rituals" },
-    { label: "Community puja", to: "/admin/bookings/community-puja" },
-    { label: "Consultations", to: "/admin/bookings/consultations" },
-  ],
   ritualTabs("All pujas", "puja"),
   ritualTabs("All yagyas", "yagya"),
   ritualTabs("All japas", "japa"),
