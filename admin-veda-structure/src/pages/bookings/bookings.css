@@ -847,6 +847,13 @@
   color: #1f5c23;
   background: #e6f4e4;
 }
+.bk-ask .bk-wa-side .bk-wa-notice.is-bad {
+  color: #7a2a14;
+  background: #fdeee6;
+}
+.bk-wa-side textarea:read-only {
+  background: #fffcf5;
+}
 @media (max-width: 767.98px) {
   .bk-wa {
     padding: 12px 16px 18px;

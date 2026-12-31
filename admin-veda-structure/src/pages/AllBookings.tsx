@@ -534,7 +534,16 @@ export default function AllBookings() {
           onClose={() => setAsking(null)}
         />
       )}
-      {messaging && <WhatsAppDialog booking={messaging} onClose={() => setMessaging(null)} />}
+      {messaging && (
+        <WhatsAppDialog
+          booking={messaging}
+          onClose={() => setMessaging(null)}
+          onSent={() => {
+            setMessage({ text: `Image and message sent to WhatsApp for ${messaging.customerName || messaging.customerPhone}.` });
+            setMessaging(null);
+          }}
+        />
+      )}
       <Toast message={message} />
     </div>
   );

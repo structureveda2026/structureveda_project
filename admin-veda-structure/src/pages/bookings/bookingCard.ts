@@ -96,7 +96,10 @@ export const drawBookingCard = async (booking: UnifiedBooking): Promise<Blob> =>
   }
 
   // Amount and booking ID
-  const facts = message.rows.filter(({ label }) => label === "Amount" || label === "Booking ID");
+  const facts = [
+    { label: `Amount, ${message.payment}`, value: message.amount },
+    { label: "Booking ID", value: booking.bookingReference },
+  ];
   const width = 880 / facts.length;
   ctx.fillStyle = "#fff";
   ctx.strokeStyle = "#ead8b8";
@@ -105,9 +108,9 @@ export const drawBookingCard = async (booking: UnifiedBooking): Promise<Blob> =>
   ctx.roundRect(100, 1118, 880, 116, 24);
   ctx.fill();
   ctx.stroke();
-  facts.forEach(({ label, value, note }, index) => {
+  facts.forEach(({ label, value }, index) => {
     const x = 100 + width * (index + 0.5);
-    write(note ? `${label}, ${note}` : label, x, 1163, 500, 28, BODY, MUTED, width - 30);
+    write(label, x, 1163, 500, 28, BODY, MUTED, width - 30);
     write(value, x, 1209, 700, 36, BODY, TEXT, width - 30);
   });
 

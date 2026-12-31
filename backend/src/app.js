@@ -54,6 +54,7 @@ import { publicTirthRoutes, adminTirthRoutes } from "./modules/veda-tirth/tirth/
 import { publicPujaRoutes, adminPujaRoutes } from "./modules/veda-tirth/puja/puja.routes.js";
 import { mountAstroReportRoutes } from "./modules/astroReport/index.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import bookingWhatsappRoutes from "./modules/bookingWhatsapp/routes.js";
 
 // Library Module routes (Blogs, Vedas, Mantras & Suktas)
 import {
@@ -153,6 +154,7 @@ app.use("/api/admin/veda-tirth/tirthas", adminTirthRoutes);
 app.use("/api/veda-tirth/pujas", publicPujaRoutes);
 app.use("/api/admin/veda-tirth/pujas", adminPujaRoutes);
 app.use("/api/admin/dashboard", dashboardRoutes);
+app.use("/api/admin/booking-whatsapp", bookingWhatsappRoutes);
 
 // Technical SEO: Dynamic Sitemap & Crawler Preview Endpoints
 app.use("/sitemap.xml", sitemapRoutes);
