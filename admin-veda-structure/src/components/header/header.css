@@ -1,0 +1,219 @@
+/* Same colours and typeface as the sidebar and the public website. */
+.hd {
+  --veda-primary: #fca312;
+  --veda-secondary: #fdc05d;
+  --veda-tint: #fff8eb;
+  --veda-text: #2b241d;
+  --veda-muted: #685c4f;
+  --veda-border: #ead8b8;
+  --veda-line: #5a3d0c;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 72px; /* lines up with the top of the sidebar */
+  padding: 0 24px;
+  border-bottom: 1px solid var(--veda-border);
+  font-family: "Manrope", "Inter", sans-serif;
+  color: var(--veda-text);
+  background: #fff;
+}
+.hd :focus-visible {
+  outline: 2.5px solid #8a5300;
+  outline-offset: 1px;
+}
+.hd-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  transition: background-color 0.15s;
+}
+.hd-icon:hover {
+  background: var(--veda-tint);
+}
+
+/* Search */
+.hd-search {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  max-width: 480px;
+  min-width: 0;
+}
+.hd-search > svg {
+  position: absolute;
+  left: 15px;
+  color: var(--veda-muted);
+  pointer-events: none;
+}
+.hd-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 74px 0 44px;
+  border: 1px solid #b09c7c;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 500;
+  background: #fffdf9;
+  text-overflow: ellipsis;
+}
+.hd-search input::placeholder {
+  color: var(--veda-muted);
+  opacity: 1;
+}
+.hd-search input:focus {
+  border-color: var(--veda-primary);
+  outline: 3px solid #fde3b3;
+  background: #fff;
+}
+.hd-search kbd {
+  position: absolute;
+  right: 11px;
+  padding: 3px 8px;
+  border: 1px solid var(--veda-border);
+  border-radius: 7px;
+  font: 600 12px/1.3 "Manrope", sans-serif;
+  color: var(--veda-muted);
+  background: var(--veda-tint);
+  pointer-events: none;
+}
+.hd-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  padding: 7px;
+  border: 1px solid var(--veda-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(74, 49, 10, 0.16);
+}
+.hd-results li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hd-results li[aria-selected="true"] {
+  background: #ffefd2;
+}
+.hd-results span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hd-results small {
+  flex: none;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--veda-muted);
+}
+
+/* Right side */
+.hd-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.hd-site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--veda-border);
+  border-radius: 13px;
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.hd-site:hover {
+  border-color: var(--veda-primary);
+  background: var(--veda-tint);
+}
+.hd-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-left: 16px;
+  border-left: 1px solid var(--veda-border);
+}
+.hd-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--veda-secondary);
+  box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--veda-primary);
+}
+.hd-user strong {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.hd-user small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--veda-muted);
+}
+@media (max-width: 1023.98px) {
+  .hd-search kbd {
+    display: none;
+  }
+  .hd-search input {
+    padding-right: 14px;
+  }
+}
+@media (max-width: 767.98px) {
+  .hd {
+    gap: 8px;
+    height: 66px;
+    padding: 0 12px;
+  }
+  .hd-site,
+  .hd-user > div {
+    display: none;
+  }
+  .hd-user {
+    padding-left: 4px;
+    border: 0;
+  }
+  .hd-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+  .hd-search input {
+    font-size: 16px;
+  }
+  .hd-results {
+    left: -52px;
+    right: -50px;
+  }
+}

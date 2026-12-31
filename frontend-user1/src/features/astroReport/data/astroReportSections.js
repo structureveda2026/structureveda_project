@@ -53,7 +53,7 @@ export const REPORT_FEATURES = [
   },
   {
     id: "remedies",
-    title: "Gemstone & Rudraksha Recommendations",
+    title: "Gemstone Recommendations",
     description:
       "Traditional recommendations according to your birth chart, with their astrological significance.",
   },
@@ -237,8 +237,8 @@ export const SAMPLE_REPORT_PAGES = [
   },
   {
     id: "remedies",
-    title: "Gemstone & Rudraksha Recommendation",
+    title: "Gemstone Recommendation",
     image: ASTRO_REPORT_IMAGES.samples.remedies ?? null,
-    alt: "Sample page from the Gemstone and Rudraksha Recommendation section of the report",
+    alt: "Sample page from the Gemstone Recommendation section of the report",
   },
 ];

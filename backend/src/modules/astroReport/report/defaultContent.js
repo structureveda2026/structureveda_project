@@ -6,10 +6,10 @@
 export const DEFAULT_SITE_CONTENT = {
   brand: {
     name: "Veda Structure",
-    astrologerName: "Astrologer Vishal Bhardwaj",
+    astrologerName: "Veda Structure Private Limited",
     services: ["Astrology", "Numerology", "Consultation", "Gemstone", "Vedic-Yagya", "Remedies"],
-    phone: "+918969244564",
-    email: "astro2298@gmail.com",
+    phone: "+919621340116",
+    email: "support@vedastructure.com",
     website: "www.vedastructure.com",
   },
   cover: {

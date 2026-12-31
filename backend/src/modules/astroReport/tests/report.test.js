@@ -130,7 +130,7 @@ describe("public sample report", () => {
     const res = await t.request("/sample");
     assert.equal(res.status, 200);
     assert.equal(res.json.report.data.cover.name, "Opal Robinson");
-    assert.equal(res.json.report.content.brand.astrologerName, "Astrologer Vishal Bhardwaj");
+    assert.equal(res.json.report.content.brand.astrologerName, "Veda Structure Private Limited");
     assert.equal(res.json.report.meta.kind, "sample");
     assert.match(res.headers.get("cache-control"), /public/);
   });
@@ -211,7 +211,7 @@ describe("admin: shared wording", () => {
   test("GET shows effective content and the defaults; PUT merges a partial change", async () => {
     const before1 = await t.request("/admin/content", { headers: admin });
     assert.equal(before1.json.source, "default");
-    assert.equal(before1.json.content.brand.phone, "+918969244564");
+    assert.equal(before1.json.content.brand.phone, "+919621340116");
 
     const put = await t.request("/admin/content", {
       method: "PUT",
@@ -221,7 +221,7 @@ describe("admin: shared wording", () => {
     assert.equal(put.status, 200);
     assert.equal(put.json.version, 1);
     assert.equal(put.json.content.brand.phone, "+91 98765 43210");
-    assert.equal(put.json.content.brand.email, "astro2298@gmail.com", "untouched fields keep their value");
+    assert.equal(put.json.content.brand.email, "support@vedastructure.com", "untouched fields keep their value");
     assert.equal(put.json.content.chapters.gems.title, "Gemstone Guide");
     assert.equal(put.json.content.chapters.gems.intro.length, 2, "intro paragraphs untouched");
 

@@ -1,472 +1,490 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import {
-  Search,
-  Filter,
-  Eye,
-  RefreshCw,
-  Calendar,
-  X,
-  ArrowUpDown,
-  RotateCcw,
-} from "lucide-react";
-import PageHeader from "@/components/PageHeader";
-import StatusBadge from "@/components/StatusBadge";
-import Pagination from "@/components/Pagination";
-import EmptyState from "@/components/EmptyState";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Download, MessageCircle, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
+
+import NavIcon from "@/components/sidebar/NavIcon";
+import bookingAdminService from "@/services/bookingAdminService";
 import unifiedBookingAdminService, {
-  UnifiedBooking,
+  type UnifiedBooking,
+  type UnifiedBookingFilters,
 } from "@/services/unifiedBookingAdminService";
+import { count, money } from "./dashboard/format";
+import BookingDrawer from "./bookings/BookingDrawer";
+import ChangeDialog from "./bookings/ChangeDialog";
+import WhatsAppDialog from "./bookings/WhatsAppDialog";
+import { whatsappNumber } from "./bookings/bookingMessage";
 import {
-  formatCurrency,
-  formatDate,
-  getSourceTypeConfig,
-  getBookingDetailRoute,
-} from "@/utils/bookingUtils";
+  CHANGE_LABEL,
+  SERVICES,
+  allowedChanges,
+  dayLabel,
+  paymentLabel,
+  saveChange,
+  serviceOf,
+  statusLabel,
+  toCsv,
+  todayInIndia,
+  type Change,
+} from "./bookings/bookingRules";
+import "./bookings/bookings.css";
 
-const SOURCE_TYPE_OPTIONS = [
-  { label: "All Booking Types", value: "" },
-  { label: "Ritual Bookings", value: "RITUAL" },
-  { label: "Community Puja", value: "COMMUNITY_PUJA" },
-  { label: "Astrologer Consultation", value: "CONSULTATION" },
+const PAGE_SIZE = 25;
+const EXPORT_LIMIT = 5000;
+const NEWEST = "createdAt-desc";
+
+const SORTS = [
+  { value: NEWEST, label: "Newest booking first" },
+  { value: "createdAt-asc", label: "Oldest booking first" },
+  { value: "date-asc", label: "Service date, soonest first" },
+  { value: "date-desc", label: "Service date, latest first" },
+  { value: "amount-desc", label: "Amount, high to low" },
+  { value: "amount-asc", label: "Amount, low to high" },
+];
+const BOOKING_STATUSES = [
+  { value: "Pending", label: "Not confirmed" },
+  { value: "Confirmed", label: "Confirmed" },
+  { value: "Rescheduled", label: "Rescheduled" },
+  { value: "Payment Review Required", label: "Slot clash" },
+  { value: "Completed", label: "Completed" },
+  { value: "Cancelled", label: "Cancelled" },
+];
+const PAYMENT_STATUSES = [
+  { value: "Paid", label: "Paid" },
+  { value: "Pending", label: "Not paid" },
+  { value: "Failed", label: "Failed" },
+  { value: "Refund Pending", label: "Refund pending" },
+  { value: "Refund Failed", label: "Refund failed" },
+  { value: "Refunded", label: "Refunded" },
 ];
 
-const SERVICE_CATEGORY_OPTIONS = [
-  { label: "All Disciplines", value: "" },
-  { label: "Puja", value: "PUJA" },
-  { label: "Yagya", value: "YAGYA" },
-  { label: "Homa", value: "HOMA" },
-  { label: "Japa", value: "JAPA" },
-  { label: "Path", value: "PATH" },
-  { label: "Community Puja", value: "COMMUNITY_PUJA" },
-  { label: "Consultation", value: "CONSULTATION" },
-];
+// The filters live in the address bar, so Back, a refresh and links from the dashboard all keep them.
+const FILTER_KEYS = ["bookingStatus", "paymentStatus", "startDate", "endDate", "sortBy"] as const;
+type Filters = Partial<Record<(typeof FILTER_KEYS)[number], string>>;
 
-const BOOKING_STATUS_OPTIONS = [
-  { label: "All Booking Statuses", value: "" },
-  { label: "Pending", value: "Pending" },
-  { label: "Confirmed", value: "Confirmed" },
-  { label: "Completed", value: "Completed" },
-  { label: "Cancelled", value: "Cancelled" },
-  { label: "Slot clash (review)", value: "Payment Review Required" },
-];
-
-const PAYMENT_STATUS_OPTIONS = [
-  { label: "All Payment Statuses", value: "" },
-  { label: "Paid", value: "Paid" },
-  { label: "Pending", value: "Pending" },
-  { label: "Failed", value: "Failed" },
-  { label: "Refunded", value: "Refunded" },
-];
-
-const SORT_OPTIONS = [
-  { label: "Newest First", value: "createdAt-desc" },
-  { label: "Oldest First", value: "createdAt-asc" },
-  { label: "Booking Date (Desc)", value: "date-desc" },
-  { label: "Booking Date (Asc)", value: "date-asc" },
-  { label: "Amount (High to Low)", value: "amount-desc" },
-  { label: "Amount (Low to High)", value: "amount-asc" },
+/** Ready-made filters shown as tabs. */
+const getViews = (today: string): { id: string; label: string; filters: Filters; hideEmpty?: boolean }[] => [
+  { id: "all", label: "All", filters: {} },
+  { id: "confirm", label: "To confirm", filters: { bookingStatus: "Pending", paymentStatus: "Paid" } },
+  { id: "clash", label: "Slot clashes", filters: { bookingStatus: "Payment Review Required" }, hideEmpty: true },
+  { id: "upcoming", label: "Upcoming", filters: { bookingStatus: "Confirmed", startDate: today, sortBy: "date-asc" } },
+  { id: "unpaid", label: "Not paid", filters: { paymentStatus: "Pending" } },
+  { id: "completed", label: "Completed", filters: { bookingStatus: "Completed" } },
+  { id: "cancelled", label: "Cancelled", filters: { bookingStatus: "Cancelled" } },
 ];
 
 export default function AllBookings() {
+  const [params, setParams] = useSearchParams();
+  const today = todayInIndia();
+  const views = useMemo(() => getViews(today), [today]);
+
+  const search = params.get("search") ?? "";
+  const service = SERVICES.some(({ value }) => value === params.get("service")) ? params.get("service")! : "";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const filterText = FILTER_KEYS.map((key) => params.get(key) ?? "").join("|");
+  const filters = useMemo<Filters>(() => {
+    const values = filterText.split("|");
+    return Object.fromEntries(FILTER_KEYS.map((key, index) => [key, values[index]]).filter(([, value]) => value));
+  }, [filterText]);
+
+  const activeView = views.find((view) => FILTER_KEYS.every((key) => (view.filters[key] ?? "") === (filters[key] ?? "")));
+
+  /** Changes some filters and goes back to page 1, unless the page itself is what changes. */
+  const update = useCallback(
+    (changes: Record<string, string | undefined>, replace = false) =>
+      setParams(
+        (now) => {
+          const next = new URLSearchParams(now);
+          next.delete("page");
+          for (const [key, value] of Object.entries(changes)) {
+            if (value) next.set(key, value);
+            else next.delete(key);
+          }
+          return next;
+        },
+        { replace },
+      ),
+    [setParams],
+  );
+  const setFilters = (next: Filters) => update(Object.fromEntries(FILTER_KEYS.map((key) => [key, next[key]])));
+
+  /* ---------- Search box: waits for a pause in typing ---------- */
+  const [draft, setDraft] = useState(search);
+  const lastSearch = useRef(search);
+  useEffect(() => {
+    if (search !== lastSearch.current) {
+      lastSearch.current = search;
+      setDraft((now) => (now.trim() === search ? now : search));
+    }
+  }, [search]);
+  useEffect(() => {
+    const wanted = draft.trim();
+    if (wanted === lastSearch.current) return;
+    const timer = setTimeout(() => {
+      lastSearch.current = wanted;
+      update({ search: wanted }, true);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [draft, update]);
+
+  /* ---------- Data ---------- */
+  const base = useMemo<UnifiedBookingFilters>(
+    () => ({ search: search || undefined, serviceCategory: service || undefined }),
+    [search, service],
+  );
   const [bookings, setBookings] = useState<UnifiedBooking[]>([]);
   const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((n) => n + 1), []);
 
-  // Filters
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [sourceType, setSourceType] = useState("");
-  const [serviceCategory, setServiceCategory] = useState("");
-  // The dashboard links here with a filter already chosen, e.g. ?bookingStatus=Pending&paymentStatus=Paid
-  const [linked] = useSearchParams();
-  const [bookingStatus, setBookingStatus] = useState(() => linked.get("bookingStatus") ?? "");
-  const [paymentStatus, setPaymentStatus] = useState(() => linked.get("paymentStatus") ?? "");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [sortBy, setSortBy] = useState("createdAt-desc");
-  const [page, setPage] = useState(1);
-  const [limit] = useState(25);
-
-  // Debounce search input
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  const fetchBookings = useCallback(async () => {
+    let active = true;
     setLoading(true);
     setError("");
-    try {
-      const res = await unifiedBookingAdminService.getUnifiedBookings({
-        search: debouncedSearch.trim() || undefined,
-        sourceType: sourceType || undefined,
-        serviceCategory: serviceCategory || undefined,
-        bookingStatus: bookingStatus || undefined,
-        paymentStatus: paymentStatus || undefined,
-        startDate: startDate || undefined,
-        endDate: endDate || undefined,
-        page,
-        limit,
-        sortBy,
-      });
+    unifiedBookingAdminService
+      .getUnifiedBookings({ ...base, ...filters, page, limit: PAGE_SIZE })
+      .then((result) => {
+        if (!active) return;
+        setBookings(result.data ?? []);
+        setTotal(result.total ?? 0);
+      })
+      .catch((reason: Error) => active && setError(reason.message || "The bookings could not be loaded."))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [base, filters, page, version]);
 
-      if (res?.success) {
-        setBookings(res.data || []);
-        setTotal(res.total || 0);
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setError("Failed to retrieve booking records.");
-      }
-    } catch (err: any) {
-      setError(err?.message || "An error occurred while fetching bookings.");
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    debouncedSearch,
-    sourceType,
-    serviceCategory,
-    bookingStatus,
-    paymentStatus,
-    startDate,
-    endDate,
-    page,
-    limit,
-    sortBy,
-  ]);
-
+  // The numbers on the tabs. If one fails, that tab simply shows no number.
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    let active = true;
+    Promise.allSettled(
+      views.map((view) => unifiedBookingAdminService.getUnifiedBookings({ ...base, ...view.filters, page: 1, limit: 1 })),
+    ).then((results) => {
+      if (!active) return;
+      setCounts(
+        Object.fromEntries(
+          results.flatMap((result, index) => (result.status === "fulfilled" ? [[views[index].id, result.value.total ?? 0]] : [])),
+        ),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [base, views, version]);
 
-  const handleResetFilters = () => {
-    setSearch("");
-    setDebouncedSearch("");
-    setSourceType("");
-    setServiceCategory("");
-    setBookingStatus("");
-    setPaymentStatus("");
-    setStartDate("");
-    setEndDate("");
-    setSortBy("createdAt-desc");
-    setPage(1);
+  // After the last booking of the last page moves elsewhere, step back to a page that exists.
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  useEffect(() => {
+    if (!loading && !error && page > pages) update({ page: pages > 1 ? String(pages) : undefined }, true);
+  }, [loading, error, page, pages, update]);
+
+  /* ---------- Details and changes ---------- */
+  const [opened, setOpened] = useState<UnifiedBooking | null>(null);
+  const [messaging, setMessaging] = useState<UnifiedBooking | null>(null);
+  const [asking, setAsking] = useState<{ booking: UnifiedBooking; change: "Completed" | "Cancelled"; earlierNotes?: string | null } | null>(null);
+  const [saving, setSaving] = useState("");
+  const [askError, setAskError] = useState("");
+  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(null), message.bad ? 9000 : 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  const apply = async (booking: UnifiedBooking, change: Change, notes?: string) => {
+    setSaving(booking.recordId);
+    setAskError("");
+    try {
+      const { data } = await saveChange(booking, change, notes);
+      const updated = { ...booking, bookingStatus: data?.bookingStatus ?? change, paymentStatus: data?.paymentStatus ?? booking.paymentStatus };
+      setOpened((now) => (now?.recordId === booking.recordId ? updated : now));
+      setAsking(null);
+      const verb = { Confirmed: "confirmed", Completed: "marked completed", Cancelled: "cancelled" }[change];
+      setMessage({ text: `${booking.customerName || booking.bookingReference}'s booking is ${verb}.` });
+      reload();
+    } catch (reason) {
+      const text = (reason as Error).message || "The change could not be saved.";
+      if (change === "Confirmed") setMessage({ text, bad: true });
+      else setAskError(text);
+    } finally {
+      setSaving("");
+    }
   };
 
-  const hasActiveFilters =
-    Boolean(search) ||
-    Boolean(sourceType) ||
-    Boolean(serviceCategory) ||
-    Boolean(bookingStatus) ||
-    Boolean(paymentStatus) ||
-    Boolean(startDate) ||
-    Boolean(endDate) ||
-    sortBy !== "createdAt-desc";
+  const requestChange = (booking: UnifiedBooking, change: Change, earlierNotes?: string | null) => {
+    if (change === "Confirmed") return apply(booking, change);
+    setAskError("");
+    setAsking({ booking, change, earlierNotes });
+  };
+
+  const saveAsked = async (note: string) => {
+    if (!asking) return;
+    const { booking, change } = asking;
+    if (!note) return apply(booking, change);
+    let earlier = asking.earlierNotes;
+    if (earlier === undefined) {
+      // The server replaces the notes, so read the present ones first and add to them.
+      setSaving(booking.recordId);
+      try {
+        earlier = (
+          booking.sourceType === "CONSULTATION"
+            ? await bookingAdminService.getBookingById(booking.recordId)
+            : await unifiedBookingAdminService.getRitualBookingById(booking.recordId)
+        ).data.notes;
+      } catch (reason) {
+        setAskError((reason as Error).message || "The change could not be saved.");
+        setSaving("");
+        return;
+      }
+    }
+    return apply(booking, change, `${earlier ? `${earlier}\n` : ""}[${change}, ${today}] ${note}`);
+  };
+
+  /* ---------- Export ---------- */
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const all: UnifiedBooking[] = [];
+      let from = 1;
+      let found = 0;
+      do {
+        const result = await unifiedBookingAdminService.getUnifiedBookings({ ...base, ...filters, page: from, limit: 100 });
+        found = result.total ?? 0;
+        if (!result.data?.length) break;
+        all.push(...result.data);
+        from += 1;
+      } while (all.length < found && all.length < EXPORT_LIMIT);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([toCsv(all)], { type: "text/csv;charset=utf-8" }));
+      link.download = `bookings-${today}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      setMessage({
+        text: all.length < found ? `Downloaded the first ${count(all.length)} of ${count(found)} bookings.` : `Downloaded ${count(all.length)} bookings.`,
+      });
+    } catch (reason) {
+      setMessage({ text: (reason as Error).message || "The download did not finish.", bad: true });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const [showFilters, setShowFilters] = useState(() => !activeView);
+  const extraFilters = activeView ? 0 : FILTER_KEYS.filter((key) => filters[key]).length;
+  const narrowed = Boolean(search || service || Object.keys(filters).length);
+  const clearAll = () => {
+    setDraft("");
+    lastSearch.current = "";
+    setParams({});
+  };
+  const select = (id: keyof Filters, label: string, any: string, options: { value: string; label: string }[]) => (
+    <label>
+      {label}
+      <select value={filters[id] ?? ""} onChange={(event) => update({ [id]: event.target.value })}>
+        {any && <option value="">{any}</option>}
+        {options.map((option) => (
+          <option key={option.value} value={option.value === NEWEST ? "" : option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <PageHeader
-          title="All Bookings"
-          subtitle="Unified catalogue across Rituals, Community Pujas, and Consultations."
-        />
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => fetchBookings()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-charcoal-700 bg-white border border-cream-300 rounded-lg hover:bg-cream-50 transition cursor-pointer disabled:opacity-50"
-            title="Reload data"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+    <div className="bk">
+      <header className="bk-head">
+        <div>
+          <h1>Bookings</h1>
+          <p>Every puja, ritual and astrologer booking in one place</p>
+        </div>
+        <div>
+          <button type="button" className="bk-button" onClick={reload} disabled={loading}>
+            <RefreshCw size={17} aria-hidden="true" /> Refresh
+          </button>
+          <button type="button" className="bk-button" onClick={exportCsv} disabled={exporting || total === 0}>
+            <Download size={17} aria-hidden="true" /> {exporting ? "Preparing" : "Download Excel (CSV)"}
           </button>
         </div>
+      </header>
+
+      <div className="bk-views" role="group" aria-label="Show">
+        {views
+          .filter((view) => !view.hideEmpty || counts[view.id] > 0 || view === activeView)
+          .map((view) => (
+            <button key={view.id} type="button" aria-pressed={view === activeView} onClick={() => setFilters(view.filters)}>
+              {view.label}
+              {counts[view.id] !== undefined && <span>{count(counts[view.id])}</span>}
+            </button>
+          ))}
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="card p-4 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {/* Search */}
-          <div className="relative md:col-span-2">
-            <Search className="w-4 h-4 text-charcoal-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="bk-panel">
+        <div className="bk-tools">
+          <div className="bk-search">
+            <Search size={18} aria-hidden="true" />
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by reference, customer name, phone or email..."
-              className="w-full pl-9 pr-8 py-2 text-sm bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 focus:bg-white text-charcoal-800 placeholder-charcoal-400 transition"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Name, phone, email or booking ID"
+              aria-label="Search bookings"
             />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-600"
-              >
-                <X className="w-4 h-4" />
+            {draft && (
+              <button type="button" className="bk-icon" onClick={() => setDraft("")} aria-label="Clear search">
+                <X size={17} aria-hidden="true" />
               </button>
             )}
           </div>
-
-          {/* Booking Type Filter */}
-          <div>
-            <select
-              value={sourceType}
-              onChange={(e) => {
-                setSourceType(e.target.value);
-                setPage(1);
-              }}
-              className="w-full px-3 py-2 text-sm bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 focus:bg-white text-charcoal-700"
-            >
-              {SOURCE_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Service Category */}
-          <div>
-            <select
-              value={serviceCategory}
-              onChange={(e) => {
-                setServiceCategory(e.target.value);
-                setPage(1);
-              }}
-              className="w-full px-3 py-2 text-sm bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 focus:bg-white text-charcoal-700"
-            >
-              {SERVICE_CATEGORY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Secondary Row: Booking Status, Payment Status, Date Range, Sort */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-2 border-t border-cream-200">
-          <div>
-            <select
-              value={bookingStatus}
-              onChange={(e) => {
-                setBookingStatus(e.target.value);
-                setPage(1);
-              }}
-              className="w-full px-3 py-1.5 text-xs bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 text-charcoal-700"
-            >
-              {BOOKING_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={paymentStatus}
-              onChange={(e) => {
-                setPaymentStatus(e.target.value);
-                setPage(1);
-              }}
-              className="w-full px-3 py-1.5 text-xs bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 text-charcoal-700"
-            >
-              {PAYMENT_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
-              title="Start Date (Booking Date)"
-              className="w-full px-2.5 py-1.5 text-xs bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 text-charcoal-700"
-            />
-          </div>
-
-          <div>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
-              title="End Date (Booking Date)"
-              className="w-full px-2.5 py-1.5 text-xs bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 text-charcoal-700"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value);
-                setPage(1);
-              }}
-              className="w-full px-2.5 py-1.5 text-xs bg-cream-50/50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-saffron-500 text-charcoal-700"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            {hasActiveFilters && (
-              <button
-                onClick={handleResetFilters}
-                className="p-1.5 text-charcoal-400 hover:text-red-600 transition shrink-0"
-                title="Reset All Filters"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Error Banner */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between">
-          <span>{error}</span>
           <button
-            onClick={() => fetchBookings()}
-            className="text-red-800 underline font-medium hover:text-red-950 cursor-pointer"
+            type="button"
+            className="bk-button"
+            aria-expanded={showFilters}
+            aria-controls="bk-filters"
+            onClick={() => setShowFilters((now) => !now)}
           >
-            Retry
+            <SlidersHorizontal size={17} aria-hidden="true" /> Filters and sorting
+            {extraFilters > 0 && <b>{extraFilters}</b>}
           </button>
+          {narrowed && (
+            <button type="button" className="bk-clear" onClick={clearAll}>
+              Clear all
+            </button>
+          )}
         </div>
-      )}
 
-      {/* Table Card */}
-      <div className="card overflow-hidden">
-        {loading ? (
-          <div className="p-12 text-center text-sm text-charcoal-400">
-            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-saffron-500 mb-2" />
-            Loading booking records...
+        {showFilters && (
+          <div className="bk-filters" id="bk-filters">
+            {select("bookingStatus", "Booking status", "Any", BOOKING_STATUSES)}
+            {select("paymentStatus", "Payment", "Any", PAYMENT_STATUSES)}
+            <label>
+              Service date from
+              <input type="date" value={filters.startDate ?? ""} max={filters.endDate} onChange={(event) => update({ startDate: event.target.value })} />
+            </label>
+            <label>
+              Service date to
+              <input type="date" value={filters.endDate ?? ""} min={filters.startDate} onChange={(event) => update({ endDate: event.target.value })} />
+            </label>
+            {select("sortBy", "Sort by", "", SORTS)}
           </div>
+        )}
+
+        <div className="bk-services" role="group" aria-label="Service">
+          <button type="button" aria-pressed={!service} onClick={() => update({ service: undefined })}>
+            All services
+          </button>
+          {SERVICES.map(({ value, label, icon }) => (
+            <button key={value} type="button" aria-pressed={service === value} onClick={() => update({ service: value })}>
+              <NavIcon name={icon} size={21} />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {error ? (
+          <div className="bk-error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="bk-button" onClick={reload}>
+              Try again
+            </button>
+          </div>
+        ) : loading && bookings.length === 0 ? (
+          <p className="bk-wait" role="status">
+            Loading bookings
+          </p>
         ) : bookings.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              title="No bookings match your filters"
-              message="Try adjusting your search criteria or resetting filters to see available bookings."
-            />
+          <div className="bk-none">
+            <NavIcon name="bookings" size={46} />
+            <h2>{narrowed ? "No bookings match" : "No bookings yet"}</h2>
+            <p>{narrowed ? "Try another tab, or clear the search and filters." : "New bookings from the website will appear here."}</p>
+            {narrowed && (
+              <button type="button" className="bk-button" onClick={clearAll}>
+                Show all bookings
+              </button>
+            )}
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className={`bk-table${loading ? " is-loading" : ""}`} aria-busy={loading}>
+              <table>
                 <thead>
-                  <tr className="bg-cream-50 text-charcoal-400 text-xs uppercase tracking-wider border-b border-cream-200">
-                    <th className="text-left px-5 py-3 font-medium">Booking Ref</th>
-                    <th className="text-left px-5 py-3 font-medium">Customer</th>
-                    <th className="text-left px-5 py-3 font-medium">Contact</th>
-                    <th className="text-left px-5 py-3 font-medium">Service</th>
-                    <th className="text-left px-5 py-3 font-medium">Type</th>
-                    <th className="text-left px-5 py-3 font-medium">Booking Date</th>
-                    <th className="text-left px-5 py-3 font-medium">Amount</th>
-                    <th className="text-left px-5 py-3 font-medium">Payment</th>
-                    <th className="text-left px-5 py-3 font-medium">Status</th>
-                    <th className="text-left px-5 py-3 font-medium">Created At</th>
-                    <th className="text-right px-5 py-3 font-medium">Action</th>
+                  <tr>
+                    <th scope="col">Service</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">When</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-cream-100">
-                  {bookings.map((b) => {
-                    const typeCfg = getSourceTypeConfig(b.sourceType);
-                    const detailUrl = getBookingDetailRoute(b.sourceType, b.recordId);
-
+                <tbody>
+                  {bookings.map((booking) => {
+                    const status = statusLabel(booking.bookingStatus);
+                    const payment = paymentLabel(booking.paymentStatus);
+                    // The next step worth offering in the list: confirm, or complete once the day has come.
+                    const next = allowedChanges(booking).find(
+                      (change) => change === "Confirmed" || (change === "Completed" && booking.bookingDate?.slice(0, 10) <= today),
+                    );
+                    const name = booking.customerName || "No name";
                     return (
-                      <tr key={`${b.sourceType}-${b.recordId}`} className="table-row-hover">
-                        {/* Reference */}
-                        <td className="px-5 py-3 font-semibold text-charcoal-900 whitespace-nowrap">
-                          <Link
-                            to={detailUrl}
-                            className="hover:text-saffron-600 transition underline-offset-2 hover:underline"
-                          >
-                            {b.bookingReference}
-                          </Link>
-                        </td>
-
-                        {/* Customer */}
-                        <td className="px-5 py-3 text-charcoal-700 whitespace-nowrap">
-                          <div className="font-medium">{b.customerName || "Devotee"}</div>
-                        </td>
-
-                        {/* Contact */}
-                        <td className="px-5 py-3 text-xs text-charcoal-500 whitespace-nowrap">
-                          <div>{b.customerPhone || "—"}</div>
-                          {b.customerEmail && (
-                            <div className="text-[11px] text-charcoal-400">{b.customerEmail}</div>
-                          )}
-                        </td>
-
-                        {/* Service */}
-                        <td className="px-5 py-3 text-charcoal-700 max-w-xs truncate" title={b.serviceName}>
-                          <div className="font-medium truncate">{b.serviceName}</div>
-                          <div className="text-[11px] text-charcoal-400 uppercase tracking-wider">
-                            {b.serviceCategory}
+                      <tr key={`${booking.sourceType}-${booking.recordId}`} onClick={() => setOpened(booking)}>
+                        <td>
+                          <div className="bk-service">
+                            <NavIcon name={serviceOf(booking.serviceCategory).icon} size={27} />
+                            <div>
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setOpened(booking);
+                                }}
+                              >
+                                {booking.serviceName}
+                              </button>
+                              <small>{booking.bookingReference}</small>
+                            </div>
                           </div>
                         </td>
-
-                        {/* Booking Type */}
-                        <td className="px-5 py-3 whitespace-nowrap">
-                          <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${typeCfg.badge}`}>
-                            {typeCfg.shortLabel}
-                          </span>
+                        <td>
+                          <b>{name}</b>
+                          <small>{booking.customerPhone || booking.customerEmail || "No contact"}</small>
                         </td>
-
-                        {/* Booking Date */}
-                        <td className="px-5 py-3 text-charcoal-600 whitespace-nowrap text-xs">
-                          <div>{formatDate(b.bookingDate)}</div>
-                          {b.bookingTime && (
-                            <div className="text-[11px] text-charcoal-400">{b.bookingTime}</div>
-                          )}
+                        <td>
+                          <b>{dayLabel(booking.bookingDate, today)}</b>
+                          <small>{booking.bookingTime || "No time given"}</small>
                         </td>
-
-                        {/* Amount */}
-                        <td className="px-5 py-3 font-semibold text-charcoal-800 whitespace-nowrap">
-                          {formatCurrency(b.amount, b.currency)}
+                        <td>
+                          <b>{money(booking.amount)}</b>
+                          <small className={`bk-text-${payment.tone}`}>{payment.label}</small>
                         </td>
-
-                        {/* Payment Status */}
-                        <td className="px-5 py-3 whitespace-nowrap">
-                          <StatusBadge status={b.paymentStatus} />
+                        <td>
+                          <em className={`bk-chip is-${status.tone}`}>{status.label}</em>
                         </td>
-
-                        {/* Booking Status */}
-                        <td className="px-5 py-3 whitespace-nowrap">
-                          <StatusBadge status={b.bookingStatus} />
-                        </td>
-
-                        {/* Created At */}
-                        <td className="px-5 py-3 text-xs text-charcoal-400 whitespace-nowrap">
-                          {formatDate(b.createdAt)}
-                        </td>
-
-                        {/* Action */}
-                        <td className="px-5 py-3 text-right whitespace-nowrap">
-                          <Link
-                            to={detailUrl}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-cream-100 hover:bg-saffron-50 text-xs font-semibold text-charcoal-700 hover:text-saffron-700 transition"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Details</span>
-                          </Link>
+                        <td onClick={(event) => event.stopPropagation()}>
+                          <div className="bk-actions">
+                            {next && (
+                              <button
+                                type="button"
+                                className={`bk-button is-small${next === "Confirmed" ? " is-main" : ""}`}
+                                disabled={saving === booking.recordId}
+                                onClick={() => requestChange(booking, next)}
+                                aria-label={`${CHANGE_LABEL[next]}: ${name}`}
+                              >
+                                {saving === booking.recordId ? "Saving" : CHANGE_LABEL[next]}
+                              </button>
+                            )}
+                            {whatsappNumber(booking.customerPhone) && (
+                              <button type="button" className="bk-icon" onClick={() => setMessaging(booking)} aria-label={`WhatsApp ${name}`} title={`WhatsApp ${name}`}>
+                                <MessageCircle size={20} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -474,25 +492,66 @@ export default function AllBookings() {
                 </tbody>
               </table>
             </div>
-
-            {/* Pagination */}
-            <div className="p-4 border-t border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-charcoal-500">
-                Showing <span className="font-semibold text-charcoal-700">{(page - 1) * limit + 1}</span> to{" "}
-                <span className="font-semibold text-charcoal-700">
-                  {Math.min(page * limit, total)}
-                </span>{" "}
-                of <span className="font-semibold text-charcoal-700">{total}</span> bookings
-              </div>
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={(p) => setPage(p)}
-              />
-            </div>
+            <nav className="bk-pages" aria-label="Pages">
+              <p>
+                {count((page - 1) * PAGE_SIZE + 1)} to {count((page - 1) * PAGE_SIZE + bookings.length)} of {count(total)}
+              </p>
+              {pages > 1 && (
+                <div>
+                  <button type="button" className="bk-button" disabled={page <= 1} onClick={() => update({ page: page > 2 ? String(page - 1) : undefined })}>
+                    <ChevronLeft size={18} aria-hidden="true" /> Previous
+                  </button>
+                  <span>
+                    Page {page} of {pages}
+                  </span>
+                  <button type="button" className="bk-button" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })}>
+                    Next <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </nav>
           </>
         )}
       </div>
+
+      {opened && (
+        <BookingDrawer
+          key={opened.recordId}
+          booking={opened}
+          busy={saving === opened.recordId}
+          onClose={() => setOpened(null)}
+          onWhatsApp={() => setMessaging(opened)}
+          onChange={(change, earlierNotes) => requestChange(opened, change, earlierNotes)}
+        />
+      )}
+      {asking && (
+        <ChangeDialog
+          booking={asking.booking}
+          change={asking.change}
+          busy={saving === asking.booking.recordId}
+          error={askError}
+          onSave={saveAsked}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {messaging && <WhatsAppDialog booking={messaging} onClose={() => setMessaging(null)} />}
+      <Toast message={message} />
+    </div>
+  );
+}
+
+/** Kept in the page at all times so screen readers announce it; a popover, so it shows above open dialogs. */
+function Toast({ message }: { message: { text: string; bad?: boolean } | null }) {
+  const node = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = node.current;
+    if (!element?.showPopover) return;
+    if (element.matches(":popover-open")) element.hidePopover();
+    if (message) element.showPopover();
+  }, [message]);
+  return (
+    <div ref={node} {...{ popover: "manual" }} className={`bk-toast${message?.bad ? " is-bad" : ""}`} role="status">
+      {message?.text}
     </div>
   );
 }

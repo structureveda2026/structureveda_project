@@ -19,7 +19,6 @@ export const PRICING_INCLUDES = [
   "Vimshottari Mahadasha",
   "Favorable Periods",
   "Gemstone Recommendations",
-  "Rudraksha Recommendations",
   "12-Month Predictions",
   "Career, Financial, Business, Health, Love, Marriage, Job, Family and Dharma-Karma Insights",
 ];

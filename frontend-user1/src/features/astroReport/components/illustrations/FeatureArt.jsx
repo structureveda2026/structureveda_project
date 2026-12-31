@@ -162,17 +162,15 @@ export const PeriodsArt = () => (
   </ArtCanvas>
 );
 
-/* 5 · Gemstone & Rudraksha — a cut gem beside a rudraksha bead */
+/* 5 · Gemstone — a cut gem */
 export const RemediesArt = () => (
   <ArtCanvas>
-    <path d="M44 58 58 40H84L98 58 71 104Z" fill="currentColor" fillOpacity="0.14" />
-    <path d="M44 58H98M58 40 66 58 71 104M84 40 76 58 71 104M58 40 71 58 84 40" strokeOpacity="0.85" />
-    <circle cx="146" cy="76" r="27" fill="currentColor" fillOpacity="0.1" />
-    <path d="M146 49Q131 76 146 103M146 49Q161 76 146 103M146 49Q121 76 146 103M146 49Q171 76 146 103" strokeOpacity="0.75" />
-    <circle cx="146" cy="46" r="2.6" />
-    <path d="M146 43C146 30 158 26 166 20" strokeOpacity="0.6" />
-    <Sparkle x={34} y={30} size={5} />
-    <Sparkle x={176} y={116} size={4} />
+    <g transform="translate(29 0)">
+      <path d="M44 58 58 40H84L98 58 71 104Z" fill="currentColor" fillOpacity="0.14" />
+      <path d="M44 58H98M58 40 66 58 71 104M84 40 76 58 71 104M58 40 71 58 84 40" strokeOpacity="0.85" />
+    </g>
+    <Sparkle x={48} y={34} size={5} />
+    <Sparkle x={152} y={104} size={4} />
   </ArtCanvas>
 );
 
