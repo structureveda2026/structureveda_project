@@ -4,7 +4,7 @@ import {
   BookOpen,
   CalendarDays,
   Globe2,
-  Heart,
+
   Leaf,
   PackageCheck,
   ShieldCheck,
@@ -36,12 +36,6 @@ import catVedicCoursesImg from "../../../assets/images/cat-vedic-courses.jpg";
 import catConsultExpertImg from "../../../assets/images/cat-consult-expert.jpg";
 import catAstrologyKundliImg from "../../../assets/images/cat-astrology-kundli.jpg";
 import catPujaYagyaImg from "../../../assets/images/cat-puja-yagya.jpg";
-import rudrakshaImage from "../../../assets/images/p-rudraksha.jpg";
-import yantraImage from "../../../assets/images/p-yantra.jpg";
-import samagriImage from "../../../assets/images/p-samagri.jpg";
-import malaImage from "../../../assets/images/p-mala.jpg";
-import braceletImage from "../../../assets/images/p-bracelet.jpg";
-import prasadamImage from "../../../assets/images/p-prasadam.jpg";
 import astrologyCourseImage from "../../../assets/images/c-astrology.jpg";
 import gitaCourseImage from "../../../assets/images/c-gita.jpg";
 import meditationCourseImage from "../../../assets/images/c-meditation.jpg";
@@ -54,6 +48,7 @@ import ananyaExpertImage from "../../../assets/images/e-4.jpg";
 import { SITE_LINKS } from "../../search/searchIndex";
 import PujaCard from "../../puja/components/PujaCard";
 import upcomingPujaService from "../../../services/upcomingPujaService";
+import FeaturedStoreProducts from "../../store/FeaturedStoreProducts";
 
 const AnimatedCounter = ({ target, suffix = "", duration = 1800 }) => {
   const [count, setCount] = useState(0);
@@ -176,75 +171,6 @@ const categories = [
     path: "/puja/upcoming",
     badge: "Live Sankalpa",
     features: ["Individual Gotra Sankalpa", "Live Video Recording", "Sanctified Certificate"],
-  },
-];
-
-const products = [
-  {
-    category: "RUDRAKSHA",
-    name: "Energized 5 Mukhi Rudraksha",
-    description: "Hand-picked Nepal bead, energized with Vedic mantras.",
-    price: "₹1,899",
-    mrp: "₹2,599",
-    discount: "27% OFF",
-    rating: "4.8",
-    reviews: "214",
-    image: rudrakshaImage,
-  },
-  {
-    category: "YANTRA",
-    name: "Shree Vedic Yantra Plate",
-    description: "Brass yantra engraved with precise sacred geometry.",
-    price: "₹2,499",
-    mrp: "₹3,299",
-    discount: "24% OFF",
-    rating: "4.7",
-    reviews: "138",
-    image: yantraImage,
-  },
-  {
-    category: "PUJA KITS",
-    name: "Complete Puja Samagri Kit",
-    description: "Everything needed for a full home puja, neatly packed.",
-    price: "₹1,299",
-    mrp: "₹1,799",
-    discount: "28% OFF",
-    rating: "4.6",
-    reviews: "302",
-    image: samagriImage,
-  },
-  {
-    category: "MALAS",
-    name: "Sacred Tulsi Japa Mala",
-    description: "108 hand-knotted tulsi beads with cotton tassel.",
-    price: "₹999",
-    mrp: "₹1,399",
-    discount: "27% OFF",
-    rating: "4.8",
-    reviews: "411",
-    image: malaImage,
-  },
-  {
-    category: "BRACELETS",
-    name: "Spiritual Healing Bracelet",
-    description: "Amethyst and citrine with gold-tone spacers.",
-    price: "₹1,499",
-    mrp: "₹1,899",
-    discount: "21% OFF",
-    rating: "4.5",
-    reviews: "176",
-    image: braceletImage,
-  },
-  {
-    category: "PRASADAM",
-    name: "Temple Prasadam Box",
-    description: "Fresh temple prasadam, sealed and shipped worldwide.",
-    price: "₹799",
-    mrp: "₹999",
-    discount: "20% OFF",
-    rating: "4.9",
-    reviews: "285",
-    image: prasadamImage,
   },
 ];
 
@@ -753,84 +679,7 @@ const Home = () => {
             </Link>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <article
-                key={product.name}
-                className="veda-hover-lift group overflow-hidden rounded-[20px] border border-[#edd7ab] bg-veda-gold-surface shadow-[0_6px_20px_rgba(90,65,25,0.05)]"
-              >
-                <div className="relative h-[260px] overflow-hidden bg-gradient-to-b from-[#f9ebce] to-[#f4deb0]">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                  />
-
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#20150a]/25 via-transparent to-transparent" />
-
-                  <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-[#e65100] to-[#f27e1f] px-3 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-[0_4px_12px_rgba(230,81,0,0.35)] backdrop-blur-sm">
-                    {product.discount}
-                  </span>
-
-                  <button
-                    type="button"
-                    className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 border border-white/80 text-[#75695c] shadow-[0_4px_14px_rgba(0,0,0,0.08)] backdrop-blur-md transition-all duration-200 hover:text-[#d94a10] hover:scale-110 active:scale-95 cursor-pointer"
-                    aria-label="Add to wishlist"
-                  >
-                    <Heart size={15} />
-                  </button>
-                </div>
-
-                <div className="p-5">
-                  <span className="inline-block text-[8px] font-bold uppercase tracking-[0.28em] text-[#d46714] bg-[#fbf0db] border border-[#ebd5a7] rounded-md px-2 py-0.5">
-                    {product.category}
-                  </span>
-
-                  <h3 className="mt-2 font-serif text-[18px] font-bold text-[#241a12] transition-colors group-hover:text-[#b36a18] line-clamp-1">
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#75695c]">
-                    {product.description}
-                  </p>
-
-                  <div className="mt-3 flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star
-                        key={star}
-                        size={11}
-                        fill="#eab12c"
-                        className="text-[#eab12c]"
-                      />
-                    ))}
-
-                    <span className="ml-1.5 text-[10px] font-medium text-[#75695c]">
-                      {product.rating} ({product.reviews})
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-[#f0dfbe]/70 pt-3.5">
-                    <div>
-                      <span className="font-serif text-[19px] font-bold text-[#1f160e]">
-                        {product.price}
-                      </span>
-
-                      <span className="ml-1.5 text-[10.5px] font-medium text-[#9a8d7d] line-through">
-                        {product.mrp}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="rounded-full bg-veda-gold-gradient px-4.5 py-1.5 text-[11px] font-bold text-[#1c1308] shadow-[0_4px_14px_rgba(217,148,38,0.28)] border border-[#ffea9f]/60 transition-all duration-200 hover:shadow-[0_6px_20px_rgba(217,148,38,0.45)] hover:scale-105 active:scale-95 cursor-pointer"
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <FeaturedStoreProducts />
         </div>
       </section>
 
@@ -1581,7 +1430,7 @@ const Home = () => {
                 <Truck size={13} />
               </span>
               <span className="text-[11px] font-semibold text-[#54473b]">
-                Free shipping on orders above ₹1,999
+                Free shipping on orders above ₹999
               </span>
             </div>
           </div>
