@@ -4,10 +4,12 @@ import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
 
 import AppLink, { isExternalUrl } from "../../../components/common/AppLink";
 import SectionEyebrow from "../../../components/common/SectionEyebrow";
-import { searchIndex } from "../searchEngine";
+import { buildSearchIndex, searchIndex } from "../searchEngine";
+import { formatPrice } from "../../store/storeCatalog";
+import { useStoreCatalog } from "../../store/useStoreCatalog";
 import { QUICK_SEARCHES, SEARCH_INDEX } from "../searchIndex";
 
-/** /search?q=… : results from the site's own pages, services and astrologers. */
+/** /search?q=… : results from the site's pages, services, astrologers and Veda Store products. */
 const SearchPage = () => {
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
@@ -26,7 +28,26 @@ const SearchPage = () => {
     };
   }, [urlQuery]);
 
-  const results = useMemo(() => searchIndex(SEARCH_INDEX, urlQuery), [urlQuery]);
+  // Store products are added to the results once they arrive; the rest of the search never waits for them.
+  const { status: storeStatus, catalog } = useStoreCatalog();
+  const productIndex = useMemo(
+    () =>
+      buildSearchIndex(
+        (catalog?.products ?? []).map((p) => ({
+          title: p.title,
+          group: "Store Product",
+          description: `${formatPrice(p.price)}${p.available ? "" : " · Sold out"}${p.description ? ` · ${p.description}` : ""}`,
+          keywords: [p.category, "buy", "shop"],
+          path: p.url,
+        })),
+      ),
+    [catalog],
+  );
+
+  const results = useMemo(
+    () => searchIndex([...productIndex, ...SEARCH_INDEX], urlQuery),
+    [productIndex, urlQuery],
+  );
 
   const submit = (event) => {
     event.preventDefault();
@@ -102,12 +123,14 @@ const SearchPage = () => {
         {urlQuery && (
           <section className="mt-8" aria-live="polite">
             <p className="text-[13.5px] text-[#75695c]">
-              {results.length > 0
+              {results.length === 0 && storeStatus === "loading"
+                ? "Searching…"
+                : results.length > 0
                 ? `${results.length} result${results.length === 1 ? "" : "s"} for “${urlQuery}”`
                 : `No results for “${urlQuery}”`}
             </p>
 
-            {results.length > 0 ? (
+            {results.length === 0 && storeStatus === "loading" ? null : results.length > 0 ? (
               <ul className="mt-4 grid gap-3">
                 {results.map((item) => {
                   const external = isExternalUrl(item.path);
