@@ -1,18 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, MessageCircle, Share2, X } from "lucide-react";
+import { Copy, Download, MessageCircle, Send, Share2, X } from "lucide-react";
 
+import { canSendDirectly, sendBookingWhatsapp } from "@/services/bookingWhatsappService";
 import type { UnifiedBooking } from "@/services/unifiedBookingAdminService";
 import { drawBookingCard } from "./bookingCard";
-import { getMessageText, whatsappNumber } from "./bookingMessage";
+import { getMessageText, getTemplateValues, whatsappNumber } from "./bookingMessage";
 
 const onPhone = () => /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
 
-/** Shows the picture and message before they go to the customer. The admin presses Send in WhatsApp. */
-export default function WhatsAppDialog({ booking, onClose }: { booking: UnifiedBooking; onClose: () => void }) {
+interface Props {
+  booking: UnifiedBooking;
+  onClose: () => void;
+  onSent: () => void;
+}
+
+/**
+ * Shows the picture and message before they go to the customer.
+ * With the WhatsApp API set up on the server, Send delivers both as one message.
+ * Until then the admin sends them from WhatsApp itself.
+ */
+export default function WhatsAppDialog({ booking, onClose, onSent }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState(() => getMessageText(booking));
   const [picture, setPicture] = useState<{ file: File; url: string } | null>(null);
   const [notice, setNotice] = useState("");
+  const [direct, setDirect] = useState<boolean | null>(null);
+  const [sending, setSending] = useState(false);
   const phone = onPhone();
   const number = whatsappNumber(booking.customerPhone);
   const fileName = `veda-${booking.bookingReference.replace(/[^\w-]/g, "")}.png`;
@@ -38,6 +51,27 @@ export default function WhatsAppDialog({ booking, onClose }: { booking: UnifiedB
       if (url) URL.revokeObjectURL(url);
     };
   }, [booking, fileName]);
+
+  useEffect(() => {
+    let active = true;
+    canSendDirectly().then((ready) => active && setDirect(ready));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const send = async () => {
+    if (!picture || sending) return;
+    setSending(true);
+    setNotice("");
+    try {
+      await sendBookingWhatsapp(booking, picture.file, getTemplateValues(booking));
+      onSent();
+    } catch (reason) {
+      setNotice((reason as Error).message || "The message could not be sent.");
+      setSending(false);
+    }
+  };
 
   const openChat = () => {
     const query = encodeURIComponent(text);
@@ -94,8 +128,14 @@ export default function WhatsAppDialog({ booking, onClose }: { booking: UnifiedB
         </div>
         <div className="bk-wa-side">
           <label htmlFor="bk-wa-text">Message</label>
-          <textarea id="bk-wa-text" rows={14} value={text} onChange={(event) => setText(event.target.value)} />
-          {canShare ? (
+          <textarea id="bk-wa-text" rows={16} value={text} readOnly={direct !== false} onChange={(event) => setText(event.target.value)} />
+          {direct === null ? (
+            <p role="status">Checking WhatsApp</p>
+          ) : direct ? (
+            <button type="button" className="bk-button is-main" onClick={send} disabled={!picture || sending}>
+              <Send size={18} aria-hidden="true" /> {sending ? "Sending" : "Send image and message"}
+            </button>
+          ) : canShare ? (
             <>
               <p>Share, choose WhatsApp, then pick the customer. If the number is not saved, save the image and open the chat instead.</p>
               <button type="button" className="bk-button is-main" onClick={share}>
@@ -118,7 +158,7 @@ export default function WhatsAppDialog({ booking, onClose }: { booking: UnifiedB
             <Download size={18} aria-hidden="true" /> Save image
           </button>
           {notice && (
-            <p className="bk-wa-notice" role="status">
+            <p className={`bk-wa-notice${direct ? " is-bad" : ""}`} role={direct ? "alert" : "status"}>
               {notice}
             </p>
           )}
