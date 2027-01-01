@@ -23,6 +23,7 @@ import {
   RotateCcw,
   Truck,
 } from "lucide-react";
+import { COMMUNITY_ENABLED } from "../../features/community/communityConfig";
 
 /* =========================================================
    FOOTER NAVIGATION DATA
@@ -46,7 +47,7 @@ const WISDOM_LINKS = [
   },
   { label: "All Astrologers", path: "/astrologers", icon: UserCheck },
   { label: "Veda Library", path: "/library", icon: Library },
-  { label: "Community", path: "/community", icon: Users },
+  ...(COMMUNITY_ENABLED ? [{ label: "Community", path: "/community", icon: Users }] : []),
 ];
 
 const TRUST_POLICY_LINKS = [

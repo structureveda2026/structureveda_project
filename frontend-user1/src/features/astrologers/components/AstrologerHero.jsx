@@ -136,7 +136,8 @@ const AstrologerHero = ({
                 lg:text-[62px]
               "
             >
-              {astrologerPrefix && (
+              {/* Skipped when the name already starts with it, e.g. "Acharya Anurag Bhardwaj". */}
+              {astrologerPrefix && !astrologerName.startsWith(`${astrologerPrefix} `) && (
                 <>
                   {astrologerPrefix}
                   <br className="hidden sm:inline" />

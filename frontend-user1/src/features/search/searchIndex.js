@@ -5,6 +5,7 @@ import { PATH_CATALOGUE_LIST } from "../yagyaPuja/data/pathCatalogueData";
 import { PUJA_CATALOGUE_LIST } from "../yagyaPuja/data/pujaCatalogueData";
 import { YAGYA_CATALOGUE_LIST } from "../yagyaPuja/data/yagyaCatalogueData";
 import { buildSearchIndex } from "./searchEngine";
+import { COMMUNITY_ENABLED } from "../community/communityConfig";
 
 /**
  * What the site search can find.
@@ -144,13 +145,15 @@ const PAGES = [
     keywords: ["tirth", "pilgrimage", "yatra", "dham", "temple"],
     path: SITE_LINKS.tirth,
   },
-  {
-    title: "Community",
-    group: "Explore",
-    description: "Meet other seekers and create your community profile.",
-    keywords: ["community", "profile", "people", "seekers", "satsang"],
-    path: "/community",
-  },
+  ...(COMMUNITY_ENABLED
+    ? [{
+        title: "Community",
+        group: "Explore",
+        description: "Meet other seekers and create your community profile.",
+        keywords: ["community", "profile", "people", "seekers", "satsang"],
+        path: "/community",
+    }]
+    : []),
   {
     title: "My Wishlist",
     group: "Account",

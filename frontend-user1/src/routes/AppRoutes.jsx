@@ -75,6 +75,8 @@ import AstroReportPaymentStatusPage from "../features/astroReport/pages/PaymentS
 import AstroReportSamplePage from "../features/astroReport/report/pages/SampleReportPage";
 import AstroReportCustomerPage from "../features/astroReport/report/pages/CustomerReportPage";
 import AstroReportTrackPage from "../features/astroReport/report/pages/TrackReportPage";
+import { COMMUNITY_ENABLED } from "../features/community/communityConfig";
+import ComingSoonGate from "../features/astrologers/components/ComingSoonGate";
 
 const LegacyUpcomingPujaRedirect = () => {
   const { slug } = useParams();
@@ -98,8 +100,8 @@ const AppRoutes = () => {
         <Route path="/astrologers/vishal-bhardwaj" element={<VishalBhardwajDetails />} />
         <Route path="/astrologers/vishal-bhardwaj/book-consultation" element={<VishalBooking />} />
         <Route path="/astrologers/vishal-bhardwaj/booking-status" element={<VishalBooking />} />
-        <Route path="/astrologers/acharya-anurag-bhardwaj" element={<AcharyaAnuragBhardwajDetails />} />
-        <Route path="/astrologers/:slug/book-consultation" element={<VishalBooking />} />
+        <Route path="/astrologers/acharya-anurag-bhardwaj" element={<ComingSoonGate slug="acharya-anurag-bhardwaj"><AcharyaAnuragBhardwajDetails /></ComingSoonGate>} />
+        <Route path="/astrologers/:slug/book-consultation" element={<ComingSoonGate><VishalBooking /></ComingSoonGate>} />
         <Route path="/astrologers/:slug/booking-status" element={<VishalBooking />} />
       </Route>
 
@@ -176,11 +178,17 @@ const AppRoutes = () => {
         <Route path="/veda-library" element={<LibraryPage />} />
 
         {/* Veda Structure Community Module */}
-        <Route path="/community" element={<CommunityLandingPage />} />
-        <Route path="/community/create-profile" element={<CommunityCreateProfilePage />} />
-        <Route path="/community/edit-profile" element={<CommunityCreateProfilePage isEditing={true} />} />
-        <Route path="/community/edit-profile/:slug" element={<CommunityCreateProfilePage isEditing={true} />} />
-        <Route path="/community/profile/:slug" element={<CommunityProfileDetailPage />} />
+        {COMMUNITY_ENABLED ? (
+          <>
+            <Route path="/community" element={<CommunityLandingPage />} />
+            <Route path="/community/create-profile" element={<CommunityCreateProfilePage />} />
+            <Route path="/community/edit-profile" element={<CommunityCreateProfilePage isEditing={true} />} />
+            <Route path="/community/edit-profile/:slug" element={<CommunityCreateProfilePage isEditing={true} />} />
+            <Route path="/community/profile/:slug" element={<CommunityProfileDetailPage />} />
+          </>
+        ) : (
+          <Route path="/community/*" element={<Navigate to="/" replace />} />
+        )}
 
         <Route path="/book-consultation" element={<Consultation />} />
 
@@ -207,7 +215,7 @@ const AppRoutes = () => {
 
         {/* Astrologers */}
         <Route path="/astrologers" element={<Astrologers />} />
-        <Route path="/astrologers/:slug" element={<AstrologerDetails />} />
+        <Route path="/astrologers/:slug" element={<ComingSoonGate><AstrologerDetails /></ComingSoonGate>} />
 
         {/* Favorites & Wishlist */}
         <Route path="/favorites" element={<Favorites />} />

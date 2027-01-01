@@ -18,6 +18,7 @@ import { logoutUser } from "../../features/auth/authSlice";
 import { selectWishlistCount } from "../../features/wishlist/wishlistSlice";
 import { useToast } from "../ui/toastContext";
 import vedaLogo from "../../assets/images/brand/veda-logo.png";
+import { COMMUNITY_ENABLED } from "../../features/community/communityConfig";
 
 // Featured astrologers for navbar dropdown
 const NAVBAR_ASTROLOGERS = [
@@ -421,6 +422,7 @@ const Navbar = () => {
             </a>
 
             {/* Community Link */}
+            {COMMUNITY_ENABLED && (
             <Link
               to="/community"
               className={`rounded-full px-3.5 py-2 whitespace-nowrap text-[13.5px] 2xl:text-[14px] font-semibold transition-all ${location.pathname.startsWith("/community")
@@ -430,6 +432,7 @@ const Navbar = () => {
             >
               Community
             </Link>
+            )}
 
             {/* Store Link */}
             <a
@@ -562,6 +565,7 @@ const Navbar = () => {
             </a>
 
             {/* Community */}
+            {COMMUNITY_ENABLED && (
             <Link
               to="/community"
               onClick={() => setIsMenuOpen(false)}
@@ -574,6 +578,7 @@ const Navbar = () => {
               </div>
               <ArrowRight size={14} className="text-[#8a7c6b]" />
             </Link>
+            )}
 
             {/* Store */}
             <a

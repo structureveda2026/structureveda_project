@@ -105,9 +105,11 @@ export default function ConsultationDetail() {
               <p className="text-sm text-charcoal-600">
                 <strong>Phone:</strong> {consultation.phone}
               </p>
-              <p className="text-sm text-charcoal-600">
-                <strong>Age:</strong> {consultation.age}
-              </p>
+              {consultation.age && (
+                <p className="text-sm text-charcoal-600">
+                  <strong>Age:</strong> {consultation.age}
+                </p>
+              )}
             </div>
 
             <div className="rounded-3xl border border-cream-200 bg-white p-5">
@@ -121,7 +123,10 @@ export default function ConsultationDetail() {
                 <strong>Date of birth:</strong> {consultation.dateOfBirth}
               </p>
               <p className="text-sm text-charcoal-600">
-                <strong>Time of birth:</strong> {consultation.timeOfBirth}
+                <strong>Time of birth:</strong> {consultation.timeOfBirth || "Not known"}
+              </p>
+              <p className="text-sm text-charcoal-600">
+                <strong>Place of birth:</strong> {consultation.placeOfBirth || "-"}
               </p>
             </div>
           </div>

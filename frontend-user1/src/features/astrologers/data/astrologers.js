@@ -18,7 +18,7 @@ export const mockAstrologers = [
     unavailableSlots: ["3:00 PM"],
   },
   {
-    id: "ast-anurag", slug: "acharya-anurag-bhardwaj", name: "Acharya Anurag Bhardwaj", image: rahulImage,
+    id: "ast-anurag", slug: "acharya-anurag-bhardwaj", name: "Acharya Anurag Bhardwaj", image: null,
     title: "Vedic Astrologer", experience: 0, languages: [], expertise: [], rating: 0, reviews: "0", sessions: "0",
     pricePerMinute: 0, currency: "₹", online: false, availability: "Coming soon",
     about: "Acharya Anurag Bhardwaj is a Vedic astrologer. More details coming soon.",
@@ -26,7 +26,7 @@ export const mockAstrologers = [
     availableSlots: { today: [], tomorrow: [], next: [] }, unavailableSlots: [],
   },
   {
-    id: "ast-001", slug: "acharya-sanjay-sati", name: "Acharya Sanjay Sati", image: rahulImage,
+    id: "ast-001", slug: "acharya-sanjay-sati", name: "Acharya Sanjay Sati", image: null,
     title: "Vedic Astrology & Life Guidance", experience: 18, languages: ["Hindi", "English", "Sanskrit"],
     expertise: ["Vedic Astrology", "Vastu", "Lal Kitab", "Marriage"], rating: 4.8, reviews: "2,100+", sessions: "5,400+",
     pricePerMinute: 21, currency: "₹", online: true, availability: "Available now",
@@ -73,7 +73,7 @@ export const mockAstrologers = [
     availableSlots: { today: ["4:30 PM", "6:00 PM", "7:30 PM"], tomorrow: ["10:00 AM", "11:30 AM", "2:00 PM", "5:00 PM"], next: ["9:30 AM", "1:00 PM", "3:30 PM"] }, unavailableSlots: [],
   },
   {
-    id: "ast-006", slug: "priya-kulkarni", name: "Priya Kulkarni", image: ananyaImage,
+    id: "ast-006", slug: "priya-kulkarni", name: "Priya Kulkarni", image: null,
     title: "Numerology & Relationship Guide", experience: 9, languages: ["Marathi", "Hindi", "English"],
     expertise: ["Numerology", "Relationships", "Marriage"], rating: 4.7, reviews: "760+", sessions: "1,900+",
     pricePerMinute: 18, currency: "₹", online: true, availability: "Available now",
@@ -82,7 +82,7 @@ export const mockAstrologers = [
     availableSlots: { today: ["9:30 AM", "11:30 AM", "2:00 PM", "3:30 PM", "5:00 PM"], tomorrow: ["10:30 AM", "12:30 PM", "4:00 PM", "6:30 PM"], next: ["11:00 AM", "1:00 PM", "5:30 PM"] }, unavailableSlots: ["2:00 PM"],
   },
   {
-    id: "ast-007", slug: "arjun-nair", name: "Arjun Nair", image: keshavImage,
+    id: "ast-007", slug: "arjun-nair", name: "Arjun Nair", image: null,
     title: "Prashna Kundli & Finance Expert", experience: 16, languages: ["Malayalam", "English", "Hindi"],
     expertise: ["Vedic Astrology", "Finance", "Career"], rating: 4.8, reviews: "1,180+", sessions: "3,500+",
     pricePerMinute: 23, currency: "₹", online: true, availability: "Available now",
@@ -91,7 +91,7 @@ export const mockAstrologers = [
     availableSlots: { today: ["10:00 AM", "12:00 PM", "2:30 PM", "5:30 PM", "7:30 PM"], tomorrow: ["9:30 AM", "11:00 AM", "3:00 PM", "6:00 PM"], next: ["10:30 AM", "1:30 PM", "4:00 PM"] }, unavailableSlots: ["7:30 PM"],
   },
   {
-    id: "ast-008", slug: "kavita-desai", name: "Kavita Desai", image: meeraImage,
+    id: "ast-008", slug: "kavita-desai", name: "Kavita Desai", image: null,
     title: "Tarot, Healing & Life Guidance", experience: 10, languages: ["Hindi", "English", "Gujarati"],
     expertise: ["Tarot", "Relationships", "Career"], rating: 4.7, reviews: "870+", sessions: "2,100+",
     pricePerMinute: 20, currency: "₹", online: false, availability: "Available tomorrow",
@@ -102,3 +102,6 @@ export const mockAstrologers = [
 ];
 
 export const getAstrologerBySlug = (slug) => mockAstrologers.find((astrologer) => astrologer.slug === slug);
+
+/** The one switch for availability: set an astrologer's `availability` above to change it everywhere. */
+export const isComingSoon = (slug) => getAstrologerBySlug(slug)?.availability === "Coming soon";

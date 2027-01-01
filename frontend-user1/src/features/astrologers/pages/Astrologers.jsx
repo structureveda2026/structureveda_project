@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { Sparkles, Loader2 } from "lucide-react";
 import AstrologerCard from "../components/AstrologerCard";
 import AstrologerFilters from "../components/AstrologerFilters";
-import { mockAstrologers } from "../data/astrologers";
+import { isComingSoon, mockAstrologers } from "../data/astrologers";
 import astrologerService from "../astrologerService";
 
 const Astrologers = () => {
@@ -44,7 +44,8 @@ const Astrologers = () => {
               pricePerMinute: pricePerMinute || mock.pricePerMinute,
               languages: dbAstro.languages && dbAstro.languages.length > 0 ? dbAstro.languages : mock.languages,
               expertise: dbAstro.specializations && dbAstro.specializations.length > 0 ? dbAstro.specializations : (dbAstro.expertise || mock.expertise),
-              online: dbAstro.isActive !== false,
+              online: dbAstro.isActive !== false && mock.online,
+              availability: dbAstro.isActive !== false ? mock.availability : "Currently offline",
             };
           });
 
@@ -59,16 +60,16 @@ const Astrologers = () => {
               name: newAstro.name,
               image: newAstro.profileImage || null,
               title: newAstro.title || "Vedic Astrologer",
-              experience: newAstro.experienceYears || 5,
+              experience: newAstro.experienceYears || 0,
               languages: newAstro.languages || ["Hindi", "English"],
               expertise: newAstro.specializations || newAstro.expertise || ["Vedic Astrology"],
-              rating: Number(newAstro.rating) || 5.0,
-              reviews: newAstro.reviewsCount || "100+",
-              sessions: newAstro.sessionsCount || "250+",
+              rating: Number(newAstro.rating) || 0,
+              reviews: newAstro.reviewsCount || "",
+              sessions: newAstro.sessionsCount || "",
               pricePerMinute,
               currency: "₹",
               online: newAstro.isActive !== false,
-              availability: "Available now",
+              availability: newAstro.isActive !== false ? "Available now" : "Currently offline",
               about: newAstro.description || "",
               specializations: newAstro.specializations || [],
               consultationTypes: ["Video Call", "Audio Call"],
@@ -77,7 +78,8 @@ const Astrologers = () => {
             });
           }
 
-          setAstrologersList(merged);
+          // A "Coming soon" profile stays unavailable, whatever the API says about the account being active.
+          setAstrologersList(merged.map((a) => (isComingSoon(a.slug) ? { ...a, online: false, availability: "Coming soon" } : a)));
         }
       } catch (err) {
         console.warn("Could not load backend astrologers, falling back to cached profiles:", err.message);

@@ -38,9 +38,6 @@ export const YAGYA_LIST = [
     duration: "4 to 6 Hours",
     priestCount: "5 Senior Vedic Acharyas",
     badge: "Most Revered",
-    rating: "4.9",
-    reviewCount: "6.8K",
-    bookingCount: "16K+",
     startingPrice: 2100,
     formattedPrice: "₹2,100",
     variants: [
@@ -121,9 +118,6 @@ export const YAGYA_LIST = [
     duration: "4 to 5 Hours",
     priestCount: "5 Vedic Purohits",
     badge: "Planetary Remedy",
-    rating: "4.9",
-    reviewCount: "5.4K",
-    bookingCount: "14K+",
     startingPrice: 2500,
     formattedPrice: "₹2,500",
     variants: [
@@ -188,9 +182,6 @@ export const YAGYA_LIST = [
     duration: "4 to 5 Hours",
     priestCount: "5 Vedic Purohits",
     badge: "Wealth & Prosperity",
-    rating: "4.9",
-    reviewCount: "7.2K",
-    bookingCount: "19K+",
     startingPrice: 2200,
     formattedPrice: "₹2,200",
     variants: [
@@ -255,9 +246,6 @@ export const YAGYA_LIST = [
     duration: "3 to 4 Hours",
     priestCount: "3 to 5 Vedic Purohits",
     badge: "Obstacle Remover",
-    rating: "4.9",
-    reviewCount: "4.9K",
-    bookingCount: "11K+",
     startingPrice: 1800,
     formattedPrice: "₹1,800",
     variants: [
@@ -322,9 +310,6 @@ export const YAGYA_LIST = [
     duration: "6 to 8 Hours",
     priestCount: "11 Vedic Acharyas",
     badge: "Maha Anushthan",
-    rating: "4.9",
-    reviewCount: "8.1K",
-    bookingCount: "21K+",
     startingPrice: 3500,
     formattedPrice: "₹3,500",
     variants: [
@@ -389,9 +374,6 @@ export const YAGYA_LIST = [
     duration: "4 to 5 Hours",
     priestCount: "5 Vaishnava Vedic Acharyas",
     badge: "Ultimate Protection",
-    rating: "4.9",
-    reviewCount: "5.8K",
-    bookingCount: "13K+",
     startingPrice: 2400,
     formattedPrice: "₹2,400",
     variants: [
@@ -456,9 +438,6 @@ export const YAGYA_LIST = [
     duration: "5 to 6 Hours",
     priestCount: "7 Shakta Vedic Acharyas",
     badge: "Supreme Shakti",
-    rating: "4.9",
-    reviewCount: "6.1K",
-    bookingCount: "15K+",
     startingPrice: 3200,
     formattedPrice: "₹3,200",
     variants: [
@@ -523,9 +502,6 @@ export const YAGYA_LIST = [
     duration: "4 to 5 Hours",
     priestCount: "5 Senior Vedic Acharyas",
     badge: "Vedic Wisdom",
-    rating: "4.9",
-    reviewCount: "5.2K",
-    bookingCount: "12K+",
     startingPrice: 1900,
     formattedPrice: "₹1,900",
     variants: [
