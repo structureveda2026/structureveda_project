@@ -2,16 +2,17 @@ import Consultation from "../models/consultationModel.js";
 
 export const createConsultation = async (req, res) => {
   try {
-    const { fullName, age, phone, email, dateOfBirth, timeOfBirth, message } =
+    const { fullName, phone, email, dateOfBirth, timeOfBirth, placeOfBirth, message } =
       req.body;
+    const birthTimeUnknown = req.body.birthTimeUnknown === true;
 
     if (
       !fullName ||
-      !age ||
       !phone ||
       !email ||
       !dateOfBirth ||
-      !timeOfBirth ||
+      (!timeOfBirth && !birthTimeUnknown) ||
+      !String(placeOfBirth || "").trim() ||
       !message
     ) {
       return res.status(400).json({
@@ -22,11 +23,11 @@ export const createConsultation = async (req, res) => {
 
     const consultation = await Consultation.create({
       fullName: fullName.trim(),
-      age,
       phone: phone.trim(),
       email: email.trim().toLowerCase(),
       dateOfBirth,
-      timeOfBirth,
+      timeOfBirth: birthTimeUnknown ? null : timeOfBirth,
+      placeOfBirth: String(placeOfBirth).trim().slice(0, 200),
       message: message.trim(),
     });
 
