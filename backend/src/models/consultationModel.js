@@ -15,9 +15,10 @@ const Consultation = sequelize.define(
       allowNull: false,
     },
 
+    // No longer asked on the form; kept so older requests still show it.
     age: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
     },
 
     phone: {
@@ -38,9 +39,15 @@ const Consultation = sequelize.define(
       allowNull: false,
     },
 
+    // null = the person does not know their birth time
     timeOfBirth: {
       type: DataTypes.TIME,
-      allowNull: false,
+      allowNull: true,
+    },
+
+    placeOfBirth: {
+      type: DataTypes.STRING(200),
+      allowNull: true,
     },
 
     message: {
