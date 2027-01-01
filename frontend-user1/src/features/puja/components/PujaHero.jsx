@@ -11,33 +11,6 @@ import {
   Star,
 } from "lucide-react";
 import defaultPujaImg from "../../../assets/images/puja-kashi.jpg";
-import { HERO_BOOKED_AVATARS } from "../data/pujaReviewsDemoData";
-
-const HeroAvatar = ({ avatar }) => {
-  const [failed, setFailed] = useState(false);
-
-  if (!avatar?.avatarUrl || failed) {
-    return (
-      <span
-        title={avatar.name}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-veda-surface-tint bg-veda-surface-tint font-serif text-[10px] font-bold text-veda-warning shadow-2xs ring-1 ring-veda-border/60"
-      >
-        {avatar.initials}
-      </span>
-    );
-  }
-
-  return (
-    <img
-      src={avatar.avatarUrl}
-      alt={avatar.name}
-      title={avatar.name}
-      onError={() => setFailed(true)}
-      className="h-7 w-7 rounded-full border-2 border-veda-surface-tint object-cover shadow-2xs ring-1 ring-veda-border/60"
-      loading="eager"
-    />
-  );
-};
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -264,42 +237,36 @@ const PujaHero = ({ puja, onBookClick }) => {
               </div>
             )}
 
-            {/* Social Proof Row */}
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-0.5 text-[13.5px] text-veda-muted">
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById("puja-reviews");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
-              >
-                <span className="inline-flex items-center gap-1 rounded-md border border-veda-border bg-veda-surface-tint px-2 py-0.5 text-[12.5px] font-bold text-veda-warning shadow-2xs">
-                  <Star size={12} className="fill-[var(--veda-primary)] text-veda-primary" />
-                  <span>{puja.rating || "4.9"}</span>
-                </span>
-                <span className="text-veda-border">|</span>
-                <span className="font-semibold text-veda-text underline decoration-veda-border underline-offset-4">
-                  {puja.reviewCount ? `${puja.reviewCount} Reviews` : "8.4K Reviews"}
-                </span>
-              </button>
-
-              <span className="hidden text-veda-border sm:inline">•</span>
-
-              <div className="flex items-center gap-2.5 text-veda-muted">
-                <div className="flex -space-x-2" aria-hidden="true">
-                  {HERO_BOOKED_AVATARS.map((avatar) => (
-                    <HeroAvatar key={avatar.id} avatar={avatar} />
-                  ))}
-                </div>
-                <span className="text-[13px] font-medium text-veda-muted">
-                  <strong className="font-bold text-veda-text">
-                    {puja.bookingCount || "15K+"}
-                  </strong>{" "}
-                  already booked this puja
-                </span>
+            {/* Social proof: shown only when this puja has real numbers from the API. */}
+            {(puja.reviewCount || puja.bookingCount) && (
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-0.5 text-[13.5px] text-veda-muted">
+                {puja.reviewCount && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("puja-reviews");
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-veda-focus"
+                  >
+                    {puja.rating && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-veda-border bg-veda-surface-tint px-2 py-0.5 text-[12.5px] font-bold text-veda-warning shadow-2xs">
+                        <Star size={12} className="fill-[var(--veda-primary)] text-veda-primary" />
+                        <span>{puja.rating}</span>
+                      </span>
+                    )}
+                    <span className="font-semibold text-veda-text underline decoration-veda-border underline-offset-4">
+                      {puja.reviewCount} Reviews
+                    </span>
+                  </button>
+                )}
+                {puja.bookingCount && (
+                  <span className="text-[13px] font-medium text-veda-muted">
+                    <strong className="font-bold text-veda-text">{puja.bookingCount}</strong> already booked this puja
+                  </span>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Price & Primary CTA */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-veda-border pt-5 mt-2">

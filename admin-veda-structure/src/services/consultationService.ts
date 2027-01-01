@@ -3,11 +3,12 @@ import api from "@/services/api";
 export interface ConsultationRequest {
   id: string;
   fullName: string;
-  age: number;
+  age: number | null;
   phone: string;
   email: string;
   dateOfBirth: string;
-  timeOfBirth: string;
+  timeOfBirth: string | null;
+  placeOfBirth: string | null;
   message: string;
   status: string;
   isRead: boolean;

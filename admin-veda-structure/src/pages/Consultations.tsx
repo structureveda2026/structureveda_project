@@ -152,7 +152,7 @@ export default function Consultations() {
                       {item.dateOfBirth}
                     </td>
                     <td className="px-5 py-3 text-charcoal-600">
-                      {item.timeOfBirth}
+                      {item.timeOfBirth || "Time not known"}
                     </td>
                     <td className="px-5 py-3">
                       <StatusBadge status={item.isRead ? "Read" : "Pending"} />

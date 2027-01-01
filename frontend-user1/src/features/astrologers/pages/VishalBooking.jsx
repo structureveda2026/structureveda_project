@@ -30,6 +30,8 @@ import {
   Loader2,
 } from "lucide-react";
 import vishalImage from "../../../assets/images/vishal.png";
+import AstrologerPhoto from "../components/AstrologerPhoto";
+import { getAstrologerBySlug } from "../data/astrologers";
 
 const PACKAGES = [
   {
@@ -112,6 +114,7 @@ const VishalBooking = () => {
   const { slug: routeSlug } = useParams();
   const [searchParams] = useSearchParams();
   const activeSlug = routeSlug || "vishal-bhardwaj";
+  const profile = getAstrologerBySlug(activeSlug);
 
   const { user } = useSelector((state) => state.auth);
   const { showToast } = useToast();
@@ -144,6 +147,10 @@ const VishalBooking = () => {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [countdownSeconds, setCountdownSeconds] = useState(900); // 15-minute slot reservation window
 
+  // Never show one astrologer's name or photo on another's booking page.
+  const displayName = astrologer?.name || profile?.name || "your astrologer";
+  const displayImage = activeSlug === "vishal-bhardwaj" ? vishalImage : astrologer?.profileImage || profile?.image || null;
+
   useEffect(() => {
     if (!isAwaitingPayment || isConfirmed) return;
     const timer = setInterval(() => {
@@ -165,10 +172,10 @@ const VishalBooking = () => {
   const [formData, setFormData] = useState({
     fullName: user?.fullName || "",
     gender: "Male", // 'Male' | 'Female'
-    dateOfBirth: "2000-01-01",
-    placeOfBirth: "Varanasi, Uttar Pradesh",
-    birthHour: "12",
-    birthMinute: "00",
+    dateOfBirth: "",
+    placeOfBirth: "",
+    birthHour: "",
+    birthMinute: "",
     birthAmPm: "PM",
     isTimeUnknown: false,
     reportLanguage: "Hindi (हिंदी)",
@@ -418,6 +425,18 @@ const VishalBooking = () => {
       showToast("Please provide your Full Name.", "error");
       return;
     }
+    if (!formData.dateOfBirth) {
+      showToast("Please select your Date of Birth.", "error");
+      return;
+    }
+    const hour = Number(formData.birthHour);
+    const minute = Number(formData.birthMinute);
+    const validTime =
+      /^\d{1,2}$/.test(formData.birthHour) && hour >= 1 && hour <= 12 && /^\d{1,2}$/.test(formData.birthMinute) && minute <= 59;
+    if (!formData.isTimeUnknown && !validTime) {
+      showToast("Please enter your Time of Birth, or tick \"Exact Time Unknown\".", "error");
+      return;
+    }
     if (!formData.placeOfBirth.trim()) {
       showToast("Please provide your Place of Birth for accurate Kundali calculation.", "error");
       return;
@@ -438,8 +457,8 @@ const VishalBooking = () => {
       // STEP 1: Create the booking record (bookingStatus = Pending)
       // ------------------------------------------------------------------
       const bookingPayload = {
-        astrologerId: astrologer?.code || astrologer?.id || (activeSlug === "acharya-anurag-bhardwaj" ? "ast-anurag" : "ast-vishal"),
-        astrologerName: astrologer?.name || (activeSlug === "acharya-anurag-bhardwaj" ? "Acharya Anurag Bhardwaj" : "Vishal Bhardwaj"),
+        astrologerId: astrologer?.code || astrologer?.id || profile?.id || activeSlug,
+        astrologerName: displayName,
         packageId: selectedPackage.id,
         packageName: selectedPackage.title,
         duration: selectedPackage.duration,
@@ -794,14 +813,10 @@ const VishalBooking = () => {
             {/* Appointment Summary Box */}
             <div className="mt-8 rounded-2xl border border-[#ead8b8] bg-[#fffdf9] p-6">
               <div className="flex items-center gap-4 border-b border-[#f0e2cd] pb-5">
-                <img
-                  src={vishalImage}
-                  alt="Vishal Bhardwaj"
-                  className="h-14 w-14 rounded-full border-2 border-[#eab12c] object-cover object-top"
-                />
+                {displayImage ? <img src={displayImage} alt={displayName} className="h-14 w-14 rounded-full border-2 border-[#eab12c] object-cover object-top" /> : <div className="h-14 w-14 rounded-full border-2 border-[#eab12c] shrink-0 overflow-hidden bg-[#f8e7c2]"><AstrologerPhoto astrologer={{ name: displayName, image: null }} /></div>}
                 <div>
                   <h3 className="font-serif text-[20px] font-semibold text-[#2b241d]">
-                    Astrologer Vishal Bhardwaj
+                    Astrologer {displayName}
                   </h3>
                   <p className="text-[12.5px] text-[#8c7e6c]">
                     Vedic Astrologer • Kashi / Varanasi
@@ -919,7 +934,7 @@ const VishalBooking = () => {
                   ? "We are verifying your transaction directly with the payment gateway. Please wait..."
                   : paymentReturned
                   ? "Your payment attempt has been recorded. We are verifying the payment status with our server. This will be confirmed shortly."
-                  : "Your consultation details have been saved. Complete payment to confirm your slot with Astrologer Vishal Bhardwaj."}
+                  : "Your consultation details have been saved. Complete payment to confirm your slot with Astrologer " + displayName + "."}
               </p>
 
               <p className="mt-3 text-[13px] text-[#8c7e6c]">
@@ -943,14 +958,10 @@ const VishalBooking = () => {
             {/* Booking Summary Box */}
             <div className="mt-8 rounded-2xl border border-[#ead8b8] bg-[#fffdf9] p-6">
               <div className="flex items-center gap-4 border-b border-[#f0e2cd] pb-5">
-                <img
-                  src={vishalImage}
-                  alt="Vishal Bhardwaj"
-                  className="h-14 w-14 rounded-full border-2 border-[#eab12c] object-cover object-top"
-                />
+                {displayImage ? <img src={displayImage} alt={displayName} className="h-14 w-14 rounded-full border-2 border-[#eab12c] object-cover object-top" /> : <div className="h-14 w-14 rounded-full border-2 border-[#eab12c] shrink-0 overflow-hidden bg-[#f8e7c2]"><AstrologerPhoto astrologer={{ name: displayName, image: null }} /></div>}
                 <div>
                   <h3 className="font-serif text-[20px] font-semibold text-[#2b241d]">
-                    Astrologer Vishal Bhardwaj
+                    Astrologer {displayName}
                   </h3>
                   <p className="text-[12.5px] text-[#8c7e6c]">
                     Vedic Astrologer • Kashi / Varanasi
@@ -1115,7 +1126,7 @@ const VishalBooking = () => {
             Online Kundali Consultation
           </p>
           <h1 className="mt-2 font-serif text-[32px] font-semibold text-[#2b241d] sm:text-[40px]">
-            Book Consultation with <span className="text-[#c77722]">{astrologer?.name || (activeSlug === "acharya-anurag-bhardwaj" ? "Acharya Anurag Bhardwaj" : "Vishal Bhardwaj")}</span>
+            Book Consultation with <span className="text-[#c77722]">{displayName}</span>
           </h1>
 
           {/* Quick Package Selector Row */}
@@ -1618,7 +1629,7 @@ const VishalBooking = () => {
                           Priority Instant Slot Confirmation
                         </span>
                         <p className="text-[11.5px] text-[#75695c]">
-                          Guaranteed priority timing queue with Vishal Bhardwaj
+                          Guaranteed priority timing queue with {displayName}
                         </p>
                       </div>
                     </div>
@@ -1656,17 +1667,13 @@ const VishalBooking = () => {
 
               {/* Astrologer Mini-Badge */}
               <div className="mt-4 flex items-center gap-3.5 border-b border-[#f0e2cd] pb-4">
-                <img
-                  src={vishalImage}
-                  alt="Vishal Bhardwaj"
-                  className="h-12 w-12 rounded-full border border-[#eab12c] object-cover object-top"
-                />
+                {displayImage ? <img src={displayImage} alt={displayName} className="h-12 w-12 rounded-full border border-[#eab12c] object-cover object-top" /> : <div className="h-12 w-12 rounded-full border border-[#eab12c] shrink-0 overflow-hidden bg-[#f8e7c2]"><AstrologerPhoto astrologer={{ name: displayName, image: null }} /></div>}
                 <div>
                   <h4 className="font-serif text-[16px] font-semibold text-[#2b241d]">
-                    Astrologer Vishal Bhardwaj
+                    Astrologer {displayName}
                   </h4>
                   <div className="flex items-center gap-2 text-[11.5px] text-[#75695c]">
-                    <span className="font-bold text-[#c77722]">4.9 ★</span>
+                    <span className="font-bold text-[#c77722]">{astrologer?.rating || profile?.rating || "New"} ★</span>
                     <span>•</span>
                     <span>Kashi / Varanasi</span>
                   </div>

@@ -123,27 +123,23 @@ const YagyaBookingPanel = ({ yagya }) => {
         </div>
       </div>
 
-      {/* 7. Social Proof */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#5e5143]">
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-md border border-[#ecd5a8] bg-[#fbf0d9] px-2 py-0.5 text-[12px] font-bold text-[#9d5b12] shadow-2xs">
-            <Star size={12} fill="#d4872b" className="text-[#d4872b]" />
-            <span>{yagya.rating || "4.9"}</span>
-          </span>
-          <span className="font-semibold text-[#2b241d]">
-            {yagya.reviewCount || "5.4K"} Reviews
-          </span>
+      {/* 7. Social proof: only real numbers, never placeholders. */}
+      {(yagya.reviewCount || yagya.bookingCount) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#5e5143]">
+          {yagya.reviewCount && (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#2b241d]">
+              <Star size={12} fill="#d4872b" className="text-[#d4872b]" />
+              {yagya.rating ? `${yagya.rating} · ` : ""}{yagya.reviewCount} Reviews
+            </span>
+          )}
+          {yagya.bookingCount && (
+            <span className="inline-flex items-center gap-1.5">
+              <Users size={14} className="text-[#d4872b]" />
+              <strong className="font-bold text-[#2b241d]">{yagya.bookingCount}</strong> devotees blessed
+            </span>
+          )}
         </div>
-
-        <span className="text-[#d6b8a0]">•</span>
-
-        <div className="flex items-center gap-1.5 text-[#5e5143]">
-          <Users size={14} className="text-[#d4872b]" />
-          <span>
-            <strong className="font-bold text-[#2b241d]">{yagya.bookingCount || "14K+"}</strong> devotees blessed
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* =========================================================
           8. INTERACTIVE BOOKING / OPTIONS BOX

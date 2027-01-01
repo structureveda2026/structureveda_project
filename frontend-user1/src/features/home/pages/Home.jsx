@@ -42,13 +42,11 @@ import meditationCourseImage from "../../../assets/images/c-meditation.jpg";
 import basicsCourseImage from "../../../assets/images/c-basics.jpg";
 import mantraCourseImage from "../../../assets/images/c-mantra.jpg";
 import vastuCourseImage from "../../../assets/images/c-vastu.jpg";
-import rahulExpertImage from "../../../assets/images/e-1.jpg";
-import meeraExpertImage from "../../../assets/images/e-2.jpg";
-import ananyaExpertImage from "../../../assets/images/e-4.jpg";
 import { SITE_LINKS } from "../../search/searchIndex";
 import PujaCard from "../../puja/components/PujaCard";
 import upcomingPujaService from "../../../services/upcomingPujaService";
 import FeaturedStoreProducts from "../../store/FeaturedStoreProducts";
+import { getAstrologerBySlug } from "../../astrologers/data/astrologers";
 
 const AnimatedCounter = ({ target, suffix = "", duration = 1800 }) => {
   const [count, setCount] = useState(0);
@@ -181,9 +179,7 @@ const courses = [
     instructor: "Dr. Meera Sharma",
     duration: "10 Weeks",
     lessons: "32 lessons",
-    price: "₹2,999",
-    mrp: "₹4,999",
-    discount: "40% off",
+    price: "₹1,999",
     rating: "4.8",
     reviews: "1,240",
     image: astrologyCourseImage,
@@ -261,48 +257,23 @@ const courses = [
   },
 ];
 
-const experts = [
-  {
-    name: "Acharya Rahul Sharma",
-    expertise: "Vedic Astrology & Kundli",
-    experience: "15+ years experience",
-    rating: "4.9",
-    reviews: "1,820",
-    languages: "Hindi, English, Sanskrit",
-    price: "₹999",
-    image: rahulExpertImage,
-  },
-  {
-    name: "Smt. Meera Iyer",
-    expertise: "Spiritual Counselling & Scripture",
-    experience: "12+ years experience",
-    rating: "4.8",
-    reviews: "940",
-    languages: "English, Tamil, Hindi",
-    price: "₹799",
-    image: meeraExpertImage,
-  },
-  {
-    name: "Pandit Keshav Joshi",
-    expertise: "Puja, Rituals & Mantra Vidhi",
-    experience: "28+ years experience",
-    rating: "4.9",
-    reviews: "2,310",
-    languages: "Hindi, Sanskrit, Marathi",
-    price: "₹1,299",
-    image: meeraExpertImage,
-  },
-  {
-    name: "Dr. Ananya Rao",
-    expertise: "Vastu & Space Consultation",
-    experience: "9+ years experience",
-    rating: "4.7",
-    reviews: "610",
-    languages: "English, Kannada, Hindi",
-    price: "₹1,499",
-    image: ananyaExpertImage,
-  },
-];
+// Name, photo, experience, languages, rating and price come from the astrologer profiles, so they match everywhere.
+const experts = ["acharya-rahul-sharma", "smt-meera-iyer", "pandit-keshav-joshi", "dr-ananya-rao"].map((slug) => {
+  const profile = getAstrologerBySlug(slug);
+  return {
+    slug,
+    online: profile.online,
+    availability: profile.availability,
+    expertise: profile.expertise.slice(0, 2).join(" & "),
+    name: profile.name,
+    image: profile.image,
+    experience: `${profile.experience}+ years experience`,
+    languages: profile.languages.join(", "),
+    rating: String(profile.rating),
+    reviews: profile.reviews,
+    price: `${profile.currency}${profile.pricePerMinute}`,
+  };
+});
 
 const quickNavLinks = [
   { label: "Book a Puja", path: "/puja/upcoming", icon: Flame, color: "from-amber-500 to-orange-600" },
@@ -838,9 +809,11 @@ const Home = () => {
                         {course.price}
                       </span>
 
-                      <span className="ml-1.5 text-[10.5px] font-medium text-[#9a8d7d] line-through">
-                        {course.mrp}
-                      </span>
+                      {course.mrp && (
+                        <span className="ml-1.5 text-[10.5px] font-medium text-[#9a8d7d] line-through">
+                          {course.mrp}
+                        </span>
+                      )}
                     </div>
 
                     <Link
@@ -934,8 +907,8 @@ const Home = () => {
                   <span>{expert.languages}</span>
                   <span>•</span>
                   <span className="inline-flex items-center gap-1 font-medium text-[#c96214]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Available today
+                    <span className={`h-1.5 w-1.5 rounded-full ${expert.online ? "bg-emerald-500 animate-pulse" : "bg-[#aa9680]"}`} />
+                    {expert.availability}
                   </span>
                 </div>
 
@@ -945,7 +918,7 @@ const Home = () => {
                   <p className="font-serif text-[18px] font-bold text-[#1f160e]">
                     {expert.price}
                     <span className="ml-1 text-[10px] font-normal text-[#75695c]">
-                      / consultation
+                      / min
                     </span>
                   </p>
 

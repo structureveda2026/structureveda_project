@@ -6,6 +6,7 @@ import {
   User,
   Calendar,
   Clock,
+  MapPin,
   MessageSquare,
 } from "lucide-react";
 import {
@@ -35,11 +36,12 @@ const inputClass = `
 
 const initialFormData = {
   fullName: "",
-  age: "",
   phone: "",
   email: "",
   dateOfBirth: "",
   timeOfBirth: "",
+  birthTimeUnknown: false,
+  placeOfBirth: "",
   message: "",
 };
 
@@ -57,10 +59,11 @@ const Consultation = () => {
     }
   }, [dispatch, error, showToast]);
 
-  const handleChange = ({ target: { name, value } }) => {
+  const handleChange = ({ target: { name, value, type, checked } }) => {
     setFormData((current) => ({
       ...current,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
+      ...(name === "birthTimeUnknown" && checked ? { timeOfBirth: "" } : {}),
     }));
   };
 
@@ -68,7 +71,7 @@ const Consultation = () => {
     event.preventDefault();
 
     const result = await dispatch(
-      createConsultation({ ...formData, age: Number(formData.age) }),
+      createConsultation(formData),
     );
 
     if (createConsultation.fulfilled.match(result)) {
@@ -150,8 +153,8 @@ const Consultation = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name + Age */}
-              <div className="grid gap-5 sm:grid-cols-[1fr_180px]">
+              {/* Name */}
+              <div>
                 {/* Name */}
                 <div>
                   <label
@@ -180,29 +183,6 @@ const Consultation = () => {
                       className={`${inputClass} pl-11`}
                     />
                   </div>
-                </div>
-
-                {/* Age */}
-                <div>
-                  <label
-                    htmlFor="age"
-                    className="mb-2 block text-[14px] font-semibold text-[#17130f]"
-                  >
-                    Age
-                  </label>
-
-                  <input
-                    id="age"
-                    name="age"
-                    type="number"
-                    min="1"
-                    max="120"
-                    value={formData.age}
-                    onChange={handleChange}
-                    placeholder="Your age"
-                    required
-                    className={inputClass}
-                  />
                 </div>
               </div>
 
@@ -321,10 +301,45 @@ const Consultation = () => {
                       type="time"
                       value={formData.timeOfBirth}
                       onChange={handleChange}
-                      required
-                      className={`${inputClass} pl-11`}
+                      required={!formData.birthTimeUnknown}
+                      disabled={formData.birthTimeUnknown}
+                      className={`${inputClass} pl-11 disabled:opacity-50`}
                     />
                   </div>
+
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-[13px] text-[#75695c]">
+                    <input
+                      type="checkbox"
+                      name="birthTimeUnknown"
+                      checked={formData.birthTimeUnknown}
+                      onChange={handleChange}
+                      className="h-4 w-4 accent-[#d6a13b]"
+                    />
+                    I don&apos;t know my birth time
+                  </label>
+                </div>
+              </div>
+
+              {/* Place of Birth */}
+              <div>
+                <label htmlFor="placeOfBirth" className="mb-2 block text-[14px] font-semibold text-[#17130f]">
+                  Place of birth
+                </label>
+
+                <div className="relative">
+                  <MapPin size={17} strokeWidth={1.7} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8d8172]" />
+
+                  <input
+                    id="placeOfBirth"
+                    name="placeOfBirth"
+                    type="text"
+                    value={formData.placeOfBirth}
+                    onChange={handleChange}
+                    placeholder="City, State, Country"
+                    maxLength={200}
+                    required
+                    className={`${inputClass} pl-11`}
+                  />
                 </div>
               </div>
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Star, User, X } from "lucide-react";
-import { DEMO_PUJA_REVIEWS } from "../data/pujaReviewsDemoData";
 
 function ReviewerAvatar({ avatarUrl, name }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -68,10 +67,7 @@ function ReviewListItem({ review }) {
 
 const PujaReviewsSection = ({ puja }) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const reviews =
-    Array.isArray(puja?.reviews) && puja.reviews.length > 0
-      ? puja.reviews
-      : DEMO_PUJA_REVIEWS;
+  const reviews = Array.isArray(puja?.reviews) ? puja.reviews : [];
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -81,6 +77,8 @@ const PujaReviewsSection = ({ puja }) => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalOpen]);
+
+  if (reviews.length === 0) return null;
 
   const previewReviews = reviews.slice(0, 3);
 
